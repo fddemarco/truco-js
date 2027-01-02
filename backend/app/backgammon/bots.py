@@ -1,14 +1,14 @@
 """Backgammon's server bots, at three levels. There is nothing hidden, so they differ in how
 well they see what a board is worth:
 
-- `facil`: someone's first games. Half of its turns it just hits and runs, with no care for the
+- `easy`: someone's first games. Half of its turns it just hits and runs, with no care for the
   checkers it leaves alone; the other half it plays as `normal` does.
 - `normal`: as people play at home: makes points, covers its checkers and counts the race.
-- `dificil`: the network that learned by playing against itself (`evaluate.py`), looking at
+- `hard`: the network that learned by playing against itself (`evaluate.py`), looking at
   every roll the rival may answer with. It also knows what a gammon and the cube are worth at
-  the partido's score.
+  the match's score.
 
-Rules cited as (B8.2) are in `docs/reglamento-backgammon.md`.
+Rules cited as (B8.2) are in `docs/rulebook-backgammon.md`.
 """
 
 import random
@@ -32,49 +32,49 @@ from app.backgammon.board import (
     to_play,
 )
 from app.backgammon.evaluate import Chances, Stakes, judge, mean, think
-from app.backgammon.game import Partido, Phase
+from app.backgammon.game import Match, Phase
 
 
 class BackgammonLevel(StrEnum):
-    FACIL = "facil"
+    EASY = "easy"
     NORMAL = "normal"
-    DIFICIL = "dificil"
+    HARD = "hard"
 
 
-FACIL_CARE = 0.5  # how many of its turns facil thinks about
-# The dificil bot looks a roll ahead only at the few boards it already likes the most.
+EASY_CARE = 0.5  # how many of its turns easy thinks about
+# The hard bot looks a roll ahead only at the few boards it already likes the most.
 CANDIDATES = 4
-CLOSE = 0.04  # how much less (of the partido's chances) one may seem worth and still be looked at
+CLOSE = 0.04  # how much less (of the match's chances) one may seem worth and still be looked at
 ROLLS = [(a, b, 1 if a == b else 2) for a in range(1, SIDES + 1) for b in range(1, a + 1)]
 
 
 def choose_moves(
-    partido: Partido, seat: int, level: BackgammonLevel, rng: random.Random
+    match: Match, seat: int, level: BackgammonLevel, rng: random.Random
 ) -> tuple[Move, ...]:
     """The bot's whole turn, once it has rolled something it can play."""
-    partida = partido.partida
-    assert partida is not None
-    found = partida.ways(seat)
+    single_game = match.single_game
+    assert single_game is not None
+    found = single_game.ways(seat)
     if len(found) == 1:
         return next(iter(found.values()))
-    if level == BackgammonLevel.DIFICIL:
-        return found[_best(list(found), stakes(partido, seat))]
-    careful = level == BackgammonLevel.NORMAL or rng.random() < FACIL_CARE
+    if level == BackgammonLevel.HARD:
+        return found[_best(list(found), stakes(match, seat))]
+    careful = level == BackgammonLevel.NORMAL or rng.random() < EASY_CARE
     worth: Callable[[Position], float] = partial(by_eye, careful=careful)
     top = max(map(worth, found))
     return found[rng.choice([board for board in found if worth(board) == top])]
 
 
-def stakes(partido: Partido, seat: int) -> Stakes:
-    cube = partido.partida.cube if partido.partida else 1
-    return Stakes(partido.missing(seat), partido.missing(1 - seat), cube)
+def stakes(match: Match, seat: int) -> Stakes:
+    cube = match.single_game.cube if match.single_game else 1
+    return Stakes(match.missing(seat), match.missing(1 - seat), cube)
 
 
-# --- dificil --------------------------------------------------------------------------------
+# --- hard --------------------------------------------------------------------------------
 
 
 def _best(boards: list[Position], at_stake: Stakes) -> Position:
-    """The board that leaves the best chance of winning the partido."""
+    """The board that leaves the best chance of winning the match."""
     seen = {board: at_stake.worth(judge(board.turned()).turned()) for board in boards}
     order = sorted(boards, key=lambda board: seen[board], reverse=True)
     top = seen[order[0]]
@@ -85,7 +85,7 @@ def _best(boards: list[Position], at_stake: Stakes) -> Position:
 
 
 def ahead(board: Position, at_stake: Stakes) -> Chances:
-    """How the partida ends for who has just left this board, by every roll the rival may
+    """How the game ends for who has just left this board, by every roll the rival may
     answer with, each played as well as the network knows."""
     rival, theirs = board.turned(), at_stake.turned()
     answers = []
@@ -96,7 +96,7 @@ def ahead(board: Position, at_stake: Stakes) -> Chances:
     return mean(answers)
 
 
-# --- facil and normal -----------------------------------------------------------------------
+# --- easy and normal -----------------------------------------------------------------------
 
 
 def by_eye(board: Position, careful: bool) -> float:
@@ -128,19 +128,19 @@ def _danger(point: int, theirs: Side) -> float:
 # --- the cube -------------------------------------------------------------------------------
 
 # A player who takes a double also gets the cube, so they can take with a little less than the
-# partida alone says; and a double is worth offering a little before the rival has to refuse.
+# game alone says; and a double is worth offering a little before the rival has to refuse.
 CUBE_OWNED = 0.03
 WINDOW = 0.08
 
 
-def wants_double(partido: Partido, seat: int, level: BackgammonLevel) -> bool:
-    """Whether the bot offers the cube before rolling (B8.2). `facil` never does."""
-    if level == BackgammonLevel.FACIL or not partido.may_double(seat):
+def wants_double(match: Match, seat: int, level: BackgammonLevel) -> bool:
+    """Whether the bot offers the cube before rolling (B8.2). `easy` never does."""
+    if level == BackgammonLevel.EASY or not match.may_double(seat):
         return False
-    partida = partido.partida
-    assert partida is not None
-    chances = _chances(partida.position(seat), level)
-    now = stakes(partido, seat)
+    single_game = match.single_game
+    assert single_game is not None
+    chances = _chances(single_game.position(seat), level)
+    now = stakes(match, seat)
     doubled = Stakes(now.mine, now.theirs, 2 * now.cube)
     refused = now.won()
     taken, single = doubled.worth(chances), now.worth(chances)
@@ -148,20 +148,20 @@ def wants_double(partido: Partido, seat: int, level: BackgammonLevel) -> bool:
     return single < refused and taken > single and taken >= refused - WINDOW
 
 
-def takes(partido: Partido, seat: int, level: BackgammonLevel) -> bool:
-    """Whether the bot plays on for the double it is offered (B8.3). `facil` always does."""
-    partida = partido.partida
-    assert partida is not None and partida.phase == Phase.RESPONDER
-    if level == BackgammonLevel.FACIL:
+def takes(match: Match, seat: int, level: BackgammonLevel) -> bool:
+    """Whether the bot plays on for the double it is offered (B8.3). `easy` always does."""
+    single_game = match.single_game
+    assert single_game is not None and single_game.phase == Phase.ANSWER
+    if level == BackgammonLevel.EASY:
         return True
-    chances = _chances(partida.position(1 - seat), level).turned()
-    now = stakes(partido, seat)
+    chances = _chances(single_game.position(1 - seat), level).turned()
+    now = stakes(match, seat)
     return Stakes(now.mine, now.theirs, 2 * now.cube).worth(chances) + CUBE_OWNED >= now.lost()
 
 
 def _chances(at: Position, level: BackgammonLevel) -> Chances:
     """Of the player about to roll. `normal` only counts the race, as people do."""
-    if level == BackgammonLevel.DIFICIL:
+    if level == BackgammonLevel.HARD:
         return think(at)
     left = pips(at.mine)
     lead = (pips(at.theirs) - left + 4) / max(left, 1)

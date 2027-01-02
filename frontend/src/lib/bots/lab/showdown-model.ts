@@ -1,9 +1,9 @@
 /**
- * Supervised: how much do the rival's cantos and habits tell about the hidden cards, beyond
+ * Supervised: how much do the rival's calls and habits tell about the hidden cards, beyond
  * the pure-statistics tables? Records the champion's decision states against the pool, labels
- * each with whether its cards would win the mano from there (a cards-only showdown with the
+ * each with whether its cards would win the hand from there (a cards-only showdown with the
  * real hidden cards), and fits logistic regressions: on the table chance alone, and on every
- * rl input (the table chance, the cantos so far, the memory). The drop in log-loss is the
+ * rl input (the table chance, the calls so far, the memory). The drop in log-loss is the
  * information a learned (Bayesian) reading of the rival adds.
  */
 
@@ -13,14 +13,14 @@ import { features, FEATURES, MACROS, Memory, MEMORY } from "../bots/rl.ts";
 import { SmartBot } from "../bots/smart.ts";
 import { resolve } from "./catalog.ts";
 import { Duel, NOBODY, PLAYING } from "../sim/duel.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { Rng } from "../sim/rng.ts";
 
 const names = (
   process.argv[2] ??
-  "odds2-pool-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo,ahorrativo,random,maniac,scorekeeper,mirror"
+  "odds2-pool-1,smart-tuned-1,caller,sheriff,bluffer,envido-lover,tidy,thrifty,random,maniac,scorekeeper,mirror"
 ).split(",");
-const partidos = Number(process.argv[3] ?? 400);
+const matches = Number(process.argv[3] ?? 400);
 const rng = new Rng(11);
 const obs = new Observation();
 const me = build(resolve("rl-maniac2-mem"));
@@ -36,11 +36,11 @@ const Y: number[] = [];
 const B: number[] = [];
 for (const name of names) {
   const opp = build(resolve(name));
-  for (let g = 0; g < partidos; g++) {
+  for (let g = 0; g < matches; g++) {
     const mem = new Memory();
     me.reset?.();
     opp.reset?.();
-    const p = new Partido(30, g & 1);
+    const p = new Match(30, g & 1);
     while (!p.finished) {
       const d = p.deal(rng);
       while (!d.finished) {
@@ -121,5 +121,5 @@ console.log(`| --- | --- |`);
 console.log(`| coin flip | ${(base / (n - split)).toFixed(4)} |`);
 console.log(`| base rate | ${(prior / (n - split)).toFixed(4)} |`);
 console.log(`| table chance (random play), calibrated | ${tableOnly.toFixed(4)} |`);
-console.log(`| + this mano's cantos, score, rondas (rl inputs) | ${noMemory.toFixed(4)} |`);
+console.log(`| + this hand's calls, score, rounds (rl inputs) | ${noMemory.toFixed(4)} |`);
 console.log(`| + rival memory | ${all.toFixed(4)} |`);

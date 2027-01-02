@@ -28,7 +28,7 @@ class Joker:
 
 type Card = EnglishCard | Joker
 
-# The numbers that make juegos (T6.1), as a hand is read: the ace last.
+# The numbers that make melds (T6.1), as a hand is read: the ace last.
 NUMBERS = (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1)
 
 
@@ -40,7 +40,7 @@ def card(number: int, suit: str) -> Card:
 
 
 def is_wild(c: Card) -> bool:
-    """A comodín: a joker or a two (T1.2)."""
+    """A joker: a joker or a two (T1.2)."""
     return isinstance(c, Joker) or c.number == 2
 
 

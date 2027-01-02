@@ -1,6 +1,6 @@
 <script lang="ts">
   import { beforeNavigate } from "$app/navigation";
-  import { CHARACTER_NAMES } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import CameraTest from "$lib/dev/CameraTest.svelte";
   import MediaSheet, { TABS, type Tab } from "$lib/dev/MediaSheet.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
@@ -42,8 +42,8 @@
   import { levelsReached, ACHIEVEMENTS } from "$lib/achievements/award";
   import { setCounts } from "$lib/achievements/book.svelte";
   import { unlocked } from "$lib/achievements/notices.svelte";
-  import Fosforos from "$lib/shop/Fosforos.svelte";
-  import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
+  import Matchsticks from "$lib/shop/Matchsticks.svelte";
+  import { addMatchsticks, emptyPurse, purse } from "$lib/shop/purse.svelte";
   import { OFFER } from "$lib/shop/offer";
   import { askPrices, restore } from "$lib/shop/till.svelte";
   import { openSheet } from "$lib/setup/sheets";
@@ -54,28 +54,28 @@
   // The developer build's switches ($lib/flags). Only for whoever makes the app, so its words
   // are here and not in the messages.
   const VIEWS: { as: Audience; name: string }[] = [
-    { as: "site", name: "El sitio" },
-    { as: "app", name: "La app" },
+    { as: "site", name: "The site" },
+    { as: "app", name: "The app" },
   ];
   const GAME_STATES = {
-    off: "No está",
-    soon: "Próximamente",
-    ready: "Se juega",
-    deprecated: "En desuso",
+    off: "Not there",
+    soon: "Coming soon",
+    ready: "Playable",
+    deprecated: "Deprecated",
   };
   const SAID: Record<string, string> = {
     ...GAME_STATES,
-    on: "sí",
+    on: "yes",
     off: "no",
-    "in use": "en uso",
-    "its own": "el de siempre",
-    none: "ninguna",
+    "in use": "in use",
+    "its own": "the usual",
+    none: "none",
   };
   const RESULTS = {
-    bought: "Se compra",
-    pending: "Queda pendiente (efectivo)",
-    cancelled: "Se cancela",
-    failed: "Falla",
+    bought: "Bought",
+    pending: "Left pending (cash)",
+    cancelled: "Cancelled",
+    failed: "Failed",
   };
 
   const chosen = readChosen();
@@ -146,7 +146,7 @@
     keep();
   }
   /** Why the app can't have a game yet. */
-  const missing = (game: GameEntry) => (game.soon ? "todavía se está haciendo" : null);
+  const missing = (game: GameEntry) => (game.soon ? "it is still being made" : null);
   const nameOf = (id: string) =>
     (FLAGS as Record<string, Flag>)[id]?.what ??
     ENTRIES.find((g) => g.id === id)?.name ??
@@ -156,12 +156,12 @@
   function sideOf({ name, of, time }: Change): string {
     if (time) return GAME_TIMES[name]?.[time]?.what ?? time;
     return {
-      site: "sitio",
+      site: "site",
       app: "app",
       game: "app",
-      feature: "para todos",
+      feature: "for everyone",
       time: "",
-      voices: "voces",
+      voices: "voices",
     }[of];
   }
 
@@ -181,7 +181,7 @@
     } catch (err) {
       main = null;
       const why = err instanceof Error ? err.message : String(err);
-      problem = `No se pudo leer lo que hay en main (${why}). Probá de nuevo.`;
+      problem = `Could not read what main has (${why}). Try again.`;
     } finally {
       reading = false;
     }
@@ -190,9 +190,9 @@
     problem = copied = null;
     try {
       await navigator.clipboard.writeText(text);
-      copied = `Copiado: ${what}.`;
+      copied = `Copied: ${what}.`;
     } catch {
-      problem = "El navegador no dejó copiar. Copialo a mano, de Ver el archivo.";
+      problem = "The browser didn't allow the copy. Copy it by hand, from See the file.";
     }
   }
 
@@ -202,17 +202,17 @@
     await restore();
   }
 
-  const LEAGUES = ["Barrial", "Provincial", "Nacional", "Mundial"];
-  /** The story with every champion beaten: only Roca is left. */
+  const LEAGUES = ["Local", "Provincial", "National", "World"];
+  /** The story with every champion beaten: only Rock is left. */
   function startStoryAtTheEnd() {
     const all = [...TIER_IDS];
-    setStory({ hero: story().hero ?? "novato", won: all, beaten: all });
+    setStory({ hero: story().hero ?? "rookie", won: all, beaten: all });
     storyAt = LEAGUES.at(-1)!;
   }
   /** The story with the leagues before one won, to try it. */
   let storyAt = $state<string | null>(null);
   function startStoryAt(tier: number) {
-    setStory({ hero: story().hero ?? "novato", won: TIER_IDS.slice(0, tier) });
+    setStory({ hero: story().hero ?? "rookie", won: TIER_IDS.slice(0, tier) });
     storyAt = LEAGUES[tier];
   }
 
@@ -235,24 +235,24 @@
 
 <div class="mx-auto max-w-2xl space-y-6">
   <PageHeader
-    title="Funciones"
-    intro="Lo que cambies acá se ve solo en este navegador, hasta que lo publiques."
+    title="Features"
+    intro="What you change here is seen only in this browser, until you publish it."
     back="/"
-    backLabel="Inicio"
+    backLabel="Home"
   />
 
   <!-- First, and with the shop off too: what is added waits in the purse. -->
-  <section class="card flex flex-wrap items-center justify-between gap-3" aria-label="Fósforos">
-    <p class="text-lg font-black" role="status"><Fosforos n={purse.fosforos} /></p>
+  <section class="card flex flex-wrap items-center justify-between gap-3" aria-label="Matchsticks">
+    <p class="text-lg font-black" role="status"><Matchsticks n={purse.matchsticks} /></p>
     <button
       type="button"
       class="btn btn-primary min-h-12 px-5 text-base"
-      onclick={() => addFosforos(9999)}>Sumar 9999 fósforos</button
+      onclick={() => addMatchsticks(9999)}>Add 9999 matchsticks</button
     >
   </section>
 
   <section class="card space-y-3">
-    <h2 class="text-lg font-black">Ver este navegador como</h2>
+    <h2 class="text-lg font-black">See this browser as</h2>
     <div class="flex flex-wrap gap-4">
       {#each VIEWS as view (view.as)}
         <label class="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
@@ -269,10 +269,10 @@
   </section>
 
   <section class="card space-y-2">
-    <h2 class="text-lg font-black">Ver y escuchar</h2>
+    <h2 class="text-lg font-black">Look and listen</h2>
     <p class="text-sm">
-      Las animaciones, las imágenes y los sonidos, sin jugar. En las escenas del MVP se eligen las
-      voces que puede decir cada uno.
+      The animations, the pictures and the sounds, without playing. The MVP's scenes are where each
+      one's voices are chosen.
     </p>
     <div class="flex flex-wrap gap-2">
       {#each Object.entries(TABS) as [tab, name] (tab)}
@@ -289,38 +289,37 @@
         <h2 class="font-black">{flag.what}</h2>
         {#if shows(name)}
           <button type="button" class="btn shrink-0 text-sm" onclick={() => tryAt(flag.at)}
-            >Probar</button
+            >Try it</button
           >
         {/if}
       </div>
       {#if name === "voiceAndCamera" && shows(name)}
         <p class="text-sm">
           <button type="button" class="btn mr-2 text-sm" onclick={() => (testing = true)}
-            >Medir la cámara</button
-          >Cuántas señas te lee bien, en un minuto.
+            >Measure the camera</button
+          >How many of your signals it reads right, in a minute.
         </p>
       {/if}
       {#if LEFT_OUT.includes(name)}
         <p class="text-sm">
-          Esta versión no trae su código: publicala y llega con la próxima, o probala con <code
-            >make dev</code
-          >.
+          This version doesn't carry its code: publish it and it comes with the next one, or try it
+          with <code>make dev</code>.
         </p>
       {/if}
       {#if flag.needs}
-        <p class="text-sm">Necesita: {FLAGS[flag.needs as FlagName].what}.</p>
+        <p class="text-sm">Needs: {FLAGS[flag.needs as FlagName].what}.</p>
       {/if}
       {#if old}
-        <p class="text-sm">Apagada para todos: lo que falta es borrar su código.</p>
+        <p class="text-sm">Off for everyone: what is left is deleting its code.</p>
       {:else}
         <Switch
-          label="Sitio"
-          hint={IN_APP && flag.server ? "En el teléfono no hay servidor." : undefined}
+          label="Site"
+          hint={IN_APP && flag.server ? "There is no server on the phone." : undefined}
           checked={next.features[name].site}
           onchange={(on) => turn(name, "site", on)}
         />
         {#if flag.notInApp}
-          <p class="text-sm"><b>App:</b> no puede, {flag.notInApp}.</p>
+          <p class="text-sm"><b>App:</b> it can't, {flag.notInApp}.</p>
         {:else}
           <Switch
             label="App"
@@ -330,8 +329,8 @@
         {/if}
       {/if}
       <Switch
-        label="En desuso"
-        hint="Nadie la tiene, ni en el sitio ni en la app."
+        label="Deprecated"
+        hint="Nobody has it, on the site or in the app."
         checked={old}
         onchange={(on) => deprecate(name, on)}
       />
@@ -339,14 +338,14 @@
   {/each}
 
   <section class="card space-y-2">
-    <h2 class="text-lg font-black">Juegos de la app</h2>
-    <p class="text-sm">Uno en desuso tampoco está en el sitio.</p>
+    <h2 class="text-lg font-black">The app's games</h2>
+    <p class="text-sm">A deprecated one isn't on the site either.</p>
     {#each ENTRIES as game (game.id)}
       {@const lacks = missing(game)}
       <label class="flex min-h-11 items-center justify-between gap-4 text-sm">
         <span class="min-w-0">
           <span class="block font-semibold">{game.name}</span>
-          {#if lacks}<span class="block text-xs text-slate-600">No se puede jugar: {lacks}.</span
+          {#if lacks}<span class="block text-xs text-slate-600">It can't be played: {lacks}.</span
             >{/if}
         </span>
         <select
@@ -362,28 +361,28 @@
     {/each}
   </section>
 
-  <section class="card space-y-2" aria-label="Tiempos en pantalla">
-    <h2 class="text-lg font-black">Tiempos en pantalla</h2>
+  <section class="card space-y-2" aria-label="Times on screen">
+    <h2 class="text-lg font-black">Times on screen</h2>
     <p class="text-sm">
-      Cuánto se ve cada cosa que pasa en un juego, para el sitio y la app. <b>Probar</b> abre el juego
-      con un panel para cambiarlos mientras jugás y volver a ver cada una. Lo que alargues mucho puede
-      acortar la pausa entre manos.
+      How long each thing that happens in a game is seen, for the site and the app. <b>Try it</b> opens
+      the game with a panel to change them as you play and see each one again. Making one much longer
+      can shorten the pause between hands.
     </p>
     {#each ENTRIES.filter((game) => GAME_TIMES[game.id]) as game (game.id)}
       <details class="rounded-lg border border-slate-200 p-3">
         <summary class="min-h-8 cursor-pointer font-semibold"
-          >{game.name}{next.times[game.id] ? " (con cambios)" : ""}</summary
+          >{game.name}{next.times[game.id] ? " (changed)" : ""}</summary
         >
         <div class="space-y-3 pt-2">
           {#if playable.includes(game.id)}
             <button
               type="button"
               class="btn text-sm"
-              aria-label="Probar {game.name}"
-              onclick={() => tryAt(`/${game.id}/local`, true)}>Probar</button
+              aria-label="Try {game.name}"
+              onclick={() => tryAt(`/${game.id}/local`, true)}>Try it</button
             >
           {:else}
-            <p class="text-sm">Así como ves este navegador, no se puede jugar.</p>
+            <p class="text-sm">As you see this browser, it can't be played.</p>
           {/if}
           <TimeSliders game={game.id} times={GAME_TIMES[game.id]} onchange={timed} />
         </div>
@@ -391,8 +390,8 @@
     {/each}
   </section>
 
-  <section class="card space-y-4" aria-label="Publicar">
-    <h2 class="text-lg font-black">Publicar</h2>
+  <section class="card space-y-4" aria-label="Publish">
+    <h2 class="text-lg font-black">Publish</h2>
     {#if changes.length}
       <ul class="list-disc space-y-1 pl-5 text-sm">
         {#each changes as change (`${change.of} ${change.name} ${change.time}`)}
@@ -403,73 +402,70 @@
         {/each}
       </ul>
       <p class="text-sm">
-        Se publica con un pull request que abrís vos en GitHub. Vale cuando se acepta y sale una
-        versión.
+        It is published with a pull request that you open on GitHub. It counts once it is merged and
+        a version comes out.
       </p>
       <div class="flex flex-wrap gap-2">
         {#if IN_APP}
-          <p class="text-sm">Desde el teléfono no se publica: hacelo en el sitio.</p>
+          <p class="text-sm">Nothing is published from the phone: do it on the site.</p>
         {:else}
           <button type="button" class="btn btn-primary" disabled={reading} onclick={publish}
-            >{reading ? "Preparando…" : "Publicar"}</button
+            >{reading ? "Preparing…" : "Publish"}</button
           >
         {/if}
-        <button type="button" class="btn" disabled={reading} onclick={discard}>Descartar</button>
+        <button type="button" class="btn" disabled={reading} onclick={discard}>Discard</button>
       </div>
       {#if file && words}
-        <ol class="list-decimal space-y-3 pl-5 text-sm" aria-label="Pasos para publicar">
+        <ol class="list-decimal space-y-3 pl-5 text-sm" aria-label="Steps to publish">
           <li>
-            <button type="button" class="btn text-sm" onclick={() => copy("el archivo", file)}
-              >Copiar el archivo</button
+            <button type="button" class="btn text-sm" onclick={() => copy("the file", file)}
+              >Copy the file</button
             >
           </li>
           <li>
             <a class="btn text-sm" href={EDIT_URL} target="_blank" rel="noreferrer"
-              >Abrirlo en GitHub</a
+              >Open it on GitHub</a
             >
-            <span class="mt-1 block">Seleccioná todo lo que hay y pegá encima.</span>
+            <span class="mt-1 block">Select everything there and paste over it.</span>
           </li>
           <li>
-            <b>Commit changes</b>, con <b>Create a new branch</b> y no directo a main. De título:
+            <b>Commit changes</b>, with <b>Create a new branch</b> and not straight to main. As the
+            title:
             <span class="font-semibold">{words.title}</span>
           </li>
           <li>
             <button
               type="button"
               class="btn text-sm"
-              onclick={() => copy("la descripción", words.body)}>Copiar la descripción</button
+              onclick={() => copy("the description", words.body)}>Copy the description</button
             >
             <span class="mt-1 block"
-              >Pegala en el pull request. En <b>Files changed</b> tienen que estar solo estos cambios.</span
+              >Paste it in the pull request. <b>Files changed</b> must hold only these changes.</span
             >
           </li>
         </ol>
         <details class="text-sm">
-          <summary class="min-h-8 cursor-pointer">Ver el archivo</summary>
-          <textarea
-            class="input h-48 font-mono text-xs"
-            readonly
-            aria-label="El archivo"
-            value={file}
+          <summary class="min-h-8 cursor-pointer">See the file</summary>
+          <textarea class="input h-48 font-mono text-xs" readonly aria-label="The file" value={file}
           ></textarea>
         </details>
       {:else if main}
-        <p role="status">Eso ya está en main: falta que salga una versión.</p>
+        <p role="status">That is already in main: a version is still to come out.</p>
       {/if}
       {#if copied}<p role="status" class="text-sm">{copied}</p>{/if}
     {:else}
-      <p class="text-sm">No hay cambios: esto es lo que salió con esta versión.</p>
+      <p class="text-sm">No changes: this is what came out with this version.</p>
     {/if}
     {#if problem}<p role="alert" class="font-semibold text-red-700">{problem}</p>{/if}
   </section>
 
   {#if flags.shop}
     <section class="card space-y-4">
-      <h2 class="text-lg font-black">Tienda</h2>
-      <button type="button" class="btn" onclick={emptyPurse}>Empezar de cero</button>
+      <h2 class="text-lg font-black">Shop</h2>
+      <button type="button" class="btn" onclick={emptyPurse}>Start from scratch</button>
       <label class="block space-y-1">
         <span class="block text-sm font-semibold"
-          >La próxima compra con plata (de prueba, no cobra)</span
+          >The next purchase with money (a test, it charges nothing)</span
         >
         <select class="input" bind:value={outcome} onchange={() => setNextOutcome(outcome)}>
           {#each OUTCOMES as each (each)}<option value={each}>{RESULTS[each]}</option>{/each}
@@ -477,9 +473,10 @@
       </label>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn" onclick={() => purchases(settlePending)}
-          >Acreditar pendientes</button
+          >Settle the pending ones</button
         >
-        <button type="button" class="btn" onclick={() => purchases(refundAll)}>Devolver todo</button
+        <button type="button" class="btn" onclick={() => purchases(refundAll)}
+          >Refund everything</button
         >
         {#if flags.payments}
           <button
@@ -488,7 +485,7 @@
             onclick={async () => {
               await askPrices();
               openSheet(OFFER);
-            }}>Ver la oferta de Ignitro completo</button
+            }}>See the full Ignitro offer</button
           >
         {/if}
       </div>
@@ -497,45 +494,45 @@
 
   {#if flags.achievements}
     <section class="card space-y-4">
-      <h2 class="text-lg font-black">Logros</h2>
-      <p>Este navegador tiene {levelsReached().length} niveles.</p>
+      <h2 class="text-lg font-black">Achievements</h2>
+      <p>This browser has {levelsReached().length} levels.</p>
       <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn" onclick={winAll}>Ganar todos</button>
-        <button type="button" class="btn" onclick={() => setCounts({})}>Empezar de cero</button>
-        <button type="button" class="btn" onclick={showUnlocked}>Ver el aviso</button>
+        <button type="button" class="btn" onclick={winAll}>Win them all</button>
+        <button type="button" class="btn" onclick={() => setCounts({})}>Start from scratch</button>
+        <button type="button" class="btn" onclick={showUnlocked}>See the notice</button>
       </div>
     </section>
   {/if}
 
   {#if flags.story}
     <section class="card space-y-4">
-      <h2 class="text-lg font-black">Historia</h2>
-      <p>Borra la historia de este navegador y la deja al empezar una liga.</p>
+      <h2 class="text-lg font-black">Story</h2>
+      <p>Deletes this browser's story and leaves it at the start of a league.</p>
       <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn" onclick={() => setStory({})}>De cero</button>
+        <button type="button" class="btn" onclick={() => setStory({})}>From scratch</button>
         {#each LEAGUES as league, i (league)}
           <button type="button" class="btn" onclick={() => startStoryAt(i)}>{league}</button>
         {/each}
         <button
           type="button"
           class="btn"
-          onclick={() => setStory({ hero: story().hero ?? "novato", won: [...TIER_IDS] })}
-          >Todas ganadas</button
+          onclick={() => setStory({ hero: story().hero ?? "rookie", won: [...TIER_IDS] })}
+          >All won</button
         >
-        <button type="button" class="btn" onclick={startStoryAtTheEnd}>El final</button>
+        <button type="button" class="btn" onclick={startStoryAtTheEnd}>The end</button>
         <button
           type="button"
           class="btn"
           onclick={() =>
             setStory({
-              hero: story().hero ?? "novato",
+              hero: story().hero ?? "rookie",
               won: [...TIER_IDS],
               beaten: [...TIER_IDS],
               final: true,
-            })}>Terminada</button
+            })}>Finished</button
         >
       </div>
-      {#if storyAt}<p role="status" class="text-sm">Lista para la liga {storyAt}.</p>{/if}
+      {#if storyAt}<p role="status" class="text-sm">Ready for the {storyAt} league.</p>{/if}
     </section>
   {/if}
 </div>

@@ -4,7 +4,7 @@
   import { FULL } from "./products";
   import { askPrices, pay, till } from "./till.svelte";
 
-  /** The button that buys Ignitro completo, at Google Play's price, and how it went. */
+  /** The button that buys Ignitro full, at Google Play's price, and how it went. */
   let { wanted }: { wanted?: Item } = $props();
 
   const price = $derived(till.prices[FULL]);

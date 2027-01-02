@@ -6,7 +6,7 @@
 
 The model returns grids of cells (usually 3×3) with the background often baked in as a fake
 checkerboard, or black (turned white first). This tool cuts each cell out and aligns it to the
-character's neutral face, so the head never moves when a seña plays at the table. Then a person
+character's neutral face, so the head never moves when a signal plays at the table. Then a person
 reviews the cells (correct gesture, correct side, readable at 80 px) and moves each one into
 place. The workflow and review bar are in `docs/art-prompts.md`.
 
@@ -19,15 +19,15 @@ the neutral face from assets/avatars/<character>/base.png:
 
     sheet <character> <gallery> [--grid 3x3]
         Cut out and align every cell of a gallery.
-    mirror <character> <source> <seña> --box X0,Y0,X1,Y1 [--box ...] [--exact] [--erase BOX]
+    mirror <character> <source> <signal> --box X0,Y0,X1,Y1 [--box ...] [--exact] [--erase BOX]
         Replace the boxes with their reflection across the face's symmetry axis: 03 from 04
         (and back), 02 from a wink on the wrong eye. Boxes are widened to be symmetric unless
         --exact; --erase paints a leftover stroke with the skin around it.
-    lift <character> <source> <seña> --box X0,Y0,X1,Y1 --by DX,DY
+    lift <character> <source> <signal> --box X0,Y0,X1,Y1 --by DX,DY
         Move the strokes inside each box (brows, for 01) and rebuild the skin under them.
-    patch <character> <source> <donor> <seña> --box X0,Y0,X1,Y1
+    patch <character> <source> <donor> <signal> --box X0,Y0,X1,Y1
         Copy boxes from a donor (usually the neutral face) to fix one part of a cell.
-    overlay <character> <source> <svg> <seña> [--erase BOX] [--erase-all BOX]
+    overlay <character> <source> <svg> <signal> [--erase BOX] [--erase-all BOX]
         Erase strokes, then draw an SVG (512×512, frame coordinates) over the source with
         Inkscape: brows over a hat, a mouth under a moustache.
     realign <character> <variant> --rows Y0,Y1
@@ -35,8 +35,8 @@ the neutral face from assets/avatars/<character>/base.png:
         fooled the silhouette alignment.
 
 Boxes are in the 512 frame. Review the sheet at 80 px, copy a good candidate to
-assets/avatars/<character>/<seña>.png, and run `cd frontend && pnpm import-art`. Nothing in
-assets/avatars depends on anything else: once copied, a seña is a plain final image.
+assets/avatars/<character>/<signal>.png, and run `cd frontend && pnpm import-art`. Nothing in
+assets/avatars depends on anything else: once copied, a signal is a plain final image.
 """
 
 import argparse
@@ -246,7 +246,7 @@ def patch_body(img: Image.Image, neutral: Image.Image) -> Image.Image:
     """The body below the chin filled in from the neutral face, where the variant has none.
 
     On a black background, black shapes touching it (headphones, a dark jacket) are lost with it.
-    Señas only change the face, so the neutral face's body is the right one.
+    Signals only change the face, so the neutral face's body is the right one.
     """
     chin = round(OUT * 0.7)
     body = neutral.crop((0, chin, OUT, OUT))
@@ -259,7 +259,7 @@ def patch_body(img: Image.Image, neutral: Image.Image) -> Image.Image:
 # --- commands -------------------------------------------------------------------------------
 
 
-# --- mirrored señas ---------------------------------------------------------------------------
+# --- mirrored signals ---------------------------------------------------------------------------
 
 
 def symmetry_axis(img: Image.Image, rows: tuple[int, int]) -> float:
@@ -328,7 +328,7 @@ def erase_box(img: Image.Image, box: tuple[int, ...]) -> Image.Image:
 def mirror_cmd(
     character: str,
     source: Path,
-    sena: str,
+    signal: str,
     boxes: list[tuple[int, ...]],
     exact: bool,
     erase: list[tuple[int, ...]],
@@ -345,7 +345,7 @@ def mirror_cmd(
         result = erase_box(result, box)
     out = WORK / character
     out.mkdir(parents=True, exist_ok=True)
-    result.save(out / f"{sena}-mirrored.png")
+    result.save(out / f"{signal}-mirrored.png")
     marked = src.copy()
     draw = ImageDraw.Draw(marked)
     for x0, y0, x1, y1 in boxes:
@@ -355,10 +355,10 @@ def mirror_cmd(
         draw.rectangle((x0, y0, x1, y1), outline="#f4d35e", width=3)
     draw.line((axis, 0, axis, OUT), fill="#f4d35e", width=1)
     review_sheet(
-        [("neutral", neutral), ("source + box", marked), (f"{sena} mirrored", result)],
-        out / f"{sena}-mirrored-review.png",
+        [("neutral", neutral), ("source + box", marked), (f"{signal} mirrored", result)],
+        out / f"{signal}-mirrored-review.png",
     )
-    print(f"axis x={axis:.1f}; wrote {out / f'{sena}-mirrored.png'} and its review sheet")
+    print(f"axis x={axis:.1f}; wrote {out / f'{signal}-mirrored.png'} and its review sheet")
 
 
 # --- hand edits -----------------------------------------------------------------------------
@@ -472,17 +472,17 @@ def lift(
 
 
 def lift_cmd(
-    character: str, source: Path, sena: str, boxes: list[tuple[int, ...]], by: tuple[int, int]
+    character: str, source: Path, signal: str, boxes: list[tuple[int, ...]], by: tuple[int, int]
 ) -> None:
     neutral = Image.open(AVATARS / character / "base.png").convert("RGBA")
     result = Image.open(source).convert("RGBA")
     for box in boxes:
         result = lift(result, box, by)
-    save_candidate(character, f"{sena}-lifted", neutral, result, boxes)
+    save_candidate(character, f"{signal}-lifted", neutral, result, boxes)
 
 
 def patch_cmd(
-    character: str, source: Path, donor: Path, sena: str, boxes: list[tuple[int, ...]]
+    character: str, source: Path, donor: Path, signal: str, boxes: list[tuple[int, ...]]
 ) -> None:
     """The source with each box copied from the donor, edges feathered.
 
@@ -503,14 +503,14 @@ def patch_cmd(
     for box in boxes:
         draw.rectangle(box, fill=255)
     result = Image.composite(donor_img, result, mask.filter(ImageFilter.GaussianBlur(3)))
-    save_candidate(character, f"{sena}-patched", neutral, result, boxes)
+    save_candidate(character, f"{signal}-patched", neutral, result, boxes)
 
 
 def overlay_cmd(
     character: str,
     source: Path,
     svg: Path,
-    sena: str,
+    signal: str,
     erase_boxes: list[tuple[int, ...]],
     erase_all_boxes: list[tuple[int, ...]],
 ) -> None:
@@ -535,7 +535,7 @@ def overlay_cmd(
             capture_output=True,
         )
         result.alpha_composite(Image.open(png).convert("RGBA"))
-    save_candidate(character, f"{sena}-drawn", neutral, result, [])
+    save_candidate(character, f"{signal}-drawn", neutral, result, [])
 
 
 def ink(img: Image.Image, rows: tuple[int, int]) -> np.ndarray:
@@ -661,10 +661,10 @@ def main() -> None:
     b.add_argument("character")
     b.add_argument("sheet", type=Path)
     b.add_argument("--grid", **grid)
-    c = sub.add_parser("mirror", help="a seña's mirror image (03 from 04, 02 from a wrong wink)")
+    c = sub.add_parser("mirror", help="a signal's mirror image (03 from 04, 02 from a wrong wink)")
     c.add_argument("character")
     c.add_argument("source", type=Path)
-    c.add_argument("sena", help="name of the result, e.g. sena_03")
+    c.add_argument("signal", help="name of the result, e.g. signal_03")
     c.add_argument(
         "--box",
         required=True,
@@ -689,18 +689,18 @@ def main() -> None:
     d = sub.add_parser("lift", help="move features such as brows (01 from the neutral face)")
     d.add_argument("character")
     d.add_argument("source", type=Path)
-    d.add_argument("sena")
+    d.add_argument("signal")
     d.add_argument("--box", required=True, action="append", help="X0,Y0,X1,Y1", **pair)
     d.add_argument("--by", required=True, help="DX,DY in frame pixels (up is negative)", **pair)
     f = sub.add_parser("patch", help="copy boxes from a donor image (fix one part of a cell)")
     f.add_argument("character")
     f.add_argument("source", type=Path)
     f.add_argument("donor", type=Path)
-    f.add_argument("sena")
+    f.add_argument("signal")
     f.add_argument("--box", required=True, action="append", help="X0,Y0,X1,Y1", **pair)
     g = sub.add_parser("realign", help="re-frame an approved variant by its line art")
     g.add_argument("character")
-    g.add_argument("variant", help="e.g. sena_07")
+    g.add_argument("variant", help="e.g. signal_07")
     g.add_argument(
         "--rows",
         required=True,
@@ -711,7 +711,7 @@ def main() -> None:
     e.add_argument("character")
     e.add_argument("source", type=Path)
     e.add_argument("svg", type=Path)
-    e.add_argument("sena")
+    e.add_argument("signal")
     e.add_argument(
         "--erase",
         action="append",
@@ -732,15 +732,15 @@ def main() -> None:
     elif args.cmd == "sheet":
         sheet_cmd(args.character, args.sheet, args.grid)
     elif args.cmd == "mirror":
-        mirror_cmd(args.character, args.source, args.sena, args.box, args.exact, args.erase)
+        mirror_cmd(args.character, args.source, args.signal, args.box, args.exact, args.erase)
     elif args.cmd == "lift":
-        lift_cmd(args.character, args.source, args.sena, args.box, args.by)
+        lift_cmd(args.character, args.source, args.signal, args.box, args.by)
     elif args.cmd == "realign":
         realign_cmd(args.character, args.variant, args.rows)
     elif args.cmd == "patch":
-        patch_cmd(args.character, args.source, args.donor, args.sena, args.box)
+        patch_cmd(args.character, args.source, args.donor, args.signal, args.box)
     else:
-        overlay_cmd(args.character, args.source, args.svg, args.sena, args.erase, args.erase_all)
+        overlay_cmd(args.character, args.source, args.svg, args.signal, args.erase, args.erase_all)
 
 
 if __name__ == "__main__":

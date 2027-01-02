@@ -1,0 +1,5 @@
+# Truco's words go by what a hand is won by, against hands of its kind
+
+An opener of truco earns a word by the points the team wins it by: its own less the rivals'. Before, it was the points it was paid, whatever the rivals got, so a pica-pica that ended 5 to 5 was cheered as a great play.
+
+How rare that is gets measured apart for each kind of hand and number of players: a full table of four or six, and a pica-pica of two, four or six. One table served them all, but a pica-pica adds up a duel per pair of rivals. Four points or more, the first level then, came in 3% of the hands one against one, 15% of the pica-picas two against two and 36% of those three against three, when a word should come in about 10%. The margin alone doesn't even that out (4%, 18% and 29%): with more duels it spreads too, only less. So each table keeps [the words as rare as they should be](2026-12-24-ignitro-words-after-great-plays.md) in its own hands, and one against one, where they hardly ever came, has a few more.

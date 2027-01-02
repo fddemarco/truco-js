@@ -89,7 +89,7 @@ export type BotPreset = Schemas["BotPreset"];
 export type Marker = Schemas["Marker"];
 
 export type GameView = Schemas["GameView"];
-/** One player's own numbers in the finished partido, for their tab of the end screen. */
+/** One player's own numbers in the finished match, for their tab of the end screen. */
 export type PlayerSummary = Schemas["PlayerSummaryView"];
 export type BotState = Schemas["BotState"];
 export type GameAction = Schemas["ActionModel-Output"];
@@ -106,8 +106,8 @@ export type RoomSeat = Schemas["RoomSeatView"];
 export type RoomBot = Schemas["RoomBot"];
 export type GameEvent = Schemas["EventView"];
 export type StepView = Schemas["StepView"];
-export type SenaView = Schemas["SenaView"];
-export type SenaSeenView = Schemas["SenaSeenView"];
+export type SignalView = Schemas["SignalView"];
+export type SignalSeenView = Schemas["SignalSeenView"];
 export type CardModel = Schemas["CardModel"];
 export type RuleMode = Schemas["RuleMode"];
 export type Format = Schemas["Format"];

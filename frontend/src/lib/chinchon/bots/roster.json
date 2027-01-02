@@ -72,12 +72,12 @@
       "tier": "high"
     },
     {
-      "name": "facil",
+      "name": "easy",
       "spec": {
         "family": "server",
-        "name": "facil",
+        "name": "easy",
         "params": {
-          "level": "facil"
+          "level": "easy"
         }
       },
       "elo": 2138,
@@ -85,12 +85,12 @@
       "tier": "high"
     },
     {
-      "name": "dificil",
+      "name": "hard",
       "spec": {
         "family": "server",
-        "name": "dificil",
+        "name": "hard",
         "params": {
-          "level": "dificil"
+          "level": "hard"
         }
       },
       "elo": 2023,

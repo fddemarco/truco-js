@@ -106,14 +106,13 @@ const practice = { href: "/mahjong/play" };
 export const MAHJONG_COURSE: Course = {
   game: "mahjong",
   base: "/mahjong",
-  name: "Mahjong solitario",
   intro: l(
     "Dos niveles cortos: qué fichas podés sacar y cuáles conviene sacar primero.",
     "Two short levels: which tiles you can take, and which to take first.",
   ),
   levels: [
     {
-      id: "fichas-libres",
+      id: "free-pieces",
       title: l("Las fichas libres", "Free tiles"),
       summary: l(
         "Cuándo una ficha se puede sacar y cuándo está trabada.",
@@ -187,7 +186,7 @@ export const MAHJONG_COURSE: Course = {
       ],
     },
     {
-      id: "que-par-sacar",
+      id: "which-pair",
       title: l("Qué par sacar", "Which pair to take"),
       summary: l(
         "Las flores, las estaciones y cómo no trabarse.",

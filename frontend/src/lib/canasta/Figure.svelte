@@ -5,7 +5,7 @@
   import Meld from "./Meld.svelte";
   import type { Card } from "./types";
 
-  // What canasta's lessons draw: cards in a row, or juegos as they lie on the table, each with
+  // What canasta's lessons draw: cards in a row, or melds as they lie on the table, each with
   // its caption.
   let { rows }: { rows: { caption?: Text; cards?: Card[]; melds?: Card[][] }[] } = $props();
   const numberOf = (cards: Card[]) =>

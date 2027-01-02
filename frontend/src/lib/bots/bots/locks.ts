@@ -1,8 +1,8 @@
 /**
  * Exact card-play endgames. Once the rival has played a card, the hands it can still hold are
- * few (at most C(34, 2) = 561), and the rest of the mano's card play is at most six plies, so a
+ * few (at most C(34, 2) = 561), and the rest of the hand's card play is at most six plies, so a
  * seat can solve it: for every rival hand that fits what it has seen (the cards out, and the
- * tanto the rival said aloud in a querido envido, 11.5), play the cards out by minimax and see
+ * tally the rival said aloud in an accepted envido, 11.5), play the cards out by minimax and see
  * whether the truco part is mine.
  *
  * - `solve` gives the share of those hands I win with best play by both seats (the rival is
@@ -15,7 +15,7 @@
  */
 
 import * as A from "../sim/actions.ts";
-import { DECK_SIZE, RANK, tanto } from "../sim/cards.ts";
+import { DECK_SIZE, RANK, tally } from "../sim/cards.ts";
 import { ANSWERING, Duel, FINISHED, NOBODY } from "../sim/duel.ts";
 import type { Rng } from "../sim/rng.ts";
 import { build, register, type Bot, type BotSpec, type Params } from "./bot.ts";
@@ -40,7 +40,7 @@ const cardsOut = new Int8Array(3);
 /** One snapshot per ply, so the search allocates nothing. */
 const stack = Array.from({ length: 8 }, () => new Duel());
 
-/** Card play only, from `d` (no pending canto): 1 if `me` wins the truco part, else 0. */
+/** Card play only, from `d` (no pending call): 1 if `me` wins the truco part, else 0. */
 function minimax(d: Duel, me: number, depth = 0): number {
   if (d.phase === FINISHED || d.winner !== NOBODY) return d.winner === me ? 1 : 0;
   const seat = d.toAct;
@@ -70,7 +70,7 @@ const ranksKey = (a: number, b: number): number => {
 
 /**
  * Solves the card play from `obs` for its seat. With a truco waiting for my answer it is
- * solved as if querido; with an envido waiting, or with three rival cards hidden, it isn't.
+ * solved as if accepted; with an envido waiting, or with three rival cards hidden, it isn't.
  */
 export function solve(obs: Observation, cards = false): Solution {
   const d = obs.d;
@@ -79,7 +79,7 @@ export function solve(obs: Observation, cards = false): Solution {
   const out: Solution = { hands: 0, wins: 0, card: -1 };
   if (d.envidoPending !== NOBODY) return out;
   let nPlayed = 0;
-  for (let i = 0; i < d.rondas * 2 + d.inRonda; i++) {
+  for (let i = 0; i < d.rounds * 2 + d.inRound; i++) {
     if (d.playedBy[i] === r) rivalPlayed[nPlayed++] = d.played[i];
   }
   const hidden = 3 - nPlayed;
@@ -100,7 +100,7 @@ export function solve(obs: Observation, cards = false): Solution {
     for (let i = 0; i < nPlayed; i++) cardsOut[k++] = rivalPlayed[i];
     if (a >= 0) cardsOut[k++] = a;
     if (b >= 0) cardsOut[k++] = b;
-    if (said >= 0 && tanto(cardsOut[0], cardsOut[1], cardsOut[2]) !== said) return;
+    if (said >= 0 && tally(cardsOut[0], cardsOut[1], cardsOut[2]) !== said) return;
     out.hands++;
     const key = ranksKey(a, b);
     if (byRanks[key] >= 0) {
@@ -157,7 +157,7 @@ function bestCard(
       for (let i = 0; i < nPlayed; i++) cardsOut[k++] = rivalPlayed[i];
       if (a >= 0) cardsOut[k++] = a;
       if (b >= 0) cardsOut[k++] = b;
-      if (said >= 0 && tanto(cardsOut[0], cardsOut[1], cardsOut[2]) !== said) return true;
+      if (said >= 0 && tally(cardsOut[0], cardsOut[1], cardsOut[2]) !== said) return true;
       fits++;
       const key = ranksKey(a, b);
       if (byRanks[key] < 0) {

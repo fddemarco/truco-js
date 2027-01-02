@@ -33,7 +33,7 @@ function view(over: Partial<GameView> = {}): GameView {
     step: 0,
     steps: [],
     base: null,
-    senas: [],
+    signals: [],
     seats: [],
     actions: [],
     deal_at: null,
@@ -57,14 +57,14 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("TableSession.show", () => {
-  it("drops stale views and merges señas from the same version", () => {
+  it("drops stale views and merges signals from the same version", () => {
     const game = new TableSession("g1", () => {});
     game.show(view({ version: 5 }));
     game.show(view({ version: 4 }));
     expect(game.view?.version).toBe(5);
-    const senas = [{ seat: 3 }] as GameView["senas"];
-    game.show(view({ version: 5, senas }));
-    expect(game.latest?.senas).toEqual(senas);
+    const signals = [{ seat: 3 }] as GameView["signals"];
+    game.show(view({ version: 5, signals }));
+    expect(game.latest?.signals).toEqual(signals);
   });
 
   it("replays the moves missed on arrival from `base`", () => {
@@ -72,7 +72,7 @@ describe("TableSession.show", () => {
     const deal: StepView = {
       index: 3,
       seat: null,
-      events: [{ kind: "reparto", seat: null } as StepView["events"][number]],
+      events: [{ kind: "deal", seat: null } as StepView["events"][number]],
       view: view({ version: 2 }),
     };
     game.show(view({ version: 3, step: 3, steps: [deal], base: view({ version: 1 }) }));
@@ -90,7 +90,7 @@ describe("TableSession.show", () => {
 });
 
 describe("the MVP's scene", () => {
-  const seats = [{ seat: 0, team: 0, character: "roca" }] as unknown as GameView["seats"];
+  const seats = [{ seat: 0, team: 0, character: "rock" }] as unknown as GameView["seats"];
   const playing = { game: "truco", started: true, seats } as Partial<GameView>;
   const over = {
     ...playing,
@@ -109,7 +109,7 @@ describe("the MVP's scene", () => {
     game.show(view({ version: 1, ...playing }));
     expect(game.finale).toBeNull();
     game.show(view({ version: 2, ...over }));
-    expect(game.finale?.character).toBe("roca");
+    expect(game.finale?.character).toBe("rock");
     expect(game.busy).toBe(true);
     game.endFinale();
     game.show(view({ version: 3, ...over })); // someone went away: it doesn't come again
@@ -191,31 +191,31 @@ describe("playing a whole team", () => {
     expect(await moved(game, { version: 7, to_act: 2 })).toBe(2);
   });
 
-  it("stays on the hand in front while a canto is answered by another", async () => {
+  it("stays on the hand in front while a call is answered by another", async () => {
     const game = await team();
-    const canto = { phase: "answering", to_act: 2 } as const;
+    const call = { phase: "answering", to_act: 2 } as const;
     const play = { phase: "playing", to_act: 0 } as const;
-    expect(await moved(game, { version: 2, ...canto })).toBe(0); // from the hand that plays
+    expect(await moved(game, { version: 2, ...call })).toBe(0); // from the hand that plays
     expect(await moved(game, { version: 3, ...play })).toBe(0);
-    expect(await moved(game, { version: 4, ...canto })).toBe(0);
+    expect(await moved(game, { version: 4, ...call })).toBe(0);
     game.choose(2); // to answer it
     await vi.waitFor(() => expect(game.view?.me).toBe(2));
     expect(await moved(game, { version: 5, ...play })).toBe(2); // and from another one
   });
 
-  it("sings the cantos of whoever is due from any hand, in their name", async () => {
+  it("sings the calls of whoever is due from any hand, in their name", async () => {
     const game = await team();
     const moves = (...kinds: string[]) => kinds.map((kind) => ({ kind })) as GameView["actions"];
     const answers = GET.getMockImplementation()!;
     GET.mockImplementation(async (path, init) => {
       const { data } = await answers(path, init);
-      const actions = data.me === 2 ? moves("jugar", "me_voy_al_mazo", "quiero", "truco") : [];
+      const actions = data.me === 2 ? moves("play", "fold", "quiero", "truco") : [];
       return ok({ ...data, actions });
     });
     POST.mockImplementation(async () => ok(view({ version: 3, me: 2 })));
     expect(await moved(game, { version: 2, to_act: 2, phase: "answering" })).toBe(0);
     const kinds = () => game.display?.actions.map((a) => a.kind);
-    await vi.waitFor(() => expect(kinds()).toEqual(["quiero", "truco"])); // no card, no mazo
+    await vi.waitFor(() => expect(kinds()).toEqual(["quiero", "truco"])); // no card, no deck
     answer({ version: 3, to_act: 1 });
     await game.act(game.display!.actions[0]);
     expect(POST.mock.calls.at(-1)![1].params.header).toEqual({ "X-Seat-Token": "c" });
@@ -223,25 +223,25 @@ describe("playing a whole team", () => {
     expect([game.seat, game.view?.me, kinds()]).toEqual([0, 0, []]);
   });
 
-  it("shows whoever is in the duelo, and lets it be chosen again after the pica-pica", async () => {
+  it("shows whoever is in the duel, and lets it be chosen again after the pica-pica", async () => {
     const game = await team();
-    const duelo = async (version: number, duel: number[] | null, to_act: number) => {
+    const duel = async (version: number, duel: number[] | null, to_act: number) => {
       answer({ version, duel, to_act });
       await game.refresh();
       await vi.waitFor(() => expect(game.turning).toBe(false));
       return game.view?.me;
     };
-    expect(await duelo(2, [1, 2], 1)).toBe(2); // the rival opens it
+    expect(await duel(2, [1, 2], 1)).toBe(2); // the rival opens it
     game.choose(0); // it can't be left
     await vi.waitFor(() => expect([game.seat, game.view?.me]).toEqual([2, 2]));
-    expect(await duelo(3, [3, 0], 3)).toBe(0);
-    expect(await duelo(4, null, 3)).toBe(0);
-    game.choose(2); // a redonda: theirs to choose again
+    expect(await duel(3, [3, 0], 3)).toBe(0);
+    expect(await duel(4, null, 3)).toBe(0);
+    game.choose(2); // a full table: theirs to choose again
     await vi.waitFor(() => expect(game.view?.me).toBe(2));
-    expect(await duelo(5, null, 0)).toBe(2);
+    expect(await duel(5, null, 0)).toBe(2);
   });
 
-  it("arrives at the hand that is in the duelo, with no other shown before", async () => {
+  it("arrives at the hand that is in the duel, with no other shown before", async () => {
     await team();
     answer({ version: 2, duel: [1, 2], to_act: 1 });
     const game = new TableSession("g1", () => {});
@@ -255,9 +255,9 @@ describe("playing a whole team", () => {
   });
 
   it.each([
-    ["a duelo", { duel: [1, 2], to_act: 1, phase: "playing" as const }, 0, 2],
-    ["a redonda a rival opens", { to_act: 1, phase: "playing" as const }, 0, 2],
-    ["a redonda while looking at another hand", { to_act: 1, phase: "playing" as const }, 2, 2],
+    ["a duel", { duel: [1, 2], to_act: 1, phase: "playing" as const }, 0, 2],
+    ["a full table a rival opens", { to_act: 1, phase: "playing" as const }, 0, 2],
+    ["a full table while looking at another hand", { to_act: 1, phase: "playing" as const }, 2, 2],
   ])(
     "sees the deal of %s from its hand, never from another first",
     async (_, dealt, look, hand) => {
@@ -271,7 +271,7 @@ describe("playing a whole team", () => {
       const deal = (me: number): StepView => ({
         index: 1,
         seat: null,
-        events: [{ kind: "reparto" } as StepView["events"][number]],
+        events: [{ kind: "deal" } as StepView["events"][number]],
         view: view({ version: 2, step: 1, me, seats, ...dealt }),
       });
       GET.mockImplementation(async (_, { params }) => {
@@ -286,12 +286,12 @@ describe("playing a whole team", () => {
       await game.refresh();
       if (!look) expect([game.view?.version, game.turning]).toEqual([1, true]); // the last table waits
       await vi.waitFor(() => expect(game.view?.version).toBe(2));
-      expect([landed, game.beat?.kind]).toEqual([[hand], "reparto"]);
+      expect([landed, game.beat?.kind]).toEqual([[hand], "deal"]);
       game["queue"].stop();
     },
   );
 
-  it("changes hands between duelos only once the last move has played out", async () => {
+  it("changes hands between duels only once the last move has played out", async () => {
     const game = await team();
     const duel = (index: number) => (index < 2 ? [0, 1] : [2, 3]);
     answer({
@@ -311,7 +311,7 @@ describe("playing a whole team", () => {
     const beatAt = () => [game.view?.version, game.seat];
     expect(beatAt()).toEqual([1, 0]);
     await vi.advanceTimersByTimeAsync(game.beat!.ms);
-    expect(beatAt()).toEqual([2, 0]); // the duelo's last move, with two beats
+    expect(beatAt()).toEqual([2, 0]); // the duel's last move, with two beats
     await vi.advanceTimersByTimeAsync(game.beat!.ms);
     expect(beatAt()).toEqual([2, 0]);
     await vi.advanceTimersByTimeAsync(game.beat!.ms);
@@ -341,7 +341,7 @@ describe("playing a whole team", () => {
     game["queue"].stop();
   });
 
-  // Truco no longer seats two people on one device, but a partido saved before that has them.
+  // Truco no longer seats two people on one device, but a match saved before that has them.
   it("still draws the curtain for someone else on this device", async () => {
     const game = await team();
     saveToken("g1", 1, "b");
@@ -353,7 +353,7 @@ describe("playing a whole team", () => {
 });
 
 describe("this browser's bots", () => {
-  it("ask again whether to wait when a duelo gives way to the next", async () => {
+  it("ask again whether to wait when a duel gives way to the next", async () => {
     saveToken("g1", 0, "t");
     saveHostedBots("g1", { 1: { token: "b", name: "x" } });
     const game = new TableSession("g1", () => {});
@@ -527,7 +527,7 @@ describe("TableSession errors", () => {
     kind: "quiero",
     card: null,
     number: null,
-    sena: null,
+    signal: null,
   } as const;
 
   it("catches up, without a word, when a move came too late", async () => {
@@ -541,16 +541,16 @@ describe("TableSession errors", () => {
     expect(game.latest?.version).toBe(2);
   });
 
-  it("says nothing of a timed seña that came after the mano", async () => {
+  it("says nothing of a timed signal that came after the hand", async () => {
     saveToken("g1", 0, "t");
-    POST.mockResolvedValue(refused(400, "no mano in progress"));
+    POST.mockResolvedValue(refused(400, "no hand in progress"));
     const game = new TableSession("g1", () => {});
     game.seat = 0;
-    await game.sena("sena_12", "nariz", 400);
+    await game.signal("signal_12", "nose", 400);
     expect(game.error).toBeNull();
     game.show(view({ phase: null })); // known to be over, though the screen may not have got there
     POST.mockClear();
-    await game.sena("sena_12", "nariz", 400);
+    await game.signal("signal_12", "nose", 400);
     expect(POST).not.toHaveBeenCalled();
   });
 
@@ -645,7 +645,7 @@ describe("ending a game", () => {
     const bots = [people[0], { ...people[1], kind: "bot" }] as unknown as GameView["seats"];
     for (const over of [
       { started: false },
-      { result: { kind: "deportivo", winner: 0 } as GameView["result"] },
+      { result: { kind: "on_points", winner: 0 } as GameView["result"] },
       { ended: { reason: "host", seat: null, winners: [] } as GameView["ended"] },
       { seats: bots },
     ]) {

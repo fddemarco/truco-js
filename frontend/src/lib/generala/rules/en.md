@@ -1,10 +1,10 @@
-The rules the app plays by. Generala has no official Argentine reglamento: these are the ones of the classic generala in the box by the Argentine maker [Ruibal](https://ruibalgames.com/wp-content/uploads/2015/10/Reglas-de-juego-–-Generala-Real.pdf) ("Ruibal"); what Ruibal doesn't say comes from [Wikipedia](https://en.wikipedia.org/wiki/Generala) ("Wikipedia") or from common practice. The app is the judge: it rolls the dice, counts the points and never lets a box be used twice. The numbers of each roll are drawn before the dice move.
+The rules the app plays by. Generala has no official Argentine rulebook: these are the ones of the classic generala in the box by the Argentine maker [Ruibal](https://ruibalgames.com/wp-content/uploads/2015/10/Reglas-de-juego-–-Generala-Real.pdf) ("Ruibal"); what Ruibal doesn't say comes from [Wikipedia](https://en.wikipedia.org/wiki/Generala) ("Wikipedia") or from common practice. The app is the judge: it rolls the dice, counts the points and never lets a box be used twice. The numbers of each roll are drawn before the dice move.
 
 ## G1. What you play with
 
 1. Five ordinary dice, 1 to 6, and a cup (Ruibal).
-2. Each player has a column on the sheet, with a box for each game: the six numbers, escalera, full, póker and generala (Ruibal).
-3. **Option:** one more box, the doble generala (Ruibal: "it is optional"). It is on by default.
+2. Each player has a column on the sheet, with a box for each game: the six numbers, straight, full house, poker and generala (Ruibal).
+3. **Option:** one more box, the double generala (Ruibal: "it is optional"). It is on by default.
 
 ## G2. Players
 
@@ -21,16 +21,16 @@ The rules the app plays by. Generala has no official Argentine reglamento: these
 ## G4. The games
 
 1. Numbers, 1 to 6: the dice of that number are added up. Three fours written in the 4 are 12 (Ruibal).
-2. Escalera, 20 points: 1-2-3-4-5, 2-3-4-5-6 or 3-4-5-6-1 (Ruibal).
-3. Full, 30 points: three dice of one number and two of another (Ruibal). Five alike are not a full (common practice).
-4. Póker, 40 points: four dice alike (Ruibal). Five alike also count as a póker (common practice).
+2. Straight, 20 points: 1-2-3-4-5, 2-3-4-5-6 or 3-4-5-6-1 (Ruibal).
+3. Full house, 30 points: three dice of one number and two of another (Ruibal). Five alike are not a full house (common practice).
+4. Poker, 40 points: four dice alike (Ruibal). Five alike also count as a poker (common practice).
 5. Generala, 50 points: five dice alike (Ruibal).
-6. Doble generala, 100 points (Wikipedia; Ruibal gives it 50): another generala, once the generala's box is written with its points. If the generala is crossed out, the doble can't be made (common practice).
+6. Double generala, 100 points (Wikipedia; Ruibal gives it 50): another generala, once the generala's box is written with its points. If the generala is crossed out, the double can't be made (common practice).
 
 ## G5. Served games
 
-1. An escalera, a full or a póker that comes on the turn's first roll, with all five dice, is servido and worth 5 points more (Ruibal).
-2. A generala servida wins the partida at once, even if the generala is already written (Ruibal).
+1. A straight, a full house or a poker that comes on the turn's first roll, with all five dice, is served and worth 5 points more (Ruibal).
+2. A served generala wins the match at once, even if the generala is already written (Ruibal).
 
 ## G6. Writing
 
@@ -41,6 +41,6 @@ The rules the app plays by. Generala has no official Argentine reglamento: these
 
 ## G7. The end
 
-1. The partida ends when every column is full: ten turns each, or eleven with the doble generala.
+1. The match ends when every column is full: ten turns each, or eleven with the double generala.
 2. Whoever has the most points wins (Ruibal).
-3. On a tie, everyone with the highest score wins. Ruibal breaks it with another partida.
+3. On a tie, everyone with the highest score wins. Ruibal breaks it with another match.

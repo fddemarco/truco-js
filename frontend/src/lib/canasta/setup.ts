@@ -7,17 +7,16 @@ import { FORMATS, TARGETS, type CanastaFormat } from "./types";
 
 export const CANASTA = cardGame<Schemas["CanastaOptions"]>({
   id: "canasta",
-  name: "canasta",
   path: "/api/canasta",
   size: {
     key: "format",
     values: FORMATS.map((f) => f.id),
-    start: "parejas",
+    start: "pairs",
     name: (format) => t(`canasta.size.${format as CanastaFormat}`),
   },
   places: ({ format }) => FORMATS.find((f) => f.id === format)?.players ?? 4,
-  teams: ({ format }) => format === "parejas",
-  title: ({ format }) => t(`canasta.format.${format ?? "parejas"}`),
+  teams: ({ format }) => format === "pairs",
+  title: ({ format }) => t(`canasta.format.${format ?? "pairs"}`),
   options: [
     {
       key: "target",

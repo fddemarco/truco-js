@@ -1,4 +1,4 @@
-"""Burako's rules (docs/reglamento-burako.md, cited as (U5.2))."""
+"""Burako's rules (docs/rulebook-burako.md, cited as (U5.2))."""
 
 import random
 from collections import Counter
@@ -11,19 +11,19 @@ from app.burako.game import (
     Config,
     Count,
     Hand,
+    Match,
     Move,
-    Partida,
     Phase,
     Result,
 )
 from app.burako.melds import Lay, Meld, arrange, extended, takes
 from app.burako.tiles import JOKER, Tile, full_set, total, value
 
-COLORS = {"n": "negro", "a": "azul", "r": "rojo", "m": "amarillo"}
+COLORS = {"n": "black", "a": "blue", "r": "red", "m": "yellow"}
 
 
 def t(code):
-    """`7n`: the black 7; a blue, r red, m yellow; `*`: a comodín."""
+    """`7n`: the black 7; a blue, r red, m yellow; `*`: a joker."""
     return JOKER if code == "*" else Tile(int(code[:-1]), COLORS[code[-1]])
 
 
@@ -35,17 +35,17 @@ def lay(codes, meld=None):
     return Lay(tuple(ts(codes)), meld)
 
 
-def table(mine, fmt="parejas", pozo="9m", mazo="4a 5r 6m 7n 8a 11r", down=(), bought=False):
+def table(mine, fmt="pairs", pile="9m", stock="4a 5r 6m 7n 8a 11r", down=(), bought=False):
     """Seat 0 to act with the tiles `mine`; the others hold four tiles, `down` are its side's
-    juegos and `bought` whether it took the muerto."""
+    melds and `bought` whether it took the pot."""
     config = Config(BurakoFormat(fmt))
     hand = Hand(config, random.Random(1), 0)
     hand.hands = [ts(mine), *(ts("1r 4m 9r 12a") for _ in range(config.players - 1))]
-    hand.pozo, hand.mazo = ts(pozo), ts(mazo)[::-1]
+    hand.pile, hand.stock = ts(pile), ts(stock)[::-1]
     hand.melds[0] = [Meld(ts(codes)) for codes in down]
     if bought:
         hand.bought[0] = True
-        hand.muertos.pop()
+        hand.pots.pop()
     hand.events, hand._first = [], False
     return hand
 
@@ -53,7 +53,7 @@ def table(mine, fmt="parejas", pozo="9m", mazo="4a 5r 6m 7n 8a 11r", down=(), bo
 def turn(mine, **options):
     """The same after drawing, before anything goes down."""
     hand = table(mine, **options)
-    hand.phase = Phase.JUGAR
+    hand.phase = Phase.PLAY
     return hand
 
 
@@ -72,22 +72,22 @@ def test_the_set_and_what_each_tile_is_worth():
     assert set(Counter(tiles).values()) == {2}
     worth = {"*": 50, "2n": 20, "1a": 15, "13r": 10, "8m": 10, "7n": 5, "3a": 5}
     assert {code: value(t(code)) for code in worth} == worth  # (U1.3)
-    for number, color in ((0, "rojo"), (14, "rojo"), (3, "verde"), (1, "comodin")):
-        with pytest.raises(ValueError, match="tile|comod"):
+    for number, color in ((0, "red"), (14, "red"), (3, "verde"), (1, "joker")):
+        with pytest.raises(ValueError, match="tile|joker"):
             Tile(number, color)
 
 
 # --- U2, U3: players and deal -------------------------------------------------------------
 
 
-@pytest.mark.parametrize(("fmt", "size", "mazo"), [("parejas", 11, 40), ("mano_a_mano", 12, 60)])
-def test_the_deal(fmt, size, mazo):
+@pytest.mark.parametrize(("fmt", "size", "stock"), [("pairs", 11, 40), ("heads_up", 12, 60)])
+def test_the_deal(fmt, size, stock):
     config = Config(BurakoFormat(fmt))
     hand = Hand(config, random.Random(3), 1)
     assert [len(x) for x in hand.hands] == [size] * config.players  # (U3.1)
-    assert [len(x) for x in hand.muertos] == [11, 11]  # (U3.2)
-    assert len(hand.mazo) == mazo and hand.pozo == [] and hand.to_act == 1  # (U3.3)
-    everything = [*hand.mazo, *sum(hand.hands, []), *sum(hand.muertos, [])]
+    assert [len(x) for x in hand.pots] == [11, 11]  # (U3.2)
+    assert len(hand.stock) == stock and hand.pile == [] and hand.to_act == 1  # (U3.3)
+    everything = [*hand.stock, *sum(hand.hands, []), *sum(hand.pots, [])]
     assert Counter(everything) == Counter(full_set())
     assert [config.team_of(s) for s in range(config.players)] == [0, 1, 0, 1][: config.players]
 
@@ -97,69 +97,69 @@ def test_the_deal(fmt, size, mazo):
 
 def test_a_turn_draws_and_throws():
     hand = table("3n 7a 12m")
-    with pytest.raises(BurakoError, match="can't tirar"):
-        hand.play(0, Move("tirar", tile=t("3n")))
+    with pytest.raises(BurakoError, match="can't discard"):
+        hand.play(0, Move("discard", tile=t("3n")))
     with pytest.raises(BurakoError, match="not your turn"):
-        hand.play(1, Move("robar"))
-    hand.play(0, Move("robar"))
+        hand.play(1, Move("draw"))
+    hand.play(0, Move("draw"))
     assert hand.drawn == ts("4a") and len(hand.hands[0]) == 4
-    with pytest.raises(BurakoError, match="can't robar"):
-        hand.play(0, Move("robar"))
+    with pytest.raises(BurakoError, match="can't draw"):
+        hand.play(0, Move("draw"))
     with pytest.raises(BurakoError, match="don't have"):
-        hand.play(0, Move("tirar", tile=t("13n")))
-    hand.play(0, Move("tirar", tile=t("12m")))
-    assert hand.pozo == ts("9m 12m") and hand.to_act == 1 and hand.drawn == []  # (U4.4)
-    assert kinds(hand) == ["robar", "tirar"]
+        hand.play(0, Move("discard", tile=t("13n")))
+    hand.play(0, Move("discard", tile=t("12m")))
+    assert hand.pile == ts("9m 12m") and hand.to_act == 1 and hand.drawn == []  # (U4.4)
+    assert kinds(hand) == ["draw", "discard"]
 
 
-def test_the_whole_pozo_is_taken_without_a_condition():
-    hand = table("3n 7a", pozo="9m 1a 13r")
-    hand.play(0, Move("levantar"))  # (U4.1)
-    assert hand.pozo == [] and hand.hands[0] == ts("3n 7a 9m 1a 13r")
+def test_the_whole_pile_is_taken_without_a_condition():
+    hand = table("3n 7a", pile="9m 1a 13r")
+    hand.play(0, Move("take"))  # (U4.1)
+    assert hand.pile == [] and hand.hands[0] == ts("3n 7a 9m 1a 13r")
     assert hand.known[0] == ts("9m 1a 13r")
-    hand.play(0, Move("tirar", tile=t("9m")))
+    hand.play(0, Move("discard", tile=t("9m")))
     assert hand.known[0] == ts("1a 13r")
-    hand = table("3n 7a", pozo="")
+    hand = table("3n 7a", pile="")
     with pytest.raises(BurakoError, match="empty"):
-        hand.play(0, Move("levantar"))
+        hand.play(0, Move("take"))
 
 
 def test_the_starter_may_change_the_first_tile():
     hand = Hand(Config(), random.Random(2), 0)
-    hand.mazo[-2:] = ts("7a 13n")
-    hand.play(0, Move("robar"))
+    hand.stock[-2:] = ts("7a 13n")
+    hand.play(0, Move("draw"))
     assert hand.can_swap
-    hand.play(0, Move("cambiar"))  # (U4.2)
-    assert hand.pozo == ts("13n") and hand.drawn == ts("7a") and len(hand.hands[0]) == 12
+    hand.play(0, Move("swap"))  # (U4.2)
+    assert hand.pile == ts("13n") and hand.drawn == ts("7a") and len(hand.hands[0]) == 12
     with pytest.raises(BurakoError, match="first tile"):
-        hand.play(0, Move("cambiar"))
-    hand.play(0, Move("tirar", tile=hand.hands[0][0]))
-    hand.play(1, Move("robar"))
+        hand.play(0, Move("swap"))
+    hand.play(0, Move("discard", tile=hand.hands[0][0]))
+    hand.play(1, Move("draw"))
     assert not hand.can_swap  # only the one who starts
 
 
 def test_nothing_is_changed_after_putting_tiles_down():
     hand = Hand(Config(), random.Random(2), 0)
-    hand.play(0, Move("robar"))
+    hand.play(0, Move("draw"))
     hand.hands[0] = [*ts("3n 4n 5n 9r"), *hand.drawn]
-    hand.play(0, Move("bajar", (lay("3n 4n 5n"),)))
+    hand.play(0, Move("lay", (lay("3n 4n 5n"),)))
     assert not hand.can_swap
 
 
-def test_a_pozo_of_one_tile_is_not_thrown_back():
-    hand = table("3n 7a", pozo="9m")
-    hand.play(0, Move("levantar"))
+def test_a_pile_of_one_tile_is_not_thrown_back():
+    hand = table("3n 7a", pile="9m")
+    hand.play(0, Move("take"))
     assert hand.throwable(0) == ts("3n 7a")
     with pytest.raises(BurakoError, match="throw another"):  # (U4.5)
-        hand.play(0, Move("tirar", tile=t("9m")))
-    hand.play(0, Move("tirar", tile=t("3n")))
-    hand = table("9m", pozo="9m")
-    hand.play(0, Move("levantar"))
-    hand.play(0, Move("tirar", tile=t("9m")))  # there is no other
+        hand.play(0, Move("discard", tile=t("9m")))
+    hand.play(0, Move("discard", tile=t("3n")))
+    hand = table("9m", pile="9m")
+    hand.play(0, Move("take"))
+    hand.play(0, Move("discard", tile=t("9m")))  # there is no other
     assert hand.to_act == 1
 
 
-# --- U5: juegos ---------------------------------------------------------------------------
+# --- U5: melds ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -181,10 +181,10 @@ def test_a_pozo_of_one_tile_is_not_thrown_back():
         ("2n 2a *", "2n 2a *", 2),
     ],
 )
-def test_juegos(codes, laid, wild):
-    juego = arrange(ts(codes))
-    assert juego is not None
-    assert (list(juego.tiles), juego.wild) == (ts(laid), wild)
+def test_melds(codes, laid, wild):
+    combo = arrange(ts(codes))
+    assert combo is not None
+    assert (list(combo.tiles), combo.wild) == (ts(laid), wild)
 
 
 @pytest.mark.parametrize(
@@ -198,12 +198,12 @@ def test_juegos(codes, laid, wild):
         "3n 6n *",
         "5n 6n 8n",
         "7n 8a 7r",
-        "7n 7a 2r *",  # two comodines (U5.3)
+        "7n 7a 2r *",  # two jokers (U5.3)
         "5n 6n 2r *",
         "5n 2r *",
     ],
 )
-def test_not_juegos(codes):
+def test_not_melds(codes):
     assert arrange(ts(codes)) is None
 
 
@@ -214,21 +214,21 @@ def test_a_whole_colour_takes_both_ones_and_no_more():
     assert arrange(ts(f"{colour} 1n *")) is None
 
 
-def test_the_comodin_moves_when_its_tile_arrives():
+def test_the_joker_moves_when_its_tile_arrives():
     hand = turn("7n 9n 10r 11r", down=["5n 6n * 8n"])
-    hand.play(0, Move("bajar", (lay("7n", 0),)))  # (U5.5)
-    juego = hand.melds[0][0].juego
-    assert juego.tiles == tuple(ts("5n 6n 7n 8n *"))
-    hand.play(0, Move("bajar", (lay("9n", 0),)))
-    assert hand.melds[0][0].juego.tiles == tuple(ts("5n 6n 7n 8n 9n *"))
+    hand.play(0, Move("lay", (lay("7n", 0),)))  # (U5.5)
+    combo = hand.melds[0][0].combo
+    assert combo.tiles == tuple(ts("5n 6n 7n 8n *"))
+    hand.play(0, Move("lay", (lay("9n", 0),)))
+    assert hand.melds[0][0].combo.tiles == tuple(ts("5n 6n 7n 8n 9n *"))
 
 
-def test_a_two_that_was_a_comodin_goes_to_its_place():
+def test_a_two_that_was_a_joker_goes_to_its_place():
     assert not arrange(ts("2n 4n 5n")).pure
     assert extended(ts("2n 4n 5n"), ts("3n")).pure  # (U5.5)
 
 
-def test_a_juego_keeps_its_kind_and_knows_what_it_takes():
+def test_a_meld_keeps_its_kind_and_knows_what_it_takes():
     assert extended(ts("7n 7a 7r"), ts("8n")) is None
     assert takes(arrange(ts("5n 6n 7n"))) == set(ts("4n 8n"))
     assert takes(arrange(ts("3n 4n 5n"))) == set(ts("2n 6n"))
@@ -236,12 +236,12 @@ def test_a_juego_keeps_its_kind_and_knows_what_it_takes():
     assert takes(arrange(ts("7n 7a *"))) == set(ts("7n 7a 7r 7m"))
 
 
-def test_tiles_go_down_and_join_the_sides_juegos():
+def test_tiles_go_down_and_join_the_sides_melds():
     hand = turn("3n 4n 5n 9a 7r 13m 12a", down=["9n 9r 9m"])
-    hand.play(0, Move("bajar", (lay("3n 4n 5n"), lay("9a", 0))))
+    hand.play(0, Move("lay", (lay("3n 4n 5n"), lay("9a", 0))))
     assert [len(m.tiles) for m in hand.melds[0]] == [4, 3]  # (U5.6)
     assert hand.hands[0] == ts("7r 13m 12a") and hand.to_act == 0
-    assert [(e.kind, e.meld) for e in hand.events] == [("bajar", 1), ("bajar", 0)]
+    assert [(e.kind, e.meld) for e in hand.events] == [("lay", 1), ("lay", 0)]
 
 
 @pytest.mark.parametrize(
@@ -260,7 +260,7 @@ def test_tiles_go_down_and_join_the_sides_juegos():
 def test_what_can_not_go_down(lays, why):
     hand = turn("3n 4n 5n 9a 7r", down=["9n 9r 9m"])
     with pytest.raises(BurakoError, match=why):
-        hand.play(0, Move("bajar", lays))
+        hand.play(0, Move("lay", lays))
     assert len(hand.hands[0]) == 5
 
 
@@ -273,33 +273,33 @@ def test_canastas_pure_and_impure():
     assert arrange(ts("1r 2r 3r 4r 5r 6r 7r")).bonus == 200  # a two in its place
     assert arrange(ts("3r 4r 5r 6r 7r 8r")).bonus == 0
     hand = turn("9r 2n 10a 11a", down=["3r 4r 5r 6r 7r 8r"])
-    hand.play(0, Move("bajar", (lay("9r", 0),)))
+    hand.play(0, Move("lay", (lay("9r", 0),)))
     assert [(e.kind, e.pure) for e in hand.events][-1] == ("canasta", True)
     assert hand.canastas(0) == 1
-    hand.play(0, Move("bajar", (lay("2n", 0),)))  # (U6.3)
-    assert not hand.melds[0][0].juego.pure and kinds(hand).count("canasta") == 1
+    hand.play(0, Move("lay", (lay("2n", 0),)))  # (U6.3)
+    assert not hand.melds[0][0].combo.pure and kinds(hand).count("canasta") == 1
 
 
-# --- U7: the muerto -----------------------------------------------------------------------
+# --- U7: the pot -----------------------------------------------------------------------
 
 
-def test_the_muerto_in_the_same_turn():
+def test_the_pot_in_the_same_turn():
     hand = turn("3n 4n 5n")
-    muerto = list(hand.muertos[-1])
-    hand.play(0, Move("bajar", (lay("3n 4n 5n"),)))  # (U7.2)
-    assert hand.hands[0] == muerto and hand.bought == [True, False]
-    assert hand.to_act == 0 and hand.phase == Phase.JUGAR
-    assert (hand.events[-1].kind, hand.events[-1].direct) == ("muerto", True)
-    hand.play(0, Move("tirar", tile=muerto[0]))
-    assert hand.to_act == 1 and len(hand.muertos) == 1
+    pot = list(hand.pots[-1])
+    hand.play(0, Move("lay", (lay("3n 4n 5n"),)))  # (U7.2)
+    assert hand.hands[0] == pot and hand.bought == [True, False]
+    assert hand.to_act == 0 and hand.phase == Phase.PLAY
+    assert (hand.events[-1].kind, hand.events[-1].direct) == ("pot", True)
+    hand.play(0, Move("discard", tile=pot[0]))
+    assert hand.to_act == 1 and len(hand.pots) == 1
 
 
-def test_the_muerto_after_throwing_the_last_tile():
+def test_the_pot_after_throwing_the_last_tile():
     hand = turn("3n 4n 5n 9a")
-    hand.play(0, Move("bajar", (lay("3n 4n 5n"),)))
-    hand.play(0, Move("tirar", tile=t("9a")))  # (U7.3)
+    hand.play(0, Move("lay", (lay("3n 4n 5n"),)))
+    hand.play(0, Move("discard", tile=t("9a")))  # (U7.3)
     assert len(hand.hands[0]) == 11 and hand.to_act == 1
-    assert (hand.events[-1].kind, hand.events[-1].direct) == ("muerto", False)
+    assert (hand.events[-1].kind, hand.events[-1].direct) == ("pot", False)
     assert not hand.finished
 
 
@@ -309,99 +309,99 @@ def test_the_muerto_after_throwing_the_last_tile():
 def test_closing_by_putting_everything_down():
     hand = turn("9r 10r", down=["3r 4r 5r 6r 7r 8r"], bought=True)
     assert not hand.can_close(0)
-    hand.play(0, Move("bajar", (lay("9r 10r", 0),)))  # its canasta counts (U8.1)
-    assert hand.result.closer == 0 and kinds(hand)[-2:] == ["cerrar", "fin_mano"]
+    hand.play(0, Move("lay", (lay("9r 10r", 0),)))  # its canasta counts (U8.1)
+    assert hand.result.closer == 0 and kinds(hand)[-2:] == ["close", "hand_end"]
 
 
-def test_closing_by_throwing_even_a_comodin():
+def test_closing_by_throwing_even_a_joker():
     hand = turn("*", down=[PURE], bought=True)
     assert hand.can_close(0)
-    hand.play(0, Move("tirar", tile=JOKER))  # (U8.2)
+    hand.play(0, Move("discard", tile=JOKER))  # (U8.2)
     assert hand.result.closer == 0 and hand.to_act is None
     with pytest.raises(BurakoError, match="over"):
-        hand.play(1, Move("robar"))
+        hand.play(1, Move("draw"))
 
 
 def test_two_tiles_are_kept_without_a_canasta():
     hand = turn("3n 4n 5n 9a", bought=True)
     with pytest.raises(BurakoError, match="keep two"):  # (U8.3)
-        hand.play(0, Move("bajar", (lay("3n 4n 5n"),)))
+        hand.play(0, Move("lay", (lay("3n 4n 5n"),)))
     hand = turn("9a", bought=True)
     with pytest.raises(BurakoError, match="need a canasta"):
-        hand.play(0, Move("tirar", tile=t("9a")))
+        hand.play(0, Move("discard", tile=t("9a")))
 
 
-# --- U9: the end of the mazo --------------------------------------------------------------
+# --- U9: the end of the stock --------------------------------------------------------------
 
 
-def test_the_mazo_runs_out():
-    hand = table("3n 7a", mazo="13a", down=[PURE])
-    hand.play(0, Move("robar"))
-    hand.play(0, Move("tirar", tile=t("13a")))  # (U9.1)
+def test_the_stock_runs_out():
+    hand = table("3n 7a", stock="13a", down=[PURE])
+    hand.play(0, Move("draw"))
+    hand.play(0, Move("discard", tile=t("13a")))  # (U9.1)
     assert hand.result.closer is None and not hand.result.void
-    assert kinds(hand)[-2:] == ["sin_mazo", "fin_mano"]
+    assert kinds(hand)[-2:] == ["no_deck", "hand_end"]
     assert hand.result.counts[0].close == 0  # (U9.3)
 
 
 def test_a_hand_without_canastas_does_not_count():
-    hand = table("3n 7a", mazo="13a", down=["9n 9r 9m"])
-    hand.play(0, Move("robar"))
-    hand.play(0, Move("tirar", tile=t("13a")))
+    hand = table("3n 7a", stock="13a", down=["9n 9r 9m"])
+    hand.play(0, Move("draw"))
+    hand.play(0, Move("discard", tile=t("13a")))
     assert hand.result.void and [c.points for c in hand.result.counts] == [0, 0]  # (U9.2)
 
 
-# --- U10, U11: the count and the partida --------------------------------------------------
+# --- U10, U11: the count and the match --------------------------------------------------
 
 
 def test_the_count():
     hand = turn("9a", down=[PURE, "9n 9r 9m 9a 9n 9r *"], bought=True)
     hand.hands[2] = ts("* 1n")
-    hand.play(0, Move("tirar", tile=t("9a")))
+    hand.play(0, Move("discard", tile=t("9a")))
     ours, theirs = hand.result.counts
     laid = total(ts(PURE)) + total(ts("9n 9r 9m 9a 9n 9r *"))
-    assert ours == Count(tiles=laid, canastas=300, close=100, muerto=0, left=65)
+    assert ours == Count(tiles=laid, canastas=300, close=100, pot=0, left=65)
     assert ours.points == laid + 335  # (U10.1 to U10.3)
     left = 2 * total(ts("1r 4m 9r 12a"))
-    assert theirs == Count(muerto=-100, left=left) and theirs.points == -100 - left  # (U10.4)
+    assert theirs == Count(pot=-100, left=left) and theirs.points == -100 - left  # (U10.4)
     assert hand.events[-1].points == (ours.points, theirs.points)
 
 
-def finished(partida, points, void=False):
-    hand = partida.deal()
+def finished(match, points, void=False):
+    hand = match.deal()
     counts = tuple(Count(tiles=p) for p in points)
     hand.result = Result(None if void else 0, void, counts, ())
-    partida.close()
+    match.close()
     return hand.starter
 
 
-def test_the_partida_goes_to_the_target():
-    partida = Partida(Config(target=1500), random.Random(1))
-    first = finished(partida, (1000, 900))
-    assert finished(partida, (0, 0), void=True) == (first + 1) % 4  # (U2.2)
-    assert finished(partida, (600, 700)) == (first + 1) % 4  # the same one again (U9.2)
-    assert partida.score == [1600, 1600] and not partida.finished  # (U11.2)
-    partida.close()
-    assert partida.score == [1600, 1600]
-    finished(partida, (-50, 10))
-    assert partida.winner == 1
+def test_the_match_goes_to_the_target():
+    match = Match(Config(target=1500), random.Random(1))
+    first = finished(match, (1000, 900))
+    assert finished(match, (0, 0), void=True) == (first + 1) % 4  # (U2.2)
+    assert finished(match, (600, 700)) == (first + 1) % 4  # the same one again (U9.2)
+    assert match.score == [1600, 1600] and not match.finished  # (U11.2)
+    match.close()
+    assert match.score == [1600, 1600]
+    finished(match, (-50, 10))
+    assert match.winner == 1
     with pytest.raises(BurakoError, match="over"):
-        partida.deal()
+        match.deal()
 
 
-def test_what_a_partida_refuses():
+def test_what_a_match_refuses():
     with pytest.raises(ValueError, match="target"):
         Config(target=5000)
-    partida = Partida(Config(), random.Random(1))
+    match = Match(Config(), random.Random(1))
     with pytest.raises(BurakoError, match="no finished"):
-        partida.close()
-    partida.deal()
+        match.close()
+    match.deal()
     with pytest.raises(BurakoError, match="still"):
-        partida.deal()
+        match.deal()
 
 
 def test_a_copy_is_its_own_hand():
     hand = turn("3n 4n 5n 9a 10r", down=["9n 9r 9m"])
     other = hand.copy()
-    other.play(0, Move("bajar", (lay("3n 4n 5n"), lay("9a", 0))))
+    other.play(0, Move("lay", (lay("3n 4n 5n"), lay("9a", 0))))
     assert len(hand.melds[0]) == 1 and len(hand.melds[0][0].tiles) == 3
     assert len(hand.hands[0]) == 5 and hand.events == []

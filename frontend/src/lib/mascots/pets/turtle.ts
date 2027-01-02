@@ -51,7 +51,7 @@ const drawing = `
 
 export default {
   id: "turtle",
-  name: "Siglo",
+  name: { es: "Siglo", en: "Siglo" },
   draw: () => drawing,
   head: { x: 238, half: 44, eyes: 102 },
   paw: paw(SKIN),

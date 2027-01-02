@@ -3,7 +3,7 @@
 
   // Where a player across is looking (interactive): one dot per player on the viewer's side,
   // left to right as the viewer sees them, in team colours, the one they look at ringed in
-  // green. Señas are only seen face to face (14.4), so this tells who can see whose.
+  // green. Signals are only seen face to face (14.4), so this tells who can see whose.
   let {
     seats,
     target,

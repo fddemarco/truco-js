@@ -4,9 +4,9 @@ from tests.samples import RoomSample, Sample
 
 SAMPLE = Sample(
     rooms=[
-        RoomSample({"format": "parejas", "target": 3000}, 4, teams=True),
-        RoomSample({"format": "tres"}, 3),
+        RoomSample({"format": "pairs", "target": 3000}, 4, teams=True),
+        RoomSample({"format": "three"}, 3),
     ],
-    table={"format": "mano_a_mano"},
-    move={"kind": "robar"},
+    table={"format": "heads_up"},
+    move={"kind": "draw"},
 )

@@ -4,7 +4,8 @@
   import { page } from "$app/state";
   import type { GameView } from "$lib/api/client";
   import { avatarSrc, characterFor } from "$lib/avatar/avatar";
-  import { cardName, tantoCards, type Suit } from "$lib/cards";
+  import { cardName } from "$lib/cardText";
+  import { tallyCards, type Suit } from "$lib/cards";
   import { isMessageKey, t, type MessageKey } from "$lib/i18n.svelte";
   import EndScreen from "$lib/table/EndScreen.svelte";
   import { averageStrength, luck, luckMedal, signed, teamSummary } from "$lib/summary";
@@ -55,13 +56,13 @@
           key: f.key,
           title: t(title),
           seat,
-          // the best mano and the best tanto are their cards, without a number
+          // the best hand and the best tally are their cards, without a number
           value: f.cards.length ? null : value,
-          cards: f.key === "best_tanto" ? tantoCards(f.cards) : f.cards,
+          cards: f.key === "best_tally" ? tallyCards(f.cards) : f.cards,
           text: t(key, {
             name: seat !== null ? nameOf(seat) : "",
             value: value ?? "",
-            mano: f.mano ?? "",
+            hand: f.hand_no ?? "",
             cards: f.cards.map((c) => cardName(c.number, c.suit as Suit)).join(", "),
           }),
         },
@@ -206,7 +207,7 @@
                 {#each team.members as p (p.seat)}{@render face(p.seat, "h-8 w-8", "")}{/each}
               </span>
             {:else}
-              <img src="/ui/stats/manos.svg" alt="" class="h-9 w-9 sm:h-11 sm:w-11" />
+              <img src="/ui/stats/hands.svg" alt="" class="h-9 w-9 sm:h-11 sm:w-11" />
             {/if}
             <span class="max-w-full truncate">{team?.name ?? t("end.general")}</span>
           </button>

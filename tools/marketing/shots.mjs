@@ -7,7 +7,7 @@ import { browsing, each, place, raw, served, SITE, sleep } from "./kit.mjs";
 import { askedEnvido, legal, phone, press, start, until } from "./phone.mjs";
 
 const teams = ["Los Teros", "Los Pumas"];
-const six = ["cazadora", "fanfarron", "roca", "sombra", "voltio", "maniaca"];
+const six = ["huntress", "braggart", "rock", "shadow", "volt", "maniac"];
 const SIX_HANDS = {
   0: ["1b", "3o", "6e"],
   1: ["3b", "12o", "4b"],
@@ -40,11 +40,11 @@ async function called(page) {
 
 /** The scenes of the app as players have it. Each one gives back the page to photograph. */
 const APP = {
-  async uno(open) {
+  async one(open) {
     const page = await open({
       score: [27, 28],
       dealer: 1,
-      who: ["cazadora", "tiburon"],
+      who: ["huntress", "shark"],
       teams,
       deals: [{ 0: ["1e", "7e", "3c"], 1: ["3b", "2o", "12b"] }],
     });
@@ -56,12 +56,12 @@ const APP = {
     await sleep(900);
     return page;
   },
-  async canto(open) {
+  async call(open) {
     for (let tries = 1; ; tries++) {
       const page = await open({
         score: [24, 26],
         dealer: 1,
-        who: ["cazadora", "fanfarron"],
+        who: ["huntress", "braggart"],
         teams,
         deals: [{ 0: ["3e", "7o", "4c"], 1: ["1e", "1b", "3b"] }],
       });
@@ -76,7 +76,7 @@ const APP = {
       }
     }
   },
-  async tres(open) {
+  async three(open) {
     const page = await open({
       score: [14, 12],
       dealer: 0,
@@ -100,7 +100,7 @@ const APP = {
     await sleep(900);
     return page;
   },
-  async senas(open) {
+  async signals(open) {
     const page = await open({ score: [18, 21], dealer: 0, who: six, teams, deals: [SIX_HANDS] });
     await start(page, "3 v 3");
     await dealt(page);
@@ -108,7 +108,7 @@ const APP = {
     await sleep(900);
     return page;
   },
-  async aprender(open) {
+  async learn(open) {
     const page = await open();
     await page.goto(`${SITE}/truco/learn`);
     await sleep(3500);
@@ -122,15 +122,15 @@ const APP = {
   },
 };
 /** The story mode is behind a flag that only the developer's build can turn on. Three rivals of
- *  the Nacional are beaten, and the player is halfway to the fourth. */
-async function nacional(browser, lang) {
+ *  the National are beaten, and the player is halfway to the fourth. */
+async function national(browser, lang) {
   const won = (b, x, y, points, against) => ({ a: 0, b, won: [x, y], points: [points, against] });
   const story = {
-    hero: "novato",
-    won: ["barrial", "provincial"],
-    beaten: ["barrial"],
+    hero: "rookie",
+    won: ["neighborhood", "provincial"],
+    beaten: ["neighborhood"],
     leagues: {
-      nacional: {
+      national: {
         seed: 7,
         matches: [won(1, 2, 0, 60, 41), won(2, 2, 1, 81, 74), won(3, 2, 0, 63, 48)],
         playoff: [],
@@ -138,23 +138,23 @@ async function nacional(browser, lang) {
     },
     series: {},
     table: null,
-    waits: { nacional: { from: Date.now() - 15 * 60_000, minutes: 30 } },
+    waits: { national: { from: Date.now() - 15 * 60_000, minutes: 30 } },
     final: false,
   };
   const features = { story: { site: true }, shop: { site: true } };
   const page = await phone(browser, {
     lang,
-    profile: { character: "novato" },
+    profile: { character: "rookie" },
     keep: {
       story: JSON.stringify(story),
       "flags.draft": JSON.stringify({ as: "site", draft: { features } }),
     },
   });
-  await page.goto(`${SITE}/truco/story/nacional`);
+  await page.goto(`${SITE}/truco/story/national`);
   await page.getByTestId("story-map").waitFor({ timeout: 60_000 });
   await sleep(6000);
-  await page.screenshot({ path: raw("nacional", lang) });
-  await page.locator(".map").screenshot({ path: raw("nacional-map", lang) });
+  await page.screenshot({ path: raw("national", lang) });
+  await page.locator(".map").screenshot({ path: raw("national-map", lang) });
   await page.context().close();
 }
 
@@ -173,9 +173,9 @@ await browsing(async (browser) => {
         console.log(name, lang);
       }),
     );
-  if (wanted("nacional"))
+  if (wanted("national"))
     await served({ app: false }, async () => {
-      for (const lang of langs) await nacional(browser, lang);
-      console.log("nacional");
+      for (const lang of langs) await national(browser, lang);
+      console.log("national");
     });
 });

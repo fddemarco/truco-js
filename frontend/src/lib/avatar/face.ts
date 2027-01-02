@@ -1,7 +1,7 @@
 /**
- * In the app for phones, an avatar's seña is only the part of the face that changes
+ * In the app for phones, an avatar's signal is only the part of the face that changes
  * (scripts/shrink-app.mjs), so its picture is shown over the neutral face: this is the style that
- * puts it behind. The website's señas are whole, and need nothing.
+ * puts it behind. The website's signals are whole, and need nothing.
  */
 import { IN_APP } from "$lib/flags";
 import { avatarSrc, type Character } from "./avatar";

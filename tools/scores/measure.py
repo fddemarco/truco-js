@@ -6,7 +6,7 @@ rare a play is.
 
 A game takes part with a file here, `<game>.py`, whose `plays(rng)` has the server's bots play
 one game and gives the score of every play. When the same score is rarer in one kind of play
-than in another (truco's manos, by their players), it gives `(kind, score)` instead, and the
+than in another (truco's hands, by their players), it gives `(kind, score)` instead, and the
 file has a table per kind. The UI works out the same score in the game's `lib/<game>/cheers.ts`:
 change them together, and run this again after changing what a play is worth.
 """

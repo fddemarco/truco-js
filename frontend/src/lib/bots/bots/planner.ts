@@ -3,36 +3,41 @@
  * for the coordination gap, `pnpm lab team gap --bound planner`). Every seat of the team acts
  * as the same planner would: it knows its partners' cards (TeamObservation.mateHand, as the
  * clique oracle does) but not the rivals', so it samples the rivals' hidden cards from the
- * unseen ones and, for each move the team could make now (cards, cantos, answers, mazo; never
- * señas: one planner has nothing to tell itself), plays the mano out in every sample and
- * keeps the move with the best mean result (the team's mano points minus the rivals').
+ * unseen ones and, for each move the team could make now (cards, calls, answers, deck; never
+ * signals: one planner has nothing to tell itself), plays the hand out in every sample and
+ * keeps the move with the best mean result (the team's hand points minus the rivals').
  *
  * With `share: 0` each seat searches alone: the partners' cards are sampled like the rivals',
  * so the joint planner minus it is what sharing every card is worth under the same search.
  *
  * The rollouts are double dummy: every seat plays its true cards with a simple rule that
- * knows its own team's cards (the cheapest card that takes the ronda, low when a partner
- * already holds it; answers by the team's best card and tanto; no new cantos). The samples
- * don't weigh the rivals' cantos or señas, and the mano's points stand in for the partido:
+ * knows its own team's cards (the cheapest card that takes the round, low when a partner
+ * already holds it; answers by the team's best card and tally; no new calls). The samples
+ * don't weigh the rivals' calls or signals, and the hand's points stand in for the match:
  * the bound is a strong team, not a perfect one.
  */
 
 import * as A from "../sim/actions.ts";
 import { DECK_SIZE, RANK } from "../sim/cards.ts";
-import { ANSWERING, isSena, Mesa, MESA_MAX_LEGAL, NOBODY } from "../sim/mesa.ts";
+import { ANSWERING, isSignal, TeamTable, TEAM_TABLE_MAX_LEGAL, NOBODY } from "../sim/teamTable.ts";
 import type { Rng } from "../sim/rng.ts";
 import { registerTeam, type TeamBot, type TeamObservation } from "./team.ts";
 
-const world = new Mesa();
-const sim = new Mesa();
-const legal = new Int8Array(MESA_MAX_LEGAL);
-const rollLegal = new Int8Array(MESA_MAX_LEGAL);
+const world = new TeamTable();
+const sim = new TeamTable();
+const legal = new Int8Array(TEAM_TABLE_MAX_LEGAL);
+const rollLegal = new Int8Array(TEAM_TABLE_MAX_LEGAL);
 const unseen = new Int8Array(DECK_SIZE);
 const used = new Uint8Array(DECK_SIZE);
 
 /** A full deal consistent with what `obs` knows: partners' cards from mateHand, the rivals'
  * unplayed cards drawn from the unseen ones. */
-export function sampleWorld(obs: TeamObservation, rng: Rng, out: Mesa, share = true): Mesa {
+export function sampleWorld(
+  obs: TeamObservation,
+  rng: Rng,
+  out: TeamTable,
+  share = true,
+): TeamTable {
   const m = out.copyFrom(obs.m);
   used.fill(0);
   for (let i = obs.seat * 3; i < obs.seat * 3 + 3; i++) if (m.dealt[i] >= 0) used[m.dealt[i]] = 1;
@@ -69,7 +74,7 @@ export function sampleWorld(obs: TeamObservation, rng: Rng, out: Mesa, share = t
   return m;
 }
 
-function teamBest(m: Mesa, team: number): number {
+function teamBest(m: TeamTable, team: number): number {
   let best = 0;
   for (let s = team; s < m.players; s += 2) {
     if (!m.isActive(s)) continue;
@@ -79,9 +84,9 @@ function teamBest(m: Mesa, team: number): number {
   return best;
 }
 
-function teamTanto(m: Mesa, team: number): number {
+function teamTally(m: TeamTable, team: number): number {
   let best = 0;
-  for (let s = team; s < m.players; s += 2) if (m.isActive(s)) best = Math.max(best, m.tantoOf(s));
+  for (let s = team; s < m.players; s += 2) if (m.isActive(s)) best = Math.max(best, m.tallyOf(s));
   return best;
 }
 
@@ -91,13 +96,13 @@ function has(n: number, a: number): boolean {
 }
 
 /** The rollouts' rule for the seat to act, on the true cards. */
-function rolloutAct(m: Mesa): number {
+function rolloutAct(m: TeamTable): number {
   const n = m.legal(rollLegal);
   const seat = m.toAct;
   const team = seat & 1;
   if (m.phase === ANSWERING) {
     if (m.envidoPending !== NOBODY) {
-      const t = teamTanto(m, team);
+      const t = teamTally(m, team);
       if (t >= 31) for (let a = A.REAL_ENVIDO; a <= A.FALTA_ENVIDO; a++) if (has(n, a)) return a;
       return t >= 26 ? A.QUIERO : A.NO_QUIERO;
     }
@@ -106,8 +111,8 @@ function rolloutAct(m: Mesa): number {
     if (best >= 13 && has(n, A.VALE_CUATRO)) return A.VALE_CUATRO;
     return best >= 10 ? A.QUIERO : A.NO_QUIERO;
   }
-  // A card: low if a partner holds the ronda and no rival is left, else the cheapest winner.
-  const from = m.rondaStart[m.rondas];
+  // A card: low if a partner holds the round and no rival is left, else the cheapest winner.
+  const from = m.roundStart[m.rounds];
   let rank = -1;
   let mine = false;
   for (let i = from; i < m.nPlayed; i++) {
@@ -120,7 +125,7 @@ function rolloutAct(m: Mesa): number {
   let rivalsLeft = 0;
   for (let k = 1; k < m.players; k++) {
     const s = (seat + k) % m.players;
-    if ((s & 1) !== team && m.isActive(s) && (m.rondaMask & (1 << s)) === 0) rivalsLeft++;
+    if ((s & 1) !== team && m.isActive(s) && (m.roundMask & (1 << s)) === 0) rivalsLeft++;
   }
   let low = -1;
   let win = -1;
@@ -135,7 +140,7 @@ function rolloutAct(m: Mesa): number {
   return win >= 0 ? win : low;
 }
 
-function playOut(m: Mesa, team: number): number {
+function playOut(m: TeamTable, team: number): number {
   let guard = 0;
   while (!m.finished && guard++ < 200) m.apply(rolloutAct(m));
   return m.points[team] - m.points[team ^ 1];
@@ -146,12 +151,12 @@ registerTeam("planner", (params) => {
   // share 0: the same search, but partners' cards are sampled like the rivals' (each seat
   // plans alone with its own cards): the joint planner minus the team's information.
   const share = Number(params.share ?? 1) === 1;
-  const mean = new Float64Array(MESA_MAX_LEGAL);
+  const mean = new Float64Array(TEAM_TABLE_MAX_LEGAL);
   return {
     name: "planner",
     act(obs: TeamObservation, rng: Rng): number {
       let n = 0;
-      for (let i = 0; i < obs.nLegal; i++) if (!isSena(obs.legal[i])) legal[n++] = obs.legal[i];
+      for (let i = 0; i < obs.nLegal; i++) if (!isSignal(obs.legal[i])) legal[n++] = obs.legal[i];
       if (n <= 1) return n ? legal[0] : obs.legal[0];
       mean.fill(0);
       const team = obs.seat & 1;

@@ -1,5 +1,5 @@
 """What a roll lets a player do (`app/backgammon/board.py`). Rules cited as (B3.5) are in
-docs/reglamento-backgammon.md."""
+docs/rulebook-backgammon.md."""
 
 import random
 
@@ -126,7 +126,7 @@ def test_a_checker_hit_while_bearing_off_stops_it():
 
 def test_every_way_of_playing_is_found():
     """`plays` (the bots') and `legal` move by move (the table's) reach the same boards, over
-    whole random partidas."""
+    whole random games."""
     rng = random.Random(5)
     for _ in range(12):
         at = OPENING

@@ -6,7 +6,7 @@
     options: readonly { value: T; label: string }[];
     value: T;
     onChange: (value: T) => void;
-    /** The screen's main choice: taller, and as wide as its column. */
+    /** The screen's main choice: workshop, and as wide as its column. */
     large?: boolean;
   }
   let { name, label, options, value, onChange, large = false }: Props = $props();

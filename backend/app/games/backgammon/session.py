@@ -1,10 +1,10 @@
-"""A partido of backgammon at the table: `app.backgammon`'s `Partido` played by the platform's
+"""A match of backgammon at the table: `app.backgammon`'s `Match` played by the platform's
 seats.
 
 Every human seat holds a token; server bots (a `BackgammonLevel` each) play as soon as it is
 their turn, and the table passes for whoever can't move. The server rolls, and a move is a whole
-turn: its checkers are chosen on the screen and sent together. Between partidas the table waits
-and starts the next. Rules cited as (B3.7) are in `docs/reglamento-backgammon.md`.
+turn: its checkers are chosen on the screen and sent together. Between games the table waits
+and starts the next. Rules cited as (B3.7) are in `docs/rulebook-backgammon.md`.
 """
 
 import random
@@ -13,7 +13,7 @@ import structlog
 
 from app.backgammon.board import Move, pips
 from app.backgammon.bots import BackgammonLevel, choose_moves, takes, wants_double
-from app.backgammon.game import PLAYERS, BackgammonError, Config, Event, Partido, Phase
+from app.backgammon.game import PLAYERS, BackgammonError, Config, Event, Match, Phase
 from app.games.backgammon.schemas import (
     BackgammonCreate,
     BackgammonEventView,
@@ -32,16 +32,16 @@ from app.games.table_schemas import EventView, GameSpeed
 
 log = structlog.get_logger("game")
 
-# The wait after a partida before the next (ms), by speed: time to read how it ended.
+# The wait after a game before the next (ms), by speed: time to read how it ended.
 DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 7000, "fast": 6000, "instant": 0}
 # About how long the table takes to show each move (ms): `lib/backgammon/session.svelte.ts`.
-SHOW_MS = {"tirar": 3500, "mover": 2200, "pasar": 1500, "doblar": 1500, "aceptar": 1200}
+SHOW_MS = {"roll": 3500, "move": 2200, "pass": 1500, "double": 1500, "accept": 1200}
 MAX_EVENTS = 60  # the table's event log
 KEPT_STEPS = 24  # the last moves a player who comes back can still see
 
 
 def config(body: BackgammonCreate) -> Config:
-    return Config(body.target, body.cubo)
+    return Config(body.target, body.with_cube)
 
 
 def seats(body: BackgammonCreate) -> list[Seat]:
@@ -58,7 +58,7 @@ def seats(body: BackgammonCreate) -> list[Seat]:
 
 
 class BackgammonSession(TableGame[BackgammonView]):
-    """A partido of backgammon at the table."""
+    """A match of backgammon at the table."""
 
     game = "backgammon"  # type: ignore[reportAssignmentType]
 
@@ -72,14 +72,14 @@ class BackgammonSession(TableGame[BackgammonView]):
         assisted: bool = False,
     ) -> None:
         if len(seats) != PLAYERS:
-            raise GameError(f"this partido needs {PLAYERS} seats")
+            raise GameError(f"this match needs {PLAYERS} seats")
         if any(s.kind == "bot" and not isinstance(s.bot, BackgammonLevel) for s in seats):
             raise GameError("every bot needs its level")
         super().__init__(game_id, seats, speed)
         self.rng = rng or random.Random()
-        self.partido = Partido(config, self.rng)
+        self.match = Match(config, self.rng)
         self.assisted = assisted
-        self._shown = 0  # the partida's events already in the table's log
+        self._shown = 0  # the game's events already in the table's log
         self._hint: tuple[tuple[int, int], BackgammonHintView] | None = None
 
     # --- requests -------------------------------------------------------------------
@@ -90,9 +90,9 @@ class BackgammonSession(TableGame[BackgammonView]):
             seat = self._seen(token)
             self._check_running()
             self._check_unfinished()
-            partida = self.partido.partida
-            if partida is None or partida.finished:
-                raise GameError("no partida is being played")
+            single_game = self.match.single_game
+            if single_game is None or single_game.finished:
+                raise GameError("no game is being played")
             moves = [Move(m.start, m.die) for m in move.moves]
             try:
                 self._act(seat, move.kind, moves)
@@ -106,10 +106,10 @@ class BackgammonSession(TableGame[BackgammonView]):
 
     @property
     def finished(self) -> bool:
-        return self.ended is not None or self.partido.finished
+        return self.ended is not None or self.match.finished
 
     def describe(self) -> str:
-        m, p = self.partido, self.partido.partida
+        m, p = self.match, self.match.single_game
         out = [super().describe(), f"{m.config}, score {m.score}, crawford: {m.crawford}"]
         if p is not None:
             out.append(f"to act: {p.to_act} ({p.phase}), dice {p.dice}, cube {p.cube}")
@@ -119,18 +119,18 @@ class BackgammonSession(TableGame[BackgammonView]):
         return "\n".join(out)
 
     def _can_deal(self) -> bool:
-        partida = self.partido.partida
-        return self.started and (partida is None or partida.finished) and not self.finished
+        single_game = self.match.single_game
+        return self.started and (single_game is None or single_game.finished) and not self.finished
 
     def _deal_wait_ms(self) -> int:
-        """Time to read how the partida ended, after the moves still to be shown: the bot's
+        """Time to read how the game ended, after the moves still to be shown: the bot's
         since a person's last one."""
-        if self.partido.partida is None or self.speed == "instant":
+        if self.match.single_game is None or self.speed == "instant":
             return 0
         pending = 0
         for step in reversed(self.steps):
             if step.seat is None or (
-                self.seats[step.seat].kind == "human" and step.events[0].kind != "pasar"
+                self.seats[step.seat].kind == "human" and step.events[0].kind != "pass"
             ):
                 break
             pending += SHOW_MS.get(step.events[0].kind, 0)
@@ -138,29 +138,32 @@ class BackgammonSession(TableGame[BackgammonView]):
 
     def _deal(self) -> None:
         self.deal_at = None
-        partida = self.partido.deal()
+        single_game = self.match.deal()
         self._shown = 0
         self._log_events()
         self._commit(None)
         log.info(
-            "game.dealt", game_id=self.id, partida=self.partido.played + 1, first=partida.to_act
+            "game.dealt",
+            game_id=self.id,
+            single_game=self.match.played + 1,
+            first=single_game.to_act,
         )
         self._run_bots()
 
     def _bot_to_act(self) -> int | None:
         """A bot with the turn, or anyone who can only pass: the table does it (B3.7)."""
-        partida = self.partido.partida
-        if partida is None or partida.to_act is None:
+        single_game = self.match.single_game
+        if single_game is None or single_game.to_act is None:
             return None
-        seat = partida.to_act
-        return seat if partida.stuck or self.seats[seat].kind == "bot" else None
+        seat = single_game.to_act
+        return seat if single_game.stuck or self.seats[seat].kind == "bot" else None
 
     def _bot_move(self, seat: int) -> bool:
         """A bot plays; one that fails is logged and does the first thing it can."""
-        partida = self.partido.partida
-        assert partida is not None
-        if partida.stuck:
-            partida.pass_turn(seat)
+        single_game = self.match.single_game
+        assert single_game is not None
+        if single_game.stuck:
+            single_game.pass_turn(seat)
             self._moved(seat)
             return True
         try:
@@ -173,7 +176,7 @@ class BackgammonSession(TableGame[BackgammonView]):
 
     def _commit(self, seat: int | None) -> None:
         super()._commit(seat)
-        # A partida is long, so what is kept is the last moves instead of the last partidas.
+        # A game is long, so what is kept is the last moves instead of the last games.
         self.deal_step = max(self._next_step - KEPT_STEPS, 0)
         self.previous_deal_step = max(self.deal_step - KEPT_STEPS, 0)
 
@@ -196,7 +199,7 @@ class BackgammonSession(TableGame[BackgammonView]):
         ]
 
     def _build_view(self, me: int | None, look: int | None, now: int) -> BackgammonView:
-        m, p = self.partido, self.partido.partida
+        m, p = self.match, self.match.single_game
         view = BackgammonView(
             id=self.id,
             version=self.version,
@@ -222,14 +225,14 @@ class BackgammonSession(TableGame[BackgammonView]):
             events=events_of(self.events),
             me=me,
             target=m.config.target,
-            cubo=m.config.cubo,
+            with_cube=m.config.with_cube,
             assisted=self.assisted,
             winner=m.winner,
             finished=self.finished,
         )
         if p is None:
             return view
-        view.partida = m.played + (not p.finished)
+        view.single_game = m.played + (not p.finished)
         view.cube, view.cube_for, view.crawford = p.cube, p.cube_for, m.crawford
         if p.result is not None:
             r = p.result
@@ -238,7 +241,7 @@ class BackgammonSession(TableGame[BackgammonView]):
             )
         elif p.to_act is not None:
             view.to_act, view.phase = p.to_act, p.phase
-            view.dice = list(p.dice) if p.phase == Phase.MOVER else []
+            view.dice = list(p.dice) if p.phase == Phase.MOVE else []
             view.can_double = m.may_double(p.to_act)
             if self.assisted and me == p.to_act and not p.stuck and not self.finished:
                 view.hint = self._hint_for(p.to_act)
@@ -247,70 +250,70 @@ class BackgammonSession(TableGame[BackgammonView]):
     # --- internals ------------------------------------------------------------------
 
     def _act(self, seat: int, kind: str, moves: list[Move]) -> None:
-        partida = self.partido.partida
-        assert partida is not None
-        if kind == "tirar":
-            partida.roll(seat)
-        elif kind == "mover":
-            partida.move(seat, moves)
-        elif kind == "doblar":
-            self.partido.double(seat)
+        single_game = self.match.single_game
+        assert single_game is not None
+        if kind == "roll":
+            single_game.roll(seat)
+        elif kind == "move":
+            single_game.move(seat, moves)
+        elif kind == "double":
+            self.match.double(seat)
         else:
-            partida.answer(seat, take=kind == "aceptar")
+            single_game.answer(seat, take=kind == "accept")
         self._moved(seat)
 
     def _choice(
         self, seat: int, level: BackgammonLevel, rng: random.Random
     ) -> tuple[str, list[Move]]:
         """What a bot of that level does now."""
-        partida = self.partido.partida
-        assert partida is not None
-        if partida.phase == Phase.TIRAR:
-            return ("doblar" if wants_double(self.partido, seat, level) else "tirar"), []
-        if partida.phase == Phase.RESPONDER:
-            return ("aceptar" if takes(self.partido, seat, level) else "rechazar"), []
-        return "mover", list(choose_moves(self.partido, seat, level, rng))
+        single_game = self.match.single_game
+        assert single_game is not None
+        if single_game.phase == Phase.ROLL:
+            return ("double" if wants_double(self.match, seat, level) else "roll"), []
+        if single_game.phase == Phase.ANSWER:
+            return ("accept" if takes(self.match, seat, level) else "reject"), []
+        return "move", list(choose_moves(self.match, seat, level, rng))
 
     def _anything(self, seat: int) -> tuple[str, list[Move]]:
-        partida = self.partido.partida
-        assert partida is not None
-        if partida.phase == Phase.RESPONDER:
-            return "aceptar", []
-        if partida.phase == Phase.TIRAR:
-            return "tirar", []
-        return "mover", list(next(iter(partida.ways(seat).values())))
+        single_game = self.match.single_game
+        assert single_game is not None
+        if single_game.phase == Phase.ANSWER:
+            return "accept", []
+        if single_game.phase == Phase.ROLL:
+            return "roll", []
+        return "move", list(next(iter(single_game.ways(seat).values())))
 
     def _hint_for(self, seat: int) -> BackgammonHintView:
         """Worked out once a turn: it takes a while, and every view of the turn asks for it."""
-        partida = self.partido.partida
-        assert partida is not None
-        moment = (self.partido.played, len(partida.events))
+        single_game = self.match.single_game
+        assert single_game is not None
+        moment = (self.match.played, len(single_game.events))
         if self._hint is None or self._hint[0] != moment:
-            kind, moves = self._choice(seat, BackgammonLevel.DIFICIL, self.rng)  # it draws nothing
+            kind, moves = self._choice(seat, BackgammonLevel.HARD, self.rng)  # it draws nothing
             shown = [MoveModel(start=m.start, die=m.die) for m in moves]
             self._hint = (moment, BackgammonHintView(kind=kind, moves=shown))  # type: ignore[arg-type]
         return self._hint[1]
 
     def _moved(self, seat: int) -> None:
-        m = self.partido
-        assert m.partida is not None
-        if m.partida.finished:
+        m = self.match
+        assert m.single_game is not None
+        if m.single_game.finished:
             m.close()
         self._log_events()
         self._commit(seat)
-        if m.partida.result is not None:
-            r = m.partida.result
-            log.info("game.partida_won", game_id=self.id, winner=r.winner, win=r.win)
+        if m.single_game.result is not None:
+            r = m.single_game.result
+            log.info("game.game_won", game_id=self.id, winner=r.winner, win=r.win)
         if m.finished:
             log.info("game.finished", game_id=self.id, winner=m.winner, score=list(m.score))
 
     def _log_events(self) -> None:
-        """The partida's new events into the table's log (and the step being built)."""
-        partida = self.partido.partida
-        assert partida is not None
-        for e in partida.events[self._shown :]:
+        """The game's new events into the table's log (and the step being built)."""
+        single_game = self.match.single_game
+        assert single_game is not None
+        for e in single_game.events[self._shown :]:
             self._event(event_view(e), keep=MAX_EVENTS)
-        self._shown = len(partida.events)
+        self._shown = len(single_game.events)
 
 
 def events_of(events: list[EventView]) -> list[BackgammonEventView]:

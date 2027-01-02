@@ -1,11 +1,11 @@
-# The player's fósforos and things stay on the phone
+# The player's matchsticks and things stay on the phone
 
-- **Status:** Accepted. That the purse isn't signed is superseded by [The purse is sealed on the phone until a server keeps it](2026-12-28-the-purse-is-sealed-until-a-server-keeps-it.md). Where there are accounts, superseded by [Players can sign in with Google](2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)
+- **Status:** Accepted. That the purse isn't signed is superseded by [The purse is sealed on the phone until a server keeps it](2026-12-28-the-purse-is-sealed-until-a-server-keeps-it.md). Where there are accounts, superseded by [Players can sign in with Google](2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-matchsticks.md)
 - **Date:** 2026-12-24
 
 ## Context
 
-The app's shop needs to keep how many fósforos a player has, what they bought with them and what they use.
+The app's shop needs to keep how many matchsticks a player has, what they bought with them and what they use.
 The app has no server and no accounts.
 
 ## Decision
@@ -21,6 +21,6 @@ What was bought with money isn't trusted to it: Google Play is asked each time t
 
 ## Consequences
 
-- Deleting the app or its data loses the fósforos and what they bought. Android's own backup usually brings them back on a new phone, but nothing promises it. What was bought with money always comes back.
-- Someone who knows how can give themselves fósforos. They only buy looks for their own phone, so nobody else is hurt.
+- Deleting the app or its data loses the matchsticks and what they bought. Android's own backup usually brings them back on a new phone, but nothing promises it. What was bought with money always comes back.
+- Someone who knows how can give themselves matchsticks. They only buy looks for their own phone, so nobody else is hurt.
 - Before online play shows what a player bought to others, this has to be decided again.

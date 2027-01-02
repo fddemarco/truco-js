@@ -10,7 +10,7 @@ import { profile } from "$lib/profile.svelte";
 import { createTable } from "$lib/table/create";
 import type { Level } from "./levels";
 
-const BOT_PRESET = "prolijo";
+const BOT_PRESET = "tidy";
 
 /** The seats: the player first, then the level's rival, or bots playing the balanced preset. */
 export function practiceSeats(

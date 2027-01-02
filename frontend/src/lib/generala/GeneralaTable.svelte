@@ -14,7 +14,7 @@
   import TableMenu from "$lib/table/TableMenu.svelte";
   import Boxes from "./Boxes.svelte";
   import FlatDice from "./FlatDice.svelte";
-  import Planilla from "./Planilla.svelte";
+  import ScoreSheet from "./ScoreSheet.svelte";
   import { GENERALA_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
@@ -126,7 +126,7 @@
 
   // --- the dice -----------------------------------------------------------------------------
 
-  const thrown = $derived(busy && !thinking ? events.find((e) => e.kind === "tirar") : undefined);
+  const thrown = $derived(busy && !thinking ? events.find((e) => e.kind === "roll") : undefined);
   $effect(() => {
     if (!show || !thrown) return;
     const [stage, e] = [show, thrown];
@@ -194,7 +194,7 @@
   });
   const nameOf = (seat: number) => view.seats[seat]?.name ?? "";
 
-  const last = $derived(view.events?.findLast((e) => e.kind === "anotar"));
+  const last = $derived(view.events?.findLast((e) => e.kind === "write"));
   const fresh = $derived(
     last && last === view.events?.at(-1) && last.box ? { seat: last.seat!, box: last.box } : null,
   );
@@ -286,7 +286,7 @@
   </header>
 
   <aside class="side" bind:this={side}>
-    <Planilla
+    <ScoreSheet
       view={{ ...view, worth }}
       turn={running ? turn : null}
       {chosen}
@@ -366,7 +366,7 @@
           onclick={() => (sheetOpen = false)}><Icon name="close" class="h-5 w-5" /></button
         >
       </div>
-      <Planilla view={{ ...view, worth }} turn={running ? turn : null} {fresh} />
+      <ScoreSheet view={{ ...view, worth }} turn={running ? turn : null} {fresh} />
     </div>
   </div>
 {/if}
@@ -381,7 +381,7 @@
     />
   </div>
 {/if}
-{#snippet everySheet()}<Planilla {view} turn={null} />{/snippet}
+{#snippet everySheet()}<ScoreSheet {view} turn={null} />{/snippet}
 
 <style>
   .stage {

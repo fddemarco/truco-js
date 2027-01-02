@@ -1,7 +1,7 @@
 /**
  * The cards in the air at a card table (CardTable): a move says where each card goes from and to,
  * and Flights.svelte draws it there. Places are named in the page with `data-spot`: a shown card is
- * `card-<key>`, and the others are what the game calls them (`seat-1`, `felt`, `mazo`, `pile-0`).
+ * `card-<key>`, and the others are what the game calls them (`seat-1`, `felt`, `deck`, `pile-0`).
  */
 
 /** A place by its names, the best first: a card that isn't on the table yet is at its player's. */

@@ -77,7 +77,7 @@ async function film(page, take, most, script) {
   console.log(take, `${at().toFixed(1)} s, ${frames.length} frames`, JSON.stringify(marks));
 }
 
-async function ready(browser, stage, character = "cazadora") {
+async function ready(browser, stage, character = "huntress") {
   const page = await phone(browser, {
     scale: 1080 / 412,
     profile: { muted: false, musicVolume: 0, character },
@@ -87,23 +87,23 @@ async function ready(browser, stage, character = "cazadora") {
   return page;
 }
 
-/** The round of señas: who makes each one, by seat, and its name in short. Roca raises the
+/** The round of signals: who makes each one, by seat, and its name in short. Rock raises the
  *  eyebrows, because nobody else's are as easy to see. */
 const ROUND = [
-  [0, "sena_03", "Siete de espadas"],
-  [1, "sena_02", "Ancho de bastos"],
-  [2, "sena_01", "Ancho de espadas"],
-  [3, "sena_04", "Siete de oros"],
-  [4, "sena_05", "Un tres"],
-  [5, "sena_06", "Un dos"],
-  [0, "sena_07", "Ancho falso"],
-  [1, "sena_12", "Buen envido"],
+  [0, "signal_03", "Siete de espadas"],
+  [1, "signal_02", "Ancho de bastos"],
+  [2, "signal_01", "Ancho de espadas"],
+  [3, "signal_04", "Siete de oros"],
+  [4, "signal_05", "Un tres"],
+  [5, "signal_06", "Un dos"],
+  [0, "signal_07", "Ancho falso"],
+  [1, "signal_12", "Buen envido"],
 ];
-const SENA_MS = 740;
+const SIGNAL_MS = 740;
 
-/** In the page: a seat's face comes forward, makes a seña and goes back, in `ms`. The app shows
- *  only the señas of who the player looks at, and small, so the video draws them over its table. */
-async function forward([seat, sena, name, ms]) {
+/** In the page: a seat's face comes forward, makes a signal and goes back, in `ms`. The app shows
+ *  only the signals of who the player looks at, and small, so the video draws them over its table. */
+async function forward([seat, signal, name, ms]) {
   const small = document.querySelector(`[data-testid="badge-${seat}"] .face`);
   const from = small.getBoundingClientRect();
   const size = 176;
@@ -111,7 +111,7 @@ async function forward([seat, sena, name, ms]) {
   const x = Math.min(innerWidth - size / 2 - 30, Math.max(size / 2 + 30, middle));
   const y = from.top + from.height / 2;
   const face = small.querySelector("img").src;
-  const [image, made] = [face, face.replace(/[^/]+\.webp/, `${sena}.webp`)].map((src) => {
+  const [image, made] = [face, face.replace(/[^/]+\.webp/, `${signal}.webp`)].map((src) => {
     const one = new Image();
     one.src = src;
     one.style.cssText = "width:100%;height:100%;object-fit:contain";
@@ -136,19 +136,19 @@ async function forward([seat, sena, name, ms]) {
     ],
     { duration: ms, fill: "forwards" },
   );
-  // It arrives with the face at rest, so that the seña is seen being made.
+  // It arrives with the face at rest, so that the signal is seen being made.
   setTimeout(() => image.replaceWith(made), ms * 0.2);
   await pop.finished;
   big.remove();
 }
 
 const TAKES = {
-  /** Round the table, the six players make the eight señas. */
+  /** Round the table, the six players make the eight signals. */
   async round(browser) {
     const page = await ready(browser, {
       score: [18, 21],
       dealer: 0,
-      who: ["cazadora", "fanfarron", "roca", "sombra", "voltio", "maniaca"],
+      who: ["huntress", "braggart", "rock", "shadow", "volt", "maniac"],
       deals: [
         {
           0: ["1b", "3o", "6e"],
@@ -165,13 +165,13 @@ const TAKES = {
     await film(page, "round", 12, async (at, mark) => {
       await slowly(300);
       mark("first");
-      for (const [seat, sena, name] of ROUND)
-        await page.evaluate(forward, [seat, sena, name, SENA_MS]);
+      for (const [seat, signal, name] of ROUND)
+        await page.evaluate(forward, [seat, signal, name, SIGNAL_MS]);
       mark("last");
       await slowly(300);
     });
   },
-  /** The last mano of a game: the rival's envido, the player's truco, his retruco, and the results.
+  /** The last opener of a game: the rival's envido, the player's truco, his retruco, and the results.
    *  The rival is a bot, so a take where he does something else is filmed again. */
   async win(browser) {
     for (let tries = 1; tries <= 8; tries++) {
@@ -180,10 +180,10 @@ const TAKES = {
         {
           score: [28, 28],
           dealer: 1,
-          who: ["maniaca", "tiburon"],
+          who: ["maniac", "shark"],
           deals: [{ 0: ["1e", "7e", "2c"], 1: ["3b", "1b", "4c"] }],
         },
-        "maniaca",
+        "maniac",
       );
       await start(page, "1 v 1");
       await until(page, ({ cards }) => cards.length === 3);

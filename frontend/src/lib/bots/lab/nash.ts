@@ -1,8 +1,8 @@
-/** The Nash mixture (`@juegos/lab/ratings`) of a round robin saved in the notebook. */
+/** The Nash mixture (`@games/lab/ratings`) of a round robin saved in the notebook. */
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { nashWeights as weights, type Ratings } from "@juegos/lab/ratings";
+import { nashWeights as weights, type Ratings } from "@games/lab/ratings";
 
 const NOTEBOOK = fileURLToPath(new URL("../notebook/", import.meta.url));
 

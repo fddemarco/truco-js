@@ -11,21 +11,21 @@
    * Singing with a hand that can't win against staying quiet, by how often the rival refuses.
    * It marks one place: where the bluff starts to pay.
    */
-  let canto = $state(0);
+  let call = $state(0);
   let refuses = $state(45);
 
-  const s = $derived(TRUCOS[canto]);
+  const s = $derived(TRUCOS[call]);
   const f = $derived(refuses / 100);
-  const bar = $derived(bluffBreakEven(s.querido, s.noQuerido, s.base));
-  const sing = $derived(singValue(f, 0, s.querido, s.noQuerido));
+  const bar = $derived(bluffBreakEven(s.accepted, s.noAccepted, s.base));
+  const sing = $derived(singValue(f, 0, s.accepted, s.noAccepted));
   const LOW = -4.4;
   const HIGH = 3.4;
 </script>
 
 <div class="chart space-y-2" data-testid="chart-bluff">
-  <Pick label={t("learn.stat.canto")} options={TRUCOS.map((k) => k.name)} bind:value={canto} />
+  <Pick label={t("learn.stat.call")} options={TRUCOS.map((k) => k.name)} bind:value={call} />
   <Plot
-    label={t("learn.chart.bluff.label", { canto: s.name, bar: percent(bar, 1) })}
+    label={t("learn.chart.bluff.label", { call: s.name, bar: percent(bar, 1) })}
     x={[0, 1]}
     y={[LOW, HIGH]}
     xTicks={PERCENT_TICKS.map((at) => ({ at, text: percent(at) }))}
@@ -35,10 +35,10 @@
     lines={[
       {
         name: t("learn.chart.sing"),
-        color: INK.canto,
+        color: INK.call,
         points: [
-          [0, -s.querido],
-          [1, s.noQuerido],
+          [0, -s.accepted],
+          [1, s.noAccepted],
         ],
       },
       {
@@ -53,7 +53,7 @@
     regions={[
       {
         name: t("learn.chart.sing"),
-        color: INK.canto,
+        color: INK.call,
         points: [
           [bar, LOW],
           [bar, HIGH],
@@ -66,7 +66,7 @@
     rules={[{ axis: "x", at: bar, label: percent(bar, 1) }]}
     marker={{ x: f }}
     dots={[
-      { x: f, y: sing, color: INK.canto },
+      { x: f, y: sing, color: INK.call },
       { x: f, y: -s.base, color: INK.quiet },
     ]}
     points={[
@@ -88,7 +88,7 @@
     />
     <Verdict
       move={f > bar ? t("learn.chart.doBluff") : t("learn.chart.dontBluff")}
-      color={f > bar ? INK.canto : INK.quiet}
+      color={f > bar ? INK.call : INK.quiet}
     >
       {t("learn.chart.sing.values", { sing: signed(sing), quiet: signed(-s.base) })}
     </Verdict>

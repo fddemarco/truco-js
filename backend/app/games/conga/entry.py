@@ -11,7 +11,7 @@ from app.games.entry import GameEntry
 
 ENTRY = GameEntry(
     id="conga",
-    about=("Conga, chinchón's sibling: create a partida and move (draw, throw or cut)."),
+    about=("Conga, chinchón's sibling: create a match and move (draw, throw or cut)."),
     options=CongaRoomOptions,
     create=CongaCreate,
     seat=CongaSeatSetup,

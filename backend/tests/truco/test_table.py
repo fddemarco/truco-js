@@ -30,7 +30,7 @@ def test_pica_pica_rivals_are_across_or_diagonal():
 
 
 def test_two_against_two_sits_two_per_side():
-    # Parejas: 0-1 on one side, 2-3 on the other; rivals face each other, partners diagonal.
+    # Pairs: 0-1 on one side, 2-3 on the other; rivals face each other, partners diagonal.
     assert [side(s, 4) for s in range(4)] == [0, 0, 1, 1]
     assert across(0, 4) == 3 and across(1, 4) == 2
     assert seats_across(0, 4) == [3, 2] and seats_across(2, 4) == [1, 0]

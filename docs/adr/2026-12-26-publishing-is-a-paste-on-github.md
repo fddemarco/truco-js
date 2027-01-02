@@ -5,7 +5,7 @@
 
 ## Context
 
-**Publicar** opened the pull request itself, as the person signed in with a GitHub App ([the record](2026-12-26-dev-publishes-with-a-pull-request.md)).
+**Publish** opened the pull request itself, as the person signed in with a GitHub App ([the record](2026-12-26-dev-publishes-with-a-pull-request.md)).
 For that the site needed the app, a secret in Vercel, two routes in the API, and a token that can write to the repository in the browser for a while.
 Publishing is done now and then, by the few who can write to the repository.
 

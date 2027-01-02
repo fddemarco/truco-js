@@ -1,25 +1,25 @@
-"""Configurable scoring: partido length and points per canto chain (1.3–1.5, 11.9, 12.2, Anexo B).
+"""Configurable scoring: match length and points per call chain (1.3–1.5, 11.9, 12.2, Annex B).
 
-The reglamento plays a partido a 30 with the values of Anexo B and cap. 12. A one-off game may
-change them: the target and, per canto chain, the points for quiero and no quiero. A chain is
-the sequence of cantos sung in one family, envido or truco: ``(envido, real_envido)`` is not
+The rulebook plays a match a 30 with the values of Annex B and cap. 12. A one-off game may
+change them: the target and, per call chain, the points for quiero and no quiero. A chain is
+the sequence of calls sung in one family, envido or truco: ``(envido, real_envido)`` is not
 ``(real_envido,)``. Chains never mix families.
 
 Defaults (anything not configured):
-- quiero: the reglamento's value. Envido 2, real envido 3, summed along the chain; falta envido
+- quiero: the rulebook's value. Envido 2, real envido 3, summed along the chain; falta envido
   is what the leader lacks (or 6 in pica-pica). Truco = the level of its last call + 1.
-- no quiero: what the chain without its last canto is worth querido (as configured), or 1 for a
-  single canto. With nothing configured this is exactly the reglamento (B.3, 12.2).
+- no quiero: what the chain without its last call is worth accepted (as configured), or 1 for a
+  single call. With nothing configured this is exactly the rulebook (B.3, 12.2).
 
 A table can also play by the variants people agree on (`docs/truco-variants.md`):
-- falta: what a falta envido querido is worth (`FaltaRule`).
+- falta: what a falta envido accepted is worth (`FaltaRule`).
 - flor: the table plays with flor (`app/truco/flor.py`).
-- early_mazo: the points for a team that goes to the mazo before playing a card or singing, with
-  nothing sung in the mano: 1 (the reglamento), or 2 (the Torneos Bonaerenses, 6.1).
-- pica_pica: how the duelos of a pica-pica mano are scored (`PicaPicaRule`).
+- early_fold: the points for a team that folds before playing a card or singing, with
+  nothing sung in the hand: 1 (the rulebook), or 2 (the Tournaments Bonaerenses, 6.1).
+- pica_pica: how the duels of a pica-pica hand are scored (`PicaPicaRule`).
 The envido that doesn't add up along the chain needs no rule: it is two chains' points.
 
-Applies in both rule modes. Tournaments always use the reglamento (`Scoring()`).
+Applies in both rule modes. Tournaments always use the rulebook (`Scoring()`).
 """
 
 from collections.abc import Mapping, Sequence
@@ -30,7 +30,7 @@ from app.truco.envido import (
     PICA_PICA_FALTA_ENVIDO,
     VALID_SEQUENCES,
     EnvidoCall,
-    reglamento_envido_points,
+    rulebook_envido_points,
 )
 from app.truco.flor import CONTRAFLOR_POINTS, FLOR_POINTS, FLOR_REFUSED_POINTS, FlorCall
 from app.truco.truco import LADDER, TrucoCall
@@ -50,18 +50,18 @@ class ScoringError(ValueError):
 
 
 class FaltaRule(StrEnum):
-    """What a falta envido querido is worth (a duelo inside a pica-pica mano: always 6, 15.8)."""
+    """What a falta envido accepted is worth (a duel inside a pica-pica hand: always 6, 15.8)."""
 
-    REGLAMENTO = "reglamento"  # both in malas: the partido; else what the leader lacks (11.3)
-    PUNTERO = "puntero"  # always what the leader lacks
-    PARTIDO = "partido"  # always what the winner of the envido lacks: it decides the partido
+    RULEBOOK = "rulebook"  # both in the lower half: the match; else what the leader lacks (11.3)
+    LEADER = "leader"  # always what the leader lacks
+    MATCH = "match"  # always what the winner of the envido lacks: it decides the match
 
 
 class PicaPicaRule(StrEnum):
-    """What a pica-pica mano gives. One against one there is only one duelo: nothing changes."""
+    """What a pica-pica hand gives. One against one there is only one duel: nothing changes."""
 
-    SUMA = "suma"  # every point of every duelo, for whoever won it (15.1, 16.2)
-    DIFERENCIA = "diferencia"  # the team ahead over all its duelos scores the difference
+    SUM = "sum"  # every point of every duel, for whoever won it (15.1, 16.2)
+    DIFFERENCE = "difference"  # the team ahead over all its duels scores the difference
 
 
 @dataclass(frozen=True)
@@ -85,7 +85,7 @@ def chain_family(chain: Sequence[str]) -> str | None:
         levels = [LADDER.index(TrucoCall(c)) for c in calls]
     except ValueError:
         return None
-    # A truco chain only climbs (a jump is an irregular canto left unobjected, 12.1, 12.3).
+    # A truco chain only climbs (a jump is an irregular call left unobjected, 12.1, 12.3).
     return "truco" if all(a < b for a, b in zip(levels, levels[1:], strict=False)) else None
 
 
@@ -107,19 +107,19 @@ class Scoring:
     target: int = DEFAULT_TARGET
     chains: Mapping[Chain, ChainPoints] = field(default_factory=dict)
     # Games stored before the variants existed read these defaults from the class.
-    falta: FaltaRule = FaltaRule.REGLAMENTO
+    falta: FaltaRule = FaltaRule.RULEBOOK
     flor: bool = False
-    early_mazo: int = 1
-    pica_pica: PicaPicaRule = PicaPicaRule.SUMA
+    early_fold: int = 1
+    pica_pica: PicaPicaRule = PicaPicaRule.SUM
 
     def __post_init__(self) -> None:
         if not MIN_TARGET <= self.target <= MAX_TARGET:
             raise ScoringError(f"the target must be between {MIN_TARGET} and {MAX_TARGET}")
-        if self.early_mazo not in (1, 2):
-            raise ScoringError("an early mazo is worth 1 or 2 points")
+        if self.early_fold not in (1, 2):
+            raise ScoringError("an early fold is worth 1 or 2 points")
         for chain, points in self.chains.items():
             if chain_family(chain) is None:
-                raise ScoringError(f"not a canto chain: {' → '.join(chain) or '(empty)'}")
+                raise ScoringError(f"not a call chain: {' → '.join(chain) or '(empty)'}")
             for value in (points.quiero, points.no_quiero):
                 if value is not None and not 0 <= value <= MAX_CHAIN_POINTS:
                     raise ScoringError(f"points must be between 0 and {MAX_CHAIN_POINTS}")
@@ -130,10 +130,10 @@ class Scoring:
         target: int,
         chains: Sequence[tuple[Sequence[str], ChainPoints]],
         *,
-        falta: FaltaRule = FaltaRule.REGLAMENTO,
+        falta: FaltaRule = FaltaRule.RULEBOOK,
         flor: bool = False,
-        early_mazo: int = 1,
-        pica_pica: PicaPicaRule = PicaPicaRule.SUMA,
+        early_fold: int = 1,
+        pica_pica: PicaPicaRule = PicaPicaRule.SUM,
     ) -> "Scoring":
         """From a list of definitions; a chain defined twice is an error."""
         out: dict[Chain, ChainPoints] = {}
@@ -142,18 +142,18 @@ class Scoring:
             if key in out:
                 raise ScoringError(f"chain defined twice: {' → '.join(key)}")
             out[key] = points
-        return cls(target, out, falta, flor, early_mazo, pica_pica)
+        return cls(target, out, falta, flor, early_fold, pica_pica)
 
     @property
     def by_the_book(self) -> bool:
-        """The reglamento's cantos and points, whatever the target."""
+        """The rulebook's calls and points, whatever the target."""
         return self == Scoring(self.target)
 
     # --- the scoreboard ------------------------------------------------------------------
 
     @property
-    def malas_max(self) -> int:
-        """0–15 malas, 16–30 buenas (1.4), scaled to the target."""
+    def lower_half_max(self) -> int:
+        """0–15 lower half, 16–30 upper half (1.4), scaled to the target."""
         return self.target // 2
 
     @property
@@ -168,12 +168,12 @@ class Scoring:
 
     @property
     def by_difference(self) -> bool:
-        """A pica-pica mano is scored as a whole once its last duelo ends, so no duelo can end
-        the partido before: a later one may take the points back."""
-        return self.pica_pica == PicaPicaRule.DIFERENCIA
+        """A pica-pica hand is scored as a whole once its last duel ends, so no duel can end
+        the match before: a later one may take the points back."""
+        return self.pica_pica == PicaPicaRule.DIFFERENCE
 
     def pica_pica_points(self, won: tuple[int, int]) -> tuple[int, int]:
-        """What a pica-pica mano gives each team, from the points they won in its duelos."""
+        """What a pica-pica hand gives each team, from the points they won in its duels."""
         if not self.by_difference:
             return won
         least = min(won)
@@ -196,7 +196,7 @@ class Scoring:
         configured = self.chains.get(chain)
         if configured and configured.no_quiero is not None:
             return configured.no_quiero
-        # The chain without its last canto, querido (B.3: the sum of what was on the table).
+        # The chain without its last call, accepted (B.3: the sum of what was on the table).
         return self._envido_quiero(chain[:-1], pica_pica, scores, winner) if len(chain) > 1 else 1
 
     def _envido_quiero(
@@ -208,15 +208,15 @@ class Scoring:
         calls = [EnvidoCall(c) for c in chain]
         if calls[-1] == EnvidoCall.FALTA_ENVIDO:
             return self.falta_points(pica_pica=pica_pica, scores=scores, winner=winner)
-        return reglamento_envido_points(calls)
+        return rulebook_envido_points(calls)
 
     def falta_points(self, *, pica_pica: bool, scores: tuple[int, int], winner: int) -> int:
-        """A falta envido querido by the table's rule (11.3, `FaltaRule`)."""
+        """A falta envido accepted by the table's rule (11.3, `FaltaRule`)."""
         if pica_pica:
             return PICA_PICA_FALTA_ENVIDO
-        malas = max(scores) <= self.malas_max
-        if self.falta == FaltaRule.PARTIDO or (self.falta == FaltaRule.REGLAMENTO and malas):
-            return self.target - scores[winner]  # it decides the partido
+        lower_half = max(scores) <= self.lower_half_max
+        if self.falta == FaltaRule.MATCH or (self.falta == FaltaRule.RULEBOOK and lower_half):
+            return self.target - scores[winner]  # it decides the match
         return self.target - max(scores)
 
     # --- flor ----------------------------------------------------------------------------
@@ -231,7 +231,7 @@ class Scoring:
         winner: int,
         flores: int,
     ) -> int:
-        """Points of a flor a rival answered (`app/truco/flor.py`); `flores`: in the mano."""
+        """Points of a flor a rival answered (`app/truco/flor.py`); `flores`: in the hand."""
         if not accepted:
             return CONTRAFLOR_POINTS if len(calls) > 2 else FLOR_REFUSED_POINTS
         if calls[-1] == FlorCall.AL_RESTO:
@@ -242,7 +242,7 @@ class Scoring:
     # --- truco ---------------------------------------------------------------------------
 
     def truco_quiero(self, calls: Sequence[TrucoCall]) -> int:
-        """Points of the mano with `calls` querido (no calls: 1)."""
+        """Points of the hand with `calls` accepted (no calls: 1)."""
         chain = tuple(map(str, calls))
         if not chain:
             return 1
@@ -252,7 +252,7 @@ class Scoring:
         return LADDER.index(TrucoCall(chain[-1])) + 2
 
     def truco_no_quiero(self, calls: Sequence[TrucoCall]) -> int:
-        """Points for the chanters when the last of `calls` is not querido.
+        """Points for the chanters when the last of `calls` is not accepted.
 
         Default: what the level below it is worth (12.2), also when it was sung skipping that
         one: answered, it is worth what any other is (12.3).
@@ -267,4 +267,4 @@ class Scoring:
         return self.truco_quiero(below)
 
 
-REGLAMENTO = Scoring()
+RULEBOOK = Scoring()

@@ -15,7 +15,7 @@ function seat(i: number, extra = {}) {
   return {
     seat: i,
     name: NAMES[i],
-    character: "roca" as const,
+    character: "rock" as const,
     marker: null,
     kind: i === 0 ? ("human" as const) : ("bot" as const),
     joined: true,
@@ -28,12 +28,12 @@ function seat(i: number, extra = {}) {
   };
 }
 
-const jugar = (a: number, b: number, side: "izquierda" | "derecha"): DominoMove => ({
-  kind: "jugar",
+const play = (a: number, b: number, side: "left" | "right"): DominoMove => ({
+  kind: "play",
   tile: { a, b },
   side,
 });
-const robar: DominoMove = { kind: "robar", tile: null, side: null };
+const draw: DominoMove = { kind: "draw", tile: null, side: null };
 
 function makeView(extra: Partial<DominoView> = {}): DominoView {
   return {
@@ -52,12 +52,12 @@ function makeView(extra: Partial<DominoView> = {}): DominoView {
     events: [],
     me: 0,
     step: 5,
-    format: "mano_a_mano",
+    format: "heads_up",
     target: 100,
     teams: 2,
     hand_number: 2,
     opener: 1,
-    salida: null,
+    start: null,
     line: [
       { a: 3, b: 6 },
       { a: 6, b: 6 },
@@ -69,9 +69,9 @@ function makeView(extra: Partial<DominoView> = {}): DominoView {
       { a: 1, b: 4 },
       { a: 0, b: 5 },
     ],
-    pozo: 9,
+    boneyard: 9,
     drawable: 7,
-    moves: [jugar(3, 4, "izquierda"), jugar(3, 4, "derecha"), jugar(1, 4, "derecha")],
+    moves: [play(3, 4, "left"), play(3, 4, "right"), play(1, 4, "right")],
     assisted: false,
     hint: null,
     last_hand: null,
@@ -99,7 +99,7 @@ describe("the dominó table", () => {
   it("plays a tile that goes at one end with one tap", async () => {
     const { onPlay } = table(makeView());
     await fireEvent.click(mine("Ficha 1-4"));
-    expect(onPlay).toHaveBeenCalledWith({ a: 1, b: 4 }, "derecha");
+    expect(onPlay).toHaveBeenCalledWith({ a: 1, b: 4 }, "right");
   });
 
   it("asks which end when a tile goes at both", async () => {
@@ -108,7 +108,7 @@ describe("the dominó table", () => {
     expect(onPlay).not.toHaveBeenCalled();
     expect(screen.getByTestId("prompt").textContent).toContain("¿De qué lado va el 4-3?");
     await fireEvent.click(screen.getByRole("button", { name: "Ponerla a la izquierda" }));
-    expect(onPlay).toHaveBeenCalledWith({ a: 3, b: 4 }, "izquierda");
+    expect(onPlay).toHaveBeenCalledWith({ a: 3, b: 4 }, "left");
   });
 
   it("unpicks a tile tapped again", async () => {
@@ -123,11 +123,11 @@ describe("the dominó table", () => {
       makeView({
         line: [{ a: 4, b: 4 }],
         first: 0,
-        moves: [jugar(1, 4, "izquierda"), jugar(1, 4, "derecha")],
+        moves: [play(1, 4, "left"), play(1, 4, "right")],
       }),
     );
     await fireEvent.click(mine("Ficha 1-4"));
-    expect(onPlay).toHaveBeenCalledWith({ a: 1, b: 4 }, "derecha");
+    expect(onPlay).toHaveBeenCalledWith({ a: 1, b: 4 }, "right");
   });
 
   it("sends one move at a time", async () => {
@@ -141,36 +141,36 @@ describe("the dominó table", () => {
     await waitFor(() => expect((mine("Ficha 1-4") as HTMLButtonElement).disabled).toBe(false));
   });
 
-  it("keeps the pozo in its place, usable only when there is nothing to play", async () => {
+  it("keeps the boneyard in its place, usable only when there is nothing to play", async () => {
     table(makeView());
-    expect((screen.getByTestId("pozo") as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByTestId("boneyard") as HTMLButtonElement).disabled).toBe(true);
     expect((mine("Ficha 0-5") as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("draws from the pozo when no tile fits", async () => {
-    const { onDraw } = table(makeView({ moves: [robar] }));
+  it("draws from the boneyard when no tile fits", async () => {
+    const { onDraw } = table(makeView({ moves: [draw] }));
     expect(screen.getByTestId("prompt").textContent).toContain("No tenés 3 ni 4: robá del pozo");
     await fireEvent.click(screen.getByRole("button", { name: "Robar del pozo" }));
     expect(onDraw).toHaveBeenCalledOnce();
   });
 
-  it("has no pozo in parejas, and marks the partner", () => {
+  it("has no boneyard in pairs, and marks the partner", () => {
     const seats = NAMES.map((_, i) => seat(i, { team: i % 2 }));
-    table(makeView({ format: "parejas", seats, score: [0, 0], pozo: 0, drawable: 0 }));
-    expect(screen.queryByTestId("pozo")).toBeNull();
+    table(makeView({ format: "pairs", seats, score: [0, 0], boneyard: 0, drawable: 0 }));
+    expect(screen.queryByTestId("boneyard")).toBeNull();
     expect(screen.getByTestId("seat-2").textContent).toContain("compañero");
     expect(screen.getByTestId("seat-1").textContent).not.toContain("compañero");
     expect(screen.getByTestId("score").textContent).toContain("Ana y Caro");
   });
 
-  it("says what opens the mano", () => {
+  it("says what opens the hand", () => {
     const open = {
       line: [],
       first: 0,
       my_tiles: [{ a: 6, b: 6 }],
-      moves: [jugar(6, 6, "derecha")],
+      moves: [play(6, 6, "right")],
     };
-    table(makeView({ ...open, salida: { a: 6, b: 6 } }));
+    table(makeView({ ...open, start: { a: 6, b: 6 } }));
     expect(screen.getByTestId("prompt").textContent).toContain("Salís con el 6-6");
   });
 
@@ -185,7 +185,7 @@ describe("the dominó table", () => {
     table(makeView({ seats }));
     expect(screen.queryByTestId("lacks-1")).toBeNull();
     document.body.innerHTML = "";
-    table(makeView({ seats, assisted: true, hint: jugar(3, 4, "izquierda") }));
+    table(makeView({ seats, assisted: true, hint: play(3, 4, "left") }));
     expect(screen.getByTestId("lacks-1").textContent).toBe("sin 2, 5");
     expect(screen.getByTestId("hint").textContent).toContain("jugá el 4-3 a la izquierda");
     expect(within(mine("Ficha 3-4")).getByTestId("hint-tile")).toBeTruthy();
@@ -195,12 +195,12 @@ describe("the dominó table", () => {
   });
 
   it("says a pass over the player, and a dominó", () => {
-    table(makeView(), [ev("pasar", { seat: 1 })], { busy: true });
+    table(makeView(), [ev("pass", { seat: 1 })], { busy: true });
     expect(screen.getByTestId("said-1").textContent).toBe("¡Paso!");
     expect(screen.getByText("Beto pasa")).toBeTruthy();
   });
 
-  it("shows how the mano ended between manos", () => {
+  it("shows how the hand ended between hands", () => {
     const last_hand = {
       out: null,
       winner: 0,
@@ -249,23 +249,23 @@ describe("dominó's words and beats", () => {
   const view = makeView();
 
   it("tells each event", () => {
-    expect(eventText(ev("reparto", { seat: 1 }), view)).toBe("Se reparte: sale Beto");
-    expect(eventText(ev("jugar", { seat: 0, tile: { a: 2, b: 5 } }), view)).toBe("Ana pone el 5-2");
-    expect(eventText(ev("robar", { seat: 0 }), view)).toBe("Ana roba una ficha");
+    expect(eventText(ev("deal", { seat: 1 }), view)).toBe("Se reparte: sale Beto");
+    expect(eventText(ev("play", { seat: 0, tile: { a: 2, b: 5 } }), view)).toBe("Ana pone el 5-2");
+    expect(eventText(ev("draw", { seat: 0 }), view)).toBe("Ana roba una ficha");
     expect(eventText(ev("domino", { seat: 0 }), view)).toBe("¡Dominó de Ana!");
-    expect(eventText(ev("cierre"), view)).toBe("Cierre: nadie puede jugar");
-    expect(eventText(ev("resultado", { team: 1 }), view)).toBe("¡Partida para Beto!");
-    expect(eventText(ev("fin_mano"), view)).toBeNull();
+    expect(eventText(ev("block"), view)).toBe("Cierre: nadie puede jugar");
+    expect(eventText(ev("result", { team: 1 }), view)).toBe("¡Partida para Beto!");
+    expect(eventText(ev("hand_end"), view)).toBeNull();
     expect(teamName(view, 0)).toBe("Ana");
   });
 
-  it("gives the others a moment to think, and the end of a mano more time", () => {
+  it("gives the others a moment to think, and the end of a hand more time", () => {
     const step = (seat: number, ...kinds: string[]) =>
       ({ index: 1, seat, view, events: kinds.map((k) => ev(k)) }) as Parameters<typeof stepBeat>[0];
-    expect(stepBeat(step(0, "jugar"), 0).think).toBe(0);
-    expect(stepBeat(step(1, "jugar"), 0).think).toBe(TIMES.think.ms);
-    expect(stepBeat(step(1, "pasar"), 0).think).toBe(0);
-    const last = stepBeat(step(0, "jugar", "domino", "fin_mano"), 0);
-    expect(last.ms).toBeGreaterThan(stepBeat(step(0, "jugar"), 0).ms);
+    expect(stepBeat(step(0, "play"), 0).think).toBe(0);
+    expect(stepBeat(step(1, "play"), 0).think).toBe(TIMES.think.ms);
+    expect(stepBeat(step(1, "pass"), 0).think).toBe(0);
+    const last = stepBeat(step(0, "play", "domino", "hand_end"), 0);
+    expect(last.ms).toBeGreaterThan(stepBeat(step(0, "play"), 0).ms);
   });
 });

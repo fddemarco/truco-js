@@ -6,25 +6,25 @@
   import Slider from "./Slider.svelte";
   import Verdict from "./Verdict.svelte";
 
-  /** The three answers to an envido, in chances of winning the partido, by the tanto from which the
-   * rival would accept a falta: the more they fold, the less the reader's own tanto matters. */
+  /** The three answers to an envido, in chances of winning the match, by the tally from which the
+   * rival would accept a falta: the more they fold, the less the reader's own tally matters. */
   const TOP = 33;
-  let tanto = $state(20);
+  let tally = $state(20);
   let opens = $state(20);
   let asks = $state(31);
 
   const calls = $derived(Math.max(asks, opens));
-  const now = $derived(answersToEnvido(tanto, opens, calls));
+  const now = $derived(answersToEnvido(tally, opens, calls));
   const xs = $derived(Array.from({ length: TOP - opens + 1 }, (_, i) => opens + i));
   const curve = (value: "refuse" | "accept" | "falta") =>
-    xs.map((x): Point => [x, answersToEnvido(tanto, opens, x)[value]]);
+    xs.map((x): Point => [x, answersToEnvido(tally, opens, x)[value]]);
   const MOVES = [
     { id: "refuse", name: "No quiero", color: INK.noQuiero },
     { id: "accept", name: "Quiero", color: INK.quiero },
-    { id: "falta", name: "Falta envido", color: INK.canto },
+    { id: "falta", name: "Falta envido", color: INK.call },
   ] as const;
   const best = $derived(MOVES.reduce((a, b) => (now[b.id] > now[a.id] ? b : a)));
-  const from = $derived(faltaPaysFrom(tanto, opens));
+  const from = $derived(faltaPaysFrom(tally, opens));
 </script>
 
 <div class="chart space-y-2" data-testid="chart-falta-raise">
@@ -46,7 +46,7 @@
       : [
           {
             x: from,
-            y: answersToEnvido(tanto, opens, from).falta,
+            y: answersToEnvido(tally, opens, from).falta,
             title: t("learn.seminar.falta.p1", { calls: from }),
             text: t("learn.seminar.falta.p1.text"),
           },
@@ -56,11 +56,11 @@
   >
     <div class="grid gap-x-5 sm:grid-cols-2">
       <Slider
-        name={t("learn.chart.yourTanto")}
+        name={t("learn.chart.yourTally")}
         min={0}
         max={TOP}
-        text={String(tanto)}
-        bind:value={tanto}
+        text={String(tally)}
+        bind:value={tally}
       />
       <Slider
         name={t("learn.seminar.falta.opens")}

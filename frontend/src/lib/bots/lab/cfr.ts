@@ -1,8 +1,8 @@
 /**
- * MCCFR (external sampling, regret matching+, linear averaging) on the 1v1 mano in the
+ * MCCFR (external sampling, regret matching+, linear averaging) on the 1v1 hand in the
  * abstraction of `bots/cfr.ts`. Each iteration deals random cards at a random score and walks
  * the tree once per player: every move of the traverser, one sampled move of the rival. The
- * payoff is the change in the chance of winning the partido (`partidoChances`, a table by
+ * payoff is the change in the chance of winning the match (`matchChances`, a table by
  * score), so the score shapes the strategy. Writes `cfr.json` with the average strategy.
  */
 
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { actionOf, infoKey, legalMacros, type CfrTable } from "../bots/cfr.ts";
 import { MAX_LEGAL } from "../sim/actions.ts";
 import { Duel } from "../sim/duel.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { Rng } from "../sim/rng.ts";
 
 export const CFR_PATH = fileURLToPath(new URL("../cfr.json", import.meta.url));
@@ -31,14 +31,14 @@ export class Mccfr {
     this.rng = new Rng(seed);
   }
 
-  private chance(me: number, them: number, mano: boolean): number {
-    return this.W[(Math.min(30, me) * 31 + Math.min(30, them)) * 2 + (mano ? 0 : 1)];
+  private chance(me: number, them: number, opener: boolean): number {
+    return this.W[(Math.min(30, me) * 31 + Math.min(30, them)) * 2 + (opener ? 0 : 1)];
   }
 
-  /** The traverser's payoff at the end of the mano: 4 x the change in P(win the partido). */
+  /** The traverser's payoff at the end of the hand: 4 x the change in P(win the match). */
   private payoff(d: Duel, p: number, s0: number[]): number {
-    const before = this.chance(s0[p], s0[1 - p], d.mano === p);
-    const after = this.chance(d.liveScore(p), d.liveScore(1 - p), d.mano !== p);
+    const before = this.chance(s0[p], s0[1 - p], d.opener === p);
+    const after = this.chance(d.liveScore(p), d.liveScore(1 - p), d.opener !== p);
     return 4 * (after - before);
   }
 
@@ -99,7 +99,7 @@ export class Mccfr {
   }
 
   run(iterations: number): void {
-    const part = new Partido(30, 0);
+    const part = new Match(30, 0);
     for (let t = 0; t < iterations; t++) {
       this.iterations++;
       part.dealer = this.rng.int(2);

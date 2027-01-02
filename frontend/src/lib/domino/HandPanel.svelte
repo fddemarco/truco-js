@@ -33,7 +33,7 @@
       </h2>
     {/if}
     <h3 class="text-center text-lg font-black">
-      {hand.out === null || hand.out === undefined ? t("domino.hand.cierre") : t("domino.domino")}
+      {hand.out === null || hand.out === undefined ? t("domino.hand.block") : t("domino.domino")}
     </h3>
     <p class="mb-3 text-center text-sm font-semibold text-amber-200">{outcome}</p>
 

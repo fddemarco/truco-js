@@ -5,7 +5,7 @@
 
 ## Context
 
-Novato and Novata had two looks to start with: their own, and the one with a scarf that the story started with (`novato_inicio`, `novata_inicio`).
+Rookie and Novice had two looks to start with: their own, and the one with a scarf that the story started with (`rookie_inicio`, `novice_inicio`).
 They are now one, so two of the ids of `Character` have nothing to name.
 [Avatars are won on the device](2026-12-27-avatars-are-won-on-the-device.md) says that an id is never renamed or removed, because it is stored in games and on devices.
 

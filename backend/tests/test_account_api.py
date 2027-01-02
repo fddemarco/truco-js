@@ -63,8 +63,8 @@ def say(client, headers, *gifts):
     return client.post("/api/account/gifts", headers=headers, json={"gifts": list(gifts)})
 
 
-def pay(client, headers, kind="wait", what="1", fosforos=50):
-    body = {"kind": kind, "what": what, "fosforos": fosforos}
+def pay(client, headers, kind="wait", what="1", matchsticks=50):
+    body = {"kind": kind, "what": what, "matchsticks": matchsticks}
     return client.post("/api/account/spend", headers=headers, json=body)
 
 
@@ -78,26 +78,26 @@ def rows(table) -> int:
 
 def test_a_new_account_starts_with_the_same_as_any_other(client):
     account = sign_in(client).json()["account"]
-    assert account == {"fosforos": ledger.WELCOME, "items": [], "gifts": []}
+    assert account == {"matchsticks": ledger.WELCOME, "items": [], "gifts": []}
 
 
 def test_it_starts_only_once_whatever_the_phone(client):
-    pay(client, enter(client), fosforos=50)
-    assert sign_in(client).json()["account"]["fosforos"] == ledger.WELCOME - 50
+    pay(client, enter(client), matchsticks=50)
+    assert sign_in(client).json()["account"]["matchsticks"] == ledger.WELCOME - 50
     assert (rows(Account), rows(AccountSession)) == (1, 2)
 
 
 def test_what_the_phone_says_it_has_is_not_listened_to(client):
-    body = {"id_token": id_token(), "phone": {"fosforos": 9000}, "fosforos": 9000}
+    body = {"id_token": id_token(), "phone": {"matchsticks": 9000}, "matchsticks": 9000}
     answer = client.post("/api/account/sign-in", json=body).json()
-    assert answer["account"]["fosforos"] == ledger.WELCOME
+    assert answer["account"]["matchsticks"] == ledger.WELCOME
 
 
 def test_deleting_and_coming_back_starts_again(client):
     headers = enter(client)
-    pay(client, headers, fosforos=50)
+    pay(client, headers, matchsticks=50)
     client.delete("/api/account", headers=headers)
-    assert sign_in(client).json()["account"]["fosforos"] == ledger.WELCOME
+    assert sign_in(client).json()["account"]["matchsticks"] == ledger.WELCOME
 
 
 @pytest.mark.parametrize(
@@ -178,7 +178,7 @@ def test_a_gift_is_paid_once_at_the_servers_price(client):
     headers = enter(client)
     for _ in range(2):
         account = say(client, headers, GIFT, GIFT, "nothing").json()
-        assert account == {"fosforos": 200 + PRIZE, "items": [], "gifts": [GIFT]}
+        assert account == {"matchsticks": 200 + PRIZE, "items": [], "gifts": [GIFT]}
 
 
 def test_a_thing_is_bought_once(client):
@@ -187,44 +187,44 @@ def test_a_thing_is_bought_once(client):
     left = ledger.WELCOME + PRIZE - PRICE
     for _ in range(2):
         account = pay(client, headers, "item", ITEM, PRICE).json()
-        assert (account["fosforos"], account["items"]) == (left, [ITEM])
+        assert (account["matchsticks"], account["items"]) == (left, [ITEM])
 
 
 @pytest.mark.parametrize(("what", "price"), [(ITEM, PRICE - 1), ("skin-nobody", 1)])
 def test_a_thing_costs_what_the_server_says(client, what, price):
     headers = enter(client)
     assert pay(client, headers, "item", what, price).status_code == 409
-    assert say(client, headers).json()["fosforos"] == ledger.WELCOME
+    assert say(client, headers).json()["matchsticks"] == ledger.WELCOME
 
 
 def test_what_isnt_kept_is_paid_once_per_payment(client):
     headers = enter(client)
-    assert pay(client, headers, "wait", "a", 50).json()["fosforos"] == 150
-    assert pay(client, headers, "wait", "a", 50).json()["fosforos"] == 150
-    assert pay(client, headers, "rename", "a", 100).json()["fosforos"] == 50
+    assert pay(client, headers, "wait", "a", 50).json()["matchsticks"] == 150
+    assert pay(client, headers, "wait", "a", 50).json()["matchsticks"] == 150
+    assert pay(client, headers, "rename", "a", 100).json()["matchsticks"] == 50
 
 
 def test_nobody_spends_what_they_dont_have(client):
     headers = enter(client)
-    assert pay(client, headers, fosforos=201).status_code == 409
-    assert pay(client, headers, fosforos=200).json()["fosforos"] == 0
+    assert pay(client, headers, matchsticks=201).status_code == 409
+    assert pay(client, headers, matchsticks=200).json()["matchsticks"] == 0
 
 
 @pytest.mark.parametrize(
-    ("kind", "fosforos"), [("wait", 0), ("wait", -50), ("gift", 5), ("welcome", 5)]
+    ("kind", "matchsticks"), [("wait", 0), ("wait", -50), ("gift", 5), ("welcome", 5)]
 )
-def test_a_payment_never_gives(client, kind, fosforos):
+def test_a_payment_never_gives(client, kind, matchsticks):
     headers = enter(client)
-    assert pay(client, headers, kind, fosforos=fosforos).status_code == 422
+    assert pay(client, headers, kind, matchsticks=matchsticks).status_code == 422
 
 
-def test_two_phones_at_once_cant_spend_the_same_fosforos(client):
+def test_two_phones_at_once_cant_spend_the_same_matchsticks(client):
     phones = [enter(client) for _ in range(6)]
     together, answers = Barrier(len(phones)), []
 
     def buy(i: int) -> None:
         together.wait()
-        answers.append(pay(client, phones[i], what=str(i), fosforos=100).status_code)
+        answers.append(pay(client, phones[i], what=str(i), matchsticks=100).status_code)
 
     threads = [Thread(target=buy, args=(i,)) for i in range(len(phones))]
     for thread in threads:
@@ -232,7 +232,7 @@ def test_two_phones_at_once_cant_spend_the_same_fosforos(client):
     for thread in threads:
         thread.join()
     assert sorted(answers) == [200, 200, 409, 409, 409, 409]
-    assert say(client, phones[0]).json()["fosforos"] == 0
+    assert say(client, phones[0]).json()["matchsticks"] == 0
 
 
 # --- Deleting it ---

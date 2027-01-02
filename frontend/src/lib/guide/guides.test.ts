@@ -42,7 +42,7 @@ describe.each(Object.entries(GUIDES))("%s's guide", (_, guide) => {
 });
 
 describe("the guide's page", () => {
-  it("goes down to the whole reglamento", async () => {
+  it("goes down to the whole rulebook", async () => {
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
     render(GuideView, { guide: ESCOBA_GUIDE, rules: "" });
@@ -52,7 +52,7 @@ describe("the guide's page", () => {
 
   it("finds what is missing in a guide", () => {
     const blank = { es: "x", en: " " };
-    const card = { number: 1, suit: "oro" };
+    const card = { number: 1, suit: "coin" };
     expect(guideProblems({ controls: [], examples: [] })).toEqual(["no controls", "no examples"]);
     expect(
       guideProblems({
@@ -86,20 +86,20 @@ describe("truco's guide", () => {
     );
   });
 
-  it("lists every rank once, from the strongest card to the weakest (Anexo A)", () => {
+  it("lists every rank once, from the strongest card to the weakest (Annex A)", () => {
     const ranks = LADDER.flat().map((c) => trucoRank(c.number, c.suit));
     expect(ranks).toEqual([...new Set(ranks)].sort((a, b) => b - a));
     expect(ranks).toHaveLength(14);
   });
 
-  it("shows the controls first, the examples below and each seña with its face", () => {
+  it("shows the controls first, the examples below and each signal with its face", () => {
     render(HowToPlay);
     const examples = screen.getByTestId("examples");
     expect(follows(screen.getByTestId("guide-controls"), examples)).toBe(true);
     expect(within(examples).getByText("20 + 7 + 6 = 33")).toBeTruthy();
-    const senas = screen.getByTestId("howto-senas");
-    expect(follows(examples, senas)).toBe(true);
-    expect(within(senas).getAllByRole("img")).toHaveLength(8);
+    const signals = screen.getByTestId("howto-signals");
+    expect(follows(examples, signals)).toBe(true);
+    expect(within(signals).getAllByRole("img")).toHaveLength(8);
     expect(screen.getByRole("link", { name: /eglamento/ })).toBeTruthy();
   });
 });

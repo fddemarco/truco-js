@@ -1,9 +1,9 @@
 """Dominó's server bots, at three levels, each choosing from what its seat may know: its
 tiles, the line, how many tiles the others hold and the numbers they showed they lack.
 
-- `facil`: a random legal move.
+- `easy`: a random legal move.
 - `normal`: gets rid of heavy tiles and doubles, and keeps numbers it can go on with.
-- `dificil`: deals the hidden tiles in ways that fit what was seen, plays each move out to the
+- `hard`: deals the hidden tiles in ways that fit what was seen, plays each move out to the
   end of the hand many times as `normal` would, and takes the one that scores the most.
 """
 
@@ -13,14 +13,14 @@ from enum import StrEnum
 from app.domino.game import Hand, Move, Side, settle
 from app.domino.tiles import Tile, full_set
 
-WORLDS = 30  # deals of the hidden tiles `dificil` tries
+WORLDS = 30  # deals of the hidden tiles `hard` tries
 DEAL_TRIES = 20  # how often a deal that doesn't fit what was seen is tried again
 
 
 class DominoLevel(StrEnum):
-    FACIL = "facil"
+    EASY = "easy"
     NORMAL = "normal"
-    DIFICIL = "dificil"
+    HARD = "hard"
 
 
 def _worth(tile: Tile, end: int, other_end: int | None, rest: list[Tile]) -> float:
@@ -36,7 +36,7 @@ def _score(hand: Hand, seat: int, move: Move) -> float:
     ends = hand.ends
     if ends is None:
         return _worth(move.tile, move.tile.b, move.tile.a, rest)
-    joined, kept = ends if move.side == Side.IZQUIERDA else ends[::-1]
+    joined, kept = ends if move.side == Side.LEFT else ends[::-1]
     return _worth(move.tile, move.tile.other(joined), kept, rest)
 
 
@@ -47,10 +47,10 @@ def choose(hand: Hand, seat: int, level: DominoLevel, rng: random.Random) -> Mov
         raise ValueError(f"seat {seat} has no move")
     ends = hand.ends
     if ends is not None and ends[0] == ends[1]:
-        legal = [m for m in legal if m.side != Side.IZQUIERDA]  # both ends are the same move
+        legal = [m for m in legal if m.side != Side.LEFT]  # both ends are the same move
     if len(legal) == 1:
         return legal[0]
-    if level == DominoLevel.FACIL:
+    if level == DominoLevel.EASY:
         return rng.choice(legal)
     if level == DominoLevel.NORMAL:
         scores = [_score(hand, seat, m) for m in legal]
@@ -58,14 +58,14 @@ def choose(hand: Hand, seat: int, level: DominoLevel, rng: random.Random) -> Mov
         return rng.choice([m for m, s in zip(legal, scores, strict=True) if s == best])
     totals = [0.0] * len(legal)
     for _ in range(WORLDS):
-        hands, pozo = deal_hidden(hand, seat, rng)
+        hands, boneyard = deal_hidden(hand, seat, rng)
         for i, move in enumerate(legal):
-            totals[i] += _play_out(hand, seat, move, [list(h) for h in hands], list(pozo), rng)
+            totals[i] += _play_out(hand, seat, move, [list(h) for h in hands], list(boneyard), rng)
     return legal[totals.index(max(totals))]
 
 
 def deal_hidden(hand: Hand, seat: int, rng: random.Random) -> tuple[list[list[Tile]], list[Tile]]:
-    """The tiles `seat` can't see, dealt at random to the others and the pozo so that nobody
+    """The tiles `seat` can't see, dealt at random to the others and the boneyard so that nobody
     gets a number they showed they lack (after `DEAL_TRIES`, however they fall)."""
     line = {(min(t), max(t)) for t in hand.line}
     mine = hand.hands[seat]
@@ -96,11 +96,11 @@ def _play_out(
     seat: int,
     move: Move,
     hands: list[list[Tile]],
-    pozo: list[Tile],
+    boneyard: list[Tile],
     rng: random.Random,
 ) -> float:
     """What `seat`'s team gains over its rivals if it makes `move` and everyone then plays
-    like `normal`, with these tiles in the hands and the pozo."""
+    like `normal`, with these tiles in the hands and the boneyard."""
     config = hand.config
     n, reserve = config.players, config.reserve
     assert move.tile is not None
@@ -108,7 +108,7 @@ def _play_out(
     ends = hand.ends
     if ends is None:
         left, right = move.tile
-    elif move.side == Side.IZQUIERDA:
+    elif move.side == Side.LEFT:
         left, right = move.tile.other(ends[0]), ends[1]
     else:
         left, right = ends[0], move.tile.other(ends[1])
@@ -118,8 +118,8 @@ def _play_out(
         turn = (turn + 1) % n
         mine = hands[turn]
         playable = [t for t in mine if left in t or right in t]
-        while not playable and len(pozo) > reserve:
-            drawn = pozo.pop()
+        while not playable and len(boneyard) > reserve:
+            drawn = boneyard.pop()
             mine.append(drawn)
             if left in drawn or right in drawn:
                 playable = [drawn]

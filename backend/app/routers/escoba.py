@@ -16,40 +16,40 @@ from app.routers.games import SeatToken, create_game, run_game
 router = APIRouter(prefix="/escoba", tags=["escoba"])
 
 CREATE_EXAMPLES: dict[str, Example] = {
-    "parejas": {
+    "pairs": {
         "summary": "Two against two, you and a bot against two bots",
         "value": {
-            "format": "parejas",
+            "format": "pairs",
             "target": 30,
             "seats": [
                 {"kind": "human", "name": "Ana"},
                 {"kind": "bot", "level": "normal"},
-                {"kind": "bot", "level": "dificil"},
+                {"kind": "bot", "level": "hard"},
                 {"kind": "bot", "level": "normal"},
             ],
         },
     },
-    "mano_a_mano": {
+    "heads_up": {
         "summary": "One against one, to 15",
         "value": {
-            "format": "mano_a_mano",
+            "format": "heads_up",
             "target": 15,
-            "seats": [{"kind": "human"}, {"kind": "bot", "level": "facil"}],
+            "seats": [{"kind": "human"}, {"kind": "bot", "level": "easy"}],
         },
     },
 }
 
 PLAY_EXAMPLES: dict[str, Example] = {
     "take": {
-        "summary": "A siete lifting a cinco and a tres",
+        "summary": "A seven lifting a cinco and a three",
         "value": {
-            "card": {"number": 7, "suit": "oro"},
-            "take": [{"number": 5, "suit": "copa"}, {"number": 3, "suit": "basto"}],
+            "card": {"number": 7, "suit": "coin"},
+            "take": [{"number": 5, "suit": "cup"}, {"number": 3, "suit": "club"}],
         },
     },
     "drop": {
         "summary": "A card that lifts nothing stays on the table",
-        "value": {"card": {"number": 12, "suit": "espada"}, "take": []},
+        "value": {"card": {"number": 12, "suit": "sword"}, "take": []},
     },
 }
 
@@ -68,10 +68,10 @@ def new_game(
     body: Annotated[EscobaCreate, Body(openapi_examples=CREATE_EXAMPLES)],
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
-    """A new escoba de 15 partida: its `format` (`parejas` 2 v 2 with partners across,
-    `mano_a_mano`, `tres` or `cuatro` alone), the `target` (15, 21 or 30) and one entry per
-    seat (bots with a `level`: `facil`, `normal`, `dificil`). Human seats are taken with
-    `POST /api/games/{game_id}/join`; the partida starts once all of them are."""
+    """A new escoba de 15 match: its `format` (`pairs` 2 v 2 with partners across,
+    `heads_up`, `three` or `four` alone), the `target` (15, 21 or 30) and one entry per
+    seat (bots with a `level`: `easy`, `normal`, `hard`). Human seats are taken with
+    `POST /api/games/{game_id}/join`; the match starts once all of them are."""
     return create_game(body, creator)
 
 

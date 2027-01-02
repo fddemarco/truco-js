@@ -1,4 +1,4 @@
-/** Batalla naval for someone new: the controls and examples drawn on real seas (board.ts). */
+/** Naval battle for someone new: the controls and examples drawn on real seas (board.ts). */
 import { ARROWS, l, SPACE, type Figure as Drawn, type Guide, type Text } from "$lib/guide/guide";
 import { cellNamed, cellsOf, fits, FLEETS, halo, LENGTH } from "./board";
 import Figure from "./Figure.svelte";
@@ -28,14 +28,14 @@ const draw = (what: Sea, label: Text, aimed = ""): Drawn => ({
 });
 
 const fleet = [
-  ship("portaaviones", "B2"),
-  ship("acorazado", "D9", true),
-  ship("crucero", "E3", true),
-  ship("submarino", "J1"),
-  ship("destructor", "H6"),
+  ship("carrier", "B2"),
+  ship("battleship", "D9", true),
+  ship("cruiser", "E3", true),
+  ship("submarine", "J1"),
+  ship("destroyer", "H6"),
 ];
 if (!fleet.every((s, i) => fits(s, fleet.toSpliced(i, 1), false))) throw new Error("they touch");
-const sunk = ship("crucero", "E4");
+const sunk = ship("cruiser", "E4");
 
 export const NAVAL_GUIDE: Guide = {
   controls: [
@@ -74,10 +74,10 @@ export const NAVAL_GUIDE: Guide = {
       result: l("Fila C, columna 7: C7", "Row C, column 7: C7"),
     },
     {
-      title: l("Agua o tocado", "Agua or tocado"),
+      title: l("Agua o tocado", "Miss or hit"),
       body: l(
         "Un **anillo blanco** es agua: ahí no hay nada. Un **rombo rojo** es tocado: le diste a un barco. En una partida común, el que toca **tira otra vez**.",
-        "A **white ring** is agua (water): nothing there. A **red diamond** is tocado: you hit a ship. In a usual game, a hit **shoots again**.",
+        "A **white ring** is a miss: nothing there. A **red diamond** is hit: you hit a ship. In a usual game, a hit **shoots again**.",
       ),
       figure: draw(sea({ hits: cells("D5"), water: cells("B2 G8 I4") }), RIVAL),
       result: l("Tocado en D5, agua en B2, G8 e I4", "A hit in D5, water in B2, G8 and I4"),
@@ -92,7 +92,7 @@ export const NAVAL_GUIDE: Guide = {
       result: l("Ahora conviene E4 o E7", "Now try E4 or E7"),
     },
     {
-      title: l("Hundido", "Hundido"),
+      title: l("Hundido", "Sunk"),
       body: l(
         "Cuando le diste en **todas sus casillas**, el barco se hunde y lo ves. Si los barcos no se tocan, alrededor solo hay agua y la app la marca.",
         "Once you have hit **all its cells**, the ship sinks and you see it. If ships can't touch, there is only water around it, and the app marks it.",
@@ -114,13 +114,13 @@ export const NAVAL_GUIDE: Guide = {
         "The first to **sink the other's whole fleet**. The classic one has five ships.",
       ),
       lines: [
-        { label: l("Portaaviones", "Carrier"), kind: "portaaviones" as const },
-        { label: l("Acorazado", "Battleship"), kind: "acorazado" as const },
-        { label: l("Crucero", "Cruiser"), kind: "crucero" as const },
-        { label: l("Submarino", "Submarine"), kind: "submarino" as const },
-        { label: l("Destructor", "Destroyer"), kind: "destructor" as const },
+        { label: l("Portaaviones", "Carrier"), kind: "carrier" as const },
+        { label: l("Acorazado", "Battleship"), kind: "battleship" as const },
+        { label: l("Crucero", "Cruiser"), kind: "cruiser" as const },
+        { label: l("Submarino", "Submarine"), kind: "submarine" as const },
+        { label: l("Destructor", "Destroyer"), kind: "destroyer" as const },
       ].map(({ label, kind }) => {
-        if (!FLEETS.clasica.includes(kind)) throw new Error("not in the fleet");
+        if (!FLEETS.classic.includes(kind)) throw new Error("not in the fleet");
         return { label, value: l(`${LENGTH[kind]} casillas`, `${LENGTH[kind]} cells`) };
       }),
     },

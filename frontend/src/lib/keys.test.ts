@@ -10,20 +10,20 @@ import {
   PRESET_BINDINGS,
   rebind,
   resolveBindings,
-  senaForCode,
+  signalForCode,
 } from "./keys";
 
 const act = (kind: ActionKind, extra: Partial<GameAction> = {}): GameAction => ({
   kind,
   card: null,
   number: null,
-  sena: null,
+  signal: null,
   ...extra,
 });
 const hand = [
-  { number: 1, suit: "espada" },
-  { number: 4, suit: "oro" },
-  { number: 7, suit: "copa" },
+  { number: 1, suit: "sword" },
+  { number: 4, suit: "coin" },
+  { number: 7, suit: "cup" },
 ];
 const qwerty = PRESET_BINDINGS.qwerty;
 
@@ -37,7 +37,7 @@ describe("presets", () => {
 
 describe("actionForKey", () => {
   it("plays the card in that slot, only when it's legal", () => {
-    const actions = [act("jugar", { card: hand[1] }), act("truco")];
+    const actions = [act("play", { card: hand[1] }), act("truco")];
     expect(actionForKey("KeyD", actions, hand, qwerty)).toEqual(actions[0]);
     expect(actionForKey("KeyS", actions, hand, qwerty)).toBeNull(); // not a legal card
     expect(actionForKey("KeyF", actions, hand.slice(0, 2), qwerty)).toBeNull(); // no third card
@@ -49,15 +49,15 @@ describe("actionForKey", () => {
     expect(actionForKey("KeyW", actions, [], qwerty)?.kind).toBe("no_quiero");
     expect(actionForKey("KeyR", actions, [], qwerty)?.kind).toBe("retruco");
     expect(actionForKey("KeyT", actions, [], qwerty)).toBeNull(); // envido isn't legal now
-    expect(actionForKey("Digit1", actions, [], qwerty)).toBeNull(); // a seña key
+    expect(actionForKey("Digit1", actions, [], qwerty)).toBeNull(); // a signal key
   });
 });
 
 describe("señas", () => {
   it("are held on their own keys, never 08–11 (C.3)", () => {
-    expect(senaForCode("Digit2", qwerty)).toEqual({ sena: "sena_02", spot: "ojo_derecho" });
-    expect(senaForCode("Digit8", qwerty)).toEqual({ sena: "sena_12", spot: "nariz" });
-    expect(senaForCode("Digit9", qwerty)).toBeNull();
+    expect(signalForCode("Digit2", qwerty)).toEqual({ signal: "signal_02", spot: "right_eye" });
+    expect(signalForCode("Digit8", qwerty)).toEqual({ signal: "signal_12", spot: "nose" });
+    expect(signalForCode("Digit9", qwerty)).toBeNull();
   });
 });
 
@@ -89,7 +89,7 @@ describe("custom bindings", () => {
   it("label buttons with their key", () => {
     expect(keyHint("falta_envido", qwerty)).toBe("B");
     expect(keyHint("vale_cuatro", qwerty)).toBe("R");
-    expect(keyHint("declarar", qwerty)).toBeNull();
+    expect(keyHint("declare", qwerty)).toBeNull();
     expect(keyLabel("Space")).toBe("␣");
     expect(keyLabel("ArrowLeft")).toBe("←");
   });

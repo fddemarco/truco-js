@@ -6,8 +6,8 @@
   import { shortText } from "./text";
   import type { MeldView, Tile } from "./types";
 
-  // One juego on the felt: an escalera with its tiles in a row, a pierna with them overlapped.
-  // The comodín says what it stands for, and a canasta wears a band that says which kind.
+  // One meld on the felt: a run with its tiles in a row, a group with them overlapped.
+  // The joker says what it stands for, and a canasta wears a band that says which kind.
   let {
     meld,
     width,
@@ -22,7 +22,7 @@
     index?: number;
     /** Something was just laid down here. */
     fresh?: boolean;
-    /** What a tap does, when the juego takes the tiles picked in the hand. */
+    /** What a tap does, when the meld takes the tiles picked in the hand. */
     onpick?: (() => void) | null;
   } = $props();
 
@@ -40,8 +40,8 @@
   type="button"
   class="meld relative shrink-0 {onpick ? 'takes' : ''}"
   class:fresh
-  class:pura={meld.canasta && meld.pure}
-  class:impura={meld.canasta && !meld.pure}
+  class:clean={meld.canasta && meld.pure}
+  class:mixed={meld.canasta && !meld.pure}
   style="width: {lengthOf(meld.kind, tiles.length) * width}px; height: {TALL *
     width}px; --w: {width}px"
   disabled={!onpick}
@@ -79,10 +79,10 @@
   .takes:hover {
     transform: translateY(-2px);
   }
-  .pura {
+  .clean {
     box-shadow: 0 0 0 2px #fcd34d;
   }
-  .impura {
+  .mixed {
     box-shadow: 0 0 0 2px #1f2937;
   }
   .band {
@@ -95,15 +95,15 @@
     font-weight: 800;
     line-height: 1.3;
   }
-  .pura .band {
+  .clean .band {
     background: #fcd34d;
     color: #451a03;
   }
-  .impura .band {
+  .mixed .band {
     background: #1f2937;
     color: #f8fafc;
   }
-  /* what the comodín stands for */
+  /* what the joker stands for */
   .stands {
     position: absolute;
     top: 0;

@@ -1,9 +1,9 @@
 <script lang="ts" module>
   export const TABS = {
-    scenes: "Escenas del MVP",
-    words: "Palabras de la mesa",
-    images: "Imágenes",
-    sounds: "Sonidos",
+    scenes: "MVP's scenes",
+    words: "The table's words",
+    images: "Pictures",
+    sounds: "Sounds",
   };
   export type Tab = keyof typeof TABS;
 </script>
@@ -32,7 +32,7 @@
   let phone = $state(false);
 </script>
 
-<Sheet title="Ver y escuchar" icon="eye" wide {onClose}>
+<Sheet title="Look and listen" icon="eye" wide {onClose}>
   <div class="space-y-3">
     <div class="flex flex-wrap gap-2">
       {#each Object.entries(TABS) as [id, name] (id)}

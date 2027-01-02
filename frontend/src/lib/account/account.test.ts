@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "$lib/api/client";
 import { itemOf, type Item } from "$lib/shop/items";
-import { addFosforos, buy, emptyPurse, gift, has, purse, spend } from "$lib/shop/purse.svelte";
+import { addMatchsticks, buy, emptyPurse, gift, has, purse, spend } from "$lib/shop/purse.svelte";
 import { flags, type Flags } from "$lib/flags";
 import { account, erase, openAccounts, signIn, signOut, sync } from "./account.svelte";
 import { readToken } from "./token";
@@ -10,11 +10,11 @@ vi.mock("./address.json", () => ({ default: { url: "", googleClientId: "ours" } 
 
 const switches = flags as Flags;
 const were = { ...switches };
-const back = itemOf("back-ojos") as Item & { price: number };
+const back = itemOf("back-eyes") as Item & { price: number };
 
 /** The server, as far as these tests need it: what the account has, and what it was asked. */
 const server = {
-  has: { fosforos: 0, items: [] as string[], gifts: [] as string[] },
+  has: { matchsticks: 0, items: [] as string[], gifts: [] as string[] },
   up: true,
   /** What it answers instead, when it refuses. */
   status: 200,
@@ -40,12 +40,12 @@ async function answer(where: string, options?: any): Promise<never> {
   if (path === "/sign-in") return said(200, overTheWire({ token: "key", account: kept }));
   if (path === "/gifts") {
     const due = body.gifts.filter((g: string) => !kept.gifts.includes(g));
-    kept.fosforos += due.length * PRIZE;
+    kept.matchsticks += due.length * PRIZE;
     kept.gifts = [...kept.gifts, ...due];
     return said(200, overTheWire(kept));
   }
   if (path === "/spend") {
-    kept.fosforos -= body.fosforos;
+    kept.matchsticks -= body.matchsticks;
     if (body.kind === "item") kept.items = [...kept.items, body.what];
     return said(200, overTheWire(kept));
   }
@@ -56,7 +56,7 @@ const asked = (path: string) => server.asked.filter((one) => one.path === path);
 beforeEach(() => {
   Object.assign(switches, { shop: true, accounts: true });
   Object.assign(server, {
-    has: { fosforos: 0, items: [], gifts: [] },
+    has: { matchsticks: 0, items: [], gifts: [] },
     up: true,
     status: 200,
     asked: [],
@@ -78,23 +78,23 @@ afterEach(async () => {
 
 describe("signing in", () => {
   it("shows what the account has, and says nothing of what the phone had", async () => {
-    addFosforos(800);
-    server.has = { fosforos: 5, items: [back.id], gifts: [] };
+    addMatchsticks(800);
+    server.has = { matchsticks: 5, items: [back.id], gifts: [] };
     expect(await signIn("google's")).toBe(true);
     expect(asked("/sign-in")[0].body).toEqual({ id_token: "google's" });
-    expect([purse.fosforos, has(back), readToken()]).toEqual([5, true, "key"]);
+    expect([purse.matchsticks, has(back), readToken()]).toEqual([5, true, "key"]);
   });
 
   it("leaves nothing for whoever signs in next", async () => {
-    server.has = { fosforos: 5, items: [back.id], gifts: ["a"] };
+    server.has = { matchsticks: 5, items: [back.id], gifts: ["a"] };
     await signIn("google's");
     await signOut();
     expect(asked("/sign-out")[0].token).toBe("key");
     expect([readToken(), account.ended, has(back), purse.gifts]).toEqual([null, null, false, []]);
-    server.has = { fosforos: 200, items: [], gifts: [] };
+    server.has = { matchsticks: 200, items: [], gifts: [] };
     await signIn("another's");
     await sync();
-    expect([purse.fosforos, server.has.gifts]).toEqual([200, []]);
+    expect([purse.matchsticks, server.has.gifts]).toEqual([200, []]);
   });
 
   it("tells the account later what it couldn't be told before the sign-out", async () => {
@@ -106,48 +106,48 @@ describe("signing in", () => {
     server.up = true;
     await signIn("google's");
     await sync();
-    expect([purse.fosforos, server.has.gifts]).toEqual([PRIZE, ["a"]]);
+    expect([purse.matchsticks, server.has.gifts]).toEqual([PRIZE, ["a"]]);
   });
 
   it("changes nothing when it fails", async () => {
-    const had = purse.fosforos;
+    const had = purse.matchsticks;
     server.status = 401;
     expect(await signIn("nobody's")).toBe(false);
     server.up = false;
     expect(await signIn("google's")).toBe(false);
-    expect([purse.fosforos, account.token]).toEqual([had, null]);
+    expect([purse.matchsticks, account.token]).toEqual([had, null]);
   });
 
   it("is needed to spend", async () => {
-    const had = purse.fosforos;
-    expect([await buy(back), purse.fosforos]).toEqual([false, had]);
+    const had = purse.matchsticks;
+    expect([await buy(back), purse.matchsticks]).toEqual([false, had]);
     expect(server.asked).toEqual([]);
   });
 });
 
 describe("with an account", () => {
   beforeEach(async () => {
-    server.has.fosforos = 1000;
+    server.has.matchsticks = 1000;
     await signIn("google's");
     await sync();
     server.asked = [];
   });
 
   it("buys through the server, and uses the thing", async () => {
-    const had = purse.fosforos;
+    const had = purse.matchsticks;
     expect(await buy(back)).toBe(true);
     expect(asked("/spend")[0]).toMatchObject({
       token: "key",
-      body: { kind: "item", what: back.id, fosforos: back.price },
+      body: { kind: "item", what: back.id, matchsticks: back.price },
     });
-    expect([purse.fosforos, has(back)]).toEqual([had - back.price, true]);
+    expect([purse.matchsticks, has(back)]).toEqual([had - back.price, true]);
   });
 
   it("spends nothing without a connection, and says why", async () => {
-    const had = purse.fosforos;
+    const had = purse.matchsticks;
     server.up = false;
     expect([await buy(back), await spend("wait", 10)]).toEqual([false, false]);
-    expect([purse.fosforos, has(back), account.trouble]).toEqual([had, false, "offline"]);
+    expect([purse.matchsticks, has(back), account.trouble]).toEqual([had, false, "offline"]);
   });
 
   it("asks again for a payment nobody answered as the same one", async () => {
@@ -163,32 +163,32 @@ describe("with an account", () => {
 
   it("looks at the account again when the server says no", async () => {
     server.meanwhile = () => {
-      server.has.fosforos = 3;
+      server.has.matchsticks = 3;
       server.status = asked("/gifts").length ? 200 : 409;
     };
     expect(await spend("rename", 10)).toBe(false);
     expect(account.trouble).toBe("refused");
-    await vi.waitFor(() => expect(purse.fosforos).toBe(3));
+    await vi.waitFor(() => expect(purse.matchsticks).toBe(3));
   });
 
   it("wins without a connection, and is paid once it is back", async () => {
-    const had = purse.fosforos;
+    const had = purse.matchsticks;
     server.up = false;
     gift("a", 999);
     await sync();
-    expect(purse.fosforos).toBe(had + 999);
+    expect(purse.matchsticks).toBe(had + 999);
     server.up = true;
     await sync();
     // The server's price, not the phone's.
-    expect([purse.fosforos, server.has.gifts]).toEqual([had + PRIZE, ["a"]]);
+    expect([purse.matchsticks, server.has.gifts]).toEqual([had + PRIZE, ["a"]]);
   });
 
   it("goes again for what was won while the server was answering", async () => {
-    const had = purse.fosforos;
+    const had = purse.matchsticks;
     server.meanwhile = () => gift("late", PRIZE);
     await sync();
     await sync();
-    expect([purse.fosforos, server.has.gifts]).toEqual([had + PRIZE, ["late"]]);
+    expect([purse.matchsticks, server.has.gifts]).toEqual([had + PRIZE, ["late"]]);
   });
 
   it("signs out, and says so, when the server doesn't know it", async () => {
@@ -216,9 +216,9 @@ describe("with an account", () => {
 
   it("asks what it has each time the player comes back", async () => {
     const stop = openAccounts();
-    server.has.fosforos = 7;
+    server.has.matchsticks = 7;
     document.dispatchEvent(new Event("visibilitychange"));
-    await vi.waitFor(() => expect(purse.fosforos).toBe(7));
+    await vi.waitFor(() => expect(purse.matchsticks).toBe(7));
     stop();
   });
 });

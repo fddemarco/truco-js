@@ -80,8 +80,8 @@ const woolly = (rx, ry, n, turn = 0) => {
     })
     .join("")}Z`;
 };
-/** Pochoclo's face, from the front, on 0 0 and 120 wide. */
-const pochoclo = `
+/** Popcorn's face, from the front, on 0 0 and 120 wide. */
+const popcorn = `
 <g stroke="#8a6a45" stroke-width="3.500" stroke-linejoin="round"><path d="M-56-18Q-58-56-43-66Q-22-60-12-36ZM56-18Q58-56 43-66Q22-60 12-36Z" fill="#fffdf4"/><path d="${woolly(56, 50, 19)}" fill="#fffdf4"/></g>
 <path d="M-47-30Q-48-50-41-56Q-32-51-25-39ZM47-30Q48-50 41-56Q32-51 25-39Z" fill="#f7cfc6"/>
 <g fill="#f39aa6"><ellipse cx="-34" cy="9" rx="10" ry="6"/><ellipse cx="34" cy="9" rx="10" ry="6"/></g>
@@ -93,8 +93,8 @@ const pochoclo = `
 const stick = (x1, y1, x2, y2) =>
   `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#4a2c10" stroke-width="20" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#f3d491" stroke-width="13" stroke-linecap="round"/><ellipse cx="${x2}" cy="${y2}" rx="15" ry="19" transform="rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI + 90} ${x2} ${y2})" fill="#b3261e" stroke="#4a100c" stroke-width="4"/><circle cx="${x2 - 4}" cy="${y2 - 5}" r="4" fill="#f0867c"/>`;
 export const SHOP_BACKS = {
-  // A bodegón's tablecloth, and two matches crossed on it.
-  bodegon: () => {
+  // A tavern's tablecloth, and two matches crossed on it.
+  tavern: () => {
     const bands = (upright) =>
       Array.from({ length: 11 }, (_, i) => {
         const at = 8 + i * 56;
@@ -111,7 +111,7 @@ ${stick(148, 352, 252, 248)}${stick(252, 352, 148, 248)}`,
     );
   },
   // The dark, and who is in it.
-  ojos: () => {
+  eyes: () => {
     const pair = (x, y, k, turn = 0) =>
       `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})">${[-1, 1]
         .map(
@@ -134,7 +134,7 @@ ${star(78, 72, 9)}${star(150, 62, 6)}${star(210, 118, 8)}${star(338, 78, 7)}${st
     );
   },
   // An old kitchen's tiles.
-  azulejos: () => {
+  tiles: () => {
     const T = 83;
     const petals = [0, 90, 180, 270]
       .map(
@@ -206,7 +206,7 @@ ${star(78, 72, 9)}${star(150, 62, 6)}${star(210, 118, 8)}${star(338, 78, 7)}${st
   },
 
   // The jungle round the flag's rhombus, its night sky in the middle, and a toucan.
-  brasil: () => {
+  brazil: () => {
     const toucan = `<path d="M-18 60L-34 118L-14 122L4 66Z" fill="#0d0f14"/><path d="M-30-22C-36 18-36 58-8 76C22 84 40 52 34 8C32-14 26-30 18-40Z" fill="#16181f" stroke="#050608" stroke-width="4"/>
 <path d="M-28-18C-34-50-8-66 14-58C34-50 36-22 32 8C22 26 2 26-8 12C-16 0-24-4-28-18Z" fill="#fff6d8" stroke="#050608" stroke-width="3"/><path d="M-28-18C-34-50-8-66 14-58C22-54 27-48 30-40C10-40-6-34-18 6C-22-2-26-8-28-18Z" fill="#16181f"/>
 <path d="M22-54C54-76 104-66 120-22C122-14 116-12 112-18C92-36 60-24 32-18C24-28 20-42 22-54Z" fill="#ff8a1c" stroke="#5a2406" stroke-width="4" stroke-linejoin="round"/><path d="M96-54C110-46 117-34 120-22C122-14 116-12 112-18C107-24 101-27 94-28C100-36 100-46 96-54Z" fill="#1a0d06"/><path d="M30-36C60-46 86-44 101-34" fill="none" stroke="#b8500c" stroke-width="3.500"/>
@@ -251,7 +251,7 @@ ${bothWays(`<path d="M20 566C70 540 120 536 190 548" fill="none" stroke="#4a2c14
     );
   },
   // The flag's red sun, over the waves and a snowy mountain.
-  japon: () => {
+  japan: () => {
     const scales = [];
     for (let row = 0; row < 5; row++)
       for (let col = -1; col < 8; col++) {
@@ -283,7 +283,7 @@ ${scales.join("")}${cloud(262, 352, 130)}${blossom(76, 424, 1.1, 10)}${blossom(1
   // --- The pets' ---
 
   // What is behind the card got tired of waiting: three claws, and Nocturna's eye.
-  zarpazo: () => {
+  claw: () => {
     const lattice = [];
     for (let row = -7; row <= 7; row++)
       for (let col = -4; col <= 4; col++)
@@ -314,7 +314,7 @@ ${scales.join("")}${cloud(262, 352, 130)}${blossom(76, 424, 1.1, 10)}${blossom(1
     );
   },
   // Nocturna, queen of the Nile, as a court card.
-  faraona: () => {
+  pharaoh: () => {
     const stripes = (s) =>
       round(
         6,
@@ -356,7 +356,7 @@ ${scales.join("")}${cloud(262, 352, 130)}${blossom(76, 424, 1.1, 10)}${blossom(1
     );
   },
   // The bucket at the cinema, and who got in it.
-  balde: () => {
+  bucket: () => {
     const kernel = (x, y, k, turn) =>
       at(
         x,
@@ -395,13 +395,13 @@ ${scales.join("")}${cloud(262, 352, 130)}${blossom(76, 424, 1.1, 10)}${blossom(1
       "Balde de pochoclo",
       "#17807e",
       `${bothWays(`<g fill="#25a19a">${round(9, (i) => `<path transform="rotate(${-80 + i * 20} 200 270)" d="M190 270L170-20H230L210 270Z"/>`)}</g>`)}
-${bothWays(`${flying.map((k) => kernel(...k)).join("")}${at(200, 162, 0, 1.28, pochoclo)}${heap.map((k) => kernel(...k)).join("")}`)}
+${bothWays(`${flying.map((k) => kernel(...k)).join("")}${at(200, 162, 0, 1.28, popcorn)}${heap.map((k) => kernel(...k)).join("")}`)}
 ${stripes}${bothWays(`<path d="M20 246H380V256Q360 272 340 256T300 256T260 256T220 256T180 256T140 256T100 256T60 256T20 256Z" fill="#8f1319" opacity="0.35"/><path d="M20 238H380V250H20Z" fill="#fff8e6" stroke="#7c1016" stroke-width="3.500"/>`)}
 <ellipse cx="200" cy="300" rx="62" ry="38" fill="#fff8e6" stroke="#7c1016" stroke-width="4"/><g transform="translate(200 300) rotate(-20)"><path d="M-26-7C-38-24-54-8-42 0C-54 8-38 24-26 7H26C38 24 54 8 42 0C54-8 38-24 26-7Z" fill="#f2b632" stroke="#7c1016" stroke-width="4" stroke-linejoin="round"/></g>`,
     );
   },
-  // The jumper somebody knitted for Pochoclo: paws, bones, and him with two hearts.
-  pulover: () => {
+  // The jumper somebody knitted for Popcorn: paws, bones, and him with two hearts.
+  sweater: () => {
     const COLOURS = {
       r: "#c5303a",
       w: "#fff6e2",

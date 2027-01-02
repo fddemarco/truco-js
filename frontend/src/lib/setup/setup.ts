@@ -10,8 +10,8 @@ export type Size = (typeof SIZES)[number];
 
 export interface TableSetup {
   size: Size;
-  /** 2 v 2 and 3 v 3 without pica-pica manos. */
-  soloRedondas: boolean;
+  /** 2 v 2 and 3 v 3 without pica-pica hands. */
+  soloFullTables: boolean;
   mode: RuleMode;
   /** The bot chosen for each size ($lib/setup/bots); none: its champion. */
   bots: Partial<Record<Size, string>>;
@@ -19,21 +19,21 @@ export interface TableSetup {
 
 export const DEFAULT_SETUP: TableSetup = {
   size: 2,
-  soloRedondas: false,
+  soloFullTables: false,
   mode: "strict",
   bots: {},
 };
 
 export const versus = (size: Size): string => `${size / 2} v ${size / 2}`;
 
-/** The engine's format: pica-pica one against one; with partners, mixed unless only redondas. */
+/** The engine's format: pica-pica one against one; with partners, mixed unless only full tables. */
 export function formatOf({
   size,
-  soloRedondas,
-}: Pick<TableSetup, "size" | "soloRedondas">): Format {
+  soloFullTables,
+}: Pick<TableSetup, "size" | "soloFullTables">): Format {
   if (size === 2) return "pica_pica";
-  if (size === 4) return soloRedondas ? "parejas" : "parejas_pica_pica";
-  return soloRedondas ? "redonda" : "reglamento";
+  if (size === 4) return soloFullTables ? "pairs" : "pairs_pica_pica";
+  return soloFullTables ? "full_table" : "rulebook";
 }
 
 const KEY = "tableSetup";
@@ -55,7 +55,7 @@ export function parseSetup(raw: string | null): TableSetup {
   }
   return {
     size: SIZES.find((s) => s === data.size) ?? DEFAULT_SETUP.size,
-    soloRedondas: data.soloRedondas === true,
+    soloFullTables: data.soloFullTables === true,
     mode: data.mode === "interactive" ? "interactive" : "strict",
     bots,
   };

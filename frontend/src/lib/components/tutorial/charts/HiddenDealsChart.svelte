@@ -37,9 +37,9 @@
     ][table].map((at) => ({ at, text: power(at) }))}
     xName={t("learn.seminar.hidden.x")}
     yName={t("learn.seminar.hidden.y")}
-    lines={[{ name: t("learn.seminar.hidden.y"), color: INK.canto, points: curve }]}
+    lines={[{ name: t("learn.seminar.hidden.y"), color: INK.call, points: curve }]}
     marker={{ x: shown }}
-    dots={[{ x: shown, y: curve[shown][1], color: INK.canto }]}
+    dots={[{ x: shown, y: curve[shown][1], color: INK.call }]}
     points={[
       {
         x: others,

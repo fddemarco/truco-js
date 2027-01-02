@@ -15,7 +15,7 @@ The app's build makes its own copy of everything smaller (`frontend/scripts/shri
 
 - **Nothing of the games that it can't open:** neither pages, code, Python, dictionaries nor pictures (`scripts/left-out.ts`), by `published.json` as always.
 - **Pictures in AVIF**, at the size that a phone shows, with their old name.
-- **A seña is only the part of the face that changes**, drawn over the neutral one.
+- **A signal is only the part of the face that changes**, drawn over the neutral one.
 - **Music and sounds in Opus** at 24 and 32 kbit/s.
 - **The engine in one zstd file**, with a snapshot of the app's games alone and without docstrings or `assert`. `fzstd` opens it in the worker.
 - **R8** shrinks the native code and shortens its names, in the debug build too, so that the emulator tries what players get.
@@ -39,5 +39,5 @@ That leaves 28 MB of web files: 10 of music, 7 of engine, 3 each of comics and a
 - The engine takes about 0.1 s more to start on a computer.
 - The build takes a minute more, and needs ffmpeg.
 - A picture's name doesn't say its format in the app. The stickers stay WebP, which is all that WhatsApp takes.
-- Whatever shows a seña has to put the neutral face behind it (`behind`, `lib/avatar/face.ts`).
+- Whatever shows a signal has to put the neutral face behind it (`behind`, `lib/avatar/face.ts`).
 - `assert` does nothing in the app's Python: never use it for something that the game needs.

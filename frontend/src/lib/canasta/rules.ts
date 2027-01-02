@@ -1,6 +1,6 @@
 /**
  * Canasta's rules in a few lines, for the table to say what a selection of cards does before it
- * is sent and for the lessons to work their answers out (docs/reglamento-canasta.md; the
+ * is sent and for the lessons to work their answers out (docs/rulebook-canasta.md; the
  * engine, `backend/app/canasta/`, is the referee).
  */
 import type { Card, Lay } from "./types";
@@ -9,7 +9,7 @@ export const CANASTA = 7;
 export const MAX_WILDS = 3;
 
 export const isJoker = (c: Card) => c.suit === "joker";
-/** A comodín: a joker or a two (T1.2). */
+/** A joker: a joker or a two (T1.2). */
 export const isWild = (c: Card) => isJoker(c) || c.number === 2;
 export const isRed = (c: Card) => c.suit === "heart" || c.suit === "diamond";
 export const isRedThree = (c: Card) => !isJoker(c) && c.number === 3 && isRed(c);
@@ -25,7 +25,7 @@ export const total = (cards: readonly Card[]) => cards.reduce((n, c) => n + valu
 
 export type Problem = "number" | "cards" | "naturals" | "wilds" | "threes";
 
-/** Why these cards can't be a juego of `number`, or null if they can (T6.1, T6.2). */
+/** Why these cards can't be a meld of `number`, or null if they can (T6.1, T6.2). */
 export function problem(number: number, cards: readonly Card[]): Problem | null {
   const wilds = cards.filter(isWild).length;
   if (cards.some((c) => !isWild(c) && c.number !== number)) return "number";
@@ -35,7 +35,7 @@ export function problem(number: number, cards: readonly Card[]): Problem | null 
   return cards.length < 3 ? "cards" : null;
 }
 
-/** What a juego's canasta is worth: 0 with fewer than seven cards (T6.4, T10.2). */
+/** What a meld's canasta is worth: 0 with fewer than seven cards (T6.4, T10.2). */
 export function bonus(cards: readonly Card[]): number {
   if (cards.length < CANASTA) return 0;
   return cards.some(isWild) ? 300 : 500;
@@ -55,8 +55,8 @@ export function redThrees(count: number, opened: boolean): number {
 }
 
 /**
- * Whether a hand can take a pozo by its top card (T7.2 to T7.4). `frozen` holds for a side
- * that hasn't opened too; `meld` is whether the side has a juego of that number.
+ * Whether a hand can take a pile by its top card (T7.2 to T7.4). `frozen` holds for a side
+ * that hasn't opened too; `meld` is whether the side has a meld of that number.
  */
 export function canTake(
   top: Card,
@@ -69,12 +69,12 @@ export function canTake(
   return !frozen && (meld || (twins === 1 && hand.some(isWild)));
 }
 
-/** Why a selection isn't something to lay down: a rule, or a comodín without a clear juego. */
+/** Why a selection isn't something to lay down: a rule, or a joker without a clear meld. */
 export type Why = Problem | "pickWild" | "oneByOne";
 
 /**
- * The juegos a selection makes, given the ones the side has (`melds`, by number): one per
- * number, the comodines in the only one, or the only one that needs them, or `onto` one that
+ * The melds a selection makes, given the ones the side has (`melds`, by number): one per
+ * number, the jokers in the only one, or the only one that needs them, or `onto` one that
  * was picked. Else why not (null: nothing is selected).
  */
 export function readLays(

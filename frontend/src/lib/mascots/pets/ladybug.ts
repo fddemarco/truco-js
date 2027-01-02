@@ -41,7 +41,7 @@ const drawing = `
 
 export default {
   id: "ladybug",
-  name: "Suerte",
+  name: { es: "Suerte", en: "Luck" },
   draw: () => drawing,
   head: { x: 208, half: 44, eyes: 128 },
   paw: paw(BLACK),

@@ -8,42 +8,42 @@ Every route is under `/api`. The interactive docs are part of the API, so they w
 | ReDoc (read) | http://localhost:8000/api/redoc | `https://<domain>/api/redoc` |
 | OpenAPI schema | http://localhost:8000/api/openapi.json | `https://<domain>/api/openapi.json` |
 
-In Swagger UI, each game route has a dropdown of ready-made bodies: every canto, its answers, playing a card and the señas. Open a route, click **Try it out**, pick an example and click **Execute**.
+In Swagger UI, each game route has a dropdown of ready-made bodies: every call, its answers, playing a card and the signals. Open a route, click **Try it out**, pick an example and click **Execute**.
 
-Game terms stay in Spanish in the API as they do in the UI: action kinds are the Spanish expressions (`quiero`, `no_quiero`, `me_voy_al_mazo`). Rule numbers such as (11.4) point into the [reglamento](reglamento-truco.md).
+Game terms stay in Spanish in the API as they do in the UI: action kinds are the Spanish expressions (`quiero`, `no_quiero`, `fold`). Rule numbers such as (11.4) point into the [rulebook](rulebook-truco.md).
 
 - [Concepts](#concepts)
 - [Walkthrough: a pica-pica game with curl](#walkthrough-a-pica-pica-game-with-curl)
-- [Cantos and other moves](#cantos-and-other-moves)
-- [Señas](#señas)
+- [Calls and other moves](#calls-and-other-moves)
+- [Signals](#signals)
 - [Endpoint reference](#endpoint-reference)
 - [Errors](#errors)
 
 ## Concepts
 
 - **Rule mode** (`mode`, chosen when the game is created):
-  - `strict`: only the player in turn acts and sings, the envido is settled automatically and truthfully, and a seña is a move.
-  - `interactive`: a real table with the engine as referee. Players sing out of turn, declare their tanto (and may lie), claim (`reclamar`), object to irregular cantos, play face down, and make timed señas.
+  - `strict`: only the player in turn acts and sings, the envido is settled automatically and truthfully, and a signal is a move.
+  - `interactive`: a real table with the engine as referee. Players sing out of turn, declare their tally (and may lie), claim (`claim`), object to irregular calls, play face down, and make timed signals.
 - **Format** (`format`):
 
-  | Format | Seats | Señas and `nos_vamos_al_mazo`? |
+  | Format | Seats | Signals and `team_fold`? |
   |---|---|---|
   | `pica_pica` | 2 (1 v 1) | no: there is no partner |
-  | `parejas` | 4 (2 v 2, every mano redonda) | yes |
-  | `parejas_pica_pica` | 4 (2 v 2, redondas alternating with pica-pica, two duelos a mano) | yes |
-  | `redonda` | 6 (3 v 3, every mano redonda) | yes |
-  | `reglamento` | 6 (3 v 3, redondas alternating with pica-pica) | yes |
+  | `pairs` | 4 (2 v 2, every full table hand) | yes |
+  | `pairs_pica_pica` | 4 (2 v 2, full tables alternating with pica-pica, two duels a hand) | yes |
+  | `full_table` | 6 (3 v 3, every full table hand) | yes |
+  | `rulebook` | 6 (3 v 3, full tables alternating with pica-pica) | yes |
 
 - **Seats** are numbered from 0. Team 0 sits at the even seats and team 1 at the odd ones.
 - **Tokens** always travel in headers, never in URLs:
   - `X-Seat-Token` comes from joining a seat. It shows that seat's cards and legal moves, and every move needs it.
   - `X-Account-Token` comes from signing in. It is the player's account. No game asks for it.
   - `X-Host-Token` comes from creating a game. It frees a seat whose player lost their token, and ends the game.
-- **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about every 2 seconds. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a mano in strict mode and 6 s in interactive mode (so a reclamo still has time). A game created with `"speed": "fast"` halves it, and `"instant"` drops it in strict mode (1.5 s in interactive mode). Clients can send a request right at `deal_at` instead of waiting for their next poll.
+- **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about every 2 seconds. Between hands, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a hand in strict mode and 6 s in interactive mode (so a claim still has time). A game created with `"speed": "fast"` halves it, and `"instant"` drops it in strict mode (1.5 s in interactive mode). Clients can send a request right at `deal_at` instead of waiting for their next poll.
 - **Polls are conditional.** The view comes with an `ETag`. Send it back as `If-None-Match` (with the same token, `look` and `since`) and, while nothing at the table changed and nothing is due, the answer is an empty `304 Not Modified` that doesn't load the game. A 304 doesn't mark your seat as seen, so make a plain poll every few seconds (the app does every 6 s): a seat shows as away 20 s after it was last seen.
 - **A new online game has 5 minutes to fill its seats.** Until it starts, the view has `lobby_until` (epoch ms, server clock). After it, the game is deleted and the next request answers `404 lobby_expired`. One address may have 3 games open at once (unfinished and played in the last 10 minutes); a fourth answers 429.
 - **A game can end early.** A player forfeits (`/forfeit`), the host ends it (`/end`), or a player leaves and doesn't come back: while someone else is at the table, a player who said they left (`/leave`) or is away gets 30 s, shown as their seat's `forfeit_at` (epoch ms, server clock), and any request with their token stops the wait. The view then has `ended`: `reason` (`forfeit`, `away`, `host`), `seat` (who gave up or left) and `winners` (the seats of the only other side left; empty when several were playing, or when the host ended it). Several seats played on one device send the other seats' tokens in `X-Other-Seats` (commas between them) on `GET`, so none of them shows as away.
-- **The view is per seat.** `my_cards`, `my_tanto` and `actions` (your legal moves right now) appear only with your seat token. Everything else is the table as anyone sees it. Send an entry of `actions` back as it is to make that move.
+- **The view is per seat.** `my_cards`, `my_tally` and `actions` (your legal moves right now) appear only with your seat token. Everything else is the table as anyone sees it. Send an entry of `actions` back as it is to make that move.
 - **Bots** (the presets) play by themselves on the server, right after each human move. Client-side bots (`kind: "client_bot"`) are played by the host's browser through `/api/games/{id}/bot`.
 
 ## Walkthrough: a pica-pica game with curl
@@ -55,7 +55,7 @@ API=http://localhost:8000/api
 # 1. Create a game: you against a preset bot.
 curl -s -X POST $API/games -H 'content-type: application/json' -d '{
   "mode": "strict", "format": "pica_pica",
-  "seats": [{"kind": "human", "name": "Franco"}, {"kind": "bot", "bot_preset": "prolijo"}]
+  "seats": [{"kind": "human", "name": "Franco"}, {"kind": "bot", "bot_preset": "tidy"}]
 }'
 # {"id":"QBADpFLL","host_token":"luPJ6F...","bot_tokens":{}}
 GAME=QBADpFLL
@@ -66,7 +66,7 @@ curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' \
 # {"seat":0,"token":"MbSmS7..."}
 TOKEN=MbSmS7...
 
-# 3. Look at the table. The first mano is dealt 3 s after the start (6 s in interactive mode).
+# 3. Look at the table. The first hand is dealt 3 s after the start (6 s in interactive mode).
 curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN"
 ```
 
@@ -76,15 +76,15 @@ The parts of the view worth reading first:
 {
   "to_act": 0,                 // whose move it is
   "phase": "answering",        // playing | answering | declaring | finished
-  "my_cards": [{"number": 4, "suit": "espada"}, {"number": 12, "suit": "espada"}, {"number": 10, "suit": "basto"}],
-  "my_tanto": 24,
+  "my_cards": [{"number": 4, "suit": "sword"}, {"number": 12, "suit": "sword"}, {"number": 10, "suit": "club"}],
+  "my_tally": 24,
   "pending": [{"family": "truco", "chanter": 1, "in_turn": true, "irregular": false}],
   "actions": [                 // your legal moves: send one as it is
     {"kind": "quiero"}, {"kind": "no_quiero"}, {"kind": "retruco"},
     {"kind": "envido"}, {"kind": "real_envido"}, {"kind": "falta_envido"},
-    {"kind": "me_voy_al_mazo"}
+    {"kind": "fold"}
   ],
-  "events": [{"kind": "reparto", "number": 1, "hand_kind": "pica_pica"}, {"seat": 1, "kind": "truco"}],
+  "events": [{"kind": "deal", "number": 1, "hand_kind": "pica_pica"}, {"seat": 1, "kind": "truco"}],
   "score": [0, 0]
 }
 ```
@@ -96,74 +96,74 @@ act() { curl -s -X POST $API/games/$GAME/act -H "X-Seat-Token: $TOKEN" \
           -H 'content-type: application/json' -d "$1"; }
 act '{"action": {"kind": "envido"}}'
 act '{"action": {"kind": "quiero"}}'
-act '{"action": {"kind": "jugar", "card": {"number": 4, "suit": "espada"}}}'
+act '{"action": {"kind": "play", "card": {"number": 4, "suit": "sword"}}}'
 ```
 
 Every move answers with the new view, after the bots that play next have moved.
 
-## Cantos and other moves
+## Calls and other moves
 
 Every move is `POST /api/games/{id}/act` with `X-Seat-Token` and a body `{"action": {...}}`. You can also send `look` (the seat your camera is on) and `since` (the last step you have), as on `GET`.
 
 | Move | `action` | Modes |
 |---|---|---|
-| Play a card | `{"kind": "jugar", "card": {"number": 1, "suit": "espada"}}` | both |
+| Play a card | `{"kind": "play", "card": {"number": 1, "suit": "sword"}}` | both |
 | Envido / real envido / falta envido | `{"kind": "envido"}`, `{"kind": "real_envido"}`, `{"kind": "falta_envido"}` | both |
 | Truco / retruco / vale cuatro | `{"kind": "truco"}`, `{"kind": "retruco"}`, `{"kind": "vale_cuatro"}` | both |
 | Flor / contraflor / contraflor al resto | `{"kind": "flor"}`, `{"kind": "contraflor"}`, `{"kind": "contraflor_al_resto"}` | both, at a table with flor |
 | Quiero / no quiero | `{"kind": "quiero"}`, `{"kind": "no_quiero"}` | both |
-| Me voy al mazo | `{"kind": "me_voy_al_mazo"}` | both |
-| Nos vamos al mazo (the whole team) | `{"kind": "nos_vamos_al_mazo"}` | both, with partners |
-| Seña | `{"kind": "sena", "sena": "sena_01"}` | strict, with partners (see [Señas](#señas)) |
-| Declare your tanto | `{"kind": "declarar", "number": 27}` | interactive |
+| Fold | `{"kind": "fold"}` | both |
+| Team fold (the whole team) | `{"kind": "team_fold"}` | both, with partners |
+| Signal | `{"kind": "signal", "signal": "signal_01"}` | strict, with partners (see [Signals](#signals)) |
+| Declare your tally | `{"kind": "declare", "number": 27}` | interactive |
 | Son buenas | `{"kind": "son_buenas"}` | interactive |
-| Reclamar (claim the rival lied or broke a rule) | `{"kind": "reclamar"}` | interactive |
-| Object to an irregular canto (12.3) | `{"kind": "objetar"}` | interactive |
-| Ask for / grant a pardon | `{"kind": "pedir_perdon"}`, `{"kind": "aceptar_perdon"}` | interactive |
-| Play face down / show a card | `{"kind": "tapar", "card": {...}}`, `{"kind": "mostrar", "card": {...}}` | interactive |
+| Claim (claim the rival lied or broke a rule) | `{"kind": "claim"}` | interactive |
+| Object to an irregular call (12.3) | `{"kind": "challenge"}` | interactive |
+| Ask for / grant a pardon | `{"kind": "apologize"}`, `{"kind": "accept_apology"}` | interactive |
+| Play face down / show a card | `{"kind": "cover", "card": {...}}`, `{"kind": "show", "card": {...}}` | interactive |
 
-Suits are `espada`, `basto`, `oro` and `copa`. Numbers run 1–7 and 10–12.
+Suits are `sword`, `club`, `coin` and `cup`. Numbers run 1–7 and 10–12.
 
-Raising (retruco or vale cuatro) as an answer also accepts the level below it. In strict mode only `to_act` may move, and a move that isn't in your `actions` answers 400. The canto points each chain is worth are in `GET /api/games/scoring`, and a game can change them with `scoring` when it is created.
+Raising (retruco or vale cuatro) as an answer also accepts the level below it. In strict mode only `to_act` may move, and a move that isn't in your `actions` answers 400. The call points each chain is worth are in `GET /api/games/scoring`, and a game can change them with `scoring` when it is created.
 
-At a table with flor (`scoring.flor`), whoever holds one must sing it before anything else: that seat is `to_act` and its `actions` are only the flor's, in both modes. The view's `flor` has the flores sung and what they paid, and `rules` the variants the table plays by. Events: `flor`, `contraflor` and `contraflor_al_resto` (`seat`, `stakes`), then `quiero` or `no_quiero`, and `flor_resuelta` (`points`; `seat` and `number`, the best flor, once compared). The rules are in [truco-variants.md](truco-variants.md).
+At a table with flor (`scoring.flor`), whoever holds one must sing it before anything else: that seat is `to_act` and its `actions` are only the flor's, in both modes. The view's `flor` has the flores sung and what they paid, and `rules` the variants the table plays by. Events: `flor`, `contraflor` and `contraflor_al_resto` (`seat`, `stakes`), then `quiero` or `no_quiero`, and `flor_resolved` (`points`; `seat` and `number`, the best flor, once compared). The rules are in [truco-variants.md](truco-variants.md).
 
-## Señas
+## Signals
 
-Señas (Anexo C) only exist with partners, in every format but `pica_pica`. In `pica_pica` every seña answers 400.
+Signals (Annex C) only exist with partners, in every format but `pica_pica`. In `pica_pica` every signal answers 400.
 
-| `sena` | Card it shows | Gesture | `spot` |
+| `signal` | Card it shows | Gesture | `spot` |
 |---|---|---|---|
-| `sena_01` | ancho de espadas | raise both eyebrows | `cejas` |
-| `sena_02` | ancho de bastos | wink the right eye | `ojo_derecho` |
-| `sena_03` | siete de espadas | mouth corner to the right | `comisura_derecha` |
-| `sena_04` | siete de oros | mouth corner to the left | `comisura_izquierda` |
-| `sena_05` | a three | bite the lower lip | `labio_inferior` |
-| `sena_06` | a two | pucker the lips (kiss) | `labios` |
-| `sena_07` | ancho falso | open the mouth slightly | `boca` |
-| `sena_12` | good envido | wrinkle the nose | `nariz` |
+| `signal_01` | ancho de espadas | raise both eyebrows | `eyebrows` |
+| `signal_02` | ancho de bastos | wink the right eye | `right_eye` |
+| `signal_03` | siete de espadas | mouth corner to the right | `right_mouth_corner` |
+| `signal_04` | siete de oros | mouth corner to the left | `left_mouth_corner` |
+| `signal_05` | a three | bite the lower lip | `lower_lip` |
+| `signal_06` | a two | pucker the lips (kiss) | `lips` |
+| `signal_07` | false ancho | open the mouth slightly | `mouth` |
+| `signal_12` | good envido | wrinkle the nose | `nose` |
 
-How a seña is made depends on the mode:
+How a signal is made depends on the mode:
 
-- **Strict mode: a move.** `POST /api/games/{id}/act` with `{"action": {"kind": "sena", "sena": "sena_01"}}`. It is free (it doesn't pass the turn), up to 3 per seat between two moves of the game, and only when it is your turn. The legal ones appear in `actions`. A person across always notices a partner's, a bot does with some probability, and each rival across may catch it. What your seat noticed is in the view's `senas_seen` (`[{seat, sena, ronda}]`); the app shows each one when you turn to who made it.
+- **Strict mode: a move.** `POST /api/games/{id}/act` with `{"action": {"kind": "signal", "signal": "signal_01"}}`. It is free (it doesn't pass the turn), up to 3 per seat between two moves of the game, and only when it is your turn. The legal ones appear in `actions`. A person across always notices a partner's, a bot does with some probability, and each rival across may catch it. What your seat noticed is in the view's `signals_seen` (`[{seat, signal, round}]`); the app shows each one when you turn to who made it.
 
   ```sh
-  act '{"action": {"kind": "sena", "sena": "sena_01"}, "look": 2}'
+  act '{"action": {"kind": "signal", "signal": "signal_01"}, "look": 2}'
   ```
 
-- **Interactive mode: timed.** `POST /api/games/{id}/sena` with the gesture, where on the face it is made, and how long it is held (100–5000 ms). `target` (optional) is the partner it is meant for. Every seat whose camera is on you sees it live in the view's `senas` while it lasts. The `look` you send is kept, and every view's `looks` lists, per seat, the player across each human is looking at (bots and humans who haven't sent one: `null`; empty outside interactive 2 v 2 and 3 v 3), so the table shows who can see whose señas. Bots notice a timed seña by the strict mode's probabilities, and the ones they make reach you in `senas_seen`, as in strict mode. A seña made from outside the current duelo de pica-pica is interference (15.6) and earns a warning.
+- **Interactive mode: timed.** `POST /api/games/{id}/signal` with the gesture, where on the face it is made, and how long it is held (100–5000 ms). `target` (optional) is the partner it is meant for. Every seat whose camera is on you sees it live in the view's `signals` while it lasts. The `look` you send is kept, and every view's `looks` lists, per seat, the player across each human is looking at (bots and humans who haven't sent one: `null`; empty outside interactive 2 v 2 and 3 v 3), so the table shows who can see whose signals. Bots notice a timed signal by the strict mode's probabilities, and the ones they make reach you in `signals_seen`, as in strict mode. A signal made from outside the current duel de pica-pica is interference (15.6) and earns a warning.
 
   ```sh
-  curl -s -X POST $API/games/$GAME/sena -H "X-Seat-Token: $TOKEN" \
+  curl -s -X POST $API/games/$GAME/signal -H "X-Seat-Token: $TOKEN" \
     -H 'content-type: application/json' \
-    -d '{"sena": "sena_01", "spot": "cejas", "duration_ms": 800, "target": 2, "look": 2}'
+    -d '{"signal": "signal_01", "spot": "eyebrows", "duration_ms": 800, "target": 2, "look": 2}'
   ```
 
-To try señas, create a parejas game with you and three bots:
+To try signals, create a pairs game with you and three bots:
 
 ```sh
 curl -s -X POST $API/games -H 'content-type: application/json' -d '{
-  "mode": "interactive", "format": "parejas",
+  "mode": "interactive", "format": "pairs",
   "seats": [{"kind": "human"}, {"kind": "bot"}, {"kind": "bot"}, {"kind": "bot"}]
 }'
 ```
@@ -180,17 +180,17 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 
 | Method and path | Headers | Body | Answers |
 |---|---|---|---|
-| `GET /api/games/scoring` | | | the canto chains with the reglamento's points, and the default `target` (30) |
+| `GET /api/games/scoring` | | | the call chains with the rulebook's points, and the default `target` (30) |
 | `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `deals` (a lesson's fixed cards, below) | 201 `{id, host_token, bot_tokens}` |
-| `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
-| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's is a `GameView`, any other's its own) |
+| `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "rock"}` (name and character optional) | `{seat, token}` |
+| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tally, no signals) | | the view of any game: `game` says which (truco's is a `GameView`, any other's its own) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
-| `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
+| `POST /api/games/{id}/signal` | `X-Seat-Token` | `{"signal", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
 | `POST /api/games/{id}/forfeit` | `X-Seat-Token` | | the view, with `ended`. This player's side loses |
 | `POST /api/games/{id}/leave` | `X-Seat-Token` | | 204. The player closed the table: the others wait 30 s for them |
 | `POST /api/games/{id}/end` | `X-Host-Token` | | the view, with `ended`. Nobody wins |
-| `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes. In a pica-pica mano it is the duelo in progress (`duel`, its two seats; `falta`, the fixed 6; elsewhere 0 is the reglamento's, -1 what its winner lacks, any other number what it is worth). `mates`: the cards dealt to each partner that is a client bot too, by seat (never a person's; empty in a duelo). `flor`: a flor was sung, so the mano has no envido left. `mano` is null when there is nothing for the browser's bot to play |
+| `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes. In a pica-pica hand it is the duel in progress (`duel`, its two seats; `falta`, the fixed 6; elsewhere 0 is the rulebook's, -1 what its winner lacks, any other number what it is worth). `mates`: the cards dealt to each partner that is a client bot too, by seat (never a person's; empty in a duel). `flor`: a flor was sung, so the hand has no envido left. `hand` is null when there is nothing for the browser's bot to play |
 | `POST /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | `{"action": 12}` (a sim code from `legal`, or null to have the server's bot play this move), optionally `then`: the tokens of your other client bots | `BotState`; when the turn passes to a bot in `then`, `next` has that bot's `BotState` |
 
 #### Rooms
@@ -212,21 +212,21 @@ Where an online game of any kind is set up with other people ([ADR 0011](adr/001
 
 `options` always names its `game`, which a room keeps, and has that game's create body without `seats`. Truco's are `format`, `mode`, `scoring`, `team_names`, `speed`; any other game's are in its own file, [api/](api/).
 
-A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (escoba's and chinchón's, besides truco's). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
+A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`easy`, `normal`, `hard`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (escoba's and chinchón's, besides truco's). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
 
 A room closes 5 minutes after it was created (404 `lobby_expired`). `POST /api/games/{id}/leave` frees your place 8 seconds later unless you come back.
 
 A seat in `POST /api/games`:
 
 ```jsonc
-{"kind": "human", "name": "Franco", "character": "roca"}
-{"kind": "bot", "bot_preset": "envidioso", "marker": "estrella"}   // a preset (GET /api/bots/presets)
+{"kind": "human", "name": "Franco", "character": "rock"}
+{"kind": "bot", "bot_preset": "envido-lover", "marker": "star"}   // a preset (GET /api/bots/presets)
 {"kind": "client_bot", "client_bot": "<name from the frontend's roster>"}  // any format and mode
 ```
 
-`deals` gives a lesson its cards instead of a shuffled mazo: `{"dealer": 1, "manos": [[[0, 1, 2], [3, 4, 5]]], "match_point": null}`, with seat 0's three cards and then seat 1's, as the codes of `app/truco/codes.py`. After the last mano the mazo is shuffled, and `match_point` is dealt instead once somebody is one point away. Only for one person against a bot, one against one and strict: anything else answers 422, and a room can't ask for it.
+`deals` gives a lesson its cards instead of a shuffled deck: `{"dealer": 1, "hands": [[[0, 1, 2], [3, 4, 5]]], "match_point": null}`, with seat 0's three cards and then seat 1's, as the codes of `app/truco/codes.py`. After the last hand the deck is shuffled, and `match_point` is dealt instead once somebody is one point away. Only for one person against a bot, one against one and strict: anything else answers 422, and a room can't ask for it.
 
-Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora`, `fanfarron`, `cabulera`, `sombra`, `cazadora` and `voltio`. Without one, each seat draws a free one at random. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento. It also takes the variants of [truco-variants.md](truco-variants.md): `flor` (`true`), `falta` (`reglamento`, `puntero`, `partido`), `early_mazo` (1 or 2) and `pica_pica` (`suma`, `diferencia`).
+Characters: `shark`, `maniac`, `rock`, `rookie`, `calculator`, `braggart`, `mystic`, `shadow`, `huntress` and `volt`. Without one, each seat draws a free one at random. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the rulebook. It also takes the variants of [truco-variants.md](truco-variants.md): `flor` (`true`), `falta` (`rulebook`, `leader`, `match`), `early_fold` (1 or 2) and `pica_pica` (`sum`, `difference`).
 
 ### The other games
 
@@ -236,17 +236,17 @@ Each has a create route, `POST /api/<game>`, and a move route, `POST /api/<game>
 
 | Method and path | Headers | What it does |
 |---|---|---|
-| `GET /api/bots/presets` | | The local bot presets (`prolijo`, `envidioso`, `cauteloso`, `mentiroso`, `ahorrativo`) with their settings |
+| `GET /api/bots/presets` | | The local bot presets (`tidy`, `envido-lover`, `cautious`, `bluffer`, `thrifty`) with their settings |
 
 ### Accounts
 
-Off for everyone [until there is a server](adr/2026-12-29-one-purchase-and-no-server.md). Where the accounts are on, every player [signs in](adr/2026-12-28-everyone-signs-in-before-the-first-game.md) with Google, and has their fósforos and things kept here ([why](adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)). All of it answers 503 where `GOOGLE_CLIENT_ID` isn't set. The account is `{fosforos, items, gifts}`, the last two lists of ids.
+Off for everyone [until there is a server](adr/2026-12-29-one-purchase-and-no-server.md). Where the accounts are on, every player [signs in](adr/2026-12-28-everyone-signs-in-before-the-first-game.md) with Google, and has their matchsticks and things kept here ([why](adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-matchsticks.md)). All of it answers 503 where `GOOGLE_CLIENT_ID` isn't set. The account is `{matchsticks, items, gifts}`, the last two lists of ids.
 
 | Method and path | Headers | What it does |
 |---|---|---|
-| `POST /api/account/sign-in` | | Sign in: `{id_token}`, Google's. Answers `{token, account}`. The first time, it makes the account, which starts with 200 fósforos |
+| `POST /api/account/sign-in` | | Sign in: `{id_token}`, Google's. Answers `{token, account}`. The first time, it makes the account, which starts with 200 matchsticks |
 | `POST /api/account/gifts` | `X-Account-Token` | Say every gift the phone knows of: `{gifts: [ids]}`. Pays those that weren't, once each, and answers the account. With an empty list, it only reads it |
-| `POST /api/account/spend` | `X-Account-Token` | Pay: `{kind, what, fosforos}`. `kind` is `item` (`what` is its id, and `fosforos` its price), or `wait` or `rename` (`what` is an id made up for this payment). The same `kind` and `what` are paid once. Answers the account, or 409 |
+| `POST /api/account/spend` | `X-Account-Token` | Pay: `{kind, what, matchsticks}`. `kind` is `item` (`what` is its id, and `matchsticks` its price), or `wait` or `rename` (`what` is an id made up for this payment). The same `kind` and `what` are paid once. Answers the account, or 409 |
 | `POST /api/account/sign-out` | `X-Account-Token` | End this device's token (204) |
 | `DELETE /api/account` | `X-Account-Token` | Delete the account and all it had, for good (204) |
 | `GET /api/account/deletion` | | The web page to delete it from, without the app |
@@ -262,11 +262,11 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 
 | Status | When |
 |---|---|
-| 400 | A move that isn't legal now (`... is not legal for seat 0 now`), or a seña the mode or format doesn't allow |
+| 400 | A move that isn't legal now (`... is not legal for seat 0 now`), or a signal the mode or format doesn't allow |
 | 401 | An unknown or expired account token, or a Google ID token that isn't good |
 | 403 | An unknown seat, host or bot token |
 | 404 | Unknown game (finished and idle games are swept) |
-| 409 | Not enough fósforos, a price that changed, a seat that is taken or doesn't exist or a save that lost a race three times |
+| 409 | Not enough matchsticks, a price that changed, a seat that is taken or doesn't exist or a save that lost a race three times |
 | 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |
 | 429 | Rate limited (creating games, signing in, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
 | 503 | Too many games running, no accounts on this server, or Google can't be asked |

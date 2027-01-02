@@ -1,18 +1,18 @@
-"""Flor: a table rule, not in the reglamento (1.6: "sin flor"), on with `Scoring.flor`.
+"""Flor: a table rule, not in the rulebook (1.6: "sin flor"), on with `Scoring.flor`.
 
 Three cards of one suit are a flor, worth 20 plus the three cards' envido values (20 to 38).
-The rules are the Torneos Bonaerenses' (their truco reglamento, 6.13 to 6.16), the most usual
+The rules are the Tournaments Bonaerenses' (their truco rulebook, 6.13 to 6.16), the most usual
 way to play it (`docs/truco-variants.md`):
 
 - A flor must be sung, before its player does anything else: on their first turn, or sooner when
-  an envido or a truco is sung (the flor goes first). It voids the envido of the mano, even one
+  an envido or a truco is sung (the flor goes first). It voids the envido of the hand, even one
   already sung.
 - No rival has one: 3 points for each flor of the team.
 - A rival has one too: they answer it. No quiero gives 4; contraflor plays
   6 points for the best flor, 4 if refused; contraflor al resto plays what a falta envido is worth
-  at this table plus 3 for each flor in the mano, 4 if refused, or 6 after a contraflor (raising
-  accepts it, as in the envido, B.3). That settles every flor of the mano.
-- A tie goes to whoever is closer to mano, as in the envido (11.6).
+  at this table plus 3 for each flor in the hand, 4 if refused, or 6 after a contraflor (raising
+  accepts it, as in the envido, B.3). That settles every flor of the hand.
+- A tie goes to whoever is closer to the opener, as in the envido (11.6).
 
 The same in both rule modes: the table knows the cards, so a flor can't be hidden or made up.
 """
@@ -50,7 +50,7 @@ class FlorResult:
     """A flor paid: one nobody could answer, or the contest between two teams' flores."""
 
     calls: list[FlorCall]
-    accepted: bool  # the flores were compared (a contraflor querida)
+    accepted: bool  # the flores were compared (a contraflor accepted)
     team: int
     points: int
     winner_seat: int | None = None  # whose flor won, when they were compared
@@ -60,7 +60,7 @@ class FlorResult:
 
 @dataclass
 class FlorState:
-    """The flor of a mano (or duelo), at a table that plays with it."""
+    """The flor of a hand (or duel), at a table that plays with it."""
 
     sung: list[int] = field(default_factory=list)  # seats, in order
     calls: list[FlorCall] = field(default_factory=list)  # the chain waiting for an answer

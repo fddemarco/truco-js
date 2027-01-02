@@ -39,9 +39,9 @@ describe("the seminar's charts", () => {
     expect(verdict()).toContain("1.6 × 10¹⁸");
   });
 
-  it("asks for more tanto against a weaker rival", async () => {
+  it("asks for more tally against a weaker rival", async () => {
     show("rivalPrice");
-    expect(verdict()).toMatch(/^Falta: quiero from 82%.*tanto of 27/);
+    expect(verdict()).toMatch(/^Falta: quiero from 82%.*tally of 27/);
     await slide(/win against this rival/, 30);
     expect(verdict()).toMatch(/^Falta: quiero from 2\d%/);
   });
@@ -49,7 +49,7 @@ describe("the seminar's charts", () => {
   it("says when it stops being luck", async () => {
     show("sampleSize");
     expect(verdict()).toMatch(/^It may be luck/);
-    await slide(/Pairs of partidos/, 1000);
+    await slide(/Pairs of matches/, 1000);
     expect(verdict()).toMatch(/^You play better/);
   });
 

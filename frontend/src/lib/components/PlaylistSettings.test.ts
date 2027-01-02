@@ -1,3 +1,4 @@
+import { inLocale } from "$lib/i18n.svelte";
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nowPlaying, setPlaylist } from "$lib/audio.svelte";
@@ -28,9 +29,11 @@ describe("PlaylistSettings", () => {
   it("ticks songs one by one, by style and all at once", async () => {
     render(PlaylistSettings);
     expect(screen.getByText(`${ALL_SONGS.length} de ${ALL_SONGS.length} canciones`)).toBeTruthy();
-    expect(screen.queryByText(one.title)).toBeNull(); // folded
+    expect(screen.queryByText(inLocale(one.title))).toBeNull(); // folded
     await fireEvent.click(row());
-    await fireEvent.click(screen.getByRole("checkbox", { name: `${one.title}, en la playlist` }));
+    await fireEvent.click(
+      screen.getByRole("checkbox", { name: `${inLocale(one.title)}, en la playlist` }),
+    );
     expect(isOn(one)).toBe(false);
     expect(row().textContent).toContain(`${calm.length - 1}/${calm.length}`);
     const all = screen.getByRole<HTMLInputElement>("checkbox", { name: "Todas las de Calma" });
@@ -52,9 +55,9 @@ describe("PlaylistSettings", () => {
   it("plays the song that is pressed, and the next of its style", async () => {
     render(PlaylistSettings);
     await fireEvent.click(row());
-    await press(`Reproducir ${two.title}`);
+    await press(`Reproducir ${inLocale(two.title)}`);
     const bar = screen.getByTestId("now-playing");
-    expect(bar.textContent).toContain(two.title);
+    expect(bar.textContent).toContain(inLocale(two.title));
     expect(bar.textContent).toContain("Calma");
     const controls = within(screen.getByRole("region", { name: "Lo que suena" }));
     await fireEvent.click(controls.getByRole("button", { name: "Siguiente" }));

@@ -11,9 +11,9 @@ The three `CLAUDE.md` files had about 10,000 words, loaded in every session, and
 
 A copy goes stale when its original changes. Checked against the code, the docs still described:
 
-- Parts that were gone: a seña wheel, a timing constant, six avatars instead of ten, settings tabs with old names.
-- API errors that no longer happen, such as client-side bots refused in Modo Fiesta.
-- The plan of Modo Fiesta beside what was built, with different rules for the same thing.
+- Parts that were gone: a signal wheel, a timing constant, six avatars instead of ten, settings tabs with old names.
+- API errors that no longer happen, such as client-side bots refused in Party mode.
+- The plan of Party mode beside what was built, with different rules for the same thing.
 - Two opposite instructions for the same Vercel setting in one guide.
 
 Nothing said which one to believe.
@@ -27,7 +27,7 @@ Nothing said which one to believe.
 - **The three `CLAUDE.md` files** keep what holds for everything, with a table of where the rest is.
 - **A guide in `docs/`** describes what is built. A plan that has been built is rewritten as that.
 - **The logs** (`docs/adr/`, `docs/ui-decisions/`, the bot lab's notes) are history: true on their date, and never corrected.
-- **When two disagree,** the code and its tests say what the app does, and the reglamento says what a rule should be. Whoever finds it fixes the wrong one.
+- **When two disagree,** the code and its tests say what the app does, and the rulebook says what a rule should be. Whoever finds it fixes the wrong one.
 
 `backend/tests/test_docs.py` fails when a link between docs points to a file that isn't there, or when a doc is empty.
 

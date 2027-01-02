@@ -35,7 +35,7 @@ describe("what the lessons say", () => {
   // A lesson teaches truco: how it was made, measured or asked for belongs in the docs.
   it.each(texts)("%s talks about truco, not about the app", (where, text) => {
     for (const said of [text.es, text.en])
-      if (where.startsWith("seminario-"))
+      if (where.startsWith("seminar-"))
         // It is about how the bots learnt, and still not about the app.
         expect(said).not.toMatch(
           /[←→‹›]|\b(la app|the app|servidor|server|nuestr[ao]s?|chat|exploiter|GRU|held-out)\b/i,

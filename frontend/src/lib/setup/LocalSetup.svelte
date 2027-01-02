@@ -3,7 +3,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import type { RoomOptions } from "$lib/api/client";
-  import { CHARACTER_NAMES } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import BotGrid from "$lib/components/BotGrid.svelte";
   import CharacterPicker from "$lib/components/CharacterPicker.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
@@ -25,7 +25,7 @@
   import Sheet from "./Sheet.svelte";
   import { backSheet, closeSheets, openSheet } from "./sheets";
 
-  // Partida local, of any game: one screen, ready to start. This player against the champion
+  // Match local, of any game: one screen, ready to start. This player against the champion
   // (or what they played last), with every bot's character drawn at random. A tap on a place
   // changes it: its character, its bot or, in a game that
   // `sharesDevice`, a person who plays on this one too.

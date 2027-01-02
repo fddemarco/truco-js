@@ -15,21 +15,18 @@ import type { Card, ChinchonView } from "./types";
 export type ChinchonGame = "chinchon" | "conga";
 
 export interface Variant {
-  /** As an invitation says it. */
-  name: string;
   home: string;
   guide: Guide;
   rules: { es: string; en: string };
-  /** The seven-card escalera that wins the partida: its button, and its line once cut. */
+  /** The seven-card run that wins the match: its button, and its line once cut. */
   cut: MessageKey;
   won: MessageKey;
-  /** Whether a plain card is the comodín. */
+  /** Whether a plain card is the joker. */
   wild(card: Card, view: Pick<ChinchonView, "deck">): boolean;
 }
 
 export const VARIANTS: Record<ChinchonGame, Variant> = {
   chinchon: {
-    name: "chinchón",
     home: "/chinchon",
     guide: CHINCHON_GUIDE,
     rules: { es: rulesEs, en: rulesEn },
@@ -38,14 +35,13 @@ export const VARIANTS: Record<ChinchonGame, Variant> = {
     wild: () => false,
   },
   conga: {
-    name: "conga",
     home: "/conga",
     guide: CONGA_GUIDE,
     rules: { es: congaEs, en: congaEn },
     cut: "conga.cut",
     won: "conga.won",
-    // The as de oros, but in the deck with two painted comodines (K1.1).
-    wild: (card, { deck }) => deck !== 50 && card.number === 1 && card.suit === "oro",
+    // The ace of coins, but in the deck with two painted jokers (K1.1).
+    wild: (card, { deck }) => deck !== 50 && card.number === 1 && card.suit === "coin",
   },
 };
 

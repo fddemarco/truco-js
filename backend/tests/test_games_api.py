@@ -3,19 +3,19 @@ import random
 from app.games import registry
 from app.games.characters import CHARACTER_NAMES, FREE, Character, assign_characters
 from app.truco.cards import Card, Suit
-from app.truco.envido import tanto
+from app.truco.envido import tally
 from app.truco.match import HandKind, HandRecord
 from tests.test_registry import load, records
 
-BOT = {"kind": "bot", "bot_preset": "prolijo"}
+BOT = {"kind": "bot", "bot_preset": "tidy"}
 HUMAN = {"kind": "human"}
 PRIORITY = [
-    "jugar",
+    "play",
     "quiero",
-    "declarar",
+    "declare",
     "son_buenas",
-    "aceptar_perdon",
-    "objetar",
+    "accept_apology",
+    "challenge",
     "no_quiero",
 ]
 
@@ -36,7 +36,7 @@ def h(token: str | None) -> dict:
     return {"X-Seat-Token": token} if token else {}
 
 
-def next_mano(client, game, token=None, since=None) -> dict:
+def next_hand(client, game, token=None, since=None) -> dict:
     """The table deals once its wait is over (here, right away; the request may also find the
     wait over by itself and deal first)."""
     before = load(game).deal_step
@@ -52,18 +52,18 @@ def next_mano(client, game, token=None, since=None) -> dict:
 
 
 def deal(client, game, token=None) -> dict:
-    return next_mano(client, game, token)
+    return next_hand(client, game, token)
 
 
 def near_the_end(game, *score: int) -> None:
-    """Puts a game nobody has started at this score, past its first redonda (15.1). A mano gives
-    a point or two: a whole partido over HTTP takes seconds, and `test_client_bots.py` plays
+    """Puts a game nobody has started at this score, past its first full table (15.1). A hand gives
+    a point or two: a whole match over HTTP takes seconds, and `test_client_bots.py` plays
     them in every format and mode without it."""
 
     def ahead(session) -> None:
         session.match.score = list(score)
         session.match.pica_pica_started = True
-        session.match.history.append(HandRecord(HandKind.REDONDA, 0, (0, 0)))
+        session.match.history.append(HandRecord(HandKind.FULL_TABLE, 0, (0, 0)))
         session.version += 1
 
     registry.run(game, ahead)
@@ -79,9 +79,9 @@ def view(client, game, token=None, since=None) -> dict:
 
 
 def my_turn(client, game, token) -> dict:
-    """The view once a mano waits on this seat.
+    """The view once a hand waits on this seat.
 
-    Bots can settle a mano before the human acts (a rival bot may answer a bot's truco, 10.1),
+    Bots can settle a hand before the human acts (a rival bot may answer a bot's truco, 10.1),
     so deal on until it is our turn, as a player at the table would.
     """
     v = view(client, game, token)
@@ -89,7 +89,7 @@ def my_turn(client, game, token) -> dict:
         if v["to_act"] == v["me"]:
             return v
         assert v["can_deal"], "bots should have played until it is our turn"
-        v = next_mano(client, game, token)
+        v = next_hand(client, game, token)
     raise AssertionError("never our turn")
 
 
@@ -103,23 +103,23 @@ def pick(actions: list[dict]) -> dict:
 
 def play_until_the_end(client, game, token) -> dict:
     """Requests say the last step they have (`since`), as the app's do: without it every
-    answer carries the mano so far."""
+    answer carries the hand so far."""
     v = view(client, game, token)
     for _ in range(3000):
         if v["result"]:
             return v
         if v["can_deal"]:
-            v = next_mano(client, game, token, v["step"])
+            v = next_hand(client, game, token, v["step"])
             continue
         assert v["to_act"] == v["me"], "bots should have played until it is our turn"
         move = {"action": pick(v["actions"]), "since": v["step"]}
         res = client.post(f"/api/games/{game}/act", headers=h(token), json=move)
         assert res.status_code == 200, res.text
         v = res.json()
-    raise AssertionError("the partido didn't end")
+    raise AssertionError("the match didn't end")
 
 
-def test_one_human_against_bots_plays_a_full_partido(client):
+def test_one_human_against_bots_plays_a_full_match(client):
     game = create(client, [{**HUMAN, "name": "Ana"}] + [BOT] * 5)
     token = join(client, game, 0)
     v = my_turn(client, game, token)
@@ -131,13 +131,13 @@ def test_one_human_against_bots_plays_a_full_partido(client):
     end = play_until_the_end(client, game, token)
     assert max(end["score"]) == 30
     assert end["result"]["winner"] in (0, 1)
-    assert any(e["kind"] == "fin_mano" for e in end["events"])
-    # The table where a mano ends still says its kind (the UI's words go by it).
-    last = [s for s in end["steps"] if any(e["kind"] == "fin_mano" for e in s["events"])]
-    assert last and all(s["view"]["hand_kind"] in ("redonda", "pica_pica") for s in last)
+    assert any(e["kind"] == "hand_end" for e in end["events"])
+    # The table where a hand ends still says its kind (the UI's words go by it).
+    last = [s for s in end["steps"] if any(e["kind"] == "hand_end" for e in s["events"])]
+    assert last and all(s["view"]["hand_kind"] in ("full_table", "pica_pica") for s in last)
 
 
-def test_interactive_partido_with_bots(client):
+def test_interactive_match_with_bots(client):
     game = create(client, [HUMAN] + [BOT] * 5, mode="interactive")
     token = join(client, game, 0)
     end = play_until_the_end(client, game, token)
@@ -152,7 +152,7 @@ def test_game_waits_for_every_human_seat(client):
     assert bad.status_code == 400
     second = join(client, game, 1, "Beto")
     started = view(client, game, first)
-    # The table shuffles, cuts and deals the first mano like every other one.
+    # The table shuffles, cuts and deals the first hand like every other one.
     assert started["started"] and started["can_deal"]
     assert started["my_cards"] == [] and started["events"] == []
     deal(client, game, second)
@@ -186,25 +186,25 @@ def test_illegal_move_is_rejected(client):
     other = next(
         {"number": n, "suit": s}
         for n in (1, 2, 3, 4, 5, 6, 7, 10, 11, 12)
-        for s in ("espada", "basto", "oro", "copa")
+        for s in ("sword", "club", "coin", "cup")
         if (n, s) not in mine
     )
     res = client.post(
         f"/api/games/{game}/act",
         headers=h(token),
-        json={"action": {"kind": "jugar", "card": other}},
+        json={"action": {"kind": "play", "card": other}},
     )
     assert res.status_code == 400
 
 
 def test_bots_answer_right_away(client):
-    seats = [HUMAN] + [{"kind": "bot", "bot_preset": "cauteloso"}] * 5
+    seats = [HUMAN] + [{"kind": "bot", "bot_preset": "cautious"}] * 5
     game = create(client, seats)
     token = join(client, game, 0)
     v = view(client, game, token)
     while v["to_act"] != 0 or not any(a["kind"] == "truco" for a in v["actions"]):
         if v["can_deal"]:
-            v = next_mano(client, game, token)
+            v = next_hand(client, game, token)
         else:
             v = client.post(
                 f"/api/games/{game}/act", headers=h(token), json={"action": pick(v["actions"])}
@@ -212,7 +212,7 @@ def test_bots_answer_right_away(client):
     v = client.post(
         f"/api/games/{game}/act", headers=h(token), json={"action": {"kind": "truco"}}
     ).json()
-    # The answer to this truco: in pica-pica the bots may go on to the next duelo and sing there.
+    # The answer to this truco: in pica-pica the bots may go on to the next duel and sing there.
     events = v["events"]
     mine = max(i for i, e in enumerate(events) if e["kind"] == "truco" and e["seat"] == 0)
     answered = [e for e in events[mine:] if e["kind"] in ("quiero", "no_quiero")]
@@ -227,48 +227,49 @@ def test_bots_play_a_known_preset(client):
     assert client.post("/api/games", json={"seats": [BOT] * 6}).status_code == 422
 
 
-def test_senas_only_in_interactive_mode(client):
-    sena = {"sena": "sena_05", "spot": "labio_inferior", "duration_ms": 500}
+def test_signals_only_in_interactive_mode(client):
+    signal = {"signal": "signal_05", "spot": "lower_lip", "duration_ms": 500}
     strict = create(client, [HUMAN] + [BOT] * 5)
     token = join(client, strict, 0)
     assert (
-        client.post(f"/api/games/{strict}/sena", headers=h(token), json={**sena}).status_code == 400
+        client.post(f"/api/games/{strict}/signal", headers=h(token), json={**signal}).status_code
+        == 400
     )
 
     game = create(client, [HUMAN] + [BOT] * 5, mode="interactive")
     token = join(client, game, 0)
-    my_turn(client, game, token)  # señas need a mano in progress
-    res = client.post(f"/api/games/{game}/sena", headers=h(token), json={**sena})
+    my_turn(client, game, token)  # signals need a hand in progress
+    res = client.post(f"/api/games/{game}/signal", headers=h(token), json={**signal})
     assert res.status_code == 200, res.text
-    assert res.json()["senas"][0]["seat"] == 0
-    wrong = {**sena, "spot": "nariz"}
-    assert post(client, game, "sena", token, wrong).status_code == 400
-    # C.3: 08–10 (figures) and 11 (no truco cards) are not valid señas.
+    assert res.json()["signals"][0]["seat"] == 0
+    wrong = {**signal, "spot": "nose"}
+    assert post(client, game, "signal", token, wrong).status_code == 400
+    # C.3: 08–10 (figures) and 11 (no truco cards) are not valid signals.
     for gone in (
-        {"sena": "sena_08", "spot": "muneca_derecha"},
-        {"sena": "sena_11", "spot": "ojos"},
+        {"signal": "signal_08", "spot": "wrist_right"},
+        {"signal": "signal_11", "spot": "eyes"},
     ):
-        res = client.post(f"/api/games/{game}/sena", headers=h(token), json={**sena, **gone})
+        res = client.post(f"/api/games/{game}/signal", headers=h(token), json={**signal, **gone})
         assert res.status_code == 422
 
 
-def test_a_seat_only_sees_the_senas_of_the_player_across_it_looks_at(client):
-    # 14.4 / Anexo C: señas are only seen face to face, so a seat sees just the player across
+def test_a_seat_only_sees_the_signals_of_the_player_across_it_looks_at(client):
+    # 14.4 / Annex C: signals are only seen face to face, so a seat sees just the player across
     # its camera is on. Seat 0 (side 0) looks across at 5, 4 or 3; seat 1 is beside it.
     game = create(client, [HUMAN] * 3 + [BOT, HUMAN, BOT], mode="interactive")
     tokens = {s: join(client, game, s) for s in (0, 1, 2, 4)}
     first = deal(client, game, tokens[0])
     assert first["started"] and first["hand_kind"] != "pica_pica"  # every seat may signal
-    sena = {"sena": "sena_05", "spot": "labio_inferior", "duration_ms": 3000}
+    signal = {"signal": "signal_05", "spot": "lower_lip", "duration_ms": 3000}
 
     def make(seat):
-        res = client.post(f"/api/games/{game}/sena", headers=h(tokens[seat]), json={**sena})
+        res = client.post(f"/api/games/{game}/signal", headers=h(tokens[seat]), json={**signal})
         return res.status_code
 
     def seen_by(seat, look=None):
         params = {"look": look} if look is not None else {}
         res = client.get(f"/api/games/{game}", headers=h(tokens[seat]), params=params)
-        return {s["seat"] for s in res.json()["senas"]}
+        return {s["seat"] for s in res.json()["signals"]}
 
     assert make(4) == 200 and make(1) == 200
     assert seen_by(0, look=4) == {4}
@@ -276,12 +277,12 @@ def test_a_seat_only_sees_the_senas_of_the_player_across_it_looks_at(client):
     assert seen_by(0) == set()  # the default look is straight across: seat 5
     assert 1 not in seen_by(0, look=1)  # beside, never visible, even if asked
     assert seen_by(1) == {1, 4}  # its own, and 4 straight across
-    assert view(client, game)["senas"] == []  # spectators see none: no card information
+    assert view(client, game)["signals"] == []  # spectators see none: no card information
 
 
 def test_the_table_sees_where_each_human_is_looking(client):
-    # 14.4: señas are made face to face, so in interactive mode every seat sees which player
-    # across each human is looking at, to know who can see their señas.
+    # 14.4: signals are made face to face, so in interactive mode every seat sees which player
+    # across each human is looking at, to know who can see their signals.
     game = create(client, [HUMAN, HUMAN, BOT, BOT, HUMAN, BOT], mode="interactive")
     tokens = {s: join(client, game, s) for s in (0, 1, 4)}
     assert view(client, game)["looks"] == [None] * 6  # nobody has looked yet
@@ -298,9 +299,9 @@ def test_the_table_sees_where_each_human_is_looking(client):
     assert view(client, game, tokens[1])["looks"] == seen  # kept between requests
     assert view(client, game)["looks"] == seen  # spectators see it too
     # Acting carries the look as well.
-    sena = {"sena": "sena_05", "spot": "labio_inferior", "duration_ms": 500, "look": 5}
+    signal = {"signal": "signal_05", "spot": "lower_lip", "duration_ms": 500, "look": 5}
     deal(client, game, tokens[0])
-    client.post(f"/api/games/{game}/sena", headers=h(tokens[0]), json=sena)
+    client.post(f"/api/games/{game}/signal", headers=h(tokens[0]), json=signal)
     assert view(client, game)["looks"][0] == 5
 
 
@@ -322,13 +323,13 @@ def test_played_cards_stay_on_the_table_per_seat(client):
     token = join(client, game, 0)
     v = my_turn(client, game, token)
     # Answer whatever blocks play (a truco from a bot...) until a card can be played.
-    while not any(a["kind"] == "jugar" for a in v["actions"]):
+    while not any(a["kind"] == "play" for a in v["actions"]):
         v = client.post(
             f"/api/games/{game}/act", headers=h(token), json={"action": pick(v["actions"])}
         ).json()
         v = my_turn(client, game, token)
     before = {s["seat"]: len(s["played"]) for s in v["seats"]}
-    card = next(a for a in v["actions"] if a["kind"] == "jugar")
+    card = next(a for a in v["actions"] if a["kind"] == "play")
     v = client.post(f"/api/games/{game}/act", headers=h(token), json={"action": card}).json()
     mine = v["seats"][0]["played"]
     assert len(mine) == before[0] + 1 and mine[-1] == card["card"]
@@ -336,8 +337,8 @@ def test_played_cards_stay_on_the_table_per_seat(client):
     assert total == sum(len(r) for r in v["rounds"]) or v["hand_kind"] == "pica_pica"
 
 
-def test_each_closed_ronda_is_announced(client):
-    # 7: once the cards of a ronda are down, an event names its winning seat (none: parda).
+def test_each_closed_round_is_announced(client):
+    # 7: once the cards of a round are down, an event names its winning seat (none: tie).
     game = create(client, [HUMAN] + [BOT] * 5)
     token = join(client, game, 0)
     seen: list[dict] = []
@@ -347,19 +348,19 @@ def test_each_closed_ronda_is_announced(client):
         if v["result"]:
             break
         if v["can_deal"]:
-            v = next_mano(client, game, token)
+            v = next_hand(client, game, token)
         else:
             v = client.post(
                 f"/api/games/{game}/act", headers=h(token), json={"action": pick(v["actions"])}
             ).json()
-    rondas = [e for e in seen if e["kind"] == "ronda"]
-    assert rondas  # a whole partido closes rondas
-    for e in rondas:
+    rounds = [e for e in seen if e["kind"] == "round"]
+    assert rounds  # a whole match closes rounds
+    for e in rounds:
         assert e["number"] in (1, 2, 3)
         assert e["seat"] is None or 0 <= e["seat"] < 6
 
 
-def test_view_carries_the_phase_of_the_mano(client):
+def test_view_carries_the_phase_of_the_hand(client):
     game = create(client, [HUMAN] * 6)
     assert view(client, game)["phase"] is None
     tokens = [join(client, game, s) for s in range(6)]
@@ -375,62 +376,62 @@ def test_view_carries_the_phase_of_the_mano(client):
 
 
 def test_characters_are_never_repeated_and_choices_are_kept(client):
-    seats = [{**HUMAN, "character": "roca"}, {**BOT, "character": "roca"}] + [BOT] * 4
+    seats = [{**HUMAN, "character": "rock"}, {**BOT, "character": "rock"}] + [BOT] * 4
     game = create(client, seats)
     v = view(client, game)
     characters = [s["character"] for s in v["seats"]]
-    assert characters[0] == "roca"
+    assert characters[0] == "rock"
     assert len(set(characters)) == 6
-    # Lost "roca": took a free one, and its name.
-    assert characters[1] != "roca"
+    # Lost "rock": took a free one, and its name.
+    assert characters[1] != "rock"
     assert v["seats"][1]["name"] == CHARACTER_NAMES[characters[1]]
 
 
 def test_characters_left_free_are_drawn_at_random():
     # A seat without a wanted character draws one of the free ones, so bot matches don't
     # always show the same faces.
-    wanted = [Character.ROCA, None, None, Character.ROCA]
+    wanted = [Character.ROCK, None, None, Character.ROCK]
     drawn = {tuple(assign_characters(wanted, random.Random(seed))) for seed in range(40)}
     assert len(drawn) > 1
     for characters in drawn:
-        assert characters[0] == Character.ROCA and len(set(characters)) == 4
+        assert characters[0] == Character.ROCK and len(set(characters)) == 4
     # Every one that everybody has can be drawn for a free seat, and no other.
-    assert {c[1] for c in drawn} == set(FREE) - {Character.ROCA}
+    assert {c[1] for c in drawn} == set(FREE) - {Character.ROCK}
 
 
 def test_nobody_gets_the_avatar_of_someone_in_other_clothes():
-    wanted = [Character.NOVATO_BARRIAL, *[None] * 5]
+    wanted = [Character.ROOKIE_NEIGHBORHOOD, *[None] * 5]
     for seed in range(20):
-        assert Character.NOVATO not in assign_characters(wanted, random.Random(seed))
+        assert Character.ROOKIE not in assign_characters(wanted, random.Random(seed))
 
 
 def test_a_skin_of_the_shop_is_worn_at_the_table(client):
-    seats = [{**HUMAN, "character": "roca_noel"}, *[BOT] * 5]
+    seats = [{**HUMAN, "character": "rock_santa"}, *[BOT] * 5]
     characters = [s["character"] for s in view(client, create(client, seats))["seats"]]
-    assert characters[0] == "roca_noel" and "roca" not in characters
-    assert CHARACTER_NAMES[Character.ROCA_NOEL] == "Roca"
+    assert characters[0] == "rock_santa" and "rock" not in characters
+    assert CHARACTER_NAMES[Character.ROCK_SANTA] == "Rock"
 
 
 def test_a_retired_avatar_is_read_as_the_one_in_its_place(client):
     # An old copy of the app may still send it, and a stored game may have it.
-    old = {**HUMAN, "character": "novata_inicio"}
+    old = {**HUMAN, "character": "novice_inicio"}
     game = create(client, [old, *[BOT] * 5], mode="interactive")
-    assert client.get(f"/api/games/{game}").json()["seats"][0]["character"] == "novata"
-    assert Character("novato_inicio") is Character.NOVATO
+    assert client.get(f"/api/games/{game}").json()["seats"][0]["character"] == "novice"
+    assert Character("rookie_inicio") is Character.ROOKIE
 
 
 def test_bots_wear_their_marker_and_humans_none(client):
     """Bots wear the marker their seat asks for, and a human's is ignored."""
     seats = [
-        {**HUMAN, "marker": "sol"},
-        {**BOT, "marker": "ancla"},
-        {**BOT, "marker": "luna"},
+        {**HUMAN, "marker": "sun"},
+        {**BOT, "marker": "anchor"},
+        {**BOT, "marker": "moon"},
         {**BOT, "marker": "flor"},
         BOT,
         BOT,
     ]
     markers = [s["marker"] for s in view(client, create(client, seats))["seats"]]
-    assert markers == [None, "ancla", "luna", "flor", None, None]
+    assert markers == [None, "anchor", "moon", "flor", None, None]
     bad = client.post("/api/games", json={"seats": [HUMAN, {**BOT, "marker": "nope"}]})
     assert bad.status_code == 422
 
@@ -447,14 +448,14 @@ def test_team_names_are_drawn_or_given(client):
     assert bad.status_code == 422
 
 
-def test_view_names_the_mano_and_the_pie(client):
+def test_view_names_the_opener_and_the_last(client):
     game = create(client, [HUMAN] + [BOT] * 5)
     v = my_turn(client, game, join(client, game, 0))
-    if v["hand_kind"] == "redonda":
-        # The mano is right of the dealer; the pie is the dealer (5.6).
-        assert v["mano"] == (v["dealer"] + 1) % 6 and v["pie"] == v["dealer"]
+    if v["hand_kind"] == "full_table":
+        # The opener is right of the dealer; the last to play is the dealer (5.6).
+        assert v["opener"] == (v["dealer"] + 1) % 6 and v["last"] == v["dealer"]
     else:
-        assert {v["mano"], v["pie"]} == set(v["duel"])
+        assert {v["opener"], v["last"]} == set(v["duel"])
 
 
 def test_each_move_is_a_step_with_the_table_as_the_viewer_saw_it(client):
@@ -463,9 +464,9 @@ def test_each_move_is_a_step_with_the_table_as_the_viewer_saw_it(client):
     game = create(client, [HUMAN] + [BOT] * 5)
     token = join(client, game, 0)
     start = view(client, game, token)["step"]
-    v = next_mano(client, game, token, since=start)
+    v = next_hand(client, game, token, since=start)
     steps = v["steps"]
-    assert steps[0]["events"][0]["kind"] == "reparto" and steps[0]["seat"] is None
+    assert steps[0]["events"][0]["kind"] == "deal" and steps[0]["seat"] is None
     # The new hand is on the table from the deal on, not from the viewer's turn.
     assert len(steps[0]["view"]["my_cards"]) == 3
     assert steps[0]["view"]["seats"][0]["played"] == []
@@ -473,7 +474,7 @@ def test_each_move_is_a_step_with_the_table_as_the_viewer_saw_it(client):
         assert after["index"] == before["index"] + 1
     for s in steps[1:]:
         assert s["seat"] != 0  # only bots moved
-        card = next((e["card"] for e in s["events"] if e["kind"] == "jugar"), None)
+        card = next((e["card"] for e in s["events"] if e["kind"] == "play"), None)
         if card:
             assert card in s["view"]["seats"][s["seat"]]["played"]
     assert steps[-1]["index"] == v["step"]
@@ -482,15 +483,15 @@ def test_each_move_is_a_step_with_the_table_as_the_viewer_saw_it(client):
     assert again.json()["steps"] == []
 
 
-def test_arriving_replays_the_mano_since_the_viewers_last_move(client):
+def test_arriving_replays_the_hand_since_the_viewers_last_move(client):
     game = create(client, [HUMAN] + [BOT] * 5)
     token = join(client, game, 0)
     v = my_turn(client, game, token)
     arrived = view(client, game, token)  # no `since`: arriving at the table
     replay = arrived["steps"]
     if replay:  # bots played before our turn
-        assert replay[0]["events"][0]["kind"] == "reparto"
-        base = arrived["base"]  # the table waiting for this mano's deal
+        assert replay[0]["events"][0]["kind"] == "deal"
+        base = arrived["base"]  # the table waiting for this hand's deal
         assert base["can_deal"] and base["hand_number"] == arrived["hand_number"] - 1
     # After our own move, arriving again replays only what came after it.
     res = post(client, game, "act", token, {"action": pick(v["actions"])})
@@ -504,10 +505,10 @@ def test_arriving_replays_the_mano_since_the_viewers_last_move(client):
     assert watched and all(s["view"]["my_cards"] == [] for s in watched)
 
 
-# --- scoring: target and canto chains -----------------------------------------------------
+# --- scoring: target and call chains -----------------------------------------------------
 
 
-def test_scoring_info_lists_chains_with_the_reglamento_points(client):
+def test_scoring_info_lists_chains_with_the_rulebook_points(client):
     info = client.get("/api/games/scoring").json()
     assert info["target"] == 30
     chains = {tuple(c["chain"]): c for c in info["chains"]}
@@ -525,11 +526,11 @@ def test_game_with_custom_scoring_shows_its_target(client):
     res = client.post("/api/games", json=body)
     assert res.status_code == 201, res.text
     v = view(client, res.json()["id"])
-    assert v["target"] == 18 and v["malas_max"] == 9
+    assert v["target"] == 18 and v["lower_half_max"] == 9
 
 
 def test_game_with_variants_shows_its_rules(client):
-    variants = {"falta": "puntero", "flor": True, "early_mazo": 2, "pica_pica": "diferencia"}
+    variants = {"falta": "leader", "flor": True, "early_fold": 2, "pica_pica": "difference"}
     res = client.post("/api/games", json={"seats": [HUMAN] + [BOT] * 5, "scoring": variants})
     v = view(client, res.json()["id"])
     assert {k: v["rules"][k] for k in variants} == variants
@@ -537,18 +538,18 @@ def test_game_with_variants_shows_its_rules(client):
 
 def test_a_table_without_pica_pica_has_no_pica_pica_scoring(client):
     for fmt, seats, played in (
-        ("parejas_pica_pica", 4, "diferencia"),
-        ("parejas", 4, "suma"),
-        ("pica_pica", 2, "suma"),
+        ("pairs_pica_pica", 4, "difference"),
+        ("pairs", 4, "sum"),
+        ("pica_pica", 2, "sum"),
     ):
         body = {"format": fmt, "seats": [HUMAN] + [BOT] * (seats - 1)}
-        res = client.post("/api/games", json=body | {"scoring": {"pica_pica": "diferencia"}})
+        res = client.post("/api/games", json=body | {"scoring": {"pica_pica": "difference"}})
         assert view(client, res.json()["id"])["rules"]["pica_pica"] == played
 
 
 def test_default_game_plays_to_30(client):
     v = view(client, create(client, [HUMAN] + [BOT] * 5))
-    assert v["target"] == 30 and v["malas_max"] == 15
+    assert v["target"] == 30 and v["lower_half_max"] == 15
 
 
 def test_scoring_errors_are_422(client):
@@ -556,7 +557,7 @@ def test_scoring_errors_are_422(client):
     for scoring in (
         {"target": 5},
         {"falta": "siempre"},
-        {"early_mazo": 3},
+        {"early_fold": 3},
         {"pica_pica": "resta"},
         {"chains": [{"chain": ["envido", "truco"], "quiero": 2}]},
         {"chains": [{"chain": ["truco"], "quiero": 2}, {"chain": ["truco"], "no_quiero": 1}]},
@@ -565,20 +566,20 @@ def test_scoring_errors_are_422(client):
         assert res.status_code == 422, scoring
 
 
-def test_view_tells_each_player_their_real_tanto(client):
-    # The tanto counts the three cards dealt (11.1), so the UI can offer it when declaring.
+def test_view_tells_each_player_their_real_tally(client):
+    # The tally counts the three cards dealt (11.1), so the UI can offer it when declaring.
     game = create(client, [HUMAN, BOT, BOT, BOT, BOT, BOT], mode="interactive")
     token = join(client, game, 0)
     v = my_turn(client, game, token)
     cards = [Card(c["number"], Suit(c["suit"])) for c in v["my_cards"]]
-    assert v["my_tanto"] == tanto(cards)
-    assert view(client, game)["my_tanto"] is None  # spectators see no tanto
+    assert v["my_tally"] == tally(cards)
+    assert view(client, game)["my_tally"] is None  # spectators see no tally
 
 
-def test_envido_stakes_and_every_tanto_go_in_the_log(client):
-    # Every viewer's log says what an envido canto is worth before it is answered, and, once
-    # querido, the envido as the table heard it (strict: said in turn from the real tantos;
-    # a tanto that loses is "son buenas" and never revealed, 11.5).
+def test_envido_stakes_and_every_tally_go_in_the_log(client):
+    # Every viewer's log says what an envido call is worth before it is answered, and, once
+    # accepted, the envido as the table heard it (strict: said in turn from the real tallies;
+    # a tally that loses is "son buenas" and never revealed, 11.5).
     game = create(client, [HUMAN] + [BOT] * 5)
     token = join(client, game, 0)
     seen_stakes = seen_result = False
@@ -590,10 +591,10 @@ def test_envido_stakes_and_every_tanto_go_in_the_log(client):
             if e["kind"] in ("envido", "real_envido", "falta_envido"):
                 assert e["stakes"] and len(e["stakes"]) == 3 and min(e["stakes"]) >= 1
                 seen_stakes = True
-            if e["kind"] == "envido_resuelto" and e["tantos"]:
-                said = [t for t in e["tantos"] if t is not None]
-                assert len(e["tantos"]) == 6 and said
-                assert e["number"] == e["tantos"][e["seat"]] == max(said)
+            if e["kind"] == "envido_resolved" and e["tallies"]:
+                said = [t for t in e["tallies"] if t is not None]
+                assert len(e["tallies"]) == 6 and said
+                assert e["number"] == e["tallies"][e["seat"]] == max(said)
                 seen_result = True
         if v["can_deal"]:
             v = deal(client, game, token)
@@ -604,25 +605,25 @@ def test_envido_stakes_and_every_tanto_go_in_the_log(client):
     assert seen_stakes and seen_result
 
 
-def test_each_team_has_its_pie(client):
-    # The pie (§2) is the last in the order; at the table each team also has its own, its last
-    # player. The official one stays in `pie`.
+def test_each_team_has_its_last_seat(client):
+    # The last to play (§2) is the last in the order; at the table each team also has its own,
+    # its last player. The official one stays in `last`.
     game = create(client, [HUMAN] + [BOT] * 5)
     token = join(client, game, 0)
     v = my_turn(client, game, token)
-    pies = v["pies"]
-    assert [p % 2 for p in pies] == [0, 1]
-    assert v["pie"] in pies
+    last_seats = v["last_seats"]
+    assert [p % 2 for p in last_seats] == [0, 1]
+    assert v["last"] in last_seats
 
 
-def test_a_finished_partido_has_its_fun_facts(client):
+def test_a_finished_match_has_its_fun_facts(client):
     game = create(client, [HUMAN] + [BOT] * 5)
     token = join(client, game, 0)
     start = view(client, game, token)
     assert start["stats"] == [] and start["player_stats"] == []
     end = play_until_the_end(client, game, token)
     keys = {f["key"]: f for f in end["stats"]}
-    assert {"luckiest", "strongest_hand", "best_tanto"} <= set(keys)
+    assert {"luckiest", "strongest_hand", "best_tally"} <= set(keys)
     assert len(keys["strongest_hand"]["cards"]) == 3
     # Every player's own summary, the same for everyone at the table and for a spectator.
     assert [p["seat"] for p in end["player_stats"]] == list(range(6))
@@ -634,12 +635,12 @@ def test_a_finished_partido_has_its_fun_facts(client):
 
 
 def test_each_deal_says_its_modality(client):
-    # Mano redonda or pica-pica (§2), on the deal itself so the log keeps each one's.
+    # Full table hand or pica-pica (§2), on the deal itself so the log keeps each one's.
     game = create(client, [HUMAN] + [BOT] * 5)
     token = join(client, game, 0)
     v = my_turn(client, game, token)
-    deals = [e for e in v["events"] if e["kind"] == "reparto"]
-    assert deals and deals[-1]["hand_kind"] in ("redonda", "pica_pica")
+    deals = [e for e in v["events"] if e["kind"] == "deal"]
+    assert deals and deals[-1]["hand_kind"] in ("full_table", "pica_pica")
     assert (deals[-1]["hand_kind"] == "pica_pica") == (v["duel"] is not None)
 
 
@@ -680,10 +681,10 @@ def test_the_host_resets_a_seat_and_it_can_be_joined_again(client):
 
 
 def test_joining_brings_the_players_character_unless_taken(client):
-    game = create(client, [HUMAN, HUMAN, {**BOT, "character": "roca"}] + [BOT] * 3)
-    res = client.post(f"/api/games/{game}/join", json={"seat": 0, "character": "roca"})
+    game = create(client, [HUMAN, HUMAN, {**BOT, "character": "rock"}] + [BOT] * 3)
+    res = client.post(f"/api/games/{game}/join", json={"seat": 0, "character": "rock"})
     assert res.status_code == 200
-    assert view(client, game)["seats"][0]["character"] != "roca"  # seat 2 has it
+    assert view(client, game)["seats"][0]["character"] != "rock"  # seat 2 has it
     mine = view(client, game)["seats"][1]["character"]
     client.post(f"/api/games/{game}/join", json={"seat": 1, "character": mine})
     assert view(client, game)["seats"][1]["character"] == mine
@@ -698,14 +699,14 @@ def test_a_poll_after_the_wait_deals(client, monkeypatch):
     monkeypatch.setattr(registry, "now_ms", lambda: waiting["deal_at"])
     dealt = view(client, game, token)
     assert dealt["deal_at"] is None or dealt["hand_number"] >= 1
-    assert any(e["kind"] == "reparto" for e in dealt["events"])
+    assert any(e["kind"] == "deal" for e in dealt["events"])
 
 
 def create_format(client, fmt, seats, mode="strict"):
     return client.post("/api/games", json={"mode": mode, "format": fmt, "seats": seats})
 
 
-def test_pica_pica_partido_one_against_one_in_both_modes(client):
+def test_pica_pica_match_one_against_one_in_both_modes(client):
     for mode in ("strict", "interactive"):
         res = create_format(client, "pica_pica", [HUMAN, BOT], mode)
         assert res.status_code == 201, res.text
@@ -715,94 +716,94 @@ def test_pica_pica_partido_one_against_one_in_both_modes(client):
         v = my_turn(client, game, token)
         assert v["format"] == "pica_pica" and len(v["seats"]) == 2
         kinds = {a["kind"] for a in v["actions"]}
-        assert "nos_vamos_al_mazo" not in kinds and "sena" not in kinds
+        assert "team_fold" not in kinds and "signal" not in kinds
         end = play_until_the_end(client, game, token)
         assert max(end["score"]) == 30
-        assert {e["hand_kind"] for e in end["events"] if e["kind"] == "reparto"} == {"pica_pica"}
+        assert {e["hand_kind"] for e in end["events"] if e["kind"] == "deal"} == {"pica_pica"}
 
 
 def test_a_format_needs_its_number_of_seats(client):
     assert create_format(client, "pica_pica", [HUMAN] + [BOT] * 5).status_code == 422
-    assert create_format(client, "reglamento", [HUMAN, BOT]).status_code == 422
-    assert create_format(client, "redonda", [HUMAN, BOT]).status_code == 422
+    assert create_format(client, "rulebook", [HUMAN, BOT]).status_code == 422
+    assert create_format(client, "full_table", [HUMAN, BOT]).status_code == 422
     game = create_format(client, "pica_pica", [HUMAN, HUMAN]).json()["id"]
     # a one-against-one table has no seat 2
     res = client.post(f"/api/games/{game}/join", json={"seat": 4})
     assert res.status_code == 409
 
 
-def test_one_against_one_has_no_senas(client):
+def test_one_against_one_has_no_signals(client):
     game = create_format(client, "pica_pica", [HUMAN, BOT], "interactive").json()["id"]
     token = join(client, game, 0)
     my_turn(client, game, token)
-    sena = {"sena": "sena_05", "spot": "labio_inferior", "duration_ms": 500}
-    assert post(client, game, "sena", token, sena).status_code == 400
+    signal = {"signal": "signal_05", "spot": "lower_lip", "duration_ms": 500}
+    assert post(client, game, "signal", token, signal).status_code == 400
 
 
-def test_redonda_partido_never_deals_pica_pica(client):
+def test_full_table_match_never_deals_pica_pica(client):
     for mode in ("strict", "interactive"):
-        res = create_format(client, "redonda", [HUMAN] + [BOT] * 5, mode)
+        res = create_format(client, "full_table", [HUMAN] + [BOT] * 5, mode)
         game = res.json()["id"]
-        near_the_end(game, 21, 21)  # where a reglamento table still plays pica-pica (15.1)
+        near_the_end(game, 21, 21)  # where a rulebook table still plays pica-pica (15.1)
         token = join(client, game, 0)
         end = play_until_the_end(client, game, token)
-        assert end["format"] == "redonda" and max(end["score"]) == 30
-        dealt = {e["hand_kind"] for e in end["events"] if e["kind"] == "reparto"}
-        assert dealt == {"redonda"}
+        assert end["format"] == "full_table" and max(end["score"]) == 30
+        dealt = {e["hand_kind"] for e in end["events"] if e["kind"] == "deal"}
+        assert dealt == {"full_table"}
 
 
-def test_parejas_partido_two_against_two_in_both_modes(client):
+def test_pairs_match_two_against_two_in_both_modes(client):
     for mode in ("strict", "interactive"):
-        res = create_format(client, "parejas", [HUMAN] + [BOT] * 3, mode)
+        res = create_format(client, "pairs", [HUMAN] + [BOT] * 3, mode)
         assert res.status_code == 201, res.text
         game = res.json()["id"]
         near_the_end(game, 21, 21)
         token = join(client, game, 0)
         v = my_turn(client, game, token)
-        assert v["format"] == "parejas" and len(v["seats"]) == 4
+        assert v["format"] == "pairs" and len(v["seats"]) == 4
         assert [s["team"] for s in v["seats"]] == [0, 1, 0, 1]
         kinds = {a["kind"] for a in v["actions"]}
         # Interactive: the first turn can be an envido declaration the bots started (11.4),
-        # where nobody can leave the mano.
-        declaring = kinds <= {"declarar", "son_buenas"}
-        assert "nos_vamos_al_mazo" in kinds or (mode == "interactive" and declaring)
+        # where nobody can leave the hand.
+        declaring = kinds <= {"declare", "son_buenas"}
+        assert "team_fold" in kinds or (mode == "interactive" and declaring)
         end = play_until_the_end(client, game, token)
         assert max(end["score"]) == 30
-        assert {e["hand_kind"] for e in end["events"] if e["kind"] == "reparto"} == {"redonda"}
+        assert {e["hand_kind"] for e in end["events"] if e["kind"] == "deal"} == {"full_table"}
 
 
 def test_two_against_two_plays_pica_pica_in_both_modes(client):
     for mode in ("strict", "interactive"):
-        res = create_format(client, "parejas_pica_pica", [HUMAN] + [BOT] * 3, mode)
+        res = create_format(client, "pairs_pica_pica", [HUMAN] + [BOT] * 3, mode)
         assert res.status_code == 201, res.text
         game = res.json()["id"]
         near_the_end(game, 19, 17)  # within pica-pica's points (15.1)
         token = join(client, game, 0)
         v = my_turn(client, game, token)
-        assert v["format"] == "parejas_pica_pica" and v["hand_kind"] == "pica_pica"
-        # Rivals across the table share a number: they play each other's duelo (3.5, 15.2).
+        assert v["format"] == "pairs_pica_pica" and v["hand_kind"] == "pica_pica"
+        # Rivals across the table share a number: they play each other's duel (3.5, 15.2).
         assert [s["number"] for s in v["seats"]] == [1, 2, 2, 1]
         assert [s["in_play"] for s in v["seats"]] == [True, False, False, True]
         end = play_until_the_end(client, game, token)
         assert max(end["score"]) == 30
 
 
-def test_parejas_needs_four_seats(client):
-    assert create_format(client, "parejas", [HUMAN] + [BOT] * 5).status_code == 422
-    assert create_format(client, "parejas", [HUMAN, BOT]).status_code == 422
-    assert create_format(client, "parejas_pica_pica", [HUMAN] + [BOT] * 5).status_code == 422
-    game = create_format(client, "parejas", [HUMAN] * 4).json()["id"]
+def test_pairs_needs_four_seats(client):
+    assert create_format(client, "pairs", [HUMAN] + [BOT] * 5).status_code == 422
+    assert create_format(client, "pairs", [HUMAN, BOT]).status_code == 422
+    assert create_format(client, "pairs_pica_pica", [HUMAN] + [BOT] * 5).status_code == 422
+    game = create_format(client, "pairs", [HUMAN] * 4).json()["id"]
     assert client.post(f"/api/games/{game}/join", json={"seat": 4}).status_code == 409
 
 
 def test_an_instant_game_deals_on_the_next_request(client):
-    """`speed: instant` drops the strict wait between manos: no clock to wait for."""
+    """`speed: instant` drops the strict wait between hands: no clock to wait for."""
     res = client.post("/api/games", json={"seats": [HUMAN] + [BOT] * 5, "speed": "instant"})
     assert res.status_code == 201, res.text
     game = res.json()["id"]
     token = join(client, game, 0)
     dealt = view(client, game, token)
-    assert any(e["kind"] == "reparto" for e in dealt["events"])
+    assert any(e["kind"] == "deal" for e in dealt["events"])
 
 
 def test_an_unknown_speed_is_rejected(client):

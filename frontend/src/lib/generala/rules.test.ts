@@ -31,7 +31,7 @@ describe("what the dice are worth", () => {
   it("is five more served (G5.1), and no doble without the generala (G4.6)", () => {
     const at = (box: Box, dice: number[], how = {}) => points(box, dice, how);
     expect(at("full", [2, 2, 3, 3, 3], { served: true })).toBe(35);
-    expect(at("doble", [2, 2, 2, 2, 2])).toBe(0);
-    expect(at("doble", [2, 2, 2, 2, 2], { generala: true })).toBe(100);
+    expect(at("double", [2, 2, 2, 2, 2])).toBe(0);
+    expect(at("double", [2, 2, 2, 2, 2], { generala: true })).toBe(100);
   });
 });

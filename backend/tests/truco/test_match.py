@@ -14,24 +14,24 @@ K = ActionKind
 
 
 def concede(m: Match) -> None:
-    """The mano's team leaves every contest of the current mano right away."""
+    """The hand's team leaves every contest of the current hand right away."""
     while m.hand is not None:
         hand = m.hand
         collective = isinstance(hand, Contest) and not hand.pica_pica
-        m.play(Action(K.NOS_VAMOS if collective else K.MAZO))
+        m.play(Action(K.TEAM_FOLD if collective else K.DECK))
 
 
-def test_first_hands_are_redonda_and_points_are_scored():
-    m = Match(first_dealer=5, rng=random.Random(1))  # seat 0 is mano
+def test_first_hands_are_full_table_and_points_are_scored():
+    m = Match(first_dealer=5, rng=random.Random(1))  # seat 0 leads
     m.deal()
-    assert m.hand_kind == HandKind.REDONDA
+    assert m.hand_kind == HandKind.FULL_TABLE
     concede(m)
     assert m.score == [0, 1]
     assert m.dealer == 0  # 5.7: the deck moves right
 
 
-def test_pica_pica_starts_the_mano_after_reaching_5_and_alternates():
-    m = Match(first_dealer=0, rng=random.Random(1))  # seat 1 (team 1) is mano
+def test_pica_pica_starts_the_hand_after_reaching_5_and_alternates():
+    m = Match(first_dealer=0, rng=random.Random(1))  # seat 1 (team 1) leads
     m.score = [4, 0]
     m.deal()
     concede(m)
@@ -40,55 +40,55 @@ def test_pica_pica_starts_the_mano_after_reaching_5_and_alternates():
     m.deal()
     assert m.hand_kind == HandKind.PICA_PICA
     concede(m)
-    assert m.next_hand_kind() == HandKind.REDONDA
+    assert m.next_hand_kind() == HandKind.FULL_TABLE
     m.deal()
     concede(m)
     assert m.next_hand_kind() == HandKind.PICA_PICA
 
 
-def test_redonda_reaching_25_ends_pica_pica():
-    m = Match(first_dealer=5, rng=random.Random(1))  # seat 0 (team 0) is mano
+def test_full_table_reaching_25_ends_pica_pica():
+    m = Match(first_dealer=5, rng=random.Random(1))  # seat 0 (team 0) leads
     m.score = [3, 24]
     m.deal()
     concede(m)
     assert m.score == [3, 25]
-    assert m.next_hand_kind() == HandKind.REDONDA
+    assert m.next_hand_kind() == HandKind.FULL_TABLE
 
 
-def test_duelos_left_are_played_after_reaching_25():
+def test_duels_left_are_played_after_reaching_25():
     m = Match(first_dealer=5, rng=random.Random(1))
     m.score = [4, 23]
     m.deal()
     concede(m)  # 4-24, pica-pica comes next
-    m.deal()  # dealer 0: duelos (1, 4), (2, 5), (3, 0)
+    m.deal()  # dealer 0: duels (1, 4), (2, 5), (3, 0)
     assert m.hand_kind == HandKind.PICA_PICA
-    m.play(Action(K.MAZO))  # seat 1 leaves: team 0 +1
-    m.play(Action(K.MAZO))  # seat 2 leaves: team 1 +1, reaching 25
-    assert m.hand is not None  # the third duelo is still played
-    m.play(Action(K.MAZO))  # seat 3 leaves: team 0 +1
+    m.play(Action(K.DECK))  # seat 1 leaves: team 0 +1
+    m.play(Action(K.DECK))  # seat 2 leaves: team 1 +1, reaching 25
+    assert m.hand is not None  # the third duel is still played
+    m.play(Action(K.DECK))  # seat 3 leaves: team 0 +1
     assert m.score == [6, 25]
-    assert m.next_hand_kind() == HandKind.REDONDA
+    assert m.next_hand_kind() == HandKind.FULL_TABLE
 
 
-def test_score_is_capped_at_30_and_ends_the_partido():
+def test_score_is_capped_at_30_and_ends_the_match():
     m = Match(first_dealer=5, rng=random.Random(1))
     m.score = [0, 29]
     m.deal()
     m.play(Action(K.TRUCO))
     m.play(Action(K.QUIERO))
-    m.play(Action(K.NOS_VAMOS))
+    m.play(Action(K.TEAM_FOLD))
     assert m.score == [0, 30]
-    assert m.result.kind == ResultKind.DEPORTIVO and m.result.winner == 1
+    assert m.result.kind == ResultKind.ON_POINTS and m.result.winner == 1
     with pytest.raises(MatchError):
         m.deal()
 
 
-def test_second_disciplinary_warning_loses_the_partido():
+def test_second_disciplinary_warning_loses_the_match():
     m = Match(first_dealer=0, rng=random.Random(1))
     m.warn(1)
     assert not m.finished
     m.warn(1)
-    assert m.result.kind == ResultKind.SANCION and m.result.winner == 0
+    assert m.result.kind == ResultKind.PENALTY and m.result.winner == 0
 
 
 def test_sanctions_override_a_sporting_result():
@@ -99,13 +99,13 @@ def test_sanctions_override_a_sporting_result():
     assert m.result.winner == 1
     m.warn(1)
     m.warn(1)
-    assert m.result.kind == ResultKind.SANCION and m.result.winner == 0
+    assert m.result.kind == ResultKind.PENALTY and m.result.winner == 0
     with pytest.raises(MatchError):  # the administrative result stands
         m.warn(0)
 
 
 @pytest.mark.parametrize("seed", range(40))
-def test_random_partidos_follow_the_rules(seed):
+def test_random_matches_follow_the_rules(seed):
     rng = random.Random(seed)
     m = Match(rng=rng)
     reached_5_at = reached_25_at = None
@@ -120,7 +120,7 @@ def test_random_partidos_follow_the_rules(seed):
             reached_25_at = i
 
     kinds = [h.kind for h in m.history]
-    assert m.result.kind == ResultKind.DEPORTIVO
+    assert m.result.kind == ResultKind.ON_POINTS
     assert m.score[m.result.winner] == 30 and m.score[1 - m.result.winner] < 30
     assert HandKind.PICA_PICA not in kinds[: (reached_5_at or 0) + 1]
     for a, b in zip(kinds, kinds[1:], strict=False):

@@ -9,36 +9,36 @@ export type Text = { es: string; en: string };
 
 /** The levels, from the first to the best. */
 export const MATERIALS = {
-  madera: { es: "Madera", en: "Wood" },
-  piedra: { es: "Piedra", en: "Stone" },
-  bronce: { es: "Bronce", en: "Bronze" },
-  plata: { es: "Plata", en: "Silver" },
-  oro: { es: "Oro", en: "Gold" },
-  diamante: { es: "Diamante", en: "Diamond" },
+  wood: { es: "Madera", en: "Wood" },
+  stone: { es: "Piedra", en: "Stone" },
+  bronze: { es: "Bronce", en: "Bronze" },
+  silver: { es: "Plata", en: "Silver" },
+  gold: { es: "Oro", en: "Gold" },
+  diamond: { es: "Diamante", en: "Diamond" },
 } as const satisfies Record<string, Text>;
 export type Material = keyof typeof MATERIALS;
 
-/** What each level pays, in fósforos, the first time it is reached
- * (docs/adr/2026-12-28-fosforos-are-sold-in-packs.md). All of truco's are about three quarters of
+/** What each level pays, in matchsticks, the first time it is reached
+ * (docs/adr/2026-12-28-matchsticks-are-sold-in-packs.md). All of truco's are about three quarters of
  * what everything in the shop costs. */
 const PRIZES: Record<Material, number> = {
-  madera: 20,
-  piedra: 40,
-  bronce: 80,
-  plata: 150,
-  oro: 300,
-  diamante: 600,
+  wood: 20,
+  stone: 40,
+  bronze: 80,
+  silver: 150,
+  gold: 300,
+  diamond: 600,
 };
-const HAZANA_PRIZE = 300;
+const FEAT_PRIZE = 300;
 export const prizeOf = ({ material }: Pick<Level, "material">): number =>
-  material ? PRIZES[material] : HAZANA_PRIZE;
+  material ? PRIZES[material] : FEAT_PRIZE;
 
 /** The page's sections, in order; their names are `achievements.<group>`. */
-export const GROUPS = ["trayectoria", "rivales", "hazanas"] as const;
+export const GROUPS = ["career", "opponents", "feats"] as const;
 export type Group = (typeof GROUPS)[number];
 
 export interface Level {
-  /** null: a hazaña, which is done or not. */
+  /** null: a feat, which is done or not. */
   material: Material | null;
   /** The count that reaches it. */
   goal: number;
@@ -52,7 +52,7 @@ export interface Achievement {
   group: Group;
   /** Without commas, as every text here: Google Play's file can't have them. */
   name: Text;
-  /** What counts, in a phrase that can be followed by a number: "Partidos ganados". */
+  /** What counts, in a phrase that can be followed by a number: "Matches ganados". */
   text: Text;
   /** Its drawing, inside a 64 × 64 medal (medal.ts). */
   glyph: string;
@@ -81,10 +81,10 @@ export interface GameAchievements<V = TableView> {
   list: readonly Achievement[];
   /** Its achievements are worth little in Google Play, which has 2000 points for all the games. */
   small?: true;
-  /** What counts, over the list, when it isn't just the partidas finished. */
+  /** What counts, over the list, when it isn't just the matches finished. */
   intro?: Text;
-  /** What a hazaña asks for, when it isn't just to happen once. */
-  hazanas?: Text;
+  /** What a feat asks for, when it isn't just to happen once. */
+  feats?: Text;
   deeds: (view: V, player: Player) => Deed[] | Promise<Deed[]>;
 }
 

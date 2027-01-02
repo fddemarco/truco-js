@@ -1,6 +1,6 @@
 /**
  * How to play, for someone new to a game: the controls first, then examples with pictures. A
- * game writes its own (`lib/<game>/guide.ts`); GuideView draws it over the game's reglamento, in
+ * game writes its own (`lib/<game>/guide.ts`); GuideView draws it over the game's rulebook, in
  * the table's menu and on its rules page. An example's cards, sums and winners come from the
  * game's own rule helpers wherever a rule decides them, as in the lessons, so an example can't
  * contradict the game.

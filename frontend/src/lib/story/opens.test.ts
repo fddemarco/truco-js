@@ -20,7 +20,7 @@ import { TIER_IDS } from "./tiers";
 const switches = flags as Flags;
 beforeEach(() => {
   switches.story = true;
-  setStory({ hero: "novato" });
+  setStory({ hero: "rookie" });
 });
 afterEach(() => {
   switches.story = false;
@@ -28,7 +28,7 @@ afterEach(() => {
 
 const open = () => ROSTER.filter(({ key }) => !keeperOf(`rated:${key}`)).map(({ key }) => key);
 
-async function partido(tier: (typeof TIER_IDS)[number], rival: number, points: [number, number]) {
+async function match(tier: (typeof TIER_IDS)[number], rival: number, points: [number, number]) {
   sit({ id: "a", tier, kind: "match", rival });
   await finish("a", points);
 }
@@ -41,29 +41,29 @@ describe("the bots the story opens", () => {
   });
 
   it("start with the two easy ones, and grow with each rival beaten", async () => {
-    expect(open().sort()).toEqual(["envidioso", "random"]);
-    expect(keeperOf("rated:maniac")?.name).toBe("Chispita");
-    startLeague("barrial", 1);
-    await partido("barrial", 2, [9, 15]);
+    expect(open().sort()).toEqual(["envido-lover", "random"]);
+    expect(keeperOf("rated:maniac")?.character).toBe("sparkle");
+    startLeague("neighborhood", 1);
+    await match("neighborhood", 2, [9, 15]);
     expect(open()).not.toContain("maniac");
     expect(newlyBested()).toBeNull();
-    await partido("barrial", 2, [15, 9]);
+    await match("neighborhood", 2, [15, 9]);
     expect(open()).toContain("maniac");
     expect(openedBy(newlyBested()!)).toEqual(["maniac"]);
     // Beaten again, it opens nothing new; and it stays open.
-    await partido("barrial", 2, [15, 9]);
+    await match("neighborhood", 2, [15, 9]);
     expect(newlyBested()).toBeNull();
     expect(parseStory(localStorage.getItem("story")).bested).toEqual(story().bested);
   });
 
   it("open with their league too, whoever was beaten in it", () => {
-    setStory({ hero: "novato", won: ["barrial"] });
+    setStory({ hero: "rookie", won: ["neighborhood"] });
     expect(open()).toEqual(expect.arrayContaining(["maniac", "deep-32-long~50"]));
     expect(open()).not.toContain("deep-32-long~25");
   });
 
   it("are every bot, once the story is over", () => {
-    setStory({ hero: "novato", won: [...TIER_IDS] });
+    setStory({ hero: "rookie", won: [...TIER_IDS] });
     expect(open()).toHaveLength(ROSTER.length);
     expect(everyStyleOpen()).toBe(true);
   });
@@ -76,18 +76,18 @@ describe("the bots the story opens", () => {
       ...TEAM_NET_KEYS,
       ...styles,
     ].filter((choice) => !keeperOf(choice));
-    expect(shut.every((choice) => /envidioso|random/.test(choice))).toBe(true);
-    expect(keeperOf("team:champion~50")?.name).toBe("Cantera");
-    expect(keeperOf("team:champion")?.name).toBe("Tiburón");
-    expect(keeperOf("preset:cauteloso")?.name).toBe("Payador");
+    expect(shut.every((choice) => /envido-lover|random/.test(choice))).toBe(true);
+    expect(keeperOf("team:champion~50")?.character).toBe("quarry");
+    expect(keeperOf("team:champion")?.character).toBe("shark_world");
+    expect(keeperOf("preset:cautious")?.character).toBe("minstrel");
   });
 });
 
 describe("Partida local", () => {
-  it("opens after Roca's lesson and the comics around it", () => {
+  it("opens after Rock's lesson and the comics around it", () => {
     setStory({});
     expect(localIsOpen()).toBe(false);
-    chooseHero("novato");
+    chooseHero("rookie");
     readComic("opening");
     expect(localIsOpen()).toBe(false);
     taught();
@@ -97,7 +97,7 @@ describe("Partida local", () => {
   });
 
   it("opens at once for who has no comics yet", () => {
-    setStory({ hero: "novata" });
+    setStory({ hero: "novice" });
     expect(localIsOpen()).toBe(true);
   });
 });

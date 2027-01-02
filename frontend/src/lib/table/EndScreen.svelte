@@ -27,7 +27,7 @@
   let { view, outcome, title, cards = true, home, score, nav, children }: Props = $props();
   const exit = tableExit();
 
-  const SUITS: Suit[] = ["espada", "basto", "oro", "copa"];
+  const SUITS: Suit[] = ["sword", "club", "coin", "cup"];
   const pieces = Array.from({ length: 18 }, (_, i) => ({
     left: (i * 37) % 100,
     delay: (i * 173) % 1400,

@@ -2,9 +2,9 @@
   import "katex/dist/katex.min.css";
   import Avatar from "$lib/components/Avatar.svelte";
   import PlayingCard from "$lib/components/PlayingCard.svelte";
-  import { SENA_NAMES } from "$lib/avatar/avatar";
+  import { SIGNAL_NAMES } from "$lib/avatar/names";
   import { ratedBot } from "$lib/bots/roster";
-  import { cardName } from "$lib/cards";
+  import { cardName } from "$lib/cardText";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
   import {
     expected,
@@ -60,14 +60,14 @@
     rival: "learn.rival",
   };
 
-  // The colour guide: you and your team blue, the rivals red, parda gray.
+  // The colour guide: you and your team blue, the rivals red, tie gray.
   const TEXT: Record<Result, string> = {
     win: "text-sky-300",
     lose: "text-red-300",
     draw: "text-neutral-300",
   };
   const showGuide = $derived(
-    step.kind === "ronda" || step.kind === "mano" || (step.kind === "choice" && !!step.table),
+    step.kind === "round" || step.kind === "hand" || (step.kind === "choice" && !!step.table),
   );
 
   function label(o: Option): string {
@@ -146,7 +146,7 @@
     aria-label={t("learn.guide")}
     data-testid="color-guide"
   >
-    {#each [["win", "learn.guide.you"], ["lose", "learn.guide.rival"], ["draw", "learn.parda"]] as const as [result, key] (key)}
+    {#each [["win", "learn.guide.you"], ["lose", "learn.guide.rival"], ["draw", "learn.tie"]] as const as [result, key] (key)}
       <li class="flex items-center gap-1.5">
         <ResultMarker {result} label={t(key)} class="h-4 w-4" />
         <span class={TEXT[result]}>{t(key)}</span>
@@ -174,7 +174,7 @@
 {/snippet}
 
 <section
-  data-look="pizarra"
+  data-look="chalkboard"
   class="theme-table table-panel mx-auto max-w-2xl space-y-4 rounded-2xl p-4 sm:p-6"
 >
   <LessonBar
@@ -224,42 +224,42 @@
           {#if step.cards}<div class="felt-inset rounded-xl p-3">
               {@render hand(step.cards, true)}
             </div>{/if}
-        {:else if step.kind === "ronda"}
+        {:else if step.kind === "round"}
           <h2 class="text-xl font-black text-amber-200">
             {#if step.prompt}{@html md(step.prompt)}{:else}{t("learn.whoWins")}{/if}
           </h2>
           <div class="felt-inset rounded-xl p-3">{@render plays(step.plays)}</div>
-        {:else if step.kind === "mano"}
-          <h2 class="text-xl font-black text-amber-200">{t("learn.whoTakesMano")}</h2>
+        {:else if step.kind === "hand"}
+          <h2 class="text-xl font-black text-amber-200">{t("learn.whoTakesHand")}</h2>
           <div class="felt-inset space-y-2 rounded-xl p-3">
             <ol class="grid grid-cols-3 gap-2 text-center">
-              {#each step.rondas as r, i (i)}
+              {#each step.rounds as r, i (i)}
                 <li class="flex flex-col items-center gap-1 rounded-lg bg-black/30 p-2">
                   <span class="block text-xs text-amber-100/70"
-                    >{t("learn.ronda", { n: i + 1 })}</span
+                    >{t("learn.round", { n: i + 1 })}</span
                   >
                   <ResultMarker
                     result={resultFor(r)}
-                    label={t(r === "parda" ? "learn.parda" : WHO[r])}
+                    label={t(r === "tie" ? "learn.tie" : WHO[r])}
                   />
                 </li>
               {/each}
             </ol>
             <p class="text-center text-sm text-amber-100/80">
-              {t("learn.isMano", { who: "" })}<span
-                class="font-semibold {TEXT[resultFor(step.mano)]}">{t(WHO[step.mano])}</span
+              {t("learn.isOpener", { who: "" })}<span
+                class="font-semibold {TEXT[resultFor(step.takenBy)]}">{t(WHO[step.takenBy])}</span
               >
             </p>
           </div>
-        {:else if step.kind === "tanto"}
-          <h2 class="text-xl font-black text-amber-200">{t("learn.tantoPrompt")}</h2>
+        {:else if step.kind === "tally"}
+          <h2 class="text-xl font-black text-amber-200">{t("learn.tallyPrompt")}</h2>
           <div class="felt-inset rounded-xl p-3">{@render hand(step.hand)}</div>
         {:else if step.kind === "envido"}
           <h2 class="text-xl font-black text-amber-200">{t("learn.envidoPrompt")}</h2>
           <div class="felt-inset rounded-xl p-4 text-center">
             <p class="text-xl font-black text-amber-200">
               {step.chain.map((c) => c.replace("_", " ")).join(" – ")}:
-              {t(step.querido ? "learn.querido" : "learn.noQuerido")}
+              {t(step.accepted ? "learn.accepted" : "learn.noAccepted")}
             </p>
             {#if step.scores}
               <p class="mt-1 text-sm text-amber-100/80">
@@ -287,12 +287,12 @@
           {/if}
         {/if}
 
-        {#if step.kind !== "ronda" && "sena" in step && step.sena}
+        {#if step.kind !== "round" && "signal" in step && step.signal}
           <div class="flex justify-center">
             <Avatar
               character={0}
-              sena={step.sena}
-              label={step.kind === "info" ? SENA_NAMES[step.sena] : "?"}
+              signal={step.signal}
+              label={step.kind === "info" ? SIGNAL_NAMES[step.signal] : "?"}
               class="w-40"
             />
           </div>
@@ -336,7 +336,7 @@
               </button>
             {/each}
           </div>
-        {:else if step.kind === "tanto" || step.kind === "envido"}
+        {:else if step.kind === "tally" || step.kind === "envido"}
           <form
             class="flex justify-center gap-2"
             onsubmit={(e) => {
@@ -351,7 +351,7 @@
               inputmode="numeric"
               min="0"
               max="33"
-              aria-label={step.kind === "tanto" ? t("learn.stat.tanto") : t("learn.points")}
+              aria-label={step.kind === "tally" ? t("learn.stat.tally") : t("learn.points")}
               bind:value={typed}
               disabled={answer !== null}
             />

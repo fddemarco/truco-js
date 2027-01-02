@@ -24,19 +24,19 @@ CREATE_EXAMPLES: dict[str, Example] = {
         "summary": "Two people, to five points with the doubling cube",
         "value": {
             "target": 5,
-            "cubo": True,
+            "with_cube": True,
             "seats": [{"kind": "human"}, {"kind": "human"}],
         },
     },
 }
 
 PLAY_EXAMPLES: dict[str, Example] = {
-    "tirar": {"summary": "Roll the dice", "value": {"kind": "tirar"}},
-    "mover": {
+    "roll": {"summary": "Roll the dice", "value": {"kind": "roll"}},
+    "move": {
         "summary": "Play a 3 and a 1: from 8 to 5 and from 6 to 5",
-        "value": {"kind": "mover", "moves": [{"start": 8, "die": 3}, {"start": 6, "die": 1}]},
+        "value": {"kind": "move", "moves": [{"start": 8, "die": 3}, {"start": 6, "die": 1}]},
     },
-    "doblar": {"summary": "Offer to play for double", "value": {"kind": "doblar"}},
+    "double": {"summary": "Offer to play for double", "value": {"kind": "double"}},
 }
 
 
@@ -54,8 +54,8 @@ def new_game(
     body: Annotated[BackgammonCreate, Body(openapi_examples=CREATE_EXAMPLES)],
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
-    """A new partido: two seats (bots with a `level`: `facil`, `normal`, `dificil`), the `target`
-    (1, 3, 5 or 7 points) and `cubo`, whether it is played with the doubling cube. Human seats
+    """A new match: two seats (bots with a `level`: `easy`, `normal`, `hard`), the `target`
+    (1, 3, 5 or 7 points) and `with_cube`, whether it is played with the doubling cube. Human seats
     are taken with `POST /api/games/{game_id}/join`; it starts once all of them are."""
     return create_game(body, creator)  # type: ignore[arg-type]
 
@@ -70,8 +70,8 @@ def play(
     body: Annotated[BackgammonPlay, Body(openapi_examples=PLAY_EXAMPLES)],
     token: SeatToken,
 ) -> BackgammonView:
-    """`tirar`: roll the two dice. `mover`: the whole turn in `moves`, in order, each the point a
+    """`roll`: roll the two dice. `move`: the whole turn in `moves`, in order, each the point a
     checker leaves (25: the bar) and the die it uses. Both dice have to be used if they can. With
-    the cube, `doblar` before rolling, and the rival answers with `aceptar` or `rechazar`. The
+    the cube, `double` before rolling, and the rival answers with `accept` or `reject`. The
     table passes for whoever can't move. Another game's table is 404 here."""
     return run_game(game_id, lambda g: as_kind(g, BackgammonSession).play(token, body), body.since)

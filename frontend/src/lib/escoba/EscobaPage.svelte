@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nameOfGame } from "$lib/games";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { play } from "$lib/audio.svelte";
@@ -31,7 +32,7 @@
   });
 </script>
 
-<TableShell {game} gameName={ESCOBA.name} {cheers}>
+<TableShell {game} gameName={nameOfGame("escoba")} {cheers}>
   {#snippet table(view)}
     <EscobaTable
       {view}

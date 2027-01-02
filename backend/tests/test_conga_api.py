@@ -22,9 +22,9 @@ def start(api: Api, seats, **options) -> tuple[str, str]:
 
 @pytest.mark.parametrize(
     ("bots", "options"),
-    [(1, {"limit": 70}), (2, {"deck": 48}), (3, {"deck": 50, "reenganche": False})],
+    [(1, {"limit": 70}), (2, {"deck": 48}), (3, {"deck": 50, "rejoin": False})],
 )
-def test_a_partida_plays_to_the_end(api, bots, options):
+def test_a_match_plays_to_the_end(api, bots, options):
     game, token = start(api, [HUMAN, *[bot()] * bots], **options)
     view = api.get(f"/api/games/{game}", token).json()
     for _ in range(3000):
@@ -35,24 +35,24 @@ def test_a_partida_plays_to_the_end(api, bots, options):
             view = api.get(f"/api/games/{game}", token, {"since": since}).json()
             continue
         moves = view["moves"]
-        move = next((m for m in moves if m["kind"] == "cortar"), moves[0])
+        move = next((m for m in moves if m["kind"] == "cut"), moves[0])
         body = {k: move[k] for k in ("kind", "source", "card")}
         res = api.post(f"/api/conga/{game}/play", {**body, "since": since}, token)
         assert res.status_code == 200, res.json()
         view = res.json()
     else:
-        pytest.fail("the partida didn't end")
+        pytest.fail("the match didn't end")
     assert view["game"] == "conga" and view["winner"] is not None
     assert view["deck"] == options.get("deck", 40) and view["limit"] == options.get("limit", 100)
-    assert view["last_hand"] and view["events"][-1]["kind"] == "resultado"
+    assert view["last_hand"] and view["events"][-1]["kind"] == "result"
 
 
 def test_bad_moves_and_setups(api):
     game, token = start(api, [HUMAN, bot()])
     path = f"/api/conga/{game}/play"
-    assert api.post(path, {"kind": "robar"}, "nope").status_code == 403
-    assert api.post(path, {"kind": "pasar"}, token).status_code == 422
-    assert api.post(path, {"kind": "robar"}, token).status_code == 400
+    assert api.post(path, {"kind": "draw"}, "nope").status_code == 403
+    assert api.post(path, {"kind": "pass"}, token).status_code == 422
+    assert api.post(path, {"kind": "draw"}, token).status_code == 400
     for bad in ({"limit": 101}, {"deck": 52}, {"seats": [HUMAN]}, {"seats": [bot(), bot()]}):
         body = {"seats": [HUMAN, bot()], **bad}
         assert api.post("/api/conga", body).status_code == 422
@@ -62,7 +62,7 @@ def test_bad_moves_and_setups(api):
 
 def test_conga_and_chinchon_tables_are_not_each_others(api):
     """Conga's session is a chinchón session, but its table is only found as conga's."""
-    move = {"kind": "robar", "source": "mazo"}
+    move = {"kind": "draw", "source": "stock"}
     conga, token = start(api, [HUMAN, bot()])
     assert api.post(f"/api/chinchon/{conga}/play", move, token).status_code == 404
     chinchon = api.post("/api/chinchon", {"seats": [HUMAN, bot()]}).json()["id"]

@@ -18,7 +18,7 @@ const ev = (kind: string, extra: Partial<EscobaEvent> = {}): EscobaEvent => ({
   points: null,
   upheld: null,
   stakes: null,
-  tantos: null,
+  tallies: null,
   source: null,
   hand_kind: null,
   target: null,
@@ -31,7 +31,7 @@ function seat(i: number, name: string, team: number, cards = 3) {
   return {
     seat: i,
     name,
-    character: "roca" as const,
+    character: "rock" as const,
     marker: null,
     kind: i === 0 ? ("human" as const) : ("bot" as const),
     joined: true,
@@ -57,20 +57,20 @@ function makeView(extra: Partial<EscobaView> = {}): EscobaView {
     events: [],
     me: 0,
     step: 5,
-    format: "mano_a_mano",
+    format: "heads_up",
     target: 15,
     teams: 2,
     hand_number: 2,
     dealer: 1,
-    table: [c(5, "copa"), c(3, "basto"), c(10, "oro")],
-    my_cards: [c(7, "oro"), c(12, "espada"), c(2, "copa")],
+    table: [c(5, "cup"), c(3, "club"), c(10, "coin")],
+    my_cards: [c(7, "coin"), c(12, "sword"), c(2, "cup")],
     stock: 24,
     piles: [2, 0],
     escobas: [0, 0],
     moves: [
-      { card: c(7, "oro"), take: [c(5, "copa"), c(3, "basto")], escoba: false },
-      { card: c(12, "espada"), take: [c(5, "copa")], escoba: false },
-      { card: c(2, "copa"), take: [c(3, "basto"), c(10, "oro")], escoba: false },
+      { card: c(7, "coin"), take: [c(5, "cup"), c(3, "club")], escoba: false },
+      { card: c(12, "sword"), take: [c(5, "cup")], escoba: false },
+      { card: c(2, "cup"), take: [c(3, "club"), c(10, "coin")], escoba: false },
     ],
     last_count: null,
     winner: null,
@@ -91,7 +91,7 @@ function table(view: EscobaView, onPlay = vi.fn(), events: EscobaEvent[] = []) {
 describe("the escoba table", () => {
   const hand = (name: RegExp) =>
     within(screen.getByTestId("my-hand")).getByRole("button", { name });
-  const felt = (name: string) => within(screen.getByTestId("mesa")).getByRole("button", { name });
+  const felt = (name: string) => within(screen.getByTestId("table")).getByRole("button", { name });
   const take = (name = /Llevarse/) => screen.getByRole<HTMLButtonElement>("button", { name });
   const tap = (el: HTMLElement) => fireEvent.click(el);
 
@@ -103,21 +103,21 @@ describe("the escoba table", () => {
     expect(screen.getByTestId("sum").textContent).toMatch(/7 \+ 5 \+ 3 =\s*15/);
     expect(felt("5 de copas").getAttribute("aria-pressed")).toBe("true");
     await tap(take());
-    expect(onPlay).toHaveBeenCalledWith(c(7, "oro"), [c(5, "copa"), c(3, "basto")]);
+    expect(onPlay).toHaveBeenCalledWith(c(7, "coin"), [c(5, "cup"), c(3, "club")]);
   });
 
   it("plays it on a second tap too", async () => {
     const onPlay = table(makeView());
     await tap(hand(/12 de espadas/));
     await tap(hand(/12 de espadas/));
-    expect(onPlay).toHaveBeenCalledWith(c(12, "espada"), [c(5, "copa")]);
+    expect(onPlay).toHaveBeenCalledWith(c(12, "sword"), [c(5, "cup")]);
   });
 
   it("lets the player pick off the felt what to lift, and plays it only at 15", async () => {
-    const two = { card: c(7, "oro"), escoba: false };
+    const two = { card: c(7, "coin"), escoba: false };
     const moves = [
-      { ...two, take: [c(5, "copa"), c(3, "basto")] },
-      { ...two, take: [c(10, "oro")] },
+      { ...two, take: [c(5, "cup"), c(3, "club")] },
+      { ...two, take: [c(10, "coin")] },
     ];
     const onPlay = table(makeView({ moves }));
     await tap(hand(/7 de oros/));
@@ -126,15 +126,15 @@ describe("the escoba table", () => {
     expect(take().disabled).toBe(true);
     await tap(felt("3 de bastos"));
     await tap(take());
-    expect(onPlay).toHaveBeenCalledWith(c(7, "oro"), moves[0].take);
+    expect(onPlay).toHaveBeenCalledWith(c(7, "coin"), moves[0].take);
   });
 
   it("leaves on the table a card that lifts nothing, and says so", async () => {
-    const onPlay = table(makeView({ moves: [{ card: c(2, "copa"), take: [], escoba: false }] }));
+    const onPlay = table(makeView({ moves: [{ card: c(2, "cup"), take: [], escoba: false }] }));
     await tap(hand(/2 de copas/));
     expect(screen.getByTestId("sum").textContent).toContain("queda en la mesa");
     await tap(screen.getByRole("button", { name: /Dejarla en la mesa/ }));
-    expect(onPlay).toHaveBeenCalledWith(c(2, "copa"), []);
+    expect(onPlay).toHaveBeenCalledWith(c(2, "cup"), []);
   });
 
   it("is played with the keys, which Tab hides", async () => {
@@ -145,7 +145,7 @@ describe("the escoba table", () => {
     await fireEvent.keyDown(window, { key: "Tab" });
     await fireEvent.keyDown(window, { key: "2" });
     await fireEvent.keyDown(window, { key: "Enter" });
-    expect(onPlay).toHaveBeenCalledWith(c(12, "espada"), [c(5, "copa")]);
+    expect(onPlay).toHaveBeenCalledWith(c(12, "sword"), [c(5, "cup")]);
   });
 
   it("plays a card let go over the felt", async () => {
@@ -156,11 +156,11 @@ describe("the escoba table", () => {
     await at("pointerdown", 0, 300);
     await at("pointermove", 0, 100);
     await at("pointerup", 0, 100);
-    expect(onPlay).toHaveBeenCalledWith(c(12, "espada"), [c(5, "copa")]);
+    expect(onPlay).toHaveBeenCalledWith(c(12, "sword"), [c(5, "cup")]);
   });
 
   it("shows a lesson's hint, on its card and in words", () => {
-    const hint = { card: c(2, "copa"), take: [c(3, "basto"), c(10, "oro")], escoba: false };
+    const hint = { card: c(2, "cup"), take: [c(3, "club"), c(10, "coin")], escoba: false };
     table(makeView({ assisted: true, hint }));
     expect(screen.getByTestId("hint").textContent).toContain(
       "Pista: jugá el 2 de copas y levantá 3 de bastos + 10 de oros.",
@@ -169,13 +169,13 @@ describe("the escoba table", () => {
   });
 
   it("hints a card that stays on the table, and nothing off turn", () => {
-    const hint = { card: c(12, "espada"), take: [], escoba: false };
+    const hint = { card: c(12, "sword"), take: [], escoba: false };
     table(makeView({ assisted: true, hint }));
     expect(screen.getByTestId("hint").textContent).toContain("queda en la mesa");
   });
 
   it("shows no hint when it isn't your turn", () => {
-    const hint = { card: c(12, "espada"), take: [], escoba: false };
+    const hint = { card: c(12, "sword"), take: [], escoba: false };
     table(makeView({ assisted: true, hint, to_act: 1 }));
     expect(screen.queryByTestId("hint")).toBeNull();
   });
@@ -190,7 +190,7 @@ describe("the escoba table", () => {
   it("tells the move on screen in words, an escoba louder", () => {
     const view = makeView({ to_act: 1 });
     table(view, vi.fn(), [
-      ev("jugar", { seat: 1, card: c(5, "oro"), cards: [c(10, "copa")] }),
+      ev("play", { seat: 1, card: c(5, "coin"), cards: [c(10, "cup")] }),
       ev("escoba", { seat: 1 }),
     ]);
     expect(screen.getByText("¡Escoba de Beto!")).toBeTruthy();
@@ -199,14 +199,14 @@ describe("the escoba table", () => {
   const count = (team: number, total: number): TeamCount => ({
     team,
     cards: 20,
-    oros: 5,
-    siete_de_oro: team === 0,
-    setenta: 70,
+    coins: 5,
+    seven_of_coins: team === 0,
+    seventy: 70,
     escobas: team,
-    points_cartas: 0,
-    points_oros: 0,
-    points_siete: team === 0 ? 1 : 0,
-    points_setenta: 0,
+    points_cards: 0,
+    points_coins: 0,
+    points_seven: team === 0 ? 1 : 0,
+    points_seventy: 0,
     total,
   });
   const over = {
@@ -228,7 +228,7 @@ describe("the escoba table", () => {
       cards: 60,
       escobas,
       best_escobas: escobas,
-      sietes: seat,
+      sevens: seat,
     });
     table(
       makeView({
@@ -241,7 +241,7 @@ describe("the escoba table", () => {
     );
     expect(screen.getByRole("heading", { name: "¡Ganaste!" })).toBeTruthy();
     expect(screen.getByTestId("end-escobas").textContent).toContain("Ana hizo 3 escobas");
-    expect(screen.getByTestId("end-sietes").textContent).toContain("Beto");
+    expect(screen.getByTestId("end-sevens").textContent).toContain("Beto");
     expect(screen.getByRole("tab", { name: "La cuenta" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe(
       "/escoba",
@@ -255,19 +255,19 @@ describe("escoba's words and beats", () => {
       seats: [seat(0, "Ana", 0), seat(1, "Beto", 1), seat(2, "Caro", 0), seat(3, "Dani", 1)],
     });
     expect(teamName(view, 0)).toBe("Ana y Caro");
-    expect(eventText(ev("jugar", { seat: 3, card: c(4, "copa") }), view)).toBe(
+    expect(eventText(ev("play", { seat: 3, card: c(4, "cup") }), view)).toBe(
       "Dani tira el 4 de copas",
     );
-    expect(eventText(ev("resultado", { team: 1 }), view)).toBe("¡Partida para Beto y Dani!");
+    expect(eventText(ev("result", { team: 1 }), view)).toBe("¡Partida para Beto y Dani!");
   });
 
   it("gives others' moves a moment to think and an escoba more time", () => {
     const view = makeView();
-    const mine = stepBeat({ index: 1, seat: 0, events: [ev("jugar")], view }, 0);
-    const theirs = stepBeat({ index: 2, seat: 1, events: [ev("jugar"), ev("escoba")], view }, 0);
+    const mine = stepBeat({ index: 1, seat: 0, events: [ev("play")], view }, 0);
+    const theirs = stepBeat({ index: 2, seat: 1, events: [ev("play"), ev("escoba")], view }, 0);
     expect(mine.think).toBe(0);
     expect(theirs.think).toBe(TIMES.think.ms * paceOf(DEFAULT_TIMING));
-    expect(theirs.kind).toBe("jugar");
+    expect(theirs.kind).toBe("play");
     expect(theirs.ms - theirs.think).toBeGreaterThan(mine.ms);
   });
 

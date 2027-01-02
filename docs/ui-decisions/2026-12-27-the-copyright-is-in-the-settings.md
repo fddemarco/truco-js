@@ -1,6 +1,6 @@
 # The copyright and the licences are at the end of the settings
 
-The copyright line and a button to the licences are the last thing in Ajustes > Juego, under "Acerca de la app". They have to be in the app and easy to find, but nobody comes to play for them, so they aren't on the hub or the homes, where every line is said by someone at the bar.
+The copyright line and a button to the licences are the last thing in Settings > Game, under "About the app". They have to be in the app and easy to find, but nobody comes to play for them, so they aren't on the hub or the homes, where every line is said by someone at the bar.
 
 They got no tab of their own: six is what fits across a phone. Over a table they aren't there, because the button leaves it.
 

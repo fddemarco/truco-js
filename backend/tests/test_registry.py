@@ -41,7 +41,7 @@ def step_indexes(game_id: str) -> list[int]:
     return sorted(rows)
 
 
-def into_a_mano(game_id: str, humans: int) -> list[str]:
+def into_a_hand(game_id: str, humans: int) -> list[str]:
     tokens = [registry.run(game_id, lambda g, s=s: g.join(s)) for s in range(humans)]
     assert registry.run(game_id, lambda g: g.tick(g.deal_at))
     return tokens
@@ -50,12 +50,12 @@ def into_a_mano(game_id: str, humans: int) -> list[str]:
 @pytest.mark.parametrize("mode", list(RuleMode))
 def test_a_game_goes_on_across_requests(data_dir, mode):
     game = create_game(GameConfig(mode=mode), seats(humans=6))
-    tokens = into_a_mano(game.id, 6)
+    tokens = into_a_hand(game.id, 6)
     seat = load(game.id).match.hand.to_act
     before = registry.run(game.id, lambda g: g.view(tokens[seat]))
 
     def play(g: GameSession):
-        action = next(a for a in g.match.actions_for(seat) if a.kind == "jugar")
+        action = next(a for a in g.match.actions_for(seat) if a.kind == "play")
         return g.act(tokens[seat], action, since=before.step)
 
     after = registry.run(game.id, play, since=before.step)
@@ -143,7 +143,7 @@ def test_a_poll_stamping_presence_never_makes_a_move_run_again(data_dir, monkeyp
     monkeypatch.setattr(registry, "now_ms", lambda: now[0])
     # Every seat human: no bot is due to move when time jumps, so only the stamp races.
     game = create_game(GameConfig(), seats(humans=6))
-    tokens = into_a_mano(game.id, humans=6)  # nothing to deal for a while
+    tokens = into_a_hand(game.id, humans=6)  # nothing to deal for a while
     now[0] += registry.PRESENCE_SAVE_MS
     calls = []
 
@@ -165,7 +165,7 @@ def test_a_presence_stamp_that_lost_to_a_move_is_dropped_not_retried(data_dir, m
     monkeypatch.setattr(registry, "now_ms", lambda: now[0])
     # Every seat human: no bot is due to move when time jumps, so only the stamp races.
     game = create_game(GameConfig(), seats(humans=6))
-    tokens = into_a_mano(game.id, humans=6)  # nothing to deal for a while
+    tokens = into_a_hand(game.id, humans=6)  # nothing to deal for a while
     now[0] += registry.PRESENCE_SAVE_MS
     version = load(game.id).version
     calls = []
@@ -183,7 +183,7 @@ def test_a_presence_stamp_that_lost_to_a_move_is_dropped_not_retried(data_dir, m
     assert load(game.id).version == version + 1  # the move was kept
 
 
-def test_only_the_last_manos_steps_are_kept(data_dir):
+def test_only_the_last_hands_steps_are_kept(data_dir):
     game = create_game(GameConfig(), seats())  # seat 0 human, bots elsewhere
     token = registry.run(game.id, lambda g: g.join(0))
 

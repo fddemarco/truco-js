@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import { CHARACTER_NAMES, CHARACTERS } from "$lib/avatar/avatar";
+  import { CHARACTERS } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import Icon from "$lib/components/Icon.svelte";
   import { ENTRANCES, type Entrance } from "$lib/victory/build";
   import { sceneOf } from "$lib/victory/scenes";
@@ -22,8 +23,8 @@
   } = $props();
 
   const NAMES: Record<Entrance, string> = {
-    fade: "Aparece en su lugar",
-    beneath: "Sube desde abajo",
+    fade: "Fades in where it stands",
+    beneath: "Rises from below",
   };
   const ways = Object.keys(ENTRANCES) as Entrance[];
   const own = CHARACTERS.map(sceneOf).filter((s) => s !== undefined);
@@ -65,8 +66,8 @@
       <option value={i}>{CHARACTER_NAMES[character]}</option>
     {/each}
   </select>
-  <select class="input w-auto flex-1" aria-label="Cómo entra" bind:value={enters}>
-    <option value={undefined}>Entra como siempre</option>
+  <select class="input w-auto flex-1" aria-label="How it comes in" bind:value={enters}>
+    <option value={undefined}>Comes in as usual</option>
     {#each ways as way (way)}<option value={way}>{NAMES[way]}</option>{/each}
   </select>
 </div>
@@ -85,14 +86,14 @@
   {/key}
 </Frame>
 <label class="flex items-center gap-3 text-sm">
-  Cuadro por cuadro
+  Frame by frame
   <input
     class="min-w-0 flex-1"
     type="range"
     min="0"
     max={MS / 1000}
     step="0.01"
-    aria-label="Segundo"
+    aria-label="Second"
     bind:value={at}
     oninput={() => (run = null)}
   />
@@ -101,12 +102,12 @@
 
 <ul class="divide-y divide-amber-100/15">
   <li class="flex min-h-12 items-center gap-2 py-1">
-    <span class="flex-1 text-sm">Sin voz</span>
+    <span class="flex-1 text-sm">No voice</span>
     <button type="button" class="btn text-sm" onclick={() => play()}>
-      <Icon name="play" class="h-4 w-4" /> Escena</button
+      <Icon name="play" class="h-4 w-4" /> Scene</button
     >
     <button type="button" class="btn text-sm" onclick={() => listen(scene.character)}>
-      <Icon name="music" class="h-4 w-4" /> Música</button
+      <Icon name="music" class="h-4 w-4" /> Music</button
     >
   </li>
   {#each scene.words as word (word.id)}
@@ -125,26 +126,26 @@
         <button
           type="button"
           class="btn text-sm"
-          aria-label="Escena: {word.says}"
+          aria-label="Scene: {word.says}"
           onclick={() => play(word)}
         >
-          <Icon name="play" class="h-4 w-4" /> Escena</button
+          <Icon name="play" class="h-4 w-4" /> Scene</button
         >
         <button
           type="button"
           class="btn text-sm"
-          aria-label="Voz: {word.says}"
+          aria-label="Voice: {word.says}"
           onclick={() => listen(`${scene.character}-${word.id}`)}
         >
-          <Icon name="sound" class="h-4 w-4" /> Voz</button
+          <Icon name="sound" class="h-4 w-4" /> Voice</button
         >
       {:else}
-        <span class="text-sm opacity-70">sin grabar</span>
+        <span class="text-sm opacity-70">not recorded</span>
       {/if}
     </li>
   {/each}
 </ul>
 <p class="text-sm">
-  Las marcadas son las que puede decir en los juegos: en cada partida, una. Sin ninguna, su escena
-  va solo con la música. Se publican desde esta página, como los demás cambios.
+  The ticked ones are those it can say in the games: one each match. With none, its scene has only
+  the music. They are published from this page, like the other changes.
 </p>

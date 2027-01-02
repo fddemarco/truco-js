@@ -19,7 +19,7 @@
   import { hasFull } from "./purse.svelte";
   import { askPrices, openTill, till } from "./till.svelte";
 
-  // Ignitro completo, offered over the home as the app opens, when it is due (offer.ts). Never to
+  // Ignitro full, offered over the home as the app opens, when it is due (offer.ts). Never to
   // whoever has it or is still paying it, nor without its price, nor over anything else.
   const backs = ONLY.filter((item) => item.kind === "back");
   const pets = [

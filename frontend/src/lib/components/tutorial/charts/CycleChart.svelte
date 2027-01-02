@@ -29,7 +29,7 @@
     max={1}
     rows={wins.map((value, i) => ({
       name: name(i),
-      bars: [{ value, text: percent(value), color: i === best && !even ? INK.canto : INK.quiet }],
+      bars: [{ value, text: percent(value), color: i === best && !even ? INK.call : INK.quiet }],
     }))}
   />
   <div class="grid gap-x-5 sm:grid-cols-2">
@@ -55,7 +55,7 @@
     move={even
       ? t("learn.seminar.cycle.even")
       : t("learn.seminar.cycle.beaten", { who: name(best) })}
-    color={even ? INK.quiet : INK.canto}
+    color={even ? INK.quiet : INK.call}
   >
     {t("learn.seminar.cycle.values", { wins: percent(wins[best], 1) })}
   </Verdict>

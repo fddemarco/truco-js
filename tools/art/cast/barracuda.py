@@ -1,7 +1,7 @@
-"""Barracuda: Tiburón's sister and the national champion. His eyes, his strand and a long mane."""
+"""Barracuda: Shark's sister and the national champion. His eyes, his strand and a long mane."""
 
 # ruff: noqa: E501
-import tiburon as t
+import null as t
 from cast import wardrobe as w
 from cast.kit import Avatar, C, rest_mouth
 
@@ -63,9 +63,9 @@ STRAND = t.strand()
 
 REST = {**t.REST, "mouth": rest_mouth(LOOK, 268, 338, 33, 5)}
 del REST["toothpick"]
-SENAS = {
-    sena: {name: part for name, part in parts.items() if name != "toothpick"}
-    for sena, parts in t.SENAS.items()
+SIGNALS = {
+    signal: {name: part for name, part in parts.items() if name != "toothpick"}
+    for signal, parts in t.SIGNALS.items()
 }
 
 AVATAR = Avatar(
@@ -77,7 +77,7 @@ AVATAR = Avatar(
         **REST,
         "strand": STRAND,
     },
-    senas=SENAS,
+    signals=SIGNALS,
     over={"strand"},
     body=w.body(
         "-86 4 706 706", w.oval(264.2, 265.7, 152.7, 139.3),

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inLocale } from "$lib/i18n.svelte";
   import { usedCoat } from "$lib/shop/purse.svelte";
   import MascotDrawing from "./MascotDrawing.svelte";
   import { RIGS } from "./rigs";
@@ -39,7 +40,7 @@
   <button
     type="button"
     tabindex="-1"
-    aria-label={RIGS[who].name}
+    aria-label={inLocale(RIGS[who].name)}
     onpointerdown={(e) => e.preventDefault()}
     onmousedown={(e) => e.preventDefault()}
     onclick={onTap}

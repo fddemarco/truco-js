@@ -16,7 +16,7 @@ function seat(i: number, extra = {}) {
   return {
     seat: i,
     name: NAMES[i],
-    character: "roca" as const,
+    character: "rock" as const,
     marker: null,
     kind: i === 0 ? ("human" as const) : ("bot" as const),
     joined: true,
@@ -29,14 +29,14 @@ function seat(i: number, extra = {}) {
 }
 
 const meld = (codes: string) => {
-  const juego = arrange(tiles(codes))!;
-  const canasta = juego.tiles.length >= 7;
-  return { ...juego, canasta, pure: canasta && juego.wild === null };
+  const combo = arrange(tiles(codes))!;
+  const canasta = combo.tiles.length >= 7;
+  return { ...combo, canasta, pure: canasta && combo.wild === null };
 };
 const side = (codes: string[] = [], extra: Partial<BurakoSideView> = {}): BurakoSideView => {
   const melds = codes.map(meld);
   const canastas = melds.filter((m) => m.canasta).length;
-  return { melds, canastas, muerto: false, ...extra } as BurakoSideView;
+  return { melds, canastas, pot: false, ...extra } as BurakoSideView;
 };
 
 function makeView(extra: Partial<BurakoView> = {}): BurakoView {
@@ -56,13 +56,13 @@ function makeView(extra: Partial<BurakoView> = {}): BurakoView {
     events: [],
     me: 0,
     step: 5,
-    format: "parejas",
+    format: "pairs",
     target: 3000,
     hand_number: 2,
     starter: 1,
-    phase: "jugar",
-    mazo: 30,
-    pozo: tiles("9m 13a"),
+    phase: "play",
+    stock: 30,
+    pile: tiles("9m 13a"),
     sides: [side(["5n 6n 7n", "8r 8a 8m"]), side()],
     my_tiles: tiles("8n 9n 4a 4r 4m 12r 1m *"),
     drawn: [],
@@ -112,19 +112,19 @@ const ours = (i: number) =>
 const prompt = () => screen.getByTestId("prompt").textContent?.trim();
 
 describe("drawing", () => {
-  it("draws from the mazo or takes the pozo", async () => {
-    const on = table(makeView({ phase: "robar" }));
+  it("draws from the stock or takes the pile", async () => {
+    const on = table(makeView({ phase: "draw" }));
     expect(prompt()).toBe("Robá del mazo o llevate todo el pozo");
-    await fireEvent.click(screen.getByTestId("mazo"));
+    await fireEvent.click(screen.getByTestId("stock"));
     expect(on.onDraw).toHaveBeenCalledOnce();
-    await fireEvent.click(screen.getByTestId("pozo"));
+    await fireEvent.click(screen.getByTestId("pile"));
     expect(on.onTake).toHaveBeenCalledOnce();
   });
 
-  it("leaves an empty pozo alone, and nothing goes down before drawing", async () => {
-    table(makeView({ phase: "robar", pozo: [] }));
+  it("leaves an empty pile alone, and nothing goes down before drawing", async () => {
+    table(makeView({ phase: "draw", pile: [] }));
     expect(prompt()).toBe("Robá una ficha del mazo");
-    expect((screen.getByTestId("pozo") as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByTestId("pile") as HTMLButtonElement).disabled).toBe(true);
     await pick("4 azul", "4 rojo", "4 amarillo");
     expect(button("Bajar").disabled).toBe(true);
     expect(button("Tirar").disabled).toBe(true);
@@ -141,14 +141,14 @@ describe("drawing", () => {
 });
 
 describe("laying down", () => {
-  it("lays a new juego", async () => {
+  it("lays a new meld", async () => {
     const on = table(makeView());
     await pick("4 azul", "4 rojo", "4 amarillo");
     await fireEvent.click(button("Bajar"));
     expect(on.onLay).toHaveBeenCalledWith([{ tiles: tiles("4a 4r 4m"), meld: null }]);
   });
 
-  it("adds to the one juego that takes them, by the button or on the juego", async () => {
+  it("adds to the one meld that takes them, by the button or on the meld", async () => {
     const on = table(makeView());
     await pick("8 negro", "9 negro");
     expect(ours(1).disabled).toBe(true);
@@ -160,7 +160,7 @@ describe("laying down", () => {
     ]);
   });
 
-  it("asks which juego when several take it", async () => {
+  it("asks which meld when several take it", async () => {
     const on = table(makeView());
     await pick("8 negro");
     expect(prompt()).toBe("Tocá el juego donde la querés poner");
@@ -180,20 +180,20 @@ describe("laying down", () => {
 
   it("keeps two tiles until the side can close (U8.3)", async () => {
     const my_tiles = tiles("4a 4r 4m 12r");
-    const stuck = side(["5n 6n 7n"], { muerto: true });
+    const stuck = side(["5n 6n 7n"], { pot: true });
     table(makeView({ my_tiles, sides: [stuck, side()] }));
     await pick("4 azul", "4 rojo", "4 amarillo");
     expect(prompt()).toBe("Todavía no podés cerrar: guardá dos fichas");
     expect(button("Bajar").disabled).toBe(true);
     document.body.innerHTML = "";
-    const free = side(["5n 6n 7n 8n 9n 10n 11n"], { muerto: true });
+    const free = side(["5n 6n 7n 8n 9n 10n 11n"], { pot: true });
     table(makeView({ my_tiles, sides: [free, side()] }));
     await pick("4 azul", "4 rojo", "4 amarillo");
     expect(button("Bajar").disabled).toBe(false);
   });
 
   it("lets the tiles that make the canasta leave one", async () => {
-    const almost = side(["5n 6n 7n 8n 9n"], { muerto: true });
+    const almost = side(["5n 6n 7n 8n 9n"], { pot: true });
     const on = table(makeView({ my_tiles: tiles("10n 11n 4a"), sides: [almost, side()] }));
     await pick("10 negro", "11 negro");
     await fireEvent.click(button("Bajar"));
@@ -202,12 +202,12 @@ describe("laying down", () => {
 });
 
 describe("ending the turn", () => {
-  it("throws the one tile picked, by the button or on the pozo", async () => {
+  it("throws the one tile picked, by the button or on the pile", async () => {
     const on = table(makeView());
     expect(button("Tirar").disabled).toBe(true);
     await pick("12 rojo");
     await fireEvent.click(button("Tirar"));
-    await fireEvent.click(screen.getByTestId("pozo"));
+    await fireEvent.click(screen.getByTestId("pile"));
     expect(on.onThrow.mock.calls).toEqual([[tiles("12r")[0]], [tiles("12r")[0]]]);
     await pick("4 azul");
     expect(button("Tirar").disabled).toBe(true);
@@ -219,7 +219,7 @@ describe("ending the turn", () => {
     expect(prompt()).toBe("Esa la acabás de levantar: tirá otra");
     expect(button("Tirar").disabled).toBe(true);
     document.body.innerHTML = "";
-    const stuck = side(["5n 6n 7n"], { muerto: true });
+    const stuck = side(["5n 6n 7n"], { pot: true });
     table(makeView({ my_tiles: tiles("12r"), sides: [stuck, side()] }));
     await pick("12 rojo");
     expect(button("Tirar").disabled).toBe(true);
@@ -273,7 +273,7 @@ describe("the rack", () => {
 
 describe("what the table tells", () => {
   it("shows both sides, their canastas and what they still need", () => {
-    const rivals = side(["3r 4r 5r 6r 7r 8r 9r", "9n 9n 9a 9a 9r 9m *"], { muerto: true });
+    const rivals = side(["3r 4r 5r 6r 7r 8r 9r", "9n 9n 9a 9a 9r 9m *"], { pot: true });
     table(makeView({ sides: [side(), rivals] }));
     const theirs = within(screen.getByTestId("rivals"));
     expect(theirs.getByRole("button", { name: /^Canasta pura, 7 fichas/ })).toBeTruthy();
@@ -286,8 +286,8 @@ describe("what the table tells", () => {
     expect(screen.getByTestId("seat-2").textContent).toContain("compañero");
   });
 
-  it("names the players mano a mano, and to someone watching", () => {
-    table(makeView({ format: "mano_a_mano", seats: [seat(0), seat(1)] }));
+  it("names the players heads up, and to someone watching", () => {
+    table(makeView({ format: "heads_up", seats: [seat(0), seat(1)] }));
     expect(within(screen.getByTestId("ours")).getByText("Tus juegos")).toBeTruthy();
     expect(within(screen.getByTestId("rivals")).getByText("Beto")).toBeTruthy();
     document.body.innerHTML = "";
@@ -297,7 +297,7 @@ describe("what the table tells", () => {
   });
 
   it("marks the hint on the tiles and says it", () => {
-    const hint = { kind: "tirar", lays: [], tile: tiles("12r")[0] } as unknown as BurakoMove;
+    const hint = { kind: "discard", lays: [], tile: tiles("12r")[0] } as unknown as BurakoMove;
     table(makeView({ assisted: true, hint }));
     expect(screen.getByTestId("hint").textContent).toContain("Pista: tirá 12 rojo");
     const tile = hand().getByRole("button", { name: "12 rojo" });
@@ -306,7 +306,7 @@ describe("what the table tells", () => {
   });
 
   it("says the big moments over the player", () => {
-    table(makeView(), [ev("bajar", { seat: 2, meld: 0 }), ev("canasta", { seat: 2 })], {
+    table(makeView(), [ev("lay", { seat: 2, meld: 0 }), ev("canasta", { seat: 2 })], {
       busy: true,
     });
     expect(screen.getByTestId("said-2").textContent).toBe("¡Canasta!");
@@ -316,26 +316,26 @@ describe("what the table tells", () => {
     tiles: 0,
     canastas: 0,
     close: 0,
-    muerto: 0,
+    pot: 0,
     left: 0,
     points,
     ...extra,
   });
   const over = {
-    phase: "terminada" as const,
+    phase: "over" as const,
     to_act: null,
     last_hand: {
       closer: 2,
       void: false,
       counts: [
         count(480, { tiles: 180, canastas: 200, close: 100 }),
-        count(-115, { tiles: 45, muerto: -100, left: 60 }),
+        count(-115, { tiles: 45, pot: -100, left: 60 }),
       ],
       left: [[], tiles("13r"), [], tiles("*")],
     },
   };
 
-  it("counts the mano", () => {
+  it("counts the hand", () => {
     table(makeView(over));
     const panel = screen.getByTestId("hand-result");
     expect(panel.textContent).toContain("Cerró Caro");
@@ -346,7 +346,7 @@ describe("what the table tells", () => {
     expect(screen.queryByTestId("left-2")).toBeNull();
   });
 
-  it("says when a mano doesn't count (U9.2)", () => {
+  it("says when a hand doesn't count (U9.2)", () => {
     const last_hand = { ...over.last_hand, closer: null, void: true };
     table(makeView({ ...over, last_hand } as never));
     expect(screen.getByText("Nadie hizo una canasta: la mano no vale")).toBeTruthy();
@@ -367,38 +367,36 @@ describe("burako's words and beats", () => {
   it("tells each event", () => {
     const text = (kind: string, extra: Partial<BurakoEvent> = {}) =>
       eventText(ev(kind, { seat: 1, ...extra }), view);
-    expect(text("reparto")).toBe("Se reparten las fichas: empieza Beto");
-    expect(text("robar")).toBe("Beto roba del mazo");
-    expect(text("levantar", { cards: tiles("9m 13a") as never })).toBe(
+    expect(text("deal")).toBe("Se reparten las fichas: empieza Beto");
+    expect(text("draw")).toBe("Beto roba del mazo");
+    expect(text("take", { cards: tiles("9m 13a") as never })).toBe(
       "Beto se lleva el pozo: 2 fichas",
     );
-    expect(text("cambiar", { card: tiles("3n")[0] as never })).toBe(
-      "Beto deja 3 negro y roba otra",
-    );
-    expect(text("bajar", { cards: tiles("5n 6n *") as never })).toBe("Beto baja 5 6 comodín negro");
-    expect(text("bajar", { cards: tiles("4a 4r 4m") as never })).toBe("Beto baja 4 4 4");
+    expect(text("swap", { card: tiles("3n")[0] as never })).toBe("Beto deja 3 negro y roba otra");
+    expect(text("lay", { cards: tiles("5n 6n *") as never })).toBe("Beto baja 5 6 comodín negro");
+    expect(text("lay", { cards: tiles("4a 4r 4m") as never })).toBe("Beto baja 4 4 4");
     expect(text("canasta", { pure: true })).toBe("¡Canasta pura de Beto!");
     expect(text("canasta", { pure: false })).toBe("Canasta impura de Beto");
-    expect(text("tirar", { card: tiles("3n")[0] as never })).toBe("Beto tira 3 negro");
-    expect(text("muerto", { direct: true })).toContain("toma el muerto y sigue");
-    expect(text("muerto", { direct: false })).toBe("Beto se queda sin fichas y toma el muerto");
-    expect(text("cerrar")).toBe("Beto cierra la mano");
-    expect(text("sin_mazo", { seat: null })).toBe("Se acabó el mazo: termina la mano");
-    expect(text("fin_mano")).toBeNull();
+    expect(text("discard", { card: tiles("3n")[0] as never })).toBe("Beto tira 3 negro");
+    expect(text("pot", { direct: true })).toContain("toma el muerto y sigue");
+    expect(text("pot", { direct: false })).toBe("Beto se queda sin fichas y toma el muerto");
+    expect(text("close")).toBe("Beto cierra la mano");
+    expect(text("no_deck", { seat: null })).toBe("Se acabó el mazo: termina la mano");
+    expect(text("hand_end")).toBeNull();
     expect(teamName({ seats: [seat(0), seat(1)] } as never, 0)).toBe("Ana");
   });
 
   it("puts every hint into words", () => {
     const hint = (kind: string, extra = {}) =>
       hintText({ kind, lays: [], tile: null, ...extra } as unknown as BurakoMove);
-    expect(hint("robar")).toBe("Pista: robá del mazo");
-    expect(hint("levantar")).toBe("Pista: llevate el pozo");
-    expect(hint("cambiar")).toBe("Pista: pedí otra ficha");
+    expect(hint("draw")).toBe("Pista: robá del mazo");
+    expect(hint("take")).toBe("Pista: llevate el pozo");
+    expect(hint("swap")).toBe("Pista: pedí otra ficha");
     const lays = [
       { tiles: tiles("5n 6n 7n"), meld: null },
       { tiles: tiles("9a"), meld: 0 },
     ];
-    expect(hint("bajar", { lays })).toBe("Pista: bajá 5 6 7 negro");
+    expect(hint("lay", { lays })).toBe("Pista: bajá 5 6 7 negro");
   });
 
   it("lets the others think before they take tiles, and holds the close", () => {
@@ -408,11 +406,13 @@ describe("burako's words and beats", () => {
       events: kinds.map((k) => ev(k, { seat })),
       view,
     });
-    expect(stepBeat(step(1, "robar"), 0)).toMatchObject({ think: TIMES.think.ms, ms: 650 });
-    expect(stepBeat(step(0, "robar"), 0)).toMatchObject({ think: 0, ms: 650 - TIMES.think.ms });
-    expect(stepBeat(step(1, "bajar", "canasta"), 0)).toMatchObject({ kind: "canasta", ms: 1300 });
-    expect(stepBeat(step(1, "bajar", "muerto"), 0)).toMatchObject({ kind: "muerto", ms: 1500 });
-    expect(stepBeat(step(1, "tirar", "cerrar", "fin_mano"), 0)).toMatchObject({ ms: TIMES.end.ms });
-    expect(stepBeat(step(null, "reparto"), 0)).toMatchObject({ kind: "reparto", seat: null });
+    expect(stepBeat(step(1, "draw"), 0)).toMatchObject({ think: TIMES.think.ms, ms: 650 });
+    expect(stepBeat(step(0, "draw"), 0)).toMatchObject({ think: 0, ms: 650 - TIMES.think.ms });
+    expect(stepBeat(step(1, "lay", "canasta"), 0)).toMatchObject({ kind: "canasta", ms: 1300 });
+    expect(stepBeat(step(1, "lay", "pot"), 0)).toMatchObject({ kind: "pot", ms: 1500 });
+    expect(stepBeat(step(1, "discard", "close", "hand_end"), 0)).toMatchObject({
+      ms: TIMES.end.ms,
+    });
+    expect(stepBeat(step(null, "deal"), 0)).toMatchObject({ kind: "deal", seat: null });
   });
 });

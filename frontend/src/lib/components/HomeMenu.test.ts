@@ -74,7 +74,7 @@ describe("HomeMenu", () => {
     expect(screen.queryByText("Próximamente")).toBeNull();
   });
 
-  it("puts the story first where its flag is on, with Partida local shut until it begins", () => {
+  it("puts the story first where its flag is on, with Match local shut until it begins", () => {
     const { unmount } = render(HomeMenu);
     expect(screen.queryByRole("link", { name: /^Historia/ })).toBeNull();
     unmount();
@@ -88,7 +88,7 @@ describe("HomeMenu", () => {
       expect(local.disabled).toBe(true);
       expect(local.textContent).toContain("Roca");
       unmount();
-      setStory({ hero: "novato", won: ["barrial"] });
+      setStory({ hero: "rookie", won: ["neighborhood"] });
       render(HomeMenu);
       expect(screen.getByRole("link", { name: /^Seguir la historia/ })).toBeTruthy();
       expect(screen.getByRole("link", { name: /^Partida local/ })).toBeTruthy();
@@ -122,13 +122,13 @@ describe.each([
   });
   const link = () => screen.getByRole("link", { name: /Logros/ }).textContent;
 
-  it("have a mark while there are fósforos to collect, and only then", async () => {
+  it("have a mark while there are matchsticks to collect, and only then", async () => {
     Object.assign(switches, { shop: true, achievements: true });
     emptyPurse();
     setCounts({});
     render(Home, { game: "truco" });
     expect(link()).not.toContain("para cobrar");
-    setCounts({ "truco.ganador": 1 });
+    setCounts({ "truco.winner": 1 });
     await tick();
     expect(link()).toContain("Hay fósforos para cobrar");
     for (const each of ACHIEVEMENTS.truco.list) collect("truco", each);
@@ -138,14 +138,14 @@ describe.each([
 
   it("have none where there is no shop to collect them in", () => {
     Object.assign(switches, { shop: false, achievements: true });
-    setCounts({ "truco.ganador": 1 });
+    setCounts({ "truco.winner": 1 });
     render(Home, { game: "truco" });
     expect(screen.queryByTestId("waiting")).toBeNull();
   });
 });
 
 // Truco's home is HomeMenu, above.
-const others = GAMES.filter((g) => g.group !== "solitarios" && g.id !== "truco");
+const others = GAMES.filter((g) => g.group !== "solitaires" && g.id !== "truco");
 describe.each(others.map((g) => g.id))("the home of %s", (game) => {
   it("has the same two ways to play", async () => {
     goto.mockClear();

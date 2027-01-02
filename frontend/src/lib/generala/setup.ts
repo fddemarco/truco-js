@@ -7,7 +7,6 @@ import { MAX_PLAYERS, MIN_PLAYERS } from "./types";
 
 export const GENERALA = cardGame<Schemas["GeneralaRoomOptions"]>({
   id: "generala",
-  name: "Generala",
   path: "/api/generala",
   size: {
     key: "players",
@@ -18,10 +17,10 @@ export const GENERALA = cardGame<Schemas["GeneralaRoomOptions"]>({
   title: ({ players }) => t("setup.playersCount", { n: players ?? 2 }),
   options: [
     {
-      key: "doble",
+      key: "double",
       values: [false, true],
       start: true,
-      label: "generala.doble",
+      label: "generala.double",
       hint: () => t("generala.dobleHint"),
       fact: (on) => (on ? null : t("generala.noDoble")),
     },
@@ -29,9 +28,9 @@ export const GENERALA = cardGame<Schemas["GeneralaRoomOptions"]>({
   bots: (label) =>
     (
       [
-        ["high", "dificil"],
+        ["high", "hard"],
         ["medium", "normal"],
-        ["low", "facil"],
+        ["low", "easy"],
       ] as const
     ).map(([tier, level]) => ({
       tier,

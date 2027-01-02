@@ -4,19 +4,19 @@
 
 ## Hypothesis
 
-Adding maniac, scorekeeper and mirror to the training pool (whole partidos, warm start from the champion rl-partido-nomem) lifts the champion's 72.7% against maniac by at least 5 points on a fresh seed, without losing more than 0.5% over the rest of the pool.
+Adding maniac, scorekeeper and mirror to the training pool (whole matches, warm start from the champion rl-match-nomem) lifts the champion's 72.7% against maniac by at least 5 points on a fresh seed, without losing more than 0.5% over the rest of the pool.
 
 ## Command
 
 ```
-pnpm lab rl --iterations 20 --updates 30 --batch 400 --partidos 1 --init rl-partido-nomem --lr 0.001 --ema 0.98 --seed 23 --slug rl-maniac --hypothesis 'Adding maniac, scorekeeper and mirror to the training pool (whole partidos, warm start from the champion rl-partido-nomem) lifts the champion'\''s 72.7% against maniac by at least 5 points on a fresh seed, without losing more than 0.5% over the rest of the pool.'
+pnpm lab rl --iterations 20 --updates 30 --batch 400 --matches 1 --init rl-match-nomem --lr 0.001 --ema 0.98 --seed 23 --slug rl-maniac --hypothesis 'Adding maniac, scorekeeper and mirror to the training pool (whole matches, warm start from the champion rl-match-nomem) lifts the champion'\''s 72.7% against maniac by at least 5 points on a fresh seed, without losing more than 0.5% over the rest of the pool.'
 ```
 
 ## Results
 
-Gate: odds2-pool-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, mentiroso, envidioso, prolijo.
+Gate: odds2-pool-1; eval: 2,000 duplicate match pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, bluffer, envido lover, tidy.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | -------------- |
 | 1         | 128,913       | 0.286       | 0.23    | 81.0%             | +1.8% +/- 0.5    | yes (league 1) |
 | 2         | 266,893       | 0.166       | 0.23    | 81.1%             | +1.9% +/- 0.5    | yes (league 2) |
@@ -41,30 +41,30 @@ Gate: odds2-pool-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, ov
 
 ### Fresh-seed check of the saved best (iteration 2) against the champion (seed 1001)
 
-**rl-maniac vs rl-partido-nomem: +0.0% +/- 0.1 (no difference larger than 0.01)**, partidos won, paired over the pool
+**rl-maniac vs rl-match-nomem: +0.0% +/- 0.1 (no difference larger than 0.01)**, matches won, paired over the pool
 
-4,000 duplicate partido pairs per opponent, seed 1001, target 30, 13.9 s. ms per decision: rl-maniac mean 0.0040, p50 0.0036, p95 0.0044; rl-partido-nomem mean 0.0039, p50 0.0037, p95 0.0045.
+4,000 duplicate match pairs per opponent, seed 1001, target 30, 13.9 s. ms per decision: rl-maniac mean 0.0040, p50 0.0036, p95 0.0044; rl-match-nomem mean 0.0039, p50 0.0037, p95 0.0045.
 
-| Opponent      | rl-maniac      | rl-partido-nomem | Difference    |
-| ------------- | -------------- | ---------------- | ------------- |
-| odds2-pool-1  | 59.0% +/- 0.8  | 61.5% +/- 0.8    | -2.5% +/- 0.5 |
-| odds-tuned-1  | 63.5% +/- 0.8  | 65.0% +/- 0.8    | -1.5% +/- 0.5 |
-| scorekeeper   | 67.6% +/- 0.8  | 69.2% +/- 0.8    | -1.6% +/- 0.5 |
-| maniac        | 74.1% +/- 0.9  | 72.5% +/- 0.9    | +1.6% +/- 0.3 |
-| mirror        | 75.8% +/- 0.8  | 76.7% +/- 0.8    | -0.9% +/- 0.5 |
-| smart-tuned-1 | 77.2% +/- 0.8  | 73.8% +/- 0.8    | +3.3% +/- 0.5 |
-| sheriff       | 84.9% +/- 0.7  | 84.7% +/- 0.7    | +0.2% +/- 0.3 |
-| mentiroso     | 85.1% +/- 0.7  | 84.3% +/- 0.7    | +0.8% +/- 0.4 |
-| caller        | 86.1% +/- 0.7  | 85.8% +/- 0.7    | +0.3% +/- 0.3 |
-| ahorrativo    | 93.7% +/- 0.5  | 93.5% +/- 0.5    | +0.2% +/- 0.2 |
-| envidioso     | 94.0% +/- 0.5  | 94.0% +/- 0.5    | +0.0% +/- 0.2 |
-| prolijo       | 95.1% +/- 0.5  | 95.0% +/- 0.5    | +0.1% +/- 0.2 |
-| random        | 96.1% +/- 0.4  | 96.0% +/- 0.4    | +0.1% +/- 0.3 |
-| cauteloso     | 100.0% +/- 0.0 | 100.0% +/- 0.0   | 0.0% +/- 0.0  |
-| pool          | 82.3% +/- 0.3  | 82.3% +/- 0.3    | +0.0% +/- 0.1 |
+| Opponent      | rl-maniac      | rl-match-nomem | Difference    |
+| ------------- | -------------- | -------------- | ------------- |
+| odds2-pool-1  | 59.0% +/- 0.8  | 61.5% +/- 0.8  | -2.5% +/- 0.5 |
+| odds-tuned-1  | 63.5% +/- 0.8  | 65.0% +/- 0.8  | -1.5% +/- 0.5 |
+| scorekeeper   | 67.6% +/- 0.8  | 69.2% +/- 0.8  | -1.6% +/- 0.5 |
+| maniac        | 74.1% +/- 0.9  | 72.5% +/- 0.9  | +1.6% +/- 0.3 |
+| mirror        | 75.8% +/- 0.8  | 76.7% +/- 0.8  | -0.9% +/- 0.5 |
+| smart-tuned-1 | 77.2% +/- 0.8  | 73.8% +/- 0.8  | +3.3% +/- 0.5 |
+| sheriff       | 84.9% +/- 0.7  | 84.7% +/- 0.7  | +0.2% +/- 0.3 |
+| bluffer       | 85.1% +/- 0.7  | 84.3% +/- 0.7  | +0.8% +/- 0.4 |
+| caller        | 86.1% +/- 0.7  | 85.8% +/- 0.7  | +0.3% +/- 0.3 |
+| thrifty       | 93.7% +/- 0.5  | 93.5% +/- 0.5  | +0.2% +/- 0.2 |
+| envido lover  | 94.0% +/- 0.5  | 94.0% +/- 0.5  | +0.0% +/- 0.2 |
+| tidy          | 95.1% +/- 0.5  | 95.0% +/- 0.5  | +0.1% +/- 0.2 |
+| random        | 96.1% +/- 0.4  | 96.0% +/- 0.4  | +0.1% +/- 0.3 |
+| cautious      | 100.0% +/- 0.0 | 100.0% +/- 0.0 | 0.0% +/- 0.0  |
+| pool          | 82.3% +/- 0.3  | 82.3% +/- 0.3  | +0.0% +/- 0.1 |
 
 ## Verdict
 
 Verdict: iterate
 
-Refuted: against maniac +1.6% +/- 0.3 (72.5% to 74.1%), not 5 points, and the same over the pool (+0.0% +/- 0.1). Maniac was 1 of 11 pool bots, so about 4% of the training partidos, and the gate (odds2-pool-1) picked iteration 2. Next: weight maniac up and gate against the champion itself (notes 0024, 0025).
+Refuted: against maniac +1.6% +/- 0.3 (72.5% to 74.1%), not 5 points, and the same over the pool (+0.0% +/- 0.1). Maniac was 1 of 11 pool bots, so about 4% of the training matches, and the gate (odds2-pool-1) picked iteration 2. Next: weight maniac up and gate against the champion itself (notes 0024, 0025).

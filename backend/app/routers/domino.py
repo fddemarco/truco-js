@@ -16,22 +16,22 @@ from app.routers.games import SeatToken, create_game, run_game
 router = APIRouter(prefix="/domino", tags=["domino"])
 
 CREATE_EXAMPLES: dict[str, Example] = {
-    "mano_a_mano": {
+    "heads_up": {
         "summary": "One against one, to 50",
         "value": {
-            "format": "mano_a_mano",
+            "format": "heads_up",
             "target": 50,
-            "seats": [{"kind": "human"}, {"kind": "bot", "level": "facil"}],
+            "seats": [{"kind": "human"}, {"kind": "bot", "level": "easy"}],
         },
     },
-    "parejas": {
+    "pairs": {
         "summary": "Two against two, you and a bot against two bots",
         "value": {
-            "format": "parejas",
+            "format": "pairs",
             "seats": [
                 {"kind": "human", "name": "Ana"},
                 {"kind": "bot", "level": "normal"},
-                {"kind": "bot", "level": "dificil"},
+                {"kind": "bot", "level": "hard"},
                 {"kind": "bot", "level": "normal"},
             ],
         },
@@ -39,11 +39,11 @@ CREATE_EXAMPLES: dict[str, Example] = {
 }
 
 PLAY_EXAMPLES: dict[str, Example] = {
-    "jugar": {
+    "play": {
         "summary": "Put the 6-3 at the left end",
-        "value": {"kind": "jugar", "tile": {"a": 3, "b": 6}, "side": "izquierda"},
+        "value": {"kind": "play", "tile": {"a": 3, "b": 6}, "side": "left"},
     },
-    "robar": {"summary": "Draw a tile from the pozo", "value": {"kind": "robar"}},
+    "draw": {"summary": "Draw a tile from the boneyard", "value": {"kind": "draw"}},
 }
 
 
@@ -61,10 +61,10 @@ def new_game(
     body: Annotated[DominoCreate, Body(openapi_examples=CREATE_EXAMPLES)],
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
-    """A new dominó partida: its `format` (`mano_a_mano`, `parejas` 2 v 2 with partners
-    across, `tres` or `cuatro` alone), the `target` (50 or 100) and one entry per seat (bots
-    with a `level`: `facil`, `normal`, `dificil`). Human seats are taken with
-    `POST /api/games/{game_id}/join`; the partida starts once all of them are."""
+    """A new dominó match: its `format` (`heads_up`, `pairs` 2 v 2 with partners
+    across, `three` or `four` alone), the `target` (50 or 100) and one entry per seat (bots
+    with a `level`: `easy`, `normal`, `hard`). Human seats are taken with
+    `POST /api/games/{game_id}/join`; the match starts once all of them are."""
     return create_game(body, creator)
 
 
@@ -79,7 +79,7 @@ def play(
     token: SeatToken,
 ) -> DominoView:
     """Put a `tile` at one `side` of the line, or, when none of yours fits, draw one from the
-    pozo (`robar`). The view's `moves` are the legal ones. Whoever can do neither passes by
+    boneyard (`draw`). The view's `moves` are the legal ones. Whoever can do neither passes by
     itself. Answers with the table after the move and the bots after it. Another game's table
     is 404 here."""
     return run_game(game_id, lambda g: as_kind(g, DominoSession).play(token, body), body.since)

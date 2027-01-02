@@ -33,10 +33,10 @@ describe("publishing", () => {
     const { voices: _, ...before } = main;
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify(before)));
     const now = await publishedInMain();
-    const roca = { ...draft, features: {}, voices: { roca: ["patience", "finished"] } };
-    const { title, body } = describeChanges(changesOf(now, roca));
-    expect(title).toBe("Publish roca's voices: finished, patience");
-    expect(body).toContain("`roca` none → **finished, patience**");
+    const rock = { ...draft, features: {}, voices: { rock: ["patience", "finished"] } };
+    const { title, body } = describeChanges(changesOf(now, rock));
+    expect(title).toBe("Publish rock's voices: finished, patience");
+    expect(body).toContain("`rock` none → **finished, patience**");
   });
 
   it("stops when it can't read main, rather than undo what is there", async () => {

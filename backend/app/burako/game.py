@@ -1,7 +1,7 @@
-"""Burako: a hand (deal, turns, the muertos, the close or the end of the mazo) and a partida
+"""Burako: a hand (deal, turns, the pots, the close or the end of the stock) and a match
 (hands to the target).
 
-Rules cited as (U5.2) are in `docs/reglamento-burako.md`.
+Rules cited as (U5.2) are in `docs/rulebook-burako.md`.
 """
 
 from __future__ import annotations
@@ -17,21 +17,21 @@ from app.burako.melds import Lay, Meld, arrange, extended
 from app.burako.tiles import Tile, order, shuffled, total
 
 TARGETS = (1500, 2000, 3000)  # (U11.1)
-MUERTO = 11  # (U3.2)
+POT = 11  # (U3.2)
 CLOSE_POINTS = 100  # (U10.3)
-NO_MUERTO_POINTS = 100  # (U10.4)
+NO_POT_POINTS = 100  # (U10.4)
 
 
 class BurakoFormat(StrEnum):
     """Who plays (U2.1)."""
 
-    PAREJAS = "parejas"  # 2 v 2, partners across
-    MANO_A_MANO = "mano_a_mano"  # 1 v 1
+    PAIRS = "pairs"  # 2 v 2, partners across
+    HEADS_UP = "heads_up"  # 1 v 1
 
 
 @dataclass(frozen=True)
 class Config:
-    format: BurakoFormat = BurakoFormat.PAREJAS
+    format: BurakoFormat = BurakoFormat.PAIRS
     target: int = 3000  # (U11.1)
 
     def __post_init__(self) -> None:
@@ -40,7 +40,7 @@ class Config:
 
     @property
     def pairs(self) -> bool:
-        return self.format == BurakoFormat.PAREJAS
+        return self.format == BurakoFormat.PAIRS
 
     @property
     def players(self) -> int:
@@ -65,21 +65,21 @@ class BurakoError(Exception):
 
 
 class Phase(StrEnum):
-    ROBAR = "robar"  # `to_act` takes a tile of the mazo or the whole pozo
-    JUGAR = "jugar"  # and then puts tiles down and throws one
-    TERMINADA = "terminada"
+    DRAW = "draw"  # `to_act` takes a tile of the stock or the whole pile
+    PLAY = "play"  # and then puts tiles down and throws one
+    OVER = "over"
 
 
-Kind = Literal["robar", "levantar", "cambiar", "bajar", "tirar"]
+Kind = Literal["draw", "take", "swap", "lay", "discard"]
 
 
 @dataclass(frozen=True)
 class Move:
-    """- robar: from the mazo
-    - levantar: the pozo
-    - cambiar: the hand's first tile goes to the pozo for another (U4.2)
-    - bajar: `lays`
-    - tirar: `tile`
+    """- draw: from the stock
+    - take: the pile
+    - swap: the hand's first tile goes to the pile for another (U4.2)
+    - lay: `lays`
+    - discard: `tile`
     """
 
     kind: Kind
@@ -91,17 +91,17 @@ class Move:
 class Event:
     """What happened, for the views and the log.
 
-    - reparto: a deal (`seat` starts)
-    - robar: `seat` drew from the mazo (its tile is private)
-    - levantar: `seat` took the pozo, `tiles`
-    - cambiar: `seat` threw `tiles[0]` and drew another
-    - bajar: `seat` put `tiles` in its side's juego number `meld`
-    - canasta: that juego became one, `pure` or not
-    - tirar: `seat` threw `tiles[0]`
-    - muerto: `seat` took its side's, `direct` (in the same turn) or not
-    - cerrar: `seat` went out
-    - sin_mazo: the hand ended without a close
-    - fin_mano: `points` each team scored
+    - deal: a deal (`seat` starts)
+    - draw: `seat` drew from the stock (its tile is private)
+    - take: `seat` took the pile, `tiles`
+    - swap: `seat` threw `tiles[0]` and drew another
+    - lay: `seat` put `tiles` in its side's meld number `meld`
+    - canasta: that meld became one, `pure` or not
+    - discard: `seat` threw `tiles[0]`
+    - pot: `seat` took its side's, `direct` (in the same turn) or not
+    - close: `seat` went out
+    - no_deck: the hand ended without a close
+    - hand_end: `points` each team scored
     """
 
     kind: str
@@ -120,17 +120,17 @@ class Count:
     tiles: int = 0  # put down
     canastas: int = 0  # the prizes
     close: int = 0
-    muerto: int = 0  # below 0 if it never took it
+    pot: int = 0  # below 0 if it never took it
     left: int = 0  # the tiles still in hand, to take away
 
     @property
     def points(self) -> int:
-        return self.tiles + self.canastas + self.close + self.muerto - self.left
+        return self.tiles + self.canastas + self.close + self.pot - self.left
 
 
 @dataclass(frozen=True)
 class Result:
-    closer: int | None  # who went out; None: the mazo ran out
+    closer: int | None  # who went out; None: the stock ran out
     void: bool  # nobody had a canasta: it is played again (U9.2)
     counts: tuple[Count, ...]  # by team
     left: tuple[tuple[Tile, ...], ...]  # the tiles each seat was left with
@@ -138,39 +138,39 @@ class Result:
 
 @dataclass
 class Hand:
-    """One hand: from the deal to the close or the end of the mazo (U3 to U10). `starter`
+    """One hand: from the deal to the close or the end of the stock (U3 to U10). `starter`
     plays first."""
 
     config: Config
     rng: random.Random
     starter: int = 0
-    mazo: list[Tile] = field(default_factory=list)
-    pozo: list[Tile] = field(default_factory=list)  # the last is on top
-    muertos: list[list[Tile]] = field(default_factory=list)  # the ones nobody took
+    stock: list[Tile] = field(default_factory=list)
+    pile: list[Tile] = field(default_factory=list)  # the last is on top
+    pots: list[list[Tile]] = field(default_factory=list)  # the ones nobody took
     hands: list[list[Tile]] = field(default_factory=list)
     melds: list[list[Meld]] = field(default_factory=list)  # by team, in the order laid
-    bought: list[bool] = field(default_factory=list)  # each team, its muerto
+    bought: list[bool] = field(default_factory=list)  # each team, its pot
     to_act: int | None = None
-    phase: Phase = Phase.ROBAR
-    # Tiles everyone saw each seat take with the pozo and not play since.
+    phase: Phase = Phase.DRAW
+    # Tiles everyone saw each seat take with the pile and not play since.
     known: list[list[Tile]] = field(default_factory=list)
     events: list[Event] = field(default_factory=list)
     result: Result | None = None
     drawn: list[Tile] = field(default_factory=list)  # what `to_act` just took
     can_swap: bool = False  # the starter may still change its first tile (U4.2)
-    barred: Tile | None = None  # the only tile of the pozo just taken (U4.5)
+    barred: Tile | None = None  # the only tile of the pile just taken (U4.5)
     _first: bool = True  # nobody ended a turn yet
 
     def __post_init__(self) -> None:
         n, teams = self.config.players, self.config.teams
-        self.mazo = shuffled(self.rng)
-        take = lambda count: [self.mazo.pop() for _ in range(count)]  # noqa: E731
+        self.stock = shuffled(self.rng)
+        take = lambda count: [self.stock.pop() for _ in range(count)]  # noqa: E731
         self.hands = [take(self.config.hand_size) for _ in range(n)]
-        self.muertos = [take(MUERTO) for _ in range(teams)]
+        self.pots = [take(POT) for _ in range(teams)]
         self.melds = [[] for _ in range(teams)]
         self.bought = [False] * teams
         self.known = [[] for _ in range(n)]
-        self.events.append(Event("reparto", self.starter))
+        self.events.append(Event("deal", self.starter))
         self.to_act = self.starter
 
     # --- reading ------------------------------------------------------------------------
@@ -199,18 +199,18 @@ class Hand:
             return "nothing to put down"
         onto = [lay.meld for lay in lays if lay.meld is not None]
         if len(set(onto)) < len(onto) or any(not 0 <= i < len(melds) for i in onto):
-            return "there is no such juego"
+            return "there is no such meld"
         if Counter(t for lay in lays for t in lay.tiles) - Counter(tiles):
             return "you don't have those tiles"
         canasta = self.canastas(team) > 0
         for lay in lays:
             if lay.meld is None:
-                juego = arrange(lay.tiles)
+                combo = arrange(lay.tiles)
             else:
-                juego = extended(melds[lay.meld].tiles, lay.tiles)
-            if juego is None:
-                return "those tiles don't make a juego"
-            canasta = canasta or juego.canasta
+                combo = extended(melds[lay.meld].tiles, lay.tiles)
+            if combo is None:
+                return "those tiles don't make a meld"
+            canasta = canasta or combo.canasta
         left = len(tiles) - sum(len(lay.tiles) for lay in lays)
         if left < 2 and self.bought[team] and not canasta:
             return "you need a canasta to close: keep two tiles to go on"  # (U8.3)
@@ -220,9 +220,9 @@ class Hand:
         """The same hand to try moves on, without its past events."""
         out = object.__new__(Hand)
         out.__dict__.update(self.__dict__)
-        for name in ("mazo", "pozo", "bought", "drawn"):
+        for name in ("stock", "pile", "bought", "drawn"):
             setattr(out, name, list(getattr(self, name)))
-        for name in ("hands", "known", "muertos"):
+        for name in ("hands", "known", "pots"):
             setattr(out, name, [list(tiles) for tiles in getattr(self, name)])
         out.melds = [[Meld(list(m.tiles)) for m in melds] for melds in self.melds]
         out.events = []
@@ -235,48 +235,48 @@ class Hand:
             raise BurakoError("the hand is over")
         if seat != self.to_act:
             raise BurakoError("not your turn")
-        phase = Phase.ROBAR if move.kind in ("robar", "levantar") else Phase.JUGAR
+        phase = Phase.DRAW if move.kind in ("draw", "take") else Phase.PLAY
         if phase != self.phase:
             raise BurakoError(f"you can't {move.kind} now")
         match move.kind:
-            case "robar":
+            case "draw":
                 self._draw(seat)
-            case "levantar":
+            case "take":
                 self._take(seat)
-            case "cambiar":
+            case "swap":
                 self._swap(seat)
-            case "bajar":
+            case "lay":
                 self._lay_down(seat, move.lays)
-            case "tirar":
+            case "discard":
                 self._throw(seat, move.tile)
 
     def _draw(self, seat: int) -> None:
-        """(U4.1). The mazo always has a tile here: the hand ends with its last one (U9.1)."""
-        self.drawn = [self.mazo.pop()]
+        """(U4.1). The stock always has a tile here: the hand ends with its last one (U9.1)."""
+        self.drawn = [self.stock.pop()]
         self.hands[seat] += self.drawn
-        self.events.append(Event("robar", seat))
-        self.phase, self.can_swap = Phase.JUGAR, self._first
+        self.events.append(Event("draw", seat))
+        self.phase, self.can_swap = Phase.PLAY, self._first
 
     def _take(self, seat: int) -> None:
-        if not self.pozo:
-            raise BurakoError("the pozo is empty")
-        self.drawn, self.pozo = self.pozo, []
+        if not self.pile:
+            raise BurakoError("the pile is empty")
+        self.drawn, self.pile = self.pile, []
         self.barred = self.drawn[0] if len(self.drawn) == 1 else None  # (U4.5)
         self.hands[seat] += self.drawn
         self.known[seat] += self.drawn
-        self.events.append(Event("levantar", seat, tuple(self.drawn)))
-        self.phase = Phase.JUGAR
+        self.events.append(Event("take", seat, tuple(self.drawn)))
+        self.phase = Phase.PLAY
 
     def _swap(self, seat: int) -> None:
         if not self.can_swap:
             raise BurakoError("only the first tile of the hand can be changed")
         thrown = self.drawn[0]
         self._drop(seat, thrown)
-        self.pozo.append(thrown)
-        self.drawn = [self.mazo.pop()]
+        self.pile.append(thrown)
+        self.drawn = [self.stock.pop()]
         self.hands[seat] += self.drawn
         self.can_swap = False
-        self.events.append(Event("cambiar", seat, (thrown,)))
+        self.events.append(Event("swap", seat, (thrown,)))
 
     def _lay_down(self, seat: int, lays: Sequence[Lay]) -> None:
         why = self.refusal(seat, lays)
@@ -293,9 +293,9 @@ class Hand:
             meld = melds[index]
             was = meld.canasta
             meld.tiles += lay.tiles
-            self.events.append(Event("bajar", seat, lay.tiles, index))
+            self.events.append(Event("lay", seat, lay.tiles, index))
             if meld.canasta and not was:
-                self.events.append(Event("canasta", seat, meld=index, pure=meld.juego.pure))
+                self.events.append(Event("canasta", seat, meld=index, pure=meld.combo.pure))
         if not self.hands[seat]:
             self._run_out(seat, direct=True)
 
@@ -313,40 +313,40 @@ class Hand:
         if len(tiles) == 1 and self.bought[team] and not self.canastas(team):
             raise BurakoError("you need a canasta to close")  # (U8.1)
         self._drop(seat, t)
-        self.pozo.append(t)
-        self.events.append(Event("tirar", seat, (t,)))
+        self.pile.append(t)
+        self.events.append(Event("discard", seat, (t,)))
         if not tiles:
             self._run_out(seat, direct=False)
         if self.finished:
             return
         self.drawn, self.can_swap, self.barred, self._first = [], False, None, False
-        self.to_act, self.phase = (seat + 1) % self.config.players, Phase.ROBAR
-        if not self.mazo:
+        self.to_act, self.phase = (seat + 1) % self.config.players, Phase.DRAW
+        if not self.stock:
             self._end(None)  # (U9.1)
 
     def _run_out(self, seat: int, direct: bool) -> None:
-        """No tiles left: the muerto (U7) or the close (U8)."""
+        """No tiles left: the pot (U7) or the close (U8)."""
         team = self.config.team_of(seat)
         if self.bought[team]:
             self._end(seat)
             return
         self.bought[team] = True
-        self.hands[seat] = self.muertos.pop()
+        self.hands[seat] = self.pots.pop()
         self.drawn, self.barred = [], None
-        self.events.append(Event("muerto", seat, direct=direct))
+        self.events.append(Event("pot", seat, direct=direct))
 
     # --- the end ------------------------------------------------------------------------
 
     def _end(self, closer: int | None) -> None:
-        """Close the hand and count it: `closer` went out, or the mazo ran out."""
-        self.events.append(Event("sin_mazo" if closer is None else "cerrar", closer))
+        """Close the hand and count it: `closer` went out, or the stock ran out."""
+        self.events.append(Event("no_deck" if closer is None else "close", closer))
         teams = range(self.config.teams)
         void = not any(self.canastas(t) for t in teams)  # (U9.2)
         counts = tuple(Count() if void else self._count(t, closer) for t in teams)
-        self.to_act, self.phase, self.drawn = None, Phase.TERMINADA, []
+        self.to_act, self.phase, self.drawn = None, Phase.OVER, []
         left = tuple(tuple(sorted(h, key=order)) for h in self.hands)
         self.result = Result(closer, void, counts, left)
-        self.events.append(Event("fin_mano", closer, points=tuple(c.points for c in counts)))
+        self.events.append(Event("hand_end", closer, points=tuple(c.points for c in counts)))
 
     def _count(self, team: int, closer: int | None) -> Count:
         """(U10)"""
@@ -355,15 +355,15 @@ class Hand:
         seats = [s for s in range(self.config.players) if self.config.team_of(s) == team]
         return Count(
             tiles=sum(total(m.tiles) for m in melds),
-            canastas=sum(m.juego.bonus for m in melds),
+            canastas=sum(m.combo.bonus for m in melds),
             close=CLOSE_POINTS if closed else 0,
-            muerto=0 if self.bought[team] else -NO_MUERTO_POINTS,
+            pot=0 if self.bought[team] else -NO_POT_POINTS,
             left=sum(total(self.hands[s]) for s in seats),
         )
 
 
 @dataclass
-class Partida:
+class Match:
     """Hands to the target (U11)."""
 
     config: Config
@@ -384,7 +384,7 @@ class Partida:
         """The next hand; whoever follows the last starter starts (U2.2), or the same one
         after a hand that didn't count (U9.2)."""
         if self.finished:
-            raise BurakoError("the partida is over")
+            raise BurakoError("the match is over")
         if self.hand is None:
             starter = self.rng.randrange(self.config.players)
         elif self.hand.result is None:

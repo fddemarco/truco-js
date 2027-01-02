@@ -1,5 +1,5 @@
 /**
- * The player's fósforos and what they have from the shop, on this device
+ * The player's matchsticks and what they have from the shop, on this device
  * (docs/adr/2026-12-24-the-purse-stays-on-the-phone.md), sealed against edits by hand (seal.ts).
  * Where there are accounts it is a copy of the player's instead ($lib/account/account.svelte).
  * Storage can be missing or blocked: the purse then lives for the session.
@@ -25,8 +25,8 @@ import { sealed, unsealed } from "./seal";
 export const WELCOME = 200;
 
 export interface Purse {
-  fosforos: number;
-  /** Bought with fósforos: items' ids. */
+  matchsticks: number;
+  /** Bought with matchsticks: items' ids. */
   bought: string[];
   /** Bought with money: Google Play's products, as it last said. */
   paid: string[];
@@ -42,7 +42,7 @@ export interface Purse {
 /** Where it is kept: a copy of an account never mixes with a purse that has none. */
 const key = () => (accountsHere() ? "purse.account" : "purse");
 const fresh = (): Purse => ({
-  fosforos: WELCOME,
+  matchsticks: WELCOME,
   bought: [],
   paid: [],
   using: {},
@@ -73,7 +73,7 @@ export function parsePurse(raw: string | null): Purse {
   if (!data || typeof data !== "object") return fresh();
   const { first, week, times } = Object(data.shared) as Record<string, unknown>;
   return {
-    fosforos: amount(data.fosforos) ? data.fosforos : WELCOME,
+    matchsticks: amount(data.matchsticks) ? data.matchsticks : WELCOME,
     bought: texts(data.bought),
     paid: texts(data.paid),
     using: textsBy(data.using),
@@ -150,7 +150,7 @@ export interface Payment {
   kind: "item" | "wait" | "rename";
   /** The thing's id. */
   what?: string;
-  fosforos: number;
+  matchsticks: number;
 }
 export interface Keeper {
   /** Take them from the account, and copy here what is left. False if it couldn't be. */
@@ -162,73 +162,73 @@ let keeper: Keeper | null = null;
 export const keepWith = (whose: Keeper | null): void => void (keeper = whose);
 
 async function pay(payment: Payment): Promise<boolean> {
-  const { what, fosforos } = payment;
-  if (purse.fosforos < fosforos) return false;
+  const { what, matchsticks } = payment;
+  if (purse.matchsticks < matchsticks) return false;
   // A copy of an account is never spent from without asking.
   if (accountsHere()) return !!keeper && keeper.pay(payment);
   save({
-    fosforos: purse.fosforos - fosforos,
+    matchsticks: purse.matchsticks - matchsticks,
     bought: what ? [...purse.bought, what] : purse.bought,
   });
   return true;
 }
 
-/** Buy it with fósforos, and use it. False when there aren't enough, it isn't sold for them, it is for a pet they lack, or
+/** Buy it with matchsticks, and use it. False when there aren't enough, it isn't sold for them, it is for a pet they lack, or
  * their account couldn't be asked. */
 export async function buy(item: Item): Promise<boolean> {
   if (has(item)) return true;
   if (item.price === null || lacksPet(item)) return false;
-  if (!(await pay({ kind: "item", what: item.id, fosforos: item.price }))) return false;
+  if (!(await pay({ kind: "item", what: item.id, matchsticks: item.price }))) return false;
   use(item);
   return true;
 }
 
-/** Pay with fósforos for something that isn't kept. False when there aren't enough, or their
+/** Pay with matchsticks for something that isn't kept. False when there aren't enough, or their
  * account couldn't be asked. */
-export const spend = async (kind: "wait" | "rename", fosforos: number): Promise<boolean> =>
-  fosforos === 0 || pay({ kind, fosforos });
+export const spend = async (kind: "wait" | "rename", matchsticks: number): Promise<boolean> =>
+  matchsticks === 0 || pay({ kind, matchsticks });
 
-/** Fósforos given once ever, each for what its id says. What had been given already isn't again. */
-export function giveGifts(gifts: readonly (readonly [id: string, fosforos: number])[]): void {
+/** Matchsticks given once ever, each for what its id says. What had been given already isn't again. */
+export function giveGifts(gifts: readonly (readonly [id: string, matchsticks: number])[]): void {
   const due = gifts.filter(([id]) => !purse.gifts.includes(id));
   if (!due.length) return;
   save({
-    fosforos: due.reduce((sum, [, fosforos]) => sum + fosforos, purse.fosforos),
+    matchsticks: due.reduce((sum, [, matchsticks]) => sum + matchsticks, purse.matchsticks),
     gifts: [...purse.gifts, ...due.map(([id]) => id)],
   });
   keeper?.won();
 }
 /** The same for one. False if it had been given. */
-export function gift(id: string, fosforos: number): boolean {
+export function gift(id: string, matchsticks: number): boolean {
   if (purse.gifts.includes(id)) return false;
-  giveGifts([[id, fosforos]]);
+  giveGifts([[id, matchsticks]]);
   return true;
 }
 
 /** Pay for sharing the game, and keep what it has paid (share.ts). */
-export const earnShared = (fosforos: number, shared: Purse["shared"]): void =>
-  save({ fosforos: purse.fosforos + fosforos, shared });
+export const earnShared = (matchsticks: number, shared: Purse["shared"]): void =>
+  save({ matchsticks: purse.matchsticks + matchsticks, shared });
 
 /** What Google Play says was bought with money: all of it, so a refund takes its item back. */
 export const setPaid = (products: string[]): void => save({ paid: products });
-/** Whether they have Ignitro completo. */
+/** Whether they have Ignitro full. */
 export const hasFull = (): boolean => flags.shop && purse.paid.includes(FULL);
 export const addPaid = (product: string): void => save({ paid: [...purse.paid, product] });
 
 interface Kept {
-  fosforos: number;
+  matchsticks: number;
   items: string[];
   gifts: string[];
 }
 /** What the account has now. A gift it hasn't been told of yet stays, to be told. */
-export const copyAccount = ({ fosforos, items, gifts }: Kept): void =>
-  save({ fosforos, bought: items, gifts: [...new Set([...purse.gifts, ...gifts])] });
+export const copyAccount = ({ matchsticks, items, gifts }: Kept): void =>
+  save({ matchsticks, bought: items, gifts: [...new Set([...purse.gifts, ...gifts])] });
 
 /** Signed out, or the account was deleted. What was bought with money is Google Play's to say. */
 export const forgetAccount = (): void => save({ ...fresh(), paid: purse.paid });
 
 /** For /dev. */
-export const addFosforos = (n: number): void => save({ fosforos: purse.fosforos + n });
+export const addMatchsticks = (n: number): void => save({ matchsticks: purse.matchsticks + n });
 export const emptyPurse = (): void => save(fresh());
 
 /* ---------- What is in use, for whoever draws it ---------- */
@@ -246,7 +246,7 @@ export const usedPet = (night: boolean): Pet | null => {
   const item = usedIn(night ? "pet:night" : "pet:day") ?? usedIn("pet:night");
   return item?.kind === "pet" ? item.pet : null;
 };
-/** Who visits a table: Nocturna by night and Pochoclo by day, if he isn't still in the shop. */
+/** Who visits a table: Nocturna by night and Popcorn by day, if he isn't still in the shop. */
 export const visitorAt = (night: boolean): Mascot => {
   const who = mascotOf(night);
   return flags.shop && !has(itemOfPet(who)) ? "cat" : who;

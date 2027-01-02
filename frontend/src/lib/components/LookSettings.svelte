@@ -17,7 +17,7 @@
   const game = $derived(gameAt(path));
   const looks = $derived(LOOKS.filter((l) => l !== "arcade" || !game || isCardGame(game)));
   const shown = $derived(game ? lookAt(path) : profile.look);
-  const HAND = [cardSrc(1, "espada"), cardSrc(7, "oro"), cardSrc(12, "copa")];
+  const HAND = [cardSrc(1, "sword"), cardSrc(7, "coin"), cardSrc(12, "cup")];
   const choose = (look: Look) => updateProfile({ look });
 </script>
 

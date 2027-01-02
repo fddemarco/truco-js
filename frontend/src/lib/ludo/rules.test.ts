@@ -2,13 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { offerAt, placed, spotOf, turned, wayOf, type Offer } from "./board";
 import cases from "./cases.json";
-import { eaten, LAST, META, SALIDA, landing, type Side } from "./rules";
+import { eaten, LAST, GOAL, START, landing, type Side } from "./rules";
 
 describe("the browser's rules", () => {
   it("move and eat as the engine does (L3 to L6)", () => {
-    for (const { sides, seat, die, barreras, can } of cases) {
+    for (const { sides, seat, die, blockades, can } of cases) {
       const found = sides[seat].tokens.map((_, token) => {
-        const end = landing(sides, seat, token, die, barreras);
+        const end = landing(sides, seat, token, die, blockades);
         if (end === null) return null;
         return { end, eats: eaten(sides, seat, end).map((e) => [e.seat, e.token]) };
       });
@@ -20,7 +20,7 @@ describe("the browser's rules", () => {
 describe("the board", () => {
   it("has every step of the way beside the one before", () => {
     for (let arm = 0; arm < 4; arm++) {
-      const way = wayOf(arm, SALIDA, META - 1);
+      const way = wayOf(arm, START, GOAL - 1);
       expect(new Set(way.map(String)).size).toBe(way.length);
       for (let i = 1; i < way.length; i++) {
         const [dx, dz] = [way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]].map(Math.abs);
@@ -29,9 +29,9 @@ describe("the board", () => {
     }
   });
 
-  it("goes clockwise: the next colour's salida comes thirteen squares later", () => {
+  it("goes clockwise: the next colour's start comes thirteen squares later", () => {
     for (let arm = 0; arm < 4; arm++) {
-      expect(spotOf(arm, SALIDA + 13)).toEqual(spotOf((arm + 1) % 4, SALIDA));
+      expect(spotOf(arm, START + 13)).toEqual(spotOf((arm + 1) % 4, START));
       expect(spotOf(arm, LAST)).toEqual(turned([0, 7], arm));
     }
   });

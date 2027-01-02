@@ -4,8 +4,8 @@ from tests.samples import RoomSample, Sample
 
 SAMPLE = Sample(
     rooms=[
-        RoomSample({"players": 6, "doble": False}, 6),
+        RoomSample({"players": 6, "double": False}, 6),
     ],
     dealt="boxes",
-    move={"kind": "tirar"},
+    move={"kind": "roll"},
 )

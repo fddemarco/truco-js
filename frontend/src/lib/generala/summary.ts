@@ -6,12 +6,12 @@ import { SERVED } from "./rules";
 import { boxName } from "./text";
 import type { Box, GeneralaSeatView, GeneralaView } from "./types";
 
-const SERVIBLE: readonly Box[] = ["escalera", "full", "poker"];
+const SERVIBLE: readonly Box[] = ["straight", "full", "poker"];
 
 const written = (s: GeneralaSeatView) => Object.entries(s.sheet) as [Box, number][];
 const best = (s: GeneralaSeatView) => most(written(s), ([, n]) => n);
 const generalas = (s: GeneralaSeatView) =>
-  written(s).filter(([box, n]) => (box === "generala" || box === "doble") && n).length;
+  written(s).filter(([box, n]) => (box === "generala" || box === "double") && n).length;
 /** The games are worth round numbers, so a 5 more is one that came on the first roll (G4). */
 const served = (s: GeneralaSeatView) =>
   written(s).filter(([box, n]) => SERVIBLE.includes(box) && n % 10 === SERVED).length;
@@ -23,7 +23,7 @@ export function summaryOf(view: GeneralaView): End {
   const names = winners.map((seat) => seats[seat].name);
   const won = me != null && winners.includes(me);
   const tile = (
-    id: "casilla" | "generalas" | "servidas" | "tachadas",
+    id: "box" | "generalas" | "allServed" | "crossed_out",
     glyph: string,
     of: (s: GeneralaSeatView) => number,
     box: (s: GeneralaSeatView) => string = () => "",
@@ -42,16 +42,16 @@ export function summaryOf(view: GeneralaView): End {
       } satisfies Tile,
     ];
   };
-  const byServida: Tile[] =
-    view.servida == null
+  const byServed: Tile[] =
+    view.served == null
       ? []
       : [
           {
-            id: "servida",
-            medal: tileMedal(GLYPHS.servida),
-            title: t("generala.end.servida"),
-            text: t("generala.byServida"),
-            face: faceOf(seats[view.servida]),
+            id: "served",
+            medal: tileMedal(GLYPHS.served),
+            title: t("generala.end.served"),
+            text: t("generala.byServed"),
+            face: faceOf(seats[view.served]),
           },
         ];
   return {
@@ -71,16 +71,16 @@ export function summaryOf(view: GeneralaView): End {
       }))
       .sort((a, b) => Number(b.won) - Number(a.won) || b.score - a.score),
     tiles: [
-      ...byServida,
+      ...byServed,
       ...tile(
-        "casilla",
-        GLYPHS.puntaje,
+        "box",
+        GLYPHS.best_score,
         (s) => best(s)?.[1] ?? 0,
         (s) => boxName(best(s)![0]),
       ),
       ...tile("generalas", GLYPHS.generalas, generalas),
-      ...tile("servidas", GLYPHS.servida, served),
-      ...tile("tachadas", GLYPHS.tachada, crossed),
+      ...tile("allServed", GLYPHS.served, served),
+      ...tile("crossed_out", GLYPHS.crossed_out, crossed),
     ],
   };
 }

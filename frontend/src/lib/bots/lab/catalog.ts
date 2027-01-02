@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { CARACTERES, PRESETS, STYLES, type BotSpec } from "../bots/index.ts";
+import { TEMPERS, PRESETS, STYLES, type BotSpec } from "../bots/index.ts";
 import * as champions from "./champions.ts";
 
 /** Saved bots: `notebook/bots/<name>.json`, named by their file. */
@@ -25,22 +25,22 @@ export const BASELINES: BotSpec[] = [
   { family: "maniac", name: "maniac" },
   { family: "scorekeeper", name: "scorekeeper" },
   { family: "mirror", name: "mirror" },
-  // Sparring partners whose cantos mean something else (sparring.ts): an inverted singer, an
-  // exact late singer, an envido shover, a bot that changes style every few manos, and a
-  // human's style (honest envido raises, truco bluffs once a ronda is won; note 0067) and its
-  // trap (calentador: low envidos and folds first, then a big tanto waits to raise).
-  { family: "trampero", name: "trampero" },
-  { family: "calculista", name: "calculista" },
+  // Sparring partners whose calls mean something else (sparring.ts): an inverted singer, an
+  // exact late singer, an envido shover, a bot that changes style every few hands, and a
+  // human's style (honest envido raises, truco bluffs once a round is won; note 0067) and its
+  // trap (heater: low envidos and folds first, then a big tally waits to raise).
+  { family: "trapper", name: "trapper" },
+  { family: "reckoner", name: "reckoner" },
   { family: "shover", name: "shover" },
-  { family: "camaleon", name: "camaleon" },
-  { family: "derecho", name: "derecho" },
-  { family: "derecho", name: "calentador", params: { warm: 4 } },
+  { family: "chameleon", name: "chameleon" },
+  { family: "straight", name: "straight" },
+  { family: "straight", name: "heater", params: { warm: 4 } },
   // People's habits: more risk when losing near the end, greed with strong hands, traps.
-  ...CARACTERES,
+  ...TEMPERS,
   // Falta envido at every chance: what a bot trained against the champion found (note 0090).
-  { family: "faltero", name: "faltero" },
+  { family: "falta-lover", name: "falta-lover" },
   // A bandit that moves to whichever of three rule bots is working.
-  saved("veleta-2"),
+  saved("weathervane-2"),
 ];
 
 /** The default pool: the baselines, the champion and the hall of fame, each once. */
@@ -52,7 +52,7 @@ export function defaultPool(): BotSpec[] {
 }
 
 /**
- * A bot from the command line: a baseline's name (`prolijo`), `champion`, a saved bot's name
+ * A bot from the command line: a baseline's name (`tidy`), `champion`, a saved bot's name
  * (`notebook/bots/<name>.json`), a JSON file (`my-bot.json`),
  * inline JSON (`{"family":"threshold","params":{...}}`) or `family:key=value,key=value`.
  */

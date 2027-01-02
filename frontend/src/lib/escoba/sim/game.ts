@@ -4,7 +4,7 @@
  * backend's deck order). Kept equal to the Python engine by `sim.test.ts`, which replays the
  * games `make golden` records. Plain Node TypeScript: relative imports only.
  *
- * Rules cited as (E5.2) are in docs/reglamento-escoba-15.md.
+ * Rules cited as (E5.2) are in docs/rulebook-escoba-15.md.
  */
 
 import { DECK_SIZE, NUMBER, SUIT } from "../../bots/sim/cards.ts";
@@ -12,14 +12,14 @@ import { DECK_SIZE, NUMBER, SUIT } from "../../bots/sim/cards.ts";
 export const FIFTEEN = 15;
 export const HAND_SIZE = 3;
 export const TABLE_SIZE = 4;
-export const ORO = 2; // the suit index of oros (espada, basto, oro, copa)
-export const SIETE_DE_ORO = ORO * 10 + 6;
+export const COIN = 2; // the suit index of coins (sword, club, coin, cup)
+export const SEVEN_OF_COINS = COIN * 10 + 6;
 
-/** What a card adds towards 15: its number, sota 8, caballo 9, rey 10 (E1.2). */
+/** What a card adds towards 15: its number, jack 8, knight 9, king 10 (E1.2). */
 export const VALUE = new Int8Array(DECK_SIZE);
-/** A card's setenta value (E8.4). */
-export const SETENTA = new Int8Array(DECK_SIZE);
-const SETENTA_BY_NUMBER: Record<number, number> = {
+/** A card's seventy value (E8.4). */
+export const SEVENTY = new Int8Array(DECK_SIZE);
+const SEVENTY_BY_NUMBER: Record<number, number> = {
   7: 21,
   6: 18,
   1: 16,
@@ -31,7 +31,7 @@ const SETENTA_BY_NUMBER: Record<number, number> = {
 for (let id = 0; id < DECK_SIZE; id++) {
   const n = NUMBER[id];
   VALUE[id] = n <= 7 ? n : n - 2;
-  SETENTA[id] = SETENTA_BY_NUMBER[n] ?? 10;
+  SEVENTY[id] = SEVENTY_BY_NUMBER[n] ?? 10;
 }
 
 /** Play `card`, lifting the table cards in `take` (empty: it stays on the table). */
@@ -39,15 +39,15 @@ export type Move = { card: number; take: number[] };
 
 /** One team's points of a hand (E8). */
 export type Count = {
-  cartas: number;
-  oros: number;
-  siete: number;
-  setenta: number;
+  cards: number;
+  coins: number;
+  seven: number;
+  seventy: number;
   escobas: number;
   total: number;
 };
 
-/** The players of a format and its teams: partners sit across in parejas (E2.1). */
+/** The players of a format and its teams: partners sit across in pairs (E2.1). */
 export type Seating = { players: number; teams: number };
 export const teamOf = (s: Seating, seat: number) => (s.teams === s.players ? seat : seat % s.teams);
 
@@ -65,10 +65,10 @@ export function captures(card: number, table: readonly number[]): number[][] {
   return found.sort((a, b) => a.length - b.length);
 }
 
-/** The setenta of some cards: the best of each suit, summed; -1 without every suit (E8.4). */
-export function setenta(cards: readonly number[]): number {
+/** The seventy of some cards: the best of each suit, summed; -1 without every suit (E8.4). */
+export function seventy(cards: readonly number[]): number {
   const best = [0, 0, 0, 0];
-  for (const c of cards) best[SUIT[c]] = Math.max(best[SUIT[c]], SETENTA[c]);
+  for (const c of cards) best[SUIT[c]] = Math.max(best[SUIT[c]], SEVENTY[c]);
   return best.every((b) => b > 0) ? best[0] + best[1] + best[2] + best[3] : -1;
 }
 
@@ -87,21 +87,21 @@ function winner(amounts: readonly number[]): number {
 
 /** The points of a hand per team from what each lifted (E8). */
 export function count(piles: readonly number[][], escobas: readonly number[]): Count[] {
-  const cartas = winner(piles.map((p) => p.length)); // (E8.1)
-  const oros = winner(piles.map((p) => p.filter((c) => SUIT[c] === ORO).length)); // (E8.2)
-  const siete = piles.findIndex((p) => p.includes(SIETE_DE_ORO)); // (E8.3)
+  const cards = winner(piles.map((p) => p.length)); // (E8.1)
+  const coins = winner(piles.map((p) => p.filter((c) => SUIT[c] === COIN).length)); // (E8.2)
+  const seven = piles.findIndex((p) => p.includes(SEVEN_OF_COINS)); // (E8.3)
   const sevens = piles.map((p) => p.filter((c) => NUMBER[c] === 7).length);
-  // All four sevens take the setenta outright (E8.4).
-  const best = sevens.includes(4) ? sevens.indexOf(4) : winner(piles.map((p) => setenta(p)));
+  // All four sevens take the seventy outright (E8.4).
+  const best = sevens.includes(4) ? sevens.indexOf(4) : winner(piles.map((p) => seventy(p)));
   return piles.map((_, t) => {
     const c = {
-      cartas: +(cartas === t),
-      oros: +(oros === t),
-      siete: +(siete === t),
-      setenta: +(best === t),
+      cards: +(cards === t),
+      coins: +(coins === t),
+      seven: +(seven === t),
+      seventy: +(best === t),
       escobas: escobas[t],
     };
-    return { ...c, total: c.cartas + c.oros + c.siete + c.setenta + c.escobas };
+    return { ...c, total: c.cards + c.coins + c.seven + c.seventy + c.escobas };
   });
 }
 
@@ -130,8 +130,8 @@ export class Hand {
     this.escobas = new Array(seating.teams).fill(0);
     this.deal();
     for (let i = 0; i < TABLE_SIZE; i++) this.table.push(this.stock.pop()!); // (E3.1)
-    this.muestra();
-    this.toAct = this.after(dealer); // the mano plays first (E5.1)
+    this.openingCards();
+    this.toAct = this.after(dealer); // the hand plays first (E5.1)
   }
 
   after(seat: number): number {
@@ -148,7 +148,7 @@ export class Hand {
   }
 
   /** The dealer lifts a table of 15 (an escoba) or of 30 (no escoba) (E4). */
-  private muestra(): void {
+  private openingCards(): void {
     let total = 0;
     for (const c of this.table) total += VALUE[c];
     if (total !== FIFTEEN && total !== 2 * FIFTEEN) return;
@@ -223,7 +223,7 @@ export class Hand {
 }
 
 /** Hands to the target (E9): the next dealer is the one to the right of the last (E3.3). */
-export class Partida {
+export class Match {
   readonly seating: Seating;
   readonly target: number;
   dealer: number;

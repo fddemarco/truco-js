@@ -32,7 +32,7 @@
   const TITLE_MS = 3800;
   const MOVE_MS = 2700;
   /** The ending's music starts when the piece before is fading, and its two beats come this much
-   * after the curtain starts to close (`telon` and `fin`, scripts/music/scores/story.ts). */
+   * after the curtain starts to close (`curtain` and `finale`, scripts/music/scores/story.ts). */
   const MUSIC_MS = 500;
   const CHAN_MS = [MUSIC_MS + 3000, MUSIC_MS + 3500];
 
@@ -48,13 +48,13 @@
   $effect(() => {
     if (closes) {
       if (calm) {
-        playFile(`/audio/story/${last ? "fin" : "telon"}.ogg`);
+        playFile(`/audio/story/${last ? "finale" : "curtain"}.ogg`);
         lit = ended = true;
         return;
       }
       rustle("closes");
       const timers = [
-        setTimeout(() => playFile(`/audio/story/${last ? "fin" : "telon"}.ogg`), MUSIC_MS),
+        setTimeout(() => playFile(`/audio/story/${last ? "finale" : "curtain"}.ogg`), MUSIC_MS),
         setTimeout(() => (lit = true), CHAN_MS[0]),
         setTimeout(() => (ended = true), CHAN_MS[1]),
       ];

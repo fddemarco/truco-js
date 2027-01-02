@@ -17,9 +17,9 @@ describe("lesson steps", () => {
     else expect(Number.isInteger(Number(answer))).toBe(true);
   });
 
-  it("checks a ronda with the card hierarchy", () => {
+  it("checks a round with the card hierarchy", () => {
     const step: Step = {
-      kind: "ronda",
+      kind: "round",
       plays: [
         ["you", "7c"],
         ["rival", "12o"],
@@ -27,19 +27,19 @@ describe("lesson steps", () => {
       explain: { es: "", en: "" },
     };
     expect(expected(step)).toBe("12o");
-    expect(optionsFor(step).map((o) => o.id)).toEqual(["7c", "12o", "parda"]);
+    expect(optionsFor(step).map((o) => o.id)).toEqual(["7c", "12o", "tie"]);
   });
 
   it("asks teams, not cards, at a table of six", () => {
-    const step = LEVELS.find((l) => l.id === "equipos")!.steps.find(
-      (s) => s.kind === "ronda" && s.plays.length === 6,
+    const step = LEVELS.find((l) => l.id === "teams")!.steps.find(
+      (s) => s.kind === "round" && s.plays.length === 6,
     )!;
-    expect(optionsFor(step).map((o) => o.id)).toEqual(["0", "1", "parda"]);
+    expect(optionsFor(step).map((o) => o.id)).toEqual(["0", "1", "tie"]);
     expect(expected(step)).toBe("0");
   });
 
-  it("accepts a typed tanto with spaces around it", () => {
-    const step: Step = { kind: "tanto", hand: "7e 6e 3b" };
+  it("accepts a typed tally with spaces around it", () => {
+    const step: Step = { kind: "tally", hand: "7e 6e 3b" };
     expect(isRight(step, " 33 ")).toBe(true);
     expect(isRight(step, "32")).toBe(false);
   });
@@ -55,7 +55,7 @@ describe("lesson steps", () => {
     const ranks = codes.map((code) => rank(card(code)));
     expect(ranks).toEqual([...ranks].sort((x, y) => x - y));
     expect(ranks[0]).toBe(rank(card("4c")));
-    // The champion's levels are the top three bravas.
+    // The champion's levels are the top three top cards.
     const champion = LEVELS.filter((level) => level.tier === "champion");
     expect(champion.map((level) => level.card)).toEqual(["7e", "1b", "1e"]);
   });

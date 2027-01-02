@@ -2,7 +2,7 @@
 import type { SetupSample } from "$lib/setup/samples";
 
 export default {
-  options: { deck: 40, limit: 100, reenganche: true },
+  options: { deck: 40, limit: 100, rejoin: true },
   places: 2,
   bot: null,
 } satisfies SetupSample;

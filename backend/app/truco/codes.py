@@ -1,8 +1,8 @@
 """Small-int codes for strict one-against-one moves, shared with the TypeScript sim core
 (`frontend/src/lib/bots/sim/actions.ts`): 0-39 play that card (suit index x 10 + number index,
 `new_deck()` order), then envido 40, real envido 41, falta envido 42, truco 43, retruco 44,
-vale cuatro 45, quiero 46, no quiero 47, me voy al mazo 48; with partners (`sim/mesa.ts`) also
-nos vamos al mazo 49 and the señas 50-57 (`Sena` order).
+vale cuatro 45, quiero 46, no quiero 47, fold 48; with partners (`sim/table.ts`) also
+team fold 49 and the signals 50-57 (`Signal` order).
 
 The golden games (`experiments/golden_games.py`) and the client-side bots' seats
 (`app/games/session.py`) speak these codes.
@@ -12,7 +12,7 @@ from collections.abc import Sequence
 
 from app.truco.cards import NUMBERS, Card, Suit
 from app.truco.hand import Action, ActionKind
-from app.truco.signals import Sena
+from app.truco.signals import Signal
 
 SUITS = list(Suit)
 CODES = {
@@ -24,11 +24,11 @@ CODES = {
     ActionKind.VALE_CUATRO: 45,
     ActionKind.QUIERO: 46,
     ActionKind.NO_QUIERO: 47,
-    ActionKind.MAZO: 48,
-    ActionKind.NOS_VAMOS: 49,
+    ActionKind.DECK: 48,
+    ActionKind.TEAM_FOLD: 49,
 }
-SENA_BASE = 50
-SENAS = list(Sena)
+SIGNAL_BASE = 50
+SIGNALS = list(Signal)
 
 
 def card_id(card: Card) -> int:
@@ -42,8 +42,8 @@ def card_of(card: int) -> Card:
     return Card(NUMBERS[card % 10], SUITS[card // 10])
 
 
-def sena_code(sena: Sena) -> int:
-    return SENA_BASE + SENAS.index(sena)
+def signal_code(signal: Signal) -> int:
+    return SIGNAL_BASE + SIGNALS.index(signal)
 
 
 def code(action: Action) -> int:
@@ -51,9 +51,9 @@ def code(action: Action) -> int:
     if action.kind == ActionKind.PLAY:
         assert action.card is not None
         return card_id(action.card)
-    if action.kind == ActionKind.SENA:
-        assert action.sena is not None
-        return sena_code(action.sena)
+    if action.kind == ActionKind.SIGNAL:
+        assert action.signal is not None
+        return signal_code(action.signal)
     if action.kind not in CODES:
         raise ValueError(f"no code for {action.kind}")
     return CODES[action.kind]

@@ -5,7 +5,7 @@
   import Icon from "./Icon.svelte";
   import ProfileChip from "./ProfileChip.svelte";
 
-  // A home screen's top-right corner (the hub and each game's home): the fósforos where there is a
+  // A home screen's top-right corner (the hub and each game's home): the matchsticks where there is a
   // shop, or else the player's own profile (with a shop it is a tab of the bar at the bottom,
   // TabBar), and the settings, which have the language and day or night.
   // `compact`, for a home with a back link in the other corner: on a phone, the profile without

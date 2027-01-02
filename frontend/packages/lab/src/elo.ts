@@ -30,7 +30,7 @@ export function expected(a: number, b: number): number {
   return 1 / (1 + 10 ** ((b - a) / 400));
 }
 
-/** A's new rating after one partido against B: `score` 1 for a win, 0 for a loss. */
+/** A's new rating after one match against B: `score` 1 for a win, 0 for a loss. */
 export function update(a: number, b: number, score: number, k = 32): number {
   return a + k * (score - expected(a, b));
 }
@@ -38,7 +38,7 @@ export function update(a: number, b: number, score: number, k = 32): number {
 export type Rated = { name: string; rating: number; error: number; games: number };
 
 /**
- * Ratings from `wins[i][j]`, the partidos i won against j, over `games[i][j]` played. Every
+ * Ratings from `wins[i][j]`, the matches i won against j, over `games[i][j]` played. Every
  * pair also gets one virtual win each way, so a 100% record still has a finite rating. `error`
  * is one standard error (from the likelihood's curvature).
  */

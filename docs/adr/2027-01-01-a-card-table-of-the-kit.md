@@ -7,7 +7,7 @@
 
 Truco's table (`GameTable.svelte`) has layers of fixed places, a hand that plays with a tap or a drag, and cards that fly.
 Every other card game drew its own page inside `TableShell`, and each had the same faults: the felt moved as lines of text came and went, the cards didn't travel and the buttons were small.
-Escoba and chinchón (and conga, on chinchón's table) needed a new table now, and casita, chancho, canasta and burako will later.
+Escoba and chinchón (and conga, on chinchón's table) needed a new table now, and house, pig, canasta and burako will later.
 
 ## Decision
 
@@ -20,7 +20,7 @@ The table kit has a card table, `CardTable.svelte`, that a game fills with snipp
 
 ## Options considered
 
-- **Make truco's table the shared one.** Its camera, its señas, its two layouts and its story lean on each other, and truco would gain nothing. What it has that others need was copied in shape, not in code: only the end screen is shared.
+- **Make truco's table the shared one.** Its camera, its signals, its two layouts and its story lean on each other, and truco would gain nothing. What it has that others need was copied in shape, not in code: only the end screen is shared.
 - **Fix each game's own table.** Less work for two games, and the same work again for each of the next four.
 - **Fly the cards with Svelte's `crossfade`.** It pairs one element that leaves with one that comes, and a capture in escoba goes through a place in between, to a pile where the card isn't drawn.
 

@@ -31,7 +31,7 @@
   } from "./visits";
 
   /**
-   * The mascots on the floor beside a table, on a computer: Nocturna by night and Pochoclo by day
+   * The mascots on the floor beside a table, on a computer: Nocturna by night and Popcorn by day
    * (./visits). One comes soon after the table opens, so every game has one, and again every few
    * minutes. Never both: when the time of day changes, one leaves and then the other comes. What
    * they bring stays on the floor until the game ends. It is this screen's own show: when and who
@@ -43,7 +43,7 @@
     gameId: string;
     /** It is over: its summary takes the table. */
     over?: boolean;
-    /** The player has something to follow (bolita's cups): nobody comes until it is over. */
+    /** The player has something to follow (ball's cups): nobody comes until it is over. */
     wait?: boolean;
     /** They go at most a little past this (truco's scoreboard). */
     beside?: HTMLElement;

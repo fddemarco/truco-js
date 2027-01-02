@@ -2,13 +2,8 @@
   import "@fontsource/ranchers/latin-400.css";
   import { page } from "$app/state";
   import AccountTrouble from "$lib/account/AccountTrouble.svelte";
-  import {
-    avatarPortrait,
-    CHARACTER_NAMES,
-    isSkin,
-    wearerOf,
-    type Character,
-  } from "$lib/avatar/avatar";
+  import { avatarPortrait, isSkin, wearerOf, type Character } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { backstoryOf } from "$lib/avatar/backstories";
   import FaceTile from "$lib/components/FaceTile.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -16,7 +11,7 @@
   import { i18n, t } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
   import { openSheet } from "$lib/setup/sheets";
-  import Fosforos from "$lib/shop/Fosforos.svelte";
+  import Matchsticks from "$lib/shop/Matchsticks.svelte";
   import ItemPicture from "$lib/shop/ItemPicture.svelte";
   import { itemOfPet, itemOfSkin, ITEMS, nameOf } from "$lib/shop/items";
   import { buy, isUsed, usedPet } from "$lib/shop/purse.svelte";
@@ -139,7 +134,7 @@
             aria-label={t("shop.buy", { n: skin.price })}
             disabled={isDimmed(skin.price)}
             onclick={async () => !offeredFor(skin.price) && (await buy(skin)) && (looking = null)}
-            ><Fosforos n={skin.price} /></button
+            ><Matchsticks n={skin.price} /></button
           >
           <AccountTrouble />
         </div>

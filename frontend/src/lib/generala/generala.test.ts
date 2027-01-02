@@ -13,23 +13,23 @@ const ev = (kind: string, extra: Partial<GeneralaEvent> = {}) =>
   ({ seat: null, kind, points: null, box: null, ...extra }) as GeneralaEvent;
 
 const BOXES: Box[] = [
-  "uno",
-  "dos",
-  "tres",
-  "cuatro",
-  "cinco",
-  "seis",
-  "escalera",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "straight",
   "full",
   "poker",
   "generala",
-  "doble",
+  "double",
 ];
 type Sheet = Partial<Record<Box, number>>;
 const seat = (i: number, sheet: Sheet = {}) => ({
   seat: i,
   name: ["Ana", "Beto", "Caro"][i],
-  character: "roca" as const,
+  character: "rock" as const,
   marker: null,
   kind: i === 0 ? ("human" as const) : ("bot" as const),
   joined: true,
@@ -54,10 +54,10 @@ function makeView(extra: Partial<GeneralaView> = {}): GeneralaView {
     to_act: 0,
     can_deal: false,
     deal_at: null,
-    events: [ev("reparto", { seat: 0 })],
+    events: [ev("deal", { seat: 0 })],
     me: 0,
     step: 1,
-    doble: true,
+    double: true,
     boxes: BOXES,
     turn: 0,
     dice,
@@ -67,7 +67,7 @@ function makeView(extra: Partial<GeneralaView> = {}): GeneralaView {
     worth: dice.length ? Object.fromEntries(free.map((b) => [b, points(b, dice)])) : {},
     assisted: false,
     hint: null,
-    servida: null,
+    served: null,
     winners: [],
     finished: false,
     steps: [],
@@ -149,7 +149,7 @@ describe("writing a box", () => {
     expect(line()).toBe("Seises: 12 puntos");
     expect(onWrite).not.toHaveBeenCalled();
     await fireEvent.click(button(/Anotar/));
-    expect(onWrite).toHaveBeenCalledWith("seis");
+    expect(onWrite).toHaveBeenCalledWith("six");
   });
 
   it("says when a box would be crossed out (G6.3)", async () => {
@@ -161,10 +161,10 @@ describe("writing a box", () => {
   });
 
   it("offers only the open ones (G6.2), here and on everyone's sheet", async () => {
-    table(makeView({ seats: [seat(0, { seis: 18, full: 0 }), seat(1)], dice: [6, 2, 6, 1, 3] }));
+    table(makeView({ seats: [seat(0, { six: 18, full: 0 }), seat(1)], dice: [6, 2, 6, 1, 3] }));
     expect(box("Seises").disabled).toBe(true);
     expect(box("Full").textContent).toContain("✗");
-    const sheet = screen.getByTestId("planilla");
+    const sheet = screen.getByTestId("score_sheet");
     expect(within(sheet).getByTestId("cell-0-full").textContent?.trim()).toBe("✗");
     expect(within(sheet).getByTestId("total-0").textContent).toBe("18");
     await fireEvent.click(within(sheet).getByRole("button", { name: /^Treses/ }));
@@ -182,17 +182,17 @@ describe("writing a box", () => {
 });
 
 describe("a throw", () => {
-  const thrown = ev("tirar", { seat: 1, dice: [5, 5, 2, 5, 1], kept: [0], seed: 7 });
+  const thrown = ev("roll", { seat: 1, dice: [5, 5, 2, 5, 1], kept: [0], seed: 7 });
   const beat = { events: [thrown], busy: true, beatSeat: 1 };
 
   it("tells the numbers only once the dice lie still", async () => {
     table(makeView({ to_act: 1, dice: [5, 5, 2, 5, 1], kept: [0] }), beat);
     await vi.advanceTimersByTimeAsync(500);
     expect(line()).toBe("Tira Beto…");
-    expect(screen.getByTestId("cell-1-cinco").textContent?.trim()).toBe("");
+    expect(screen.getByTestId("cell-1-five").textContent?.trim()).toBe("");
     await vi.advanceTimersByTimeAsync(1000 * TOSS_S);
     expect(line()).toBe("Beto: 5 5 2 5 1");
-    expect(screen.getByTestId("cell-1-cinco").textContent).toContain("15");
+    expect(screen.getByTestId("cell-1-five").textContent).toContain("15");
     const shown = [1, 2, 3, 4, 5].map((i) => die(i).getAttribute("aria-label")!.at(-1));
     expect(shown.join("")).toBe("55251");
   });
@@ -226,20 +226,20 @@ describe("the end", () => {
   const end = () => screen.getByTestId("game-over");
 
   it("shows who won, what stood out and every sheet", () => {
-    const seats = [seat(0, { full: 30, uno: 0 }), seat(1, { poker: 45 })];
+    const seats = [seat(0, { full: 30, one: 0 }), seat(1, { poker: 45 })];
     table(makeView({ seats, to_act: null, winners: [1], finished: true }));
     expect(screen.getByRole("heading", { name: "Perdiste" })).toBeTruthy();
-    expect(screen.getByTestId("end-casilla").textContent).toContain("Beto anotó 45 en Póker");
-    expect(screen.getByTestId("end-servidas").textContent).toContain("Beto sacó 1");
-    expect(screen.getByTestId("end-tachadas").textContent).toContain("Ana tachó 1");
+    expect(screen.getByTestId("end-box").textContent).toContain("Beto anotó 45 en Póker");
+    expect(screen.getByTestId("end-allServed").textContent).toContain("Beto sacó 1");
+    expect(screen.getByTestId("end-crossed_out").textContent).toContain("Ana tachó 1");
     expect(screen.queryByTestId("end-generalas")).toBeNull();
     expect(screen.getByRole("tab", { name: "Planilla" })).toBeTruthy();
     expect(within(end()).getByTestId("total-1").textContent).toBe("45");
   });
 
-  it("says a generala servida won it (G5.2), and who tied (G7.3)", () => {
+  it("says a generala served won it (G5.2), and who tied (G7.3)", () => {
     const over = { to_act: null, finished: true };
-    const { unmount } = table(makeView({ ...over, winners: [0], servida: 0 }));
+    const { unmount } = table(makeView({ ...over, winners: [0], served: 0 }));
     expect(end().textContent).toContain("Generala servida");
     unmount();
     table(makeView({ ...over, winners: [0, 1] }));
@@ -251,7 +251,7 @@ describe("the end", () => {
     expect(screen.queryByTestId("actions")).toBeNull();
     await fireEvent.click(screen.getByTestId("scores"));
     expect(
-      within(screen.getByRole("dialog", { name: "Planilla" })).getByTestId("planilla"),
+      within(screen.getByRole("dialog", { name: "Planilla" })).getByTestId("score_sheet"),
     ).toBeTruthy();
     await fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -261,13 +261,13 @@ describe("the end", () => {
 describe("the words for what happened", () => {
   it("has a line for each event", () => {
     const text = (e: GeneralaEvent) => eventText(e, makeView());
-    expect(text(ev("anotar", { seat: 1, box: "escalera", points: [25] }))).toBe(
+    expect(text(ev("write", { seat: 1, box: "straight", points: [25] }))).toBe(
       "Beto anota 25 en Escalera",
     );
-    expect(text(ev("anotar", { seat: 1, box: "uno", points: [0] }))).toBe("Beto tacha Unos");
-    expect(text(ev("servida", { seat: 0 }))).toBe("¡Generala servida de Ana!");
-    expect(text(ev("resultado"))).toBeNull();
-    expect(boxLabel("cinco")).toBe("5");
+    expect(text(ev("write", { seat: 1, box: "one", points: [0] }))).toBe("Beto tacha Unos");
+    expect(text(ev("served", { seat: 0 }))).toBe("¡Generala servida de Ana!");
+    expect(text(ev("result"))).toBeNull();
+    expect(boxLabel("five")).toBe("5");
   });
 });
 
@@ -276,19 +276,19 @@ describe("the session", () => {
     ({ index, seat: by, events: [ev(kind)], view: makeView() }) as unknown as GeneralaStepView;
 
   it("waits as long as the dice roll", () => {
-    const mine = stepBeat(step("tirar", 0), 0);
+    const mine = stepBeat(step("roll", 0), 0);
     expect(mine.ms).toBeCloseTo(1000 * TOSS_S);
     expect(mine.think).toBe(0);
     // What was shaken while the server answered is already gone.
-    expect(stepBeat(step("tirar", 0), 0, 0.4).ms).toBeCloseTo(1000 * (TOSS_S - 0.4));
-    const theirs = stepBeat(step("tirar", 1), 0, 0.4);
+    expect(stepBeat(step("roll", 0), 0, 0.4).ms).toBeCloseTo(1000 * (TOSS_S - 0.4));
+    const theirs = stepBeat(step("roll", 1), 0, 0.4);
     expect(theirs.ms).toBeGreaterThan(1000 * TOSS_S + theirs.think);
   });
 
   it("shows our own box at once and gives time to read the others'", () => {
-    expect(stepBeat(step("anotar", 0), 0).ms).toBe(0);
-    expect(stepBeat(step("anotar", 1), 0).ms).toBeGreaterThan(1000);
-    expect(stepBeat(step("reparto", null), 0).think).toBe(0);
+    expect(stepBeat(step("write", 0), 0).ms).toBe(0);
+    expect(stepBeat(step("write", 1), 0).ms).toBeGreaterThan(1000);
+    expect(stepBeat(step("deal", null), 0).think).toBe(0);
   });
 
   it("never draws a curtain: nothing on this table is hidden", () => {

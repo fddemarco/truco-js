@@ -16,60 +16,60 @@ from app.routers.games import SeatToken, create_game, run_game
 router = APIRouter(prefix="/burako", tags=["burako"])
 
 CREATE_EXAMPLES: dict[str, Example] = {
-    "parejas": {
+    "pairs": {
         "summary": "Two against two, you and a bot against two bots",
         "value": {
-            "format": "parejas",
+            "format": "pairs",
             "seats": [
                 {"kind": "human", "name": "Ana"},
                 {"kind": "bot", "level": "normal"},
-                {"kind": "bot", "level": "dificil"},
+                {"kind": "bot", "level": "hard"},
                 {"kind": "bot", "level": "normal"},
             ],
         },
     },
-    "mano_a_mano": {
+    "heads_up": {
         "summary": "One against one, to 1500",
         "value": {
-            "format": "mano_a_mano",
+            "format": "heads_up",
             "target": 1500,
-            "seats": [{"kind": "human"}, {"kind": "bot", "level": "facil"}],
+            "seats": [{"kind": "human"}, {"kind": "bot", "level": "easy"}],
         },
     },
 }
 
 PLAY_EXAMPLES: dict[str, Example] = {
-    "robar": {"summary": "Draw from the mazo", "value": {"kind": "robar"}},
-    "levantar": {"summary": "Take the whole pozo", "value": {"kind": "levantar"}},
-    "cambiar": {
+    "draw": {"summary": "Draw from the stock", "value": {"kind": "draw"}},
+    "take": {"summary": "Take the whole pile", "value": {"kind": "take"}},
+    "swap": {
         "summary": "Change the first tile of the hand for another",
-        "value": {"kind": "cambiar"},
+        "value": {"kind": "swap"},
     },
-    "bajar": {
-        "summary": "Put a red 5, a comodín and a red 7 down as an escalera",
+    "lay": {
+        "summary": "Put a red 5, a joker and a red 7 down as a run",
         "value": {
-            "kind": "bajar",
+            "kind": "lay",
             "lays": [
                 {
                     "tiles": [
-                        {"number": 5, "suit": "rojo"},
-                        {"number": 0, "suit": "comodin"},
-                        {"number": 7, "suit": "rojo"},
+                        {"number": 5, "suit": "red"},
+                        {"number": 0, "suit": "joker"},
+                        {"number": 7, "suit": "red"},
                     ]
                 }
             ],
         },
     },
-    "agregar": {
-        "summary": "Add a blue 9 to the side's first juego",
+    "add": {
+        "summary": "Add a blue 9 to the side's first meld",
         "value": {
-            "kind": "bajar",
-            "lays": [{"meld": 0, "tiles": [{"number": 9, "suit": "azul"}]}],
+            "kind": "lay",
+            "lays": [{"meld": 0, "tiles": [{"number": 9, "suit": "blue"}]}],
         },
     },
-    "tirar": {
+    "discard": {
         "summary": "Throw the black 4",
-        "value": {"kind": "tirar", "tile": {"number": 4, "suit": "negro"}},
+        "value": {"kind": "discard", "tile": {"number": 4, "suit": "black"}},
     },
 }
 
@@ -88,10 +88,10 @@ def new_game(
     body: Annotated[BurakoCreate, Body(openapi_examples=CREATE_EXAMPLES)],
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
-    """A new burako partida: its `format` (`parejas` 2 v 2 with partners across, or
-    `mano_a_mano`), the `target` (3000, 2000 or 1500) and one entry per seat (bots with a
-    `level`: `facil`, `normal`, `dificil`). Human seats are taken with
-    `POST /api/games/{game_id}/join`; the partida starts once all of them are."""
+    """A new burako match: its `format` (`pairs` 2 v 2 with partners across, or
+    `heads_up`), the `target` (3000, 2000 or 1500) and one entry per seat (bots with a
+    `level`: `easy`, `normal`, `hard`). Human seats are taken with
+    `POST /api/games/{game_id}/join`; the match starts once all of them are."""
     return create_game(body, creator)
 
 
@@ -105,8 +105,8 @@ def play(
     body: Annotated[BurakoPlay, Body(openapi_examples=PLAY_EXAMPLES)],
     token: SeatToken,
 ) -> BurakoView:
-    """A turn is several moves: `robar` or `levantar` first, then any number of `bajar`, and
-    `tirar` to end it. The view's `phase` says which it is. Running out of tiles takes the
-    side's muerto, or closes the hand when it was taken already. Answers with the table after
+    """A turn is several moves: `draw` or `take` first, then any number of `lay`, and
+    `discard` to end it. The view's `phase` says which it is. Running out of tiles takes the
+    side's pot, or closes the hand when it was taken already. Answers with the table after
     the move and the bots after it. Another game's table is 404 here."""
     return run_game(game_id, lambda g: as_kind(g, BurakoSession).play(token, body), body.since)

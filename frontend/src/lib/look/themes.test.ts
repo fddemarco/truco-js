@@ -81,6 +81,6 @@ it("a lesson is a blackboard in every look", () => {
     "src/routes/truco/learn/machete/+page.svelte",
   ])
     expect(readFileSync(path, "utf8"), path).toMatch(
-      /data-look="pizarra"\s+class="theme-table table-panel/,
+      /data-look="chalkboard"\s+class="theme-table table-panel/,
     );
 });

@@ -26,7 +26,7 @@ test("a style is chosen at once", async () => {
 });
 
 test("a game without cards offers every style but arcade, and marks the one on screen", () => {
-  at.path = "/damas";
+  at.path = "/checkers";
   updateProfile({ look: "arcade" });
   render(LookSettings);
   expect(offered()).toEqual(LOOKS.filter((l) => l !== "arcade"));

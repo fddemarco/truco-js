@@ -219,7 +219,7 @@ const realEnvido: Song = {
   ];
 }
 
-const anchoDeEspada: Song = {
+const anchoOfSwords: Song = {
   tempo: 176,
   bar: 3,
   band: {
@@ -248,7 +248,7 @@ const anchoDeEspada: Song = {
   const gallop =
     "a5/4. c6 | g5/4. e5 | f5/8 g5 f5 d5 b4 d5 | e5/4. c5 | a5/8 g5 a5 c6 a5 f5 | g5/8 f5 g5 e5 c5 e5 | d5/8 e5 d5 b4 g#4 b4 | a4/2.";
   const rhythm = { strum, bass: low, bombo };
-  anchoDeEspada.form = [
+  anchoOfSwords.form = [
     { chords: "Am | Am | Am | Am", level: 0.85, parts: { bombo: boots } },
     { chords: a, parts: rhythm },
     { chords: a, parts: { guitar: steel, ...rhythm } },
@@ -268,7 +268,7 @@ const anchoDeEspada: Song = {
   ];
 }
 
-const anchoDeBasto: Song = {
+const anchoOfClubs: Song = {
   tempo: 84,
   bar: 4,
   band: {
@@ -279,7 +279,7 @@ const anchoDeBasto: Song = {
   form: [],
 };
 {
-  // Milonga campera: one guitar by a fire, far from the city, and the thumb that never stops.
+  // Milonga jacket: one guitar by a fire, far from the city, and the thumb that never stops.
   const thumb = comp("B.1F2.B1", { range: ["g3", "g4"], size: 3, ring: true });
   const a = "Em | Em | B7 | B7 | B7 | B7 | Em | Em";
   const a2 = "Em | E7 | Am | Am | Em | B7 | Em | Em";
@@ -290,7 +290,7 @@ const anchoDeBasto: Song = {
     "r/8 b4 e5 g5 b5/4. a5/8 | g#5/4. e5/8 d5/2 | r/8 c5 e5 a5 c6/4. b5/8 | a5/4. e5/8 c5/2 | r/8 b4 e5 g5 b5/4 g5 | a5/8 f#5 d#5 b4 a4/4 f#4 | g4/8 a4 b4 d#5 e5/4 b4 | e5/2. r/4";
   const plain =
     "e4/4. g4/8 c5/4 b4 | a4/4. f#4/8 d4/2 | b3/4. d4/8 g4/4 f#4 | e4/2. r/4 | c4/4. e4/8 a4/4 g4 | f#4/4. d#4/8 b3/2 | e4/4 g4 b4 e4 | f#4/2 d#4";
-  anchoDeBasto.form = [
+  anchoOfClubs.form = [
     { chords: "Em | B7", parts: { thumb } },
     { chords: a, parts: { guitar: fire, thumb } },
     { chords: a2, parts: { guitar: smoke, thumb } },
@@ -312,7 +312,7 @@ const anchoDeBasto: Song = {
   ];
 }
 
-const sieteBravo: Song = {
+const topSeven: Song = {
   tempo: 180,
   bar: 3,
   band: {
@@ -325,7 +325,7 @@ const sieteBravo: Song = {
   form: [],
 };
 {
-  // Gato: the merriest dance of the yard, with a turn for the violin and one for the boots.
+  // Cat: the merriest dance of the yard, with a turn for the violin and one for the boots.
   const strum = comp("B.xx.u", { range: ["g3", "g4"], size: 4 });
   const low = bass("R--.5- | R--.a-");
   const bombo = drums({ tomLow: "x..X.x", rim: "xx.x.x", shaker: "o.oo.o" });
@@ -339,7 +339,7 @@ const sieteBravo: Song = {
   const boots =
     "g4/8 c5 e5 g5 e5 c5 | e5/8 c5 g4 c5/4. | f4/8 b4 d5 g5 d5 b4 | d5/8 b4 g4 b4/4. | c5/8 e5 g5 c6 g5 e5 | a4/8 c5 f5 a5 f5 c5 | b4/8 d5 g5 f5 d5 b4 | c5/2.";
   const rhythm = { strum, bass: low, bombo };
-  sieteBravo.form = [
+  topSeven.form = [
     { chords: "C | G7 | G7 | C", parts: { strum, bombo } },
     { chords: a, parts: { violin: yard, ...rhythm } },
     { chords: b, parts: { violin: spin, ...rhythm } },
@@ -458,7 +458,7 @@ const sonBuenas: Song = {
   ];
 }
 
-const alMazo: Song = {
+const fold: Song = {
   tempo: 120,
   bar: 4,
   band: {
@@ -483,7 +483,7 @@ const alMazo: Song = {
   const above =
     "f5/2. db5/4 | g5/2 bb5 | c6/2. g5/4 | ab5/2 f5 | bb5/2 f5/4 db5 | e5/2 g5/4 bb5 | ab5/2. f5/4 | g5/2 e5";
   const rhythm = { piano: beat, guitar: chop, bass: low };
-  alMazo.form = [
+  fold.form = [
     { chords: vamp, parts: { piano: beat, bass: low } },
     { chords: a, parts: { bandoneon: hurry, ...rhythm } },
     { chords: b, parts: { violin: above, ...rhythm } },
@@ -560,7 +560,7 @@ const picaPica: Song = {
   ];
 }
 
-const malasYBuenas: Song = {
+const lowerHalfYUpperHalf: Song = {
   tempo: 116,
   bar: 4,
   band: {
@@ -577,21 +577,21 @@ const malasYBuenas: Song = {
   const strum = comp("B.xux.xu", { range: ["a3", "a4"], size: 4 });
   const low = bass("R--5R-5- | R--5R-a-");
   const kit = drums({ kick: "x...x...", snare: "..xo..xo", tambourine: "o.x.o.x." });
-  const malas = "Dm | A7 | A7 | Dm | Gm | Dm | A7 | Dm";
-  const buenas = "D | A7 | A7 | D | G | D | A7 | D";
+  const lowerHalf = "Dm | A7 | A7 | Dm | Gm | Dm | A7 | Dm";
+  const upperHalf = "D | A7 | A7 | D | G | D | A7 | D";
   const behind =
     "d5/8 f5 a5 f5 e5/4 d5 | c#5/8 e5 g5 e5 a4/2 | e5/8 g5 bb5 a5 g5/4 e5 | f5/8 e5 d5 f5 a5/2 | bb5/8 a5 g5 d5 g5/4 bb5 | a5/8 g5 f5 d5 a4/2 | c#5/8 d5 e5 g5 e5/4 c#5 | d5/2. r/4";
   const ahead =
     "f#5/8 a5 d6 a5 f#5/4 a5 | g5/8 e5 c#5 e5 a5/2 | g5/8 a5 b5 a5 g5/4 e5 | f#5/8 g5 a5 f#5 d5/2 | b5/8 a5 g5 b5 d6/4 b5 | a5/8 f#5 d5 f#5 a5/2 | g5/8 e5 c#5 e5 g5 f#5 e5 c#5 | d5/2. r/4";
   const rhythm = { guitar: strum, bass: low, kit };
-  malasYBuenas.form = [
+  lowerHalfYUpperHalf.form = [
     { chords: "Dm | A7 | A7 | Dm", parts: { guitar: strum, bass: low } },
-    { chords: malas, parts: { bandoneon: behind, ...rhythm } },
-    { chords: malas, parts: { violin: behind, ...rhythm } },
-    { chords: buenas, parts: { bandoneon: duet(ahead, "D major"), ...rhythm } },
-    { chords: buenas, parts: { violin: ahead, ...rhythm } },
+    { chords: lowerHalf, parts: { bandoneon: behind, ...rhythm } },
+    { chords: lowerHalf, parts: { violin: behind, ...rhythm } },
+    { chords: upperHalf, parts: { bandoneon: duet(ahead, "D major"), ...rhythm } },
+    { chords: upperHalf, parts: { violin: ahead, ...rhythm } },
     {
-      chords: buenas,
+      chords: upperHalf,
       parts: {
         bandoneon: duet(ahead, "D major"),
         violin: "a4/1 | c#5 | e5 | d5 | b4 | a4 | g4 | f#4",
@@ -613,12 +613,12 @@ export default {
   "quiero-retruco": quieroRetruco,
   "falta-envido": faltaEnvido,
   "real-envido": realEnvido,
-  "el-ancho-de-espada": anchoDeEspada,
-  "el-ancho-de-basto": anchoDeBasto,
-  "siete-bravo": sieteBravo,
+  "ancho-of-swords": anchoOfSwords,
+  "ancho-of-clubs": anchoOfClubs,
+  "top-seven": topSeven,
   "contraflor-al-resto": contraflor,
   "son-buenas": sonBuenas,
-  "al-mazo": alMazo,
+  fold: fold,
   "pica-pica": picaPica,
-  "de-malas-a-buenas": malasYBuenas,
+  "lower-to-upper-half": lowerHalfYUpperHalf,
 } satisfies Record<string, Song>;

@@ -10,8 +10,8 @@
  * Patterns are gradients at a fixed size, from a fixed corner, like every texture.
  */
 
-/* Bodegón: a checked tablecloth, wine and brass. */
-[data-look="bodegon"] {
+/* Tavern: a checked tablecloth, wine and brass. */
+[data-look="tavern"] {
   --table-ink: #fbeed8;
   --table-bright: #fffaf0;
   --table-line: #f3d9a4;
@@ -57,8 +57,8 @@
   --table-tool-lit: rgb(104 36 36 / 0.95);
 }
 
-/* Cancha: mown grass with its chalk lines, and stands in white and light blue at night. */
-[data-look="cancha"] {
+/* Pitch: mown grass with its chalk lines, and stands in white and light blue at night. */
+[data-look="pitch"] {
   --table-ink: #e6f2fc;
   --table-bright: #ffffff;
   --table-line: #b9dffb;
@@ -115,8 +115,8 @@
   --table-tool-lit: rgb(30 78 116 / 0.95);
 }
 
-/* Pizarra: a school blackboard in its wooden frame, written in white and yellow chalk. */
-[data-look="pizarra"] {
+/* Chalkboard: a school blackboard in its wooden frame, written in white and yellow chalk. */
+[data-look="chalkboard"] {
   --table-ink: #eef2e8;
   --table-bright: #ffffff;
   --table-line: #dbe5d2;
@@ -166,7 +166,7 @@
   --table-tool-lit: rgb(66 87 79 / 0.96);
 }
 
-/* Neón: a dark arcade hall, violet, with lit lines. */
+/* Neon: a dark arcade hall, violet, with lit lines. */
 [data-look="neon"] {
   --table-ink: #eee4ff;
   --table-bright: #ffffff;

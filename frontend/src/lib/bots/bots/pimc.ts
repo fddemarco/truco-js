@@ -1,7 +1,7 @@
 /**
  * Sampling search (perfect information Monte Carlo): deal the rival's hidden cards at random
  * from the cards not seen, keeping only deals that fit what the rival said in the envido
- * (11.4-11.6), play the mano out after each legal move with a fast bot on both sides, and
+ * (11.4-11.6), play the hand out after each legal move with a fast bot on both sides, and
  * pick the move with the best mean result. A deal is weighted by how well it explains the
  * rival's moves so far: replayed from the start, each rival move the rollout bot would not
  * have made with those cards multiplies its weight by `surprise`. Every move is tried on the same deals, so they are
@@ -46,8 +46,8 @@ export class PimcBot implements Bot {
   private readonly maxTries: number;
   private readonly surprise: number;
   /** Which decisions to search: "all"; "cards": where the rollout bot would play a card, over
-   * every legal move; "cards_only": the same, over the cards only; "cantos": the rest;
-   * "answers": only answers to a canto; "sings": where the rollout bot would sing. */
+   * every legal move; "cards_only": the same, over the cards only; "calls": the rest;
+   * "answers": only answers to a call; "sings": where the rollout bot would sing. */
   private readonly search: string;
   private readonly noRaise: boolean;
   private readonly replay = new Duel();
@@ -73,7 +73,7 @@ export class PimcBot implements Bot {
           ? answering
           : this.search === "sings"
             ? !answering && !isCard
-            : (this.search !== "cantos") === isCard;
+            : (this.search !== "calls") === isCard;
       if (!searched) return choice;
     }
     const onlyCards = this.search === "cards_only";
@@ -130,10 +130,10 @@ export class PimcBot implements Bot {
     return false;
   }
 
-  /** How well the sampled cards explain the rival's moves: replays the mano from the deal. */
+  /** How well the sampled cards explain the rival's moves: replays the hand from the deal. */
   private likelihood(r: number, base: number, s: number): number {
     const w = this.world;
-    const d = this.replay.deal(w.dealt, w.mano, w.scores[0], w.scores[1], w.target);
+    const d = this.replay.deal(w.dealt, w.opener, w.scores[0], w.scores[1], w.target);
     d.falta = w.falta;
     d.noEnvido = w.noEnvido;
     this.replayRng.seed(mix(base, s, 7));
@@ -150,17 +150,17 @@ export class PimcBot implements Bot {
     return weight;
   }
 
-  /** The sample agrees with what the rival said of their tanto (11.5). */
+  /** The sample agrees with what the rival said of their tally (11.5). */
   private fits(world: Duel, r: number): boolean {
     if (!world.envidoDone || !world.envidoAccepted) return true;
-    const t = world.tantoOf(r);
+    const t = world.tallyOf(r);
     if (world.said[r] >= 0) return t === world.said[r];
-    // Silent: the rival was the pie and said "son buenas", so their tanto doesn't beat the mano's.
-    return t <= world.tantoOf(1 - r);
+    // Silent: the rival was the last to play and said "son buenas", so their tally doesn't beat the hand's.
+    return t <= world.tallyOf(1 - r);
   }
 
-  /** Plays the mano out with the rollout bot; my points minus the rival's, each capped at
-   * what was left to win the partido. */
+  /** Plays the hand out with the rollout bot; my points minus the rival's, each capped at
+   * what was left to win the match. */
   private playOut(sim: Duel, me: number): number {
     while (!sim.finished) {
       const seat = sim.toAct;

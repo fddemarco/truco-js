@@ -6,7 +6,7 @@
   import { numberText } from "./text";
   import type { Card } from "./types";
 
-  // One juego on the felt: its cards one under the other, the number showing on each; a canasta
+  // One meld on the felt: its cards one under the other, the number showing on each; a canasta
   // is squared up into a pile, with a band that says whether it is clean.
   let {
     number,
@@ -24,7 +24,7 @@
     fresh?: boolean;
     /** Set aside to open with, not laid down yet. */
     ghost?: boolean;
-    /** What a tap does, when the juego takes the cards picked in the hand. */
+    /** What a tap does, when the meld takes the cards picked in the hand. */
     onpick?: (() => void) | null;
   } = $props();
 

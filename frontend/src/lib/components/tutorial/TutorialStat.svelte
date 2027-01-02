@@ -8,11 +8,11 @@
     breakEven,
     DECK,
     envidoPoints,
-    isBrava,
+    isTopCard,
     pHandHasAtLeast,
-    pTantoAtLeast,
+    pTallyAtLeast,
     rank,
-    tantoDistribution,
+    tallyDistribution,
     TRUCO_LADDER,
     trucoPoints,
     type EnvidoCall,
@@ -29,17 +29,17 @@
   import HabitsChart from "./charts/HabitsChart.svelte";
   import HiddenDealsChart from "./charts/HiddenDealsChart.svelte";
   import { INK } from "./charts/Plot.svelte";
-  import ManoPie from "./charts/ManoPie.svelte";
+  import OpenerLast from "./charts/OpenerLast.svelte";
   import PaperBars from "./charts/PaperBars.svelte";
   import RivalPriceChart from "./charts/RivalPriceChart.svelte";
   import RivalsChart from "./charts/RivalsChart.svelte";
   import SampleChart from "./charts/SampleChart.svelte";
   import ScoreChart from "./charts/ScoreChart.svelte";
-  import SenaChart from "./charts/SenaChart.svelte";
+  import SignalChart from "./charts/SignalChart.svelte";
   import SingChart from "./charts/SingChart.svelte";
   import SingMap from "./charts/SingMap.svelte";
-  import TantoChart from "./charts/TantoChart.svelte";
-  import TantoRivals from "./charts/TantoRivals.svelte";
+  import TallyChart from "./charts/TallyChart.svelte";
+  import TallyRivals from "./charts/TallyRivals.svelte";
   import UpdateChart from "./charts/UpdateChart.svelte";
 
   /** A step's chart, by name. There are no tables: what compares numbers is a row of bars. */
@@ -61,56 +61,56 @@
     ["envido", "real_envido"],
     ["envido", "envido", "real_envido"],
   ];
-  /** What each canto pays, querido and no querido. */
+  /** What each call pays, accepted and not accepted. */
   const envidos = CHAINS.map((chain) => ({
     name: sentence(chain),
-    querido: envidoPoints(chain, true),
-    noQuerido: envidoPoints(chain, false),
+    accepted: envidoPoints(chain, true),
+    noAccepted: envidoPoints(chain, false),
   }));
   const trucos = TRUCO_LADDER.map((call) => ({
     name: sentence([call]),
-    querido: trucoPoints(call, true),
-    noQuerido: trucoPoints(call, false),
+    accepted: trucoPoints(call, true),
+    noAccepted: trucoPoints(call, false),
   }));
   const paid = (stakes: typeof envidos): BarRow[] =>
-    stakes.map(({ name, querido, noQuerido }) => ({
+    stakes.map(({ name, accepted, noAccepted }) => ({
       name,
       bars: [
-        { value: querido, text: String(querido), color: INK.quiero },
-        { value: noQuerido, text: String(noQuerido), color: INK.noQuiero },
+        { value: accepted, text: String(accepted), color: INK.quiero },
+        { value: noAccepted, text: String(noAccepted), color: INK.noQuiero },
       ],
     }));
   const LEGEND = $derived([
-    { name: t("learn.stat.querido"), color: INK.quiero },
-    { name: t("learn.stat.noQuerido"), color: INK.noQuiero },
+    { name: t("learn.stat.accepted"), color: INK.quiero },
+    { name: t("learn.stat.noAccepted"), color: INK.noQuiero },
   ]);
 
   const share = (name: string, value: number): BarRow => ({
     name,
-    bars: [{ value, text: percent(value, value < 0.1 ? 1 : 0), color: INK.canto }],
+    bars: [{ value, text: percent(value, value < 0.1 ? 1 : 0), color: INK.call }],
   });
-  const threeOrBetter = rank({ number: 3, suit: "oro" });
+  const threeOrBetter = rank({ number: 3, suit: "coin" });
   const isGood = (c: (typeof DECK)[number]) => rank(c) >= threeOrBetter;
 </script>
 
 <div class="space-y-3 text-sm" data-testid="stat-{stat}">
-  {#if stat === "tantoChart"}
-    <TantoChart />
-  {:else if stat === "tantoRivals"}
-    <TantoRivals />
-  {:else if stat === "manoPie"}
-    <ManoPie />
+  {#if stat === "tallyChart"}
+    <TallyChart />
+  {:else if stat === "tallyRivals"}
+    <TallyRivals />
+  {:else if stat === "openerLast"}
+    <OpenerLast />
   {:else if stat === "cardOdds"}
     <Bars
       label={t("learn.stat.cards")}
       max={0.6}
       rows={[
-        share(t("learn.stat.pair"), pTantoAtLeast(tantoDistribution(), 20)),
+        share(t("learn.stat.pair"), pTallyAtLeast(tallyDistribution(), 20)),
         share(t("learn.stat.threeOrBetter1"), pHandHasAtLeast(isGood, 1)),
-        share(t("learn.stat.brava1"), pHandHasAtLeast(isBrava, 1)),
+        share(t("learn.stat.top_card1"), pHandHasAtLeast(isTopCard, 1)),
         share(t("learn.stat.threeOrBetter2"), pHandHasAtLeast(isGood, 2)),
         share(t("learn.stat.specific"), 3 / DECK.length),
-        share(t("learn.stat.brava2"), pHandHasAtLeast(isBrava, 2)),
+        share(t("learn.stat.top_card2"), pHandHasAtLeast(isTopCard, 2)),
       ]}
     />
   {:else if stat === "envidoPoints"}
@@ -121,7 +121,7 @@
     <Bars
       label={t("learn.stat.needed")}
       max={0.5}
-      rows={[...trucos, ...envidos].map((s) => share(s.name, breakEven(s.querido, s.noQuerido)))}
+      rows={[...trucos, ...envidos].map((s) => share(s.name, breakEven(s.accepted, s.noAccepted)))}
     />
   {:else if stat === "breakEven"}
     <AcceptChart />
@@ -151,8 +151,8 @@
     <UpdateChart />
   {:else if stat === "generations"}
     <GenerationsChart />
-  {:else if stat === "sena"}
-    <SenaChart />
+  {:else if stat === "signal"}
+    <SignalChart />
   {:else if stat === "faltaRaise"}
     <FaltaRaiseChart />
   {:else if stat === "cycle"}

@@ -14,14 +14,14 @@ pnpm lab deep --init deep-32 --minutes 40 --checks 4 --seed 21 --slug deep-32-lo
 
 ## Results
 
-Gate: champion; checks: 1,000 duplicate partido pairs per opponent, seed 7, over the training pool.
+Gate: champion; checks: 1,000 duplicate match pairs per opponent, seed 7, over the training pool.
 
-| Minutes | Partidos trained | Won in training | Entropy | Won over the pool | vs gate (paired) |
-| ------- | ---------------- | --------------- | ------- | ----------------- | ---------------- |
-| 10      | 683,600          | 84.7%           | 0.17    | 93.8%             | +12.0% +/- 0.5   |
-| 20      | 1,414,800        | 85.8%           | 0.17    | 94.6%             | +12.8% +/- 0.6   |
-| 30      | 1,976,000        | 86.3%           | 0.18    | 94.4%             | +12.7% +/- 0.6   |
-| 40      | 2,485,200        | 86.6%           | 0.18    | 94.5%             | +12.7% +/- 0.6   |
+| Minutes | Matches trained | Won in training | Entropy | Won over the pool | vs gate (paired) |
+| ------- | --------------- | --------------- | ------- | ----------------- | ---------------- |
+| 10      | 683,600         | 84.7%           | 0.17    | 93.8%             | +12.0% +/- 0.5   |
+| 20      | 1,414,800       | 85.8%           | 0.17    | 94.6%             | +12.8% +/- 0.6   |
+| 30      | 1,976,000       | 86.3%           | 0.18    | 94.4%             | +12.7% +/- 0.6   |
+| 40      | 2,485,200       | 86.6%           | 0.18    | 94.5%             | +12.7% +/- 0.6   |
 
 ## Verdict
 

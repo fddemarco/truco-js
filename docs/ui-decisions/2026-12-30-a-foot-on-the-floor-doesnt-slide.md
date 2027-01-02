@@ -4,7 +4,7 @@ The pets' legs swung like pendulums, at a pace of their own, while the drawing s
 However good the drawing, it looked cheap: a foot that slides is the first thing seen in a bad walk.
 
 - **The steps come from the speed.** Whoever moves a pet says how fast it really goes, and its legs keep up with it, slower on a short way and faster when it is in a hurry. Only a rush is too fast for that, since legs that blur look worse than feet that slide a little.
-- **Each one walks as its animal does.** Nocturna's legs have joints, and land one after the other as a cat's: hind, then fore, on the same side, with her head level and a wave along her tail. Pochoclo trots and bounces. The birds hold their heads still and then catch up, the chameleon rocks before each step, the turtle stretches its neck.
+- **Each one walks as its animal does.** Nocturna's legs have joints, and land one after the other as a cat's: hind, then fore, on the same side, with her head level and a wave along her tail. Popcorn trots and bounces. The birds hold their heads still and then catch up, the chameleon rocks before each step, the turtle stretches its neck.
 - **Some of them go slower than before.** At the old speeds their short legs would have had to blur.
 - **They turn round** in a fifth of a second, instead of from one frame to the next.
 

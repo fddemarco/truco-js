@@ -6,7 +6,7 @@
   import { chime, knock } from "$lib/stage/knock";
   import Board from "./Board.svelte";
   import { offerAt, spotOf, turned, wayOf, type Offer, type Spot } from "./board";
-  import { CASA, type Side } from "./rules";
+  import { HOME, type Side } from "./rules";
   import {
     between,
     EATEN_S,
@@ -108,7 +108,7 @@
       knock({ pitch: 500, volume: 0.4 });
       for (const e of eaten) {
         const { arm } = sides[e.seat];
-        const [from, to] = [spotOf(arm, e.start), spotOf(arm, CASA, e.token)].map(near);
+        const [from, to] = [spotOf(arm, e.start), spotOf(arm, HOME, e.token)].map(near);
         knock({ pitch: 260, volume: 0.6, length: 0.12 });
         const back =
           calm() ||
@@ -117,7 +117,7 @@
             walking = { seat: e.seat, token: e.token, at: between(from, to, k) };
           });
         if (!(await back)) return;
-        put(e.seat, e.token, CASA);
+        put(e.seat, e.token, HOME);
         walking = null;
       }
     },

@@ -5,7 +5,7 @@ from app.config import get_settings
 from app.games import registry
 from app.ratelimit import Limit
 
-SEATS = [{"kind": "human"}] + [{"kind": "bot", "bot_preset": "prolijo"}] * 5
+SEATS = [{"kind": "human"}] + [{"kind": "bot", "bot_preset": "tidy"}] * 5
 
 
 def new_game(client, headers: dict | None = None) -> int:
@@ -52,8 +52,8 @@ def test_an_address_has_at_most_three_games_open(client, monkeypatch):
     assert [new_game(client, a) for _ in range(4)] == [201, 201, 201, 429]
     assert new_game(client, b) == 201
     escoba = {
-        "format": "mano_a_mano",
-        "seats": [{"kind": "human"}, {"kind": "bot", "level": "facil"}],
+        "format": "heads_up",
+        "seats": [{"kind": "human"}, {"kind": "bot", "level": "easy"}],
     }
     res = client.post("/api/escoba", json=escoba, headers=a)
     assert res.status_code == 429, res.text

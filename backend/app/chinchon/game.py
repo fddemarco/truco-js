@@ -1,7 +1,7 @@
-"""Chinchón: a hand (deal, draw, discard, cut, the count) and a partida (hands until one
+"""Chinchón: a hand (deal, draw, discard, cut, the count) and a match (hands until one
 player is left).
 
-Rules cited as (C6.1) are in `docs/reglamento-chinchon.md`.
+Rules cited as (C6.1) are in `docs/rulebook-chinchon.md`.
 """
 
 from __future__ import annotations
@@ -11,16 +11,16 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import ClassVar, Literal
 
-from app.chinchon.cards import Comodin, DeckSize, Piece, deck, order
+from app.chinchon.cards import DeckSize, Joker, Piece, deck, order
 from app.chinchon.melds import Arrangement, LaidDown, arrange, is_chinchon, lay_down
 
 HAND_SIZE = 7  # (C3.1)
 MAX_CUT = 5  # loose points a cut allows (C6.1)
-MENOS_DIEZ = -10  # (C7.2)
+MINUS_TEN = -10  # (C7.2)
 LIMITS = (100, 101)  # (C8.1)
 PLAYERS = (2, 3, 4)  # (C2.1)
 
-Source = Literal["mazo", "pozo"]
+Source = Literal["stock", "pile"]
 
 
 class ChinchonError(Exception):
@@ -34,8 +34,8 @@ class Config:
     players: int = 4
     deck: DeckSize = 50  # (C1.1)
     limit: int = 100  # (C8.1)
-    menos_diez: bool = True  # (C7.2)
-    reenganche: bool = False  # (C8.2)
+    minus_ten: bool = True  # (C7.2)
+    rejoin: bool = False  # (C8.2)
 
     def __post_init__(self) -> None:
         if self.players not in PLAYERS:
@@ -55,16 +55,16 @@ class Config:
 
 
 class Phase(StrEnum):
-    DRAW = "robar"  # take a card from the mazo or the pozo (C4.1)
-    DISCARD = "tirar"  # throw one, or cut (C4.2)
-    OVER = "terminada"
+    DRAW = "draw"  # take a card from the stock or the pile (C4.1)
+    DISCARD = "discard"  # throw one, or cut (C4.2)
+    OVER = "over"
 
 
 @dataclass(frozen=True)
 class Move:
-    """`robar` from a `source`, `tirar` a `card`, or `cortar` putting `card` face down."""
+    """`draw` from a `source`, `discard` a `card`, or `cut` putting `card` face down."""
 
-    kind: Literal["robar", "tirar", "cortar"]
+    kind: Literal["draw", "discard", "cut"]
     source: Source | None = None
     card: Piece | None = None
 
@@ -73,12 +73,12 @@ class Move:
 class Event:
     """What happened, for the views and the log.
 
-    - reparto: a deal (`seat` the dealer, `card` the first pozo)
-    - robar: `seat` drew from `source` (`card` only when it was the pozo's, which all see)
-    - tirar: `seat` threw `card` to the pozo
-    - rearmar: the mazo ran out and the pozo became the mazo (C7.4)
-    - cortar: `seat` cut (`chinchon` when it was one)
-    - fin_mano: the count (`points` per seat; None for a seat out of the game)
+    - deal: a deal (`seat` the dealer, `card` the first pile)
+    - draw: `seat` drew from `source` (`card` only when it was the pile's, which all see)
+    - discard: `seat` threw `card` to the pile
+    - rearrange: the stock ran out and the pile became the stock (C7.4)
+    - cut: `seat` cut (`chinchon` when it was one)
+    - hand_end: the count (`points` per seat; None for a seat out of the game)
     """
 
     kind: str
@@ -99,12 +99,12 @@ class Hand:
     dealer: int
     rng: random.Random
     stock: list[Piece] = field(default_factory=list)
-    pozo: list[Piece] = field(default_factory=list)
+    pile: list[Piece] = field(default_factory=list)
     hands: dict[int, list[Piece]] = field(default_factory=dict)
     to_act: int | None = None
     phase: Phase = Phase.DRAW
-    taken: Piece | None = None  # the card just taken from the pozo (C4.3)
-    rebuilt: bool = False  # the pozo already became the mazo once (C7.4)
+    taken: Piece | None = None  # the card just taken from the pile (C4.3)
+    rebuilt: bool = False  # the pile already became the stock once (C7.4)
     events: list[Event] = field(default_factory=list)
     cutter: int | None = None
     chinchon: bool = False
@@ -122,9 +122,9 @@ class Hand:
         self._open()
 
     def _open(self) -> None:
-        """The first pozo, and the turn to the dealer's next (C3.1, C3.3)."""
-        self.pozo = [self.stock.pop()]
-        self.events.append(Event("reparto", self.dealer, card=self.pozo[-1]))
+        """The first pile, and the turn to the dealer's next (C3.1, C3.3)."""
+        self.pile = [self.stock.pop()]
+        self.events.append(Event("deal", self.dealer, card=self.pile[-1]))
         self.to_act = self._after(self.dealer)
 
     def _after(self, seat: int) -> int:
@@ -142,15 +142,15 @@ class Hand:
         return self.phase == Phase.OVER
 
     def can_throw(self, card: Piece) -> bool:
-        """A comodín never goes to the pozo (C4.4), nor the card just taken from it (C4.3)."""
-        return not isinstance(card, Comodin) and card != self.taken
+        """A joker never goes to the pile (C4.4), nor the card just taken from it (C4.3)."""
+        return not isinstance(card, Joker) and card != self.taken
 
     def cut_with(self, seat: int, card: Piece) -> Arrangement | None:
         """How `seat` would lay down putting `card` face down, if that cut is allowed (C6.1)."""
         if seat != self.to_act or self.phase != Phase.DISCARD:
             return None
         hand = self.hands[seat]
-        if card not in hand or isinstance(card, Comodin):
+        if card not in hand or isinstance(card, Joker):
             return None
         rest = list(hand)
         rest.remove(card)
@@ -161,10 +161,10 @@ class Hand:
         if seat != self.to_act or self.finished:
             return []
         if self.phase == Phase.DRAW:
-            return [Move("robar", "mazo"), Move("robar", "pozo")]
+            return [Move("draw", "stock"), Move("draw", "pile")]
         hand = self.hands[seat]
-        moves = [Move("tirar", card=c) for c in hand if self.can_throw(c)]
-        moves += [Move("cortar", card=c) for c in hand if self.cut_with(seat, c) is not None]
+        moves = [Move("discard", card=c) for c in hand if self.can_throw(c)]
+        moves += [Move("cut", card=c) for c in hand if self.cut_with(seat, c) is not None]
         return moves
 
     # --- moves --------------------------------------------------------------------------
@@ -174,11 +174,11 @@ class Hand:
             raise ChinchonError("the hand is over")
         if seat != self.to_act:
             raise ChinchonError("not your turn")
-        if move.kind == "robar":
+        if move.kind == "draw":
             self._draw(seat, move.source)
-        elif move.kind == "tirar":
+        elif move.kind == "discard":
             self._throw(seat, move.card)
-        elif move.kind == "cortar":
+        elif move.kind == "cut":
             self._cut(seat, move.card)
         else:
             raise ChinchonError(f"unknown move {move.kind}")
@@ -186,27 +186,27 @@ class Hand:
     def _draw(self, seat: int, source: Source | None) -> None:
         if self.phase != Phase.DRAW:
             raise ChinchonError("you already drew: throw a card or cut")
-        if source == "pozo":
-            card = self.pozo.pop()
+        if source == "pile":
+            card = self.pile.pop()
             self.taken = card
-            self.events.append(Event("robar", seat, "pozo", card))
-        elif source == "mazo":
+            self.events.append(Event("draw", seat, "pile", card))
+        elif source == "stock":
             card = self.stock.pop()  # never empty: the hand ends when it runs out (_throw)
             self.taken = None
-            self.events.append(Event("robar", seat, "mazo"))
+            self.events.append(Event("draw", seat, "stock"))
         else:
-            raise ChinchonError("draw from the mazo or the pozo")
+            raise ChinchonError("draw from the stock or the pile")
         self.hands[seat].append(card)
         self.phase = Phase.DISCARD
 
     def _rebuild(self) -> bool:
-        """The pozo but its top card, shuffled, becomes the mazo, once (C7.4)."""
-        if self.rebuilt or len(self.pozo) < 2:
+        """The pile but its top card, shuffled, becomes the stock, once (C7.4)."""
+        if self.rebuilt or len(self.pile) < 2:
             return False
         self.rebuilt = True
-        self.stock, self.pozo = self.pozo[:-1], self.pozo[-1:]
+        self.stock, self.pile = self.pile[:-1], self.pile[-1:]
         self.rng.shuffle(self.stock)
-        self.events.append(Event("rearmar", self.dealer))
+        self.events.append(Event("rearrange", self.dealer))
         return True
 
     def _throw(self, seat: int, card: Piece | None) -> None:
@@ -215,18 +215,18 @@ class Hand:
         hand = self.hands[seat]
         if card is None or card not in hand:
             raise ChinchonError("you don't have that card")
-        if isinstance(card, Comodin):
-            raise ChinchonError("a comodín can't be thrown")  # (C4.4)
+        if isinstance(card, Joker):
+            raise ChinchonError("a joker can't be thrown")  # (C4.4)
         if card == self.taken:
-            raise ChinchonError("you can't throw the card you took from the pozo")  # (C4.3)
+            raise ChinchonError("you can't throw the card you took from the pile")  # (C4.3)
         hand.remove(card)
-        self.pozo.append(card)
-        self.events.append(Event("tirar", seat, card=card))
+        self.pile.append(card)
+        self.events.append(Event("discard", seat, card=card))
         self.taken = None
         self.phase = Phase.DRAW
         self.to_act = self._after(seat)
         if not self.stock and not self._rebuild():
-            self._close(None)  # the mazo ran out a second time (C7.4)
+            self._close(None)  # the stock ran out a second time (C7.4)
 
     def _cut(self, seat: int, card: Piece | None) -> None:
         if self.phase != Phase.DISCARD:
@@ -241,12 +241,12 @@ class Hand:
         self.chinchon = is_chinchon(self.hands[seat], self.config.numbers)
         if self.chinchon:
             laid = Arrangement((tuple(self.hands[seat]),))
-        self.events.append(Event("cortar", seat, card=card, chinchon=self.chinchon))
+        self.events.append(Event("cut", seat, card=card, chinchon=self.chinchon))
         self.laid[seat] = LaidDown([list(m) for m in laid.melds], [], list(laid.loose))
         self._close(seat)
 
     def _lays_off(self) -> bool:
-        """Whether cards may be laid off on the others' juegos (C6.3)."""
+        """Whether cards may be laid off on the others' melds (C6.3)."""
         return True
 
     def _close(self, cutter: int | None) -> None:
@@ -266,13 +266,13 @@ class Hand:
         for s in self.seats:
             self.points[s] = self.laid[s].points
         if cutter is not None and not self.laid[cutter].loose:
-            clean = MENOS_DIEZ if self.config.menos_diez else 0  # (C7.2, C7.3)
+            clean = MINUS_TEN if self.config.minus_ten else 0  # (C7.2, C7.3)
             self.points[cutter] = clean
         self.to_act = None
         self.phase = Phase.OVER
         self.events.append(
             Event(
-                "fin_mano",
+                "hand_end",
                 cutter,
                 chinchon=self.chinchon,
                 points=tuple(self.points.get(s) for s in range(self.config.players)),
@@ -281,7 +281,7 @@ class Hand:
 
 
 @dataclass
-class Partida:
+class Match:
     """Hands until one player is left (C8, C9)."""
 
     config: Config
@@ -289,11 +289,11 @@ class Partida:
     dealer: int = -1
     scores: list[int] = field(default_factory=list)
     out: set[int] = field(default_factory=set)  # seats out of the game (C8.1)
-    rejoined: set[int] = field(default_factory=set)  # seats that used their reenganche
+    rejoined: set[int] = field(default_factory=set)  # seats that used their rejoin
     hand: Hand | None = None
     history: list[dict[int, int]] = field(default_factory=list)
     winner: int | None = None
-    events: list[Event] = field(default_factory=list)  # eliminado, reenganche, resultado
+    events: list[Event] = field(default_factory=list)  # eliminated, rejoin, result
 
     def __post_init__(self) -> None:
         self.scores = [0] * self.config.players
@@ -311,7 +311,7 @@ class Partida:
     def deal(self) -> Hand:
         """The next hand; the next seat still in deals (C3.2)."""
         if self.finished:
-            raise ChinchonError("the partida is over")
+            raise ChinchonError("the match is over")
         if self.hand is not None:
             if not self.hand.finished:
                 raise ChinchonError("the hand is still being played")
@@ -342,7 +342,7 @@ class Partida:
         busted = [s for s in before if self.scores[s] > self.config.limit]  # (C8.1)
         for s in busted:
             self.out.add(s)
-            self.events.append(Event("eliminado", s))
+            self.events.append(Event("eliminated", s))
         left = self.seats_in
         if not left:
             # Everyone passed in the same hand: the fewest points, then the cutter (C9.2).
@@ -350,17 +350,17 @@ class Partida:
             tied = [s for s in before if self.scores[s] == low]
             self._win(hand.cutter if hand.cutter in tied else tied[0])
             return
-        if self.config.reenganche and len(left) >= 2:  # (C8.2)
+        if self.config.rejoin and len(left) >= 2:  # (C8.2)
             top = max(self.scores[s] for s in left)
             for s in busted:
                 if s not in self.rejoined:
                     self.rejoined.add(s)
                     self.out.discard(s)
                     self.scores[s] = top
-                    self.events.append(Event("reenganche", s, points=(top,)))
+                    self.events.append(Event("rejoin", s, points=(top,)))
         if len(self.seats_in) == 1:
             self._win(self.seats_in[0])  # (C9.1)
 
     def _win(self, seat: int) -> None:
         self.winner = seat
-        self.events.append(Event("resultado", seat, points=tuple(self.scores)))
+        self.events.append(Event("result", seat, points=tuple(self.scores)))

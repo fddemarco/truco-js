@@ -1,11 +1,11 @@
 <script lang="ts" module>
   /** The charts' colours: each move keeps the hue of its button at the table (quiero violet, no
-   * quiero teal, a canto amber), in a step that reads on the dark plot; `quiet` is the gray of
+   * quiero teal, a call amber), in a step that reads on the dark plot; `quiet` is the gray of
    * doing nothing. */
   export const INK = {
     quiero: "#8b5cf6",
     noQuiero: "#0d9488",
-    canto: "#c98500",
+    call: "#c98500",
     quiet: "#a8a29e",
   } as const;
 

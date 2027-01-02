@@ -13,7 +13,7 @@ import { Net } from "../bots/rl.ts";
 import { mix } from "../sim/rng.ts";
 import { rankLeaks, seeLeaks, type Leaks, type Seen } from "./leaks.ts";
 import {
-  partidoChances,
+  matchChances,
   spread,
   Trainer,
   type Batch,
@@ -25,13 +25,13 @@ const HANDS = 4;
 
 type Weights = { w: Float32Array; hidden: number; inputs: number };
 type Job =
-  | { do: "chances"; spec: BotSpec; manos: number; seed: number; rival?: BotSpec }
+  | { do: "chances"; spec: BotSpec; hands: number; seed: number; rival?: BotSpec }
   | {
       do: "leaks";
       spec: BotSpec;
       pool: BotSpec[];
       chances: Float64Array[];
-      manos: number;
+      hands: number;
       seed: number;
     }
   | { do: "train"; o: RlOptions; net: Weights }
@@ -42,7 +42,7 @@ type Job =
 
 type Collected = Omit<Batch, "steps" | "adv"> & {
   n: number;
-  manos: number;
+  hands: number;
   results: [number, number][];
 };
 type Gradient = { g: Float32Array; entropy: number; vloss: number };
@@ -58,7 +58,7 @@ export class Hand {
   handle(job: Job): unknown {
     switch (job.do) {
       case "chances":
-        return partidoChances(job.spec, job.manos, job.seed, job.rival);
+        return matchChances(job.spec, job.hands, job.seed, job.rival);
       case "leaks":
         return seeLeaks(job.spec, job.pool, job.chances, job);
       case "train":
@@ -80,7 +80,7 @@ export class Hand {
         t.net.w.set(job.w);
         t.avg.set(job.avg);
         t.poolWins.set(job.poolWins);
-        const manos = t.manos;
+        const hands = t.hands;
         this.batch = t.collect();
         const { steps, mean, sum, squares } = this.batch;
         const done: Collected = {
@@ -88,7 +88,7 @@ export class Hand {
           mean,
           sum,
           squares,
-          manos: t.manos - manos,
+          hands: t.hands - hands,
           results: t.results,
         };
         return done;
@@ -156,31 +156,31 @@ export class Crew {
     return out;
   }
 
-  /** `partidoChances` of `spec` against each rival (undefined: against itself). */
+  /** `matchChances` of `spec` against each rival (undefined: against itself). */
   chances(
     spec: BotSpec,
     rivals: (BotSpec | undefined)[],
-    manos: number,
+    hands: number,
     seed: number,
   ): Promise<Float64Array[]> {
-    return this.share(rivals.map((rival) => ({ do: "chances", spec, manos, seed, rival })));
+    return this.share(rivals.map((rival) => ({ do: "chances", spec, hands, seed, rival })));
   }
 
-  /** `findLeaks`, its manos split between the hands. */
+  /** `findLeaks`, its hands split between the hands. */
   async leaks(
     spec: BotSpec,
     pool: BotSpec[],
     chances: Float64Array[],
-    o: { manos: number; seed: number; minSeen?: number },
+    o: { hands: number; seed: number; minSeen?: number },
   ): Promise<Leaks> {
-    const manos = Math.ceil(o.manos / this.size);
+    const hands = Math.ceil(o.hands / this.size);
     const runs = await this.share<Seen>(
       this.workers.map((_, i) => ({
         do: "leaks",
         spec,
         pool,
         chances,
-        manos,
+        hands,
         seed: mix(o.seed, i),
       })),
     );
@@ -214,7 +214,7 @@ export class CrewTrainer {
     return new CrewTrainer(t, crew);
   }
 
-  /** The chances of the partido that price the decisions, and the pool's draw weights. */
+  /** The chances of the match that price the decisions, and the pool's draw weights. */
   async rivals(
     W: Float64Array | null,
     poolW: Float64Array[],
@@ -240,7 +240,7 @@ export class CrewTrainer {
     );
     t.results.length = 0;
     for (const b of got) {
-      t.manos += b.manos;
+      t.hands += b.hands;
       for (const [i, share] of b.results) t.won(i, share);
     }
     const parts = await crew.all<Gradient>({ do: "gradient", mean, sd });

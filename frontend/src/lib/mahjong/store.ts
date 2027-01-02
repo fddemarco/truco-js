@@ -22,7 +22,7 @@ export const optionsSave = soloSave<Options>("mahjong", parseOptions, "options")
 /** The first game's layout: one that fits the screen, upright on a phone. */
 export function defaultLayout(): LayoutId {
   const upright = typeof matchMedia === "function" && matchMedia("(orientation: portrait)").matches;
-  return upright ? "sol" : "tortuga";
+  return upright ? "sun" : "turtle";
 }
 
 export const loadOptions = (): Options =>

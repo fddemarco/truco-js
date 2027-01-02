@@ -24,20 +24,20 @@ describe("what the story gives", () => {
   });
 
   it("comes with the league, and the world champion with their series", () => {
-    expect(isWon("chispita")).toBe(false);
-    setStory({ won: ["barrial"] });
-    expect(isWon("chispita")).toBe(true);
-    expect(isWon("novata_barrial")).toBe(true);
-    expect(isWon("payador")).toBe(false);
-    expect(isWon("cantera")).toBe(true);
+    expect(isWon("sparkle")).toBe(false);
+    setStory({ won: ["neighborhood"] });
+    expect(isWon("sparkle")).toBe(true);
+    expect(isWon("novice_neighborhood")).toBe(true);
+    expect(isWon("minstrel")).toBe(false);
+    expect(isWon("quarry")).toBe(true);
     setStory({ won: [...TIER_IDS] });
     expect(isWon("barracuda")).toBe(true);
-    expect(isWon("tiburon_mundial")).toBe(false);
-    setStory({ won: [...TIER_IDS], beaten: ["mundial"] });
-    expect(isWon("tiburon_mundial")).toBe(true);
+    expect(isWon("shark_world")).toBe(false);
+    setStory({ won: [...TIER_IDS], beaten: ["world"] });
+    expect(isWon("shark_world")).toBe(true);
   });
 
-  it("gives Roca as he was only for beating him", () => {
+  it("gives Rock as he was only for beating him", () => {
     setStory({ won: [...TIER_IDS], beaten: [...TIER_IDS] });
     expect(isWon(SECRET)).toBe(false);
     setStory({ final: true });

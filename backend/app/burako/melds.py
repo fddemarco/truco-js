@@ -1,5 +1,5 @@
-"""Juegos and canastas (U5, U6). A juego is only its tiles: `arrange` says what they make and
-where each one goes, so a comodín moves by itself when the tile it stood for arrives (U5.5)."""
+"""Melds and canastas (U5, U6). A meld is only its tiles: `arrange` says what they make and
+where each one goes, so a joker moves by itself when the tile it stood for arrives (U5.5)."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -15,17 +15,17 @@ PURE_BONUS = 200  # (U10.2)
 IMPURE_BONUS = 100
 HIGH_ACE = TOP + 1  # where a 1 goes after the 13
 
-type Kind = Literal["escalera", "pierna"]
+type Kind = Literal["run", "group"]
 
 
 @dataclass(frozen=True, slots=True)
-class Juego:
+class Combo:
     """What some tiles make: in the order they lie, and which one stands for another."""
 
     kind: Kind
     tiles: tuple[Tile, ...]
     wild: int | None  # its place in `tiles`; None: every tile is itself
-    # escalera: its first number, 1 to 12 (its last may be 14, a 1 after the 13); pierna: the
+    # run: its first number, 1 to 12 (its last may be 14, a 1 after the 13); group: the
     # number
     number: int
 
@@ -44,20 +44,20 @@ class Juego:
         return PURE_BONUS if self.pure else IMPURE_BONUS
 
 
-def arrange(tiles: Sequence[Tile]) -> Juego | None:
-    """What `tiles` make, whatever order they come in, or None (U5). As few comodines as can
+def arrange(tiles: Sequence[Tile]) -> Combo | None:
+    """What `tiles` make, whatever order they come in, or None (U5). As few jokers as can
     be, so a two that fits in its place is a two (U5.4)."""
     return _arrange(tuple(sorted(tiles, key=order)))
 
 
 @lru_cache(maxsize=50_000)
-def _arrange(tiles: tuple[Tile, ...]) -> Juego | None:
+def _arrange(tiles: tuple[Tile, ...]) -> Combo | None:
     if len(tiles) < SMALLEST:
         return None
-    return _pierna(tiles) or _escalera(tiles)
+    return _as_group(tiles) or _as_run(tiles)
 
 
-def _pierna(tiles: tuple[Tile, ...]) -> Juego | None:
+def _as_group(tiles: tuple[Tile, ...]) -> Combo | None:
     numbers = {t.number for t in tiles}
     if len(numbers) > 2:
         return None
@@ -66,14 +66,14 @@ def _pierna(tiles: tuple[Tile, ...]) -> Juego | None:
         if number and len(rest) <= MAX_WILDS and all(t.wild for t in rest):
             naturals = [t for t in tiles if t.number == number]
             wild = len(naturals) if rest else None
-            return Juego("pierna", (*naturals, *rest), wild, number)
+            return Combo("group", (*naturals, *rest), wild, number)
     return None
 
 
-def _escalera(tiles: tuple[Tile, ...]) -> Juego | None:
+def _as_run(tiles: tuple[Tile, ...]) -> Combo | None:
     plain = [t for t in tiles if not t.wild]
     if not plain or len({t.color for t in plain}) > 1:
-        return None  # twos and comodines alone never make one
+        return None  # twos and jokers alone never make one
     color = plain[0].color
     aces = [t for t in plain if t.number == 1]
     base = {t.number: t for t in plain if t.number != 1}
@@ -98,8 +98,8 @@ def _escalera(tiles: tuple[Tile, ...]) -> Juego | None:
     return None
 
 
-def _run(at: dict[int, Tile], wild: Tile | None) -> Juego | None:
-    """The escalera of the tiles `at` their numbers, `wild` in the gap or at an end."""
+def _run(at: dict[int, Tile], wild: Tile | None) -> Combo | None:
+    """The run of the tiles `at` their numbers, `wild` in the gap or at an end."""
     low, high = min(at), max(at)
     missing = high - low + 1 - len(at)
     if missing > (wild is not None):
@@ -116,21 +116,21 @@ def _run(at: dict[int, Tile], wild: Tile | None) -> Juego | None:
             return None  # all fourteen are there
         at = {**at, place: wild}
     laid = tuple(at[n] for n in range(low, high + 1))
-    return Juego("escalera", laid, None if place is None else place - low, low)
+    return Combo("run", laid, None if place is None else place - low, low)
 
 
 @dataclass
 class Meld:
-    """A side's juego on the table, whoever put it down (U5.6)."""
+    """A side's meld on the table, whoever put it down (U5.6)."""
 
     tiles: list[Tile] = field(default_factory=list)
 
     @property
-    def juego(self) -> Juego:
-        """What its tiles make; only ones that make a juego are put down."""
+    def combo(self) -> Combo:
+        """What its tiles make; only ones that make a meld are put down."""
         found = arrange(self.tiles)
         if found is None:
-            raise ValueError("those tiles don't make a juego")
+            raise ValueError("those tiles don't make a meld")
         return found
 
     @property
@@ -140,29 +140,29 @@ class Meld:
 
 @dataclass(frozen=True, slots=True)
 class Lay:
-    """Tiles of the hand that go down together: a new juego, or more for the side's juego
+    """Tiles of the hand that go down together: a new meld, or more for the side's meld
     number `meld`."""
 
     tiles: tuple[Tile, ...]
     meld: int | None = None
 
 
-def extended(old: Sequence[Tile], more: Sequence[Tile]) -> Juego | None:
-    """The juego `old` with `more`, if it still is one of the same kind."""
+def extended(old: Sequence[Tile], more: Sequence[Tile]) -> Combo | None:
+    """The meld `old` with `more`, if it still is one of the same kind."""
     before, after = arrange(old), arrange([*old, *more])
     return after if before and after and after.kind == before.kind else None
 
 
 @lru_cache(maxsize=20_000)
-def takes(juego: Juego) -> frozenset[Tile]:
-    """The tiles `juego` takes without a comodín more than it has."""
-    if juego.kind == "pierna":
-        return frozenset(Tile(juego.number, color) for color in COLORS)
-    color = next(t.color for t in juego.tiles if not t.wild)
+def takes(combo: Combo) -> frozenset[Tile]:
+    """The tiles `meld` takes without a joker more than it has."""
+    if combo.kind == "group":
+        return frozenset(Tile(combo.number, color) for color in COLORS)
+    color = next(t.color for t in combo.tiles if not t.wild)
     out = set()
     for number in range(1, TOP + 1):
         t = Tile(number, color)
-        after = extended(juego.tiles, (t,))
-        if after is not None and (after.pure or not juego.pure):
+        after = extended(combo.tiles, (t,))
+        if after is not None and (after.pure or not combo.pure):
             out.add(t)
     return frozenset(out)

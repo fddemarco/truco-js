@@ -1,4 +1,4 @@
-"""Batalla naval's routes (`app/routers/naval.py`) and the shared table routes on it, on the
+"""Naval battle's routes (`app/routers/naval.py`) and the shared table routes on it, on the
 server and offline (`app/games/local.py`, the same JSON)."""
 
 from app.games.naval.schemas import NavalCreate, NavalPlay
@@ -6,8 +6,8 @@ from app.routers.naval import CREATE_EXAMPLES, PLAY_EXAMPLES
 from tests.table_api import Api
 
 HUMAN = {"kind": "human"}
-BOT = {"kind": "bot", "level": "facil"}
-PLACE = PLAY_EXAMPLES["colocar"]["value"]
+BOT = {"kind": "bot", "level": "easy"}
+PLACE = PLAY_EXAMPLES["place"]["value"]
 
 
 def start(api: Api, seats, **options) -> tuple[str, list[str]]:
@@ -27,7 +27,7 @@ def play(api: Api, game: str, token: str, **body):
     return api.post(f"/api/naval/{game}/play", body, token)
 
 
-def test_a_partida_with_hints_plays_to_the_end(api):
+def test_a_match_with_hints_plays_to_the_end(api):
     game, (token,) = start(api, [HUMAN, BOT], assisted=True)
     view = api.get(f"/api/games/{game}", token).json()
     assert view["game"] == "naval" and view["placing"] and view["to_act"] == 0
@@ -36,7 +36,7 @@ def test_a_partida_with_hints_plays_to_the_end(api):
     for _ in range(100):
         if view["finished"]:
             break
-        res = play(api, game, token, kind="tirar", cells=view["hint"], since=view["step"])
+        res = play(api, game, token, kind="fire", cells=view["hint"], since=view["step"])
         assert res.status_code == 200, res.json()
         view = res.json()
     assert view["finished"] and len(view["winners"]) == 1
@@ -53,17 +53,17 @@ def test_a_spectator_and_the_rival_get_no_ships(api):
 
 def test_what_the_rules_refuse_is_400_and_bad_bodies_422(api):
     game, (token,) = start(api, [HUMAN, BOT])
-    assert play(api, game, token, kind="tirar", cells=[0]).status_code == 400
-    assert play(api, game, token, kind="colocar", ships=PLACE["ships"][:4]).status_code == 400
-    assert play(api, game, token, kind="tirar", cells=[100]).status_code == 422
+    assert play(api, game, token, kind="fire", cells=[0]).status_code == 400
+    assert play(api, game, token, kind="place", ships=PLACE["ships"][:4]).status_code == 400
+    assert play(api, game, token, kind="fire", cells=[100]).status_code == 422
     assert play(api, game, token, kind="hundir").status_code == 422
-    assert play(api, game, "nope", kind="tirar", cells=[0]).status_code == 403
+    assert play(api, game, "nope", kind="fire", cells=[0]).status_code == 403
 
 
 def test_another_games_table_is_404_and_bad_setups_422(api):
     domino = api.post("/api/domino", {"seats": [HUMAN, BOT]}).json()["id"]
     token = api.post(f"/api/games/{domino}/join", {"seat": 0}).json()["token"]
-    assert play(api, domino, token, kind="tirar", cells=[0]).status_code == 404
+    assert play(api, domino, token, kind="fire", cells=[0]).status_code == 404
     assert api.post("/api/naval", {"seats": [HUMAN]}).status_code == 422
     assert api.post("/api/naval", {"seats": [HUMAN] * 3}).status_code == 422
     assert api.post("/api/naval", {"seats": [BOT, BOT]}).status_code == 422

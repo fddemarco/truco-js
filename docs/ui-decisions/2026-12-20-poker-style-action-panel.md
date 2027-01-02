@@ -2,4 +2,4 @@
 
 Pull request: #52
 
-Poker-style action panel with fixed slots; one hand component with drag onto the felt; señas as an ability bar (computer) and a ping wheel (phone); hold to confirm every move (later dropped, #56)
+Poker-style action panel with fixed slots; one hand component with drag onto the felt; signals as an ability bar (computer) and a ping wheel (phone); hold to confirm every move (later dropped, #56)

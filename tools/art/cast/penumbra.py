@@ -1,15 +1,15 @@
-"""Penumbra: Sombra's sister. The same hat and coat, dyed at dusk, over a long black bob."""
+"""Penumbra: Shadow's sister. The same hat and coat, dyed at dusk, over a long black bob."""
 
 # ruff: noqa: E501
 from dataclasses import replace
 
-from cast import sombra
+from cast import shadow
 from cast import wardrobe as w
 from cast.kit import C, group, ink, mirror
 
-LOOK = sombra.LOOK
+LOOK = shadow.LOOK
 INK = LOOK.ink
-AXIS = sombra.AXIS
+AXIS = shadow.AXIS
 HAIR = ("#3a2f52", "#271f3a", "#65558a")
 DUSK = {
     "hat": "#5b4a7d", "hat-dark": "#453764", "hat-light": "#8573ab",
@@ -60,20 +60,20 @@ def lashes(side) -> list:
 
 LASHES = group("lashes", ink(INK, *lashes(lambda p: p), *lashes(lambda p: mirror(p, AXIS))))
 NONE = {"lashes": ""}
-BASE = sombra.AVATAR
+BASE = shadow.AVATAR
 
 AVATAR = replace(
     BASE,
     id="penumbra",
     name="Penumbra",
     rest={**BASE.rest, "lashes": LASHES},
-    senas={**BASE.senas, "01": {**BASE.senas["01"], **NONE}, "02": {**BASE.senas["02"], **NONE}},
+    signals={**BASE.signals, "01": {**BASE.signals["01"], **NONE}, "02": {**BASE.signals["02"], **NONE}},
     over={"brow-left", "brow-right"},
     body=w.body(
         "0 0 1024 1024", w.oval(512, 445, 198, 195),
         w.piece("hair-back", BACK, HAIR[1], INK, 11),
-        w.clothes("sombra", "M0 606H1024V1024H0Z", DUSK),
-        w.clothes("sombra", w.oval(456, 900, 46, 38) + w.oval(569, 900, 46, 38) + "M418 806L472 788V779L546 776L551 787L601 806L586 890H436Z", name="cards", only=w.HANDS),
+        w.clothes("shadow", "M0 606H1024V1024H0Z", DUSK),
+        w.clothes("shadow", w.oval(456, 900, 46, 38) + w.oval(569, 900, 46, 38) + "M418 806L472 788V779L546 776L551 787L601 806L586 890H436Z", name="cards", only=w.HANDS),
         w.head(512, 445, 203, 200, LOOK.skin, LOOK.shade, INK, 11),
         *[
             w.piece(
@@ -85,6 +85,6 @@ AVATAR = replace(
                 w.twice([(296, 450), (284, 510), (286, 570), (300, 520), (312, 456)], AXIS), w.twice([(322, 400), (300, 470), (292, 560), (296, 630)], AXIS), strict=True,
             ))
         ],
-        w.clothes("sombra", "M0 0H1024V440H728V345L690 342H336L296 345V440H0Z", DUSK, without=("hair", "skin", "skin-shade"), name="hat"),
+        w.clothes("shadow", "M0 0H1024V440H728V345L690 342H336L296 345V440H0Z", DUSK, without=("hair", "skin", "skin-shade"), name="hat"),
     ),
 )  # fmt: skip

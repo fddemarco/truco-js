@@ -6,9 +6,9 @@ import {
   inSwipeZone,
   keptSlots,
   panelSlots,
-  SENA_PRESS_MS,
-  senaDuration,
-  SenaPress,
+  SIGNAL_PRESS_MS,
+  signalDuration,
+  SignalPress,
   swipeDirection,
 } from "./controls";
 
@@ -29,11 +29,11 @@ describe("touch gestures", () => {
   });
 });
 
-describe("a seña held", () => {
-  it("keeps a seña's length within what the server takes", () => {
-    expect(senaDuration(20)).toBe(150);
-    expect(senaDuration(900)).toBe(900);
-    expect(senaDuration(9000)).toBe(5000);
+describe("a signal held", () => {
+  it("keeps a signal's length within what the server takes", () => {
+    expect(signalDuration(20)).toBe(150);
+    expect(signalDuration(900)).toBe(900);
+    expect(signalDuration(9000)).toBe(5000);
   });
 });
 
@@ -41,27 +41,27 @@ const a = (kind: GameAction["kind"], extra: Partial<GameAction> = {}): GameActio
   kind,
   card: null,
   number: null,
-  sena: null,
+  signal: null,
   ...extra,
 });
 
 describe("held input", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("starts a seña after its press and times it from then until let go", () => {
+  it("starts a signal after its press and times it from then until let go", () => {
     vi.useFakeTimers();
     const started = vi.fn();
-    const press = new SenaPress(started);
-    press.press("sena_01");
-    vi.advanceTimersByTime(SENA_PRESS_MS - 10);
+    const press = new SignalPress(started);
+    press.press("signal_01");
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS - 10);
     // A brush of the key: nothing made.
     expect(press.release()).toBeNull();
     expect(started).not.toHaveBeenCalled();
-    press.press("sena_02");
-    vi.advanceTimersByTime(SENA_PRESS_MS);
-    expect(started).toHaveBeenCalledWith({ sena: "sena_02", spot: "ojo_derecho" });
+    press.press("signal_02");
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS);
+    expect(started).toHaveBeenCalledWith({ signal: "signal_02", spot: "right_eye" });
     vi.advanceTimersByTime(600);
-    expect(press.release()).toEqual({ sena: "sena_02", spot: "ojo_derecho", durationMs: 600 });
+    expect(press.release()).toEqual({ signal: "signal_02", spot: "right_eye", durationMs: 600 });
   });
 });
 
@@ -70,7 +70,7 @@ describe("the action panel", () => {
 
   it("puts fold, call and raise in their slots when a truco waits for an answer", () => {
     const slots = panelSlots(
-      [a("quiero"), a("no_quiero"), a("retruco"), a("envido"), a("me_voy_al_mazo")],
+      [a("quiero"), a("no_quiero"), a("retruco"), a("envido"), a("fold")],
       null,
     );
     expect(kinds([slots.fold, slots.call, slots.raise])).toEqual([
@@ -79,31 +79,27 @@ describe("the action panel", () => {
       "retruco",
     ]);
     expect(kinds(slots.envido)).toEqual(["envido", null, null]);
-    // The fold slot is taken: the mazo waits with the rarer moves.
-    expect(kinds(slots.extras)).toEqual(["me_voy_al_mazo"]);
+    // The fold slot is taken: folding waits with the rarer moves.
+    expect(kinds(slots.extras)).toEqual(["fold"]);
   });
 
-  it("folds to the mazo and raises with truco when nobody is asking", () => {
+  it("folds and raises with truco when nobody is asking", () => {
     const slots = panelSlots(
-      [a("truco"), a("envido"), a("real_envido"), a("falta_envido"), a("nos_vamos_al_mazo")],
+      [a("truco"), a("envido"), a("real_envido"), a("falta_envido"), a("team_fold")],
       null,
     );
-    expect(kinds([slots.fold, slots.call, slots.raise])).toEqual([
-      "nos_vamos_al_mazo",
-      null,
-      "truco",
-    ]);
+    expect(kinds([slots.fold, slots.call, slots.raise])).toEqual(["team_fold", null, "truco"]);
     expect(kinds(slots.envido)).toEqual(["envido", "real_envido", "falta_envido"]);
     expect(slots.extras).toEqual([]);
   });
 
-  it("declares the real tanto in the call slot, son buenas in the fold slot", () => {
-    const numbers = [20, 27, 33].map((n) => a("declarar", { number: n }));
+  it("declares the real tally in the call slot, son buenas in the fold slot", () => {
+    const numbers = [20, 27, 33].map((n) => a("declare", { number: n }));
     const slots = panelSlots([...numbers, a("son_buenas")], 27);
     expect(slots.call).toBe(numbers[1]);
     expect(slots.fold?.kind).toBe("son_buenas");
     expect(slots.numbers.map((x) => x.number)).toEqual([20, 33]);
-    // Unknown tanto: no call, every number offered.
+    // Unknown tally: no call, every number offered.
     expect(panelSlots(numbers, null).numbers).toHaveLength(3);
   });
 
@@ -114,15 +110,15 @@ describe("the action panel", () => {
     expect(kinds(slots.extras)).toEqual(["retruco", "vale_cuatro"]);
   });
 
-  it("keeps Reclamar and Objetar out of the extras: their time passes", () => {
-    const slots = panelSlots([a("tapar"), a("objetar"), a("mostrar"), a("reclamar")], null);
-    expect(kinds(slots.replies)).toEqual(["reclamar", "objetar"]);
-    expect(kinds(slots.extras)).toEqual(["mostrar", "tapar"]);
+  it("keeps Claim and Challenge out of the extras: their time passes", () => {
+    const slots = panelSlots([a("cover"), a("challenge"), a("show"), a("claim")], null);
+    expect(kinds(slots.replies)).toEqual(["claim", "challenge"]);
+    expect(kinds(slots.extras)).toEqual(["show", "cover"]);
   });
 });
 
 describe("card keys", () => {
-  const card = (number: number, suit = "espada") => ({ number, suit });
+  const card = (number: number, suit = "sword") => ({ number, suit });
 
   it("keeps each card on its key after another is played", () => {
     const dealt = [card(1), card(2), card(3)];
@@ -135,7 +131,7 @@ describe("card keys", () => {
   it("starts again from the hand on a new deal or a changed card", () => {
     const dealt = [card(1), card(2), card(3)];
     expect(keptSlots(dealt, [card(4), card(5), card(6)])).toEqual([card(4), card(5), card(6)]);
-    expect(keptSlots(dealt, [card(1), card(7, "oro")])).toEqual([card(1), card(7, "oro")]);
+    expect(keptSlots(dealt, [card(1), card(7, "coin")])).toEqual([card(1), card(7, "coin")]);
   });
 });
 

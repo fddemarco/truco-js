@@ -3,10 +3,10 @@
 import type { GameTimes } from "$lib/times.svelte";
 
 export default {
-  think: { what: "Piensan los demás", ms: 600, kinds: [] },
-  play: { what: "Una ficha jugada", ms: 600, kinds: ["jugar"] },
-  draw: { what: "Una ficha robada", ms: 450, kinds: ["robar"] },
-  pass: { what: "Un pase", ms: 900, kinds: ["pasar"] },
-  deal: { what: "El reparto", ms: 700, kinds: ["reparto"] },
-  end: { what: "La última ficha, antes de contar", ms: 1500, kinds: ["fin_mano"] },
+  think: { what: "The others think", ms: 600, kinds: [] },
+  play: { what: "A tile played", ms: 600, kinds: ["play"] },
+  draw: { what: "A tile drawn", ms: 450, kinds: ["draw"] },
+  pass: { what: "A pass", ms: 900, kinds: ["pass"] },
+  deal: { what: "The deal", ms: 700, kinds: ["deal"] },
+  end: { what: "The last tile, before counting", ms: 1500, kinds: ["hand_end"] },
 } satisfies GameTimes;

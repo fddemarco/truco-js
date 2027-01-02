@@ -1,12 +1,12 @@
 /**
  * Writes `tables.json`, the win-chance tables of `bots/odds.ts`: random deals played out with
- * random card play (or the smart bot's, `--policy smart`) and no cantos; at every turn, each seat's keys are counted with
- * whether that seat won the envido and the mano.
+ * random card play (or the smart bot's, `--policy smart`) and no calls; at every turn, each seat's keys are counted with
+ * whether that seat won the envido and the hand.
  */
 
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { Rng } from "../sim/rng.ts";
 import { envidoKeys, envidoKeys2, trucoKeys, trucoKeys2, type Tables } from "../bots/odds.ts";
 import { build, type BotSpec } from "../bots/bot.ts";
@@ -20,7 +20,7 @@ export const TABLES_PATH = fileURLToPath(new URL("../tables.json", import.meta.u
 /** Card play only: the champion's card rules, never singing. */
 const CARDS_ONLY = { envido_sing_threshold: 99, truco_sing_threshold: 99, bluff: 0, lead1: "low" };
 
-/** Random card play, no cantos: the tables as pure statistics of the deal. */
+/** Random card play, no calls: the tables as pure statistics of the deal. */
 const RANDOM_CARDS = {
   act(obs: Observation, rng: Rng): number {
     let n = 0;
@@ -50,13 +50,13 @@ export function buildTables(
       c[1]++;
     } else m.set(k, [won ? 1 : 0, 1]);
   };
-  const p = new Partido(30, 0);
+  const p = new Match(30, 0);
   const seen: string[][] = [[], []];
   const envidoSeen: string[][] = [[], []];
   for (let i = 0; i < deals; i++) {
     p.dealer = i & 1;
     const d = p.deal(rng);
-    const tanto = [d.tantoOf(0), d.tantoOf(1)];
+    const tally = [d.tallyOf(0), d.tallyOf(1)];
     for (let s = 0; s < 2; s++) {
       seen[s].length = 0;
       envidoSeen[s].length = 0;
@@ -64,12 +64,12 @@ export function buildTables(
     while (!d.finished) {
       for (let s = 0; s < 2; s++) {
         seen[s].push(...trucoKeys(d, s));
-        if (d.rondas === 0) envidoSeen[s].push(...envidoKeys(d, s, tanto[s]));
+        if (d.rounds === 0) envidoSeen[s].push(...envidoKeys(d, s, tally[s]));
       }
       const seat = d.toAct;
       d.apply(bot.act(observe(d, seat, obs), rng));
     }
-    const envidoWinner = tanto[1 - d.mano] > tanto[d.mano] ? 1 - d.mano : d.mano;
+    const envidoWinner = tally[1 - d.opener] > tally[d.opener] ? 1 - d.opener : d.opener;
     for (let s = 0; s < 2; s++) {
       for (const k of new Set(seen[s])) count(truco, k, d.winner === s);
       for (const k of new Set(envidoSeen[s])) count(envido, k, envidoWinner === s);
@@ -92,10 +92,10 @@ export function writeTables(t: Tables, path = TABLES_PATH): void {
 export const TABLES2_PATH = fileURLToPath(new URL("../tables2.json", import.meta.url));
 
 /**
- * The v2 tables: deals played with cantos by bots drawn from `specs` for each seat, each seat's v2 keys (the
- * rival's cantos so far + the v1 key) counted at every turn. The envido outcome is the tantos;
- * the truco outcome is who would win the rondas from that point with the cards-only play, so a
- * mano ended by a fold still counts what the cards would have done.
+ * The v2 tables: deals played with calls by bots drawn from `specs` for each seat, each seat's v2 keys (the
+ * rival's calls so far + the v1 key) counted at every turn. The envido outcome is the tallies;
+ * the truco outcome is who would win the rounds from that point with the cards-only play, so a
+ * hand ended by a fold still counts what the cards would have done.
  */
 export function buildTables2(
   deals: number,
@@ -118,19 +118,19 @@ export function buildTables2(
       c[1]++;
     } else m.set(k, [won ? 1 : 0, 1]);
   };
-  const p = new Partido(30, 0);
+  const p = new Match(30, 0);
   for (let i = 0; i < deals; i++) {
     p.dealer = i & 1;
-    // A score from the partido's range, so score play shows up in what the rival sings.
+    // A score from the match's range, so score play shows up in what the rival sings.
     p.score[0] = rng.int(28);
     p.score[1] = rng.int(28);
     bots[0] = all[rng.int(all.length)];
     bots[1] = all[rng.int(all.length)];
     const d = p.deal(rng);
-    const tanto = [d.tantoOf(0), d.tantoOf(1)];
-    const envidoWinner = tanto[1 - d.mano] > tanto[d.mano] ? 1 - d.mano : d.mano;
+    const tally = [d.tallyOf(0), d.tallyOf(1)];
+    const envidoWinner = tally[1 - d.opener] > tally[d.opener] ? 1 - d.opener : d.opener;
     while (!d.finished) {
-      // Who would win the rondas from here, cards only.
+      // Who would win the rounds from here, cards only.
       const sd = showdown.copyFrom(d);
       sd.envidoPending = sd.trucoPending = NOBODY;
       sd.phase = PLAYING;
@@ -138,8 +138,8 @@ export function buildTables2(
       while (!sd.finished) sd.apply(cardsOnly.cardFor(observe(sd, sd.toAct, obs)));
       for (let s = 0; s < 2; s++) {
         for (const k of new Set(trucoKeys2(d, s))) count(truco, k, sd.winner === s);
-        if (d.rondas === 0) {
-          for (const k of new Set(envidoKeys2(d, s, tanto[s])))
+        if (d.rounds === 0) {
+          for (const k of new Set(envidoKeys2(d, s, tally[s])))
             count(envido, k, envidoWinner === s);
         }
       }

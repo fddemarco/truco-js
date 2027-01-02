@@ -22,7 +22,7 @@ vi.mock("$app/state", () => import("$lib/setup/testNav.svelte"));
 /** A game one pair away from the end of its own solution, or stuck. */
 function nearly(test: (game: Game) => boolean): Game {
   for (let seed = 0; seed < 300; seed++) {
-    let game = newGame("obelisco", seed);
+    let game = newGame("obelisk", seed);
     for (;;) {
       if (test(game)) return game;
       const board = boardOf(game)!;
@@ -42,7 +42,7 @@ beforeEach(() => {
   resetNav();
   goto.mockClear();
   setLocale("es");
-  optionsSave.save({ layout: "obelisco", assisted: true });
+  optionsSave.save({ layout: "obelisk", assisted: true });
 });
 
 describe("the mahjong table", () => {
@@ -127,7 +127,7 @@ describe("the mahjong table", () => {
     const result = screen.getByRole("dialog", { name: "¡Mesa limpia!" });
     expect(result.textContent).toContain("1:05");
     expect(result.textContent).toContain("Tu mejor tiempo en Obelisco");
-    expect(recordsSave.load()?.obelisco?.won).toBe(1);
+    expect(recordsSave.load()?.obelisk?.won).toBe(1);
     expect(gameSave.load()).toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: "Otra partida" }));
     expect(session.board.left).toBe(72);
@@ -153,7 +153,7 @@ describe("the mahjong table", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Nueva" }));
     await fireEvent.click(screen.getByText("Sol de Mayo"));
     expect(session.board.left).toBe(100);
-    expect(optionsSave.load()?.layout).toBe("sol");
+    expect(optionsSave.load()?.layout).toBe("sun");
   });
 });
 
@@ -175,7 +175,7 @@ describe("mahjong's home", () => {
     await fireEvent.click(screen.getByRole("button", { name: /Elegir figura/ }));
     await tick();
     await fireEvent.click(screen.getByText("Cancha"));
-    expect(gameSave.load()?.layout).toBe("cancha");
+    expect(gameSave.load()?.layout).toBe("pitch");
     expect(goto).toHaveBeenCalledWith("/mahjong/play", { replaceState: true });
   });
 });

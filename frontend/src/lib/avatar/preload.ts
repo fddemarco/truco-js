@@ -2,7 +2,7 @@ import { avatarVariants, type Character } from "./avatar";
 
 /**
  * Avatar images, fetched and decoded ahead of time and held for the page's life, so the
- * browser keeps them ready to paint: a seña lasts about half a second and must never show a
+ * browser keeps them ready to paint: a signal lasts about half a second and must never show a
  * blank or half-drawn face. The play page starts this as soon as it knows who is seated.
  */
 const decoded = new Set<string>();

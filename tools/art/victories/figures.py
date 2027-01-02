@@ -1,5 +1,5 @@
 """The nine figures: where each portrait is cut, its expression, and the clothes that its cards and
-its hands hid. (Tiburón's portrait is a drawing of parts: his is in `tiburon.py`.)
+its hands hid. (Shark's portrait is a drawing of parts: his is in `shark.py`.)
 
 A patch goes on with the lines and the inks of the clothes around it, so its edges must fall on a
 line or inside a flat colour of its own: there they are not seen."""
@@ -26,7 +26,7 @@ def mirrored(axis: float, markup: str) -> str:
     return markup + f'<g transform="matrix(-1 0 0 1 {2 * axis} 0)">{markup}</g>'
 
 
-def maniaca() -> str:
+def maniac() -> str:
     """The jacket is open at the neck and closes with a zip."""
     ink, jacket = "#2c0924", "#fa823b"
     side = "".join(
@@ -48,7 +48,7 @@ def maniaca() -> str:
     )  # fmt: skip
 
 
-def roca() -> str:
+def rock() -> str:
     """The shirt's buttons go on down to where the cardigan closes; the mate stays."""
     ink, wool, dark, shirt = "#07080a", "#6b4c3f", "#4b352d", "#e0dad6"
     ribs = "".join(
@@ -72,7 +72,7 @@ def roca() -> str:
     )  # fmt: skip
 
 
-def novato() -> str:
+def rookie() -> str:
     """The hoodie, and its two cords hanging."""
     ink, wool = "#280e25", "#5fb68d"
     side = "".join(
@@ -92,7 +92,7 @@ def novato() -> str:
     )  # fmt: skip
 
 
-def calculadora() -> str:
+def calculator() -> str:
     """The hoodie is open over a dark shirt, with its cords at the sides."""
     ink, wool, dark = "#07080a", "#8d8497", "#5b566a"
     return "".join(
@@ -107,7 +107,7 @@ def calculadora() -> str:
     )  # fmt: skip
 
 
-def fanfarron() -> str:
+def braggart() -> str:
     """The vest is open over a white shirt."""
     ink, vest, light = "#2c0a23", "#433a38", "#5d5250"
     side = "".join(
@@ -131,7 +131,7 @@ def fanfarron() -> str:
     )  # fmt: skip
 
 
-def cabulera() -> str:
+def mystic() -> str:
     """The top, and the cardigan's ribbed edges."""
     ink, wool, dark = "#2c2c2c", "#3b69b1", "#2f5294"
     side = "".join(
@@ -151,7 +151,7 @@ def cabulera() -> str:
     )  # fmt: skip
 
 
-def sombra() -> str:
+def shadow() -> str:
     """The tie goes on down between the lapels."""
     ink, coat = "#252727", "#757776"
     side = "".join(
@@ -173,7 +173,7 @@ def sombra() -> str:
     )  # fmt: skip
 
 
-def cazadora() -> str:
+def huntress() -> str:
     """The jacket is open over a dark shirt, with its zip at both sides."""
     ink, leather = "#262626", "#87353f"
     return "".join(
@@ -186,7 +186,7 @@ def cazadora() -> str:
     )  # fmt: skip
 
 
-def voltio() -> str:
+def volt() -> str:
     """The two sides of the zip meet, and it goes down the middle."""
     ink, jacket, cyan = "#232325", "#37393b", "#21d4ec"
     return "".join(
@@ -203,42 +203,41 @@ def voltio() -> str:
     )  # fmt: skip
 
 
-MANIACA = Figure(
-    "maniaca", chin=(256, 402), face=(256, 280, 130), neck=78, edge=552, size=1.55, patch=maniaca,
+MANIAC = Figure(
+    "maniac", chin=(256, 402), face=(256, 280, 130), neck=78, edge=552, size=1.55, patch=maniac,
     mouth="laugh", mouth_at=(254, 342), smile=0.98, brows=12,
 )  # fmt: skip
-ROCA = Figure(
-    "roca", chin=(264, 403), face=(258, 215, 182), neck=50, edge=610, size=1.33, patch=roca, brow=11,
+ROCK = Figure(
+    "rock", chin=(264, 403), face=(258, 215, 182), neck=50, edge=610, size=1.33, patch=rock, brow=11,
 )  # fmt: skip
-NOVATO = Figure(
-    "novato", chin=(256, 388), face=(256, 260, 135), neck=80, edge=546, size=1.5, patch=novato, over="scarf-worn",
+ROOKIE = Figure(
+    "rookie", chin=(256, 388), face=(256, 260, 135), neck=80, edge=546, size=1.5, patch=rookie, over="scarf-worn",
     eyes="wide", mouth="gape", mouth_at=(254, 322), smile=0.9, brows=15,
 )  # fmt: skip
-CALCULADORA = Figure(
-    "calculadora", chin=(262, 400), face=(262, 240, 160), neck=70, edge=590, size=1.38, patch=calculadora,
+CALCULATOR = Figure(
+    "calculator", chin=(262, 400), face=(262, 240, 160), neck=70, edge=590, size=1.38, patch=calculator,
     mouth="grin", brow=15,
 )  # fmt: skip
-FANFARRON = Figure(
-    "fanfarron", chin=(254, 388), face=(254, 253, 137), neck=78, edge=546, size=1.42, patch=fanfarron,
+BRAGGART = Figure(
+    "braggart", chin=(254, 388), face=(254, 253, 137), neck=78, edge=546, size=1.42, patch=braggart,
     mouth="laugh", mouth_at=(253.5, 328), smile=0.97, brows=9,
 )  # fmt: skip
-CABULERA = Figure(
-    "cabulera", chin=(512, 654), face=(512, 460, 200), neck=90, edge=880, size=1.08, patch=cabulera,
+MYSTIC = Figure(
+    "mystic", chin=(512, 654), face=(512, 460, 200), neck=90, edge=880, size=1.08, patch=mystic,
     eyes="shut", mouth="laugh", mouth_at=(512, 562), smile=1.23,
 )  # fmt: skip
-SOMBRA = Figure(
-    "sombra", chin=(512, 650), face=(512, 450, 210), neck=80, edge=868, size=1.05, patch=sombra,
+SHADOW = Figure(
+    "shadow", chin=(512, 650), face=(512, 450, 210), neck=80, edge=868, size=1.05, patch=shadow,
 )  # fmt: skip
-CAZADORA = Figure(
-    "cazadora", chin=(512, 576), face=(512, 390, 185), neck=125, edge=862, size=1.08, patch=cazadora,
+HUNTRESS = Figure(
+    "huntress", chin=(512, 576), face=(512, 390, 185), neck=125, edge=862, size=1.08, patch=huntress,
     eyes="wink", mouth="grin", brow=11,
 )  # fmt: skip
-VOLTIO = Figure(
-    "voltio", chin=(512, 566), face=(512, 400, 175), neck=90, edge=840, size=1.08, patch=voltio,
+VOLT = Figure(
+    "volt", chin=(512, 566), face=(512, 400, 175), neck=90, edge=840, size=1.08, patch=volt,
     eyes="wink", mouth="grin", brow=12,
 )  # fmt: skip
 
 ALL = {
-    f.id: f
-    for f in (MANIACA, ROCA, NOVATO, CALCULADORA, FANFARRON, CABULERA, SOMBRA, CAZADORA, VOLTIO)
+    f.id: f for f in (MANIAC, ROCK, ROOKIE, CALCULATOR, BRAGGART, MYSTIC, SHADOW, HUNTRESS, VOLT)
 }

@@ -4,9 +4,9 @@ A relative keeps the face of the avatar it comes from and wears something else. 
 traced ones of `assets/bases/` in other colours (`clothes`), or drawn here. There are three builds,
 by the proportions of the avatars they come from:
 
-- `puffy`: Novato, Maniaca and Fanfarrón. A ball on a line for a neck, with full sleeves.
-- `stick`: Tiburón, Roca and Calculadora. A ball on a thick neck, with line arms and white hands.
-- `full`: Cabulera, Cazadora, Sombra and Voltio. A head with ears and a neck.
+- `puffy`: Rookie, Maniac and Braggart. A ball on a line for a neck, with full sleeves.
+- `stick`: Shark, Rock and Calculator. A ball on a thick neck, with line arms and white hands.
+- `full`: Mystic, Huntress, Shadow and Volt. A head with ears and a neck.
 """
 
 # The drawing is SVG markup and tables of points: one element per line reads better than wrapped.
@@ -73,7 +73,7 @@ def head(
 def pompom(
     name: str, x: float, y: float, r: float, colours: tuple[str, str, str], ink: str, width: float
 ) -> str:
-    """A woollen ball, as the one on Novato's hat."""
+    """A woollen ball, as the one on Rookie's hat."""
     ring: Points = []
     for i in range(9):
         a = math.tau * i / 9 - 0.6
@@ -149,8 +149,8 @@ def body(box: str, face_area: str, *layers: str) -> str:
 # --- The puffy build --------------------------------------------------------------------------
 
 PUFFY_BOX = "-100 -25 714 714"
-UNDER_NOVATO = "M-100 366H614V700H-100Z"  # his hoodie, without his head
-UNDER_MANIACA = "M-100 412H190V405H322V412H614V700H-100Z"
+UNDER_ROOKIE = "M-100 366H614V700H-100Z"  # his hoodie, without his head
+UNDER_MANIAC = "M-100 412H190V405H322V412H614V700H-100Z"
 HANDS = ("silhouette", "skin", "skin-shade", "skin-light", "jacket", "red", "card", "card-edge")
 AXIS = 256  # the middle of the puffy build
 # The cards and the two hands, in the middle of the traced puffy bodies.
@@ -162,7 +162,7 @@ PUFFY_HANDS = (
 
 def puffy_hands(skin: str, shade: str) -> str:
     return clothes(
-        "novato", PUFFY_HANDS, {"skin": skin, "skin-shade": shade},
+        "rookie", PUFFY_HANDS, {"skin": skin, "skin-shade": shade},
         name="hands", only=HANDS,
     )  # fmt: skip
 
@@ -176,7 +176,7 @@ def neck_line(ink: str, top: float = 380, end: float = 440) -> str:
     return flat(f"M250 {top}H262V{end - 8}L256 {end}L250 {end - 8}Z", ink)
 
 
-# Maniaca's sleeves and cuffs, without the front of her jacket.
+# Maniac's sleeves and cuffs, without the front of her jacket.
 SLEEVES = (
     "M-100 400H142L156 488L163 545H204V603L194 609L180 620L184 630L174 648L154 672V700H-100Z"
     "M614 400H371L357 488L350 545H310V603L319 609L333 620L329 630L339 648L359 672V700H614Z"
@@ -223,7 +223,7 @@ def puffy_jersey(
             flat([(170, 640), (190, 600), (256, 588), (322, 600), (342, 640), (342, 700), (170, 700)], dark, 'fill-opacity="0.75"'),
         ),
         piece("hem", hem, trim or base, ink, 7, *([] if trim else [line([(x, 636), (x, 660), (x, 684)], light, rib) for x in range(172, 346, 17)])),
-        clothes("maniaca", SLEEVES, dyed, name="sleeves", only=("silhouette", "jacket", "jacket-dark", "jacket-light")),
+        clothes("maniac", SLEEVES, dyed, name="sleeves", only=("silhouette", "jacket", "jacket-dark", "jacket-light")),
         *[line(points, ink, [6, 6, 6]) for points in both([(146, 448), (158, 492), (165, 546)])],
         *[line(points, ink, [5, 8, 8, 6]) for points in both([(202, 606), (186, 622), (184, 646), (163, 669)])],
         *neck,
@@ -240,7 +240,7 @@ def puffy_jacket(
     *patches: str,
     up: float = 13,
 ) -> str:
-    """Maniaca's jacket with the sleeves in another colour, over a T-shirt."""
+    """Maniac's jacket with the sleeves in another colour, over a T-shirt."""
 
     def dyed(tones: tuple[str, str, str]) -> dict[str, str]:
         return {
@@ -256,8 +256,8 @@ def puffy_jacket(
     right = "M614 400H374L362 470L346 510L360 566L336 616L322 640L342 700H614Z"
     return "\n".join([
         f'<g transform="translate(0 {-up})">',
-        clothes("maniaca", UNDER_MANIACA, dyed(torso), name="jacket"),
-        clothes("maniaca", left + right, dyed(arms), name="sleeves"),
+        clothes("maniac", UNDER_MANIAC, dyed(torso), name="jacket"),
+        clothes("maniac", left + right, dyed(arms), name="sleeves"),
         "</g>",
         neck_line(ink, end=446),
         *patches,
@@ -274,7 +274,7 @@ def puffy_suit(
     ink: str,
     *pins: str,
 ) -> str:
-    """A buttoned suit with a bow tie: Maniaca's sleeves, and a front drawn over her jacket."""
+    """A buttoned suit with a bow tie: Maniac's sleeves, and a front drawn over her jacket."""
     base, dark, light = cloth
     dyed = {"jacket": base, "jacket-dark": dark, "jacket-light": light}
     front = [
@@ -319,7 +319,7 @@ def puffy_suit(
         (290, 408),
     ]
     return "\n".join([
-        clothes("maniaca", "M-100 414H614V700H-100Z", dyed, without=("skin", "skin-shade", "skin-light", "gold"), name="suit"),
+        clothes("maniac", "M-100 414H614V700H-100Z", dyed, without=("skin", "skin-shade", "skin-light", "gold"), name="suit"),
         piece(
             "front", front, base, ink, 7,
             flat([(330, 420), (322, 540), (340, 700), (400, 700), (400, 420)], dark),
@@ -339,14 +339,14 @@ def puffy_suit(
     ])  # fmt: skip
 
 
-# Novato's woollen hat, down to the ink of its brim.
+# Rookie's woollen hat, down to the ink of its brim.
 WOOLLEN_HAT = "M-100 -30H614V246H388L381 218L372 202L347 185L307 170L256 165L205 170L165 185L140 202L131 218L124 246H-100Z"  # fmt: skip
 
 
 def woollen_hat(colours: tuple[str, str, str]) -> str:
-    """Novato's hat, for another head of the same size."""
+    """Rookie's hat, for another head of the same size."""
     dye = dict(zip(("hat", "hat-dark", "hat-light"), colours, strict=True))
-    return clothes("novato", WOOLLEN_HAT, dye, name="hat", only=("silhouette", *dye))
+    return clothes("rookie", WOOLLEN_HAT, dye, name="hat", only=("silhouette", *dye))
 
 
 def puffy_cap(colours: tuple[str, str, str], ink: str, *on_top: str) -> str:
@@ -488,9 +488,9 @@ def sun_badge(name: str, x: float, y: float, r: float, ink: str) -> str:
     )
 
 
-def fosforos_pin(name: str, x: float, y: float, size: float) -> str:
-    """The champion's pin: the icon of the fósforos, which the story's comics wear too."""
-    icon = (ROOT / "frontend/static/ui/fosforos.svg").read_text()
+def matchsticks_pin(name: str, x: float, y: float, size: float) -> str:
+    """The champion's pin: the icon of the matchsticks, which the story's comics wear too."""
+    icon = (ROOT / "frontend/static/ui/matchsticks.svg").read_text()
     icon = icon[icon.index("<defs>") : icon.rindex("</svg>")]
     icon = re.sub(
         r'(id="|url\(#)', rf"\1{name}-", icon
@@ -521,9 +521,9 @@ def curls(
 
 def eyes_of(avatar: Avatar) -> dict[str, str]:
     """The eyes of an avatar, as `kit.face` takes them."""
-    wide, narrow = avatar.senas["01"], avatar.senas["12"]
+    wide, narrow = avatar.signals["01"], avatar.signals["12"]
     return {
-        "left": avatar.rest["eye-left"], "right": avatar.rest["eye-right"], "wink": avatar.senas["02"]["eye-left"],
+        "left": avatar.rest["eye-left"], "right": avatar.rest["eye-right"], "wink": avatar.signals["02"]["eye-left"],
         "wide-left": wide["eye-left"], "wide-right": wide["eye-right"],
         "narrow-left": narrow["eye-left"], "narrow-right": narrow["eye-right"],
     }  # fmt: skip
@@ -776,26 +776,26 @@ def swaps(before: Look, after: Look) -> dict[str, str]:
 
 
 def tinted(avatar: Avatar, colours: dict[str, str]) -> dict[str, dict]:
-    """The face of an avatar in other colours: {"rest": ..., "senas": ...}."""
+    """The face of an avatar in other colours: {"rest": ..., "signals": ...}."""
     return {
         "rest": {name: recolour(part, colours) for name, part in avatar.rest.items()},
-        "senas": {
-            sena: {name: recolour(part, colours) for name, part in parts.items()}
-            for sena, parts in avatar.senas.items()
+        "signals": {
+            signal: {name: recolour(part, colours) for name, part in parts.items()}
+            for signal, parts in avatar.signals.items()
         },
     }
 
 
 def reface(avatar: Avatar, parts: dict[str, str]) -> dict[str, dict]:
-    """The avatar's face with other resting parts, also where a seña only moves them: the brows that
+    """The avatar's face with other resting parts, also where a signal only moves them: the brows that
     go up, down or together are the new ones, moved the same way."""
-    senas = {}
-    for sena, changed in avatar.senas.items():
-        senas[sena] = {
+    signals = {}
+    for signal, changed in avatar.signals.items():
+        signals[signal] = {
             name: part.replace(avatar.rest[name], parts[name]) if name in parts else part
             for name, part in changed.items()
         }
-    return {"rest": {**avatar.rest, **parts}, "senas": senas}
+    return {"rest": {**avatar.rest, **parts}, "signals": signals}
 
 
 def ears(left: float, right: float, y: float, skin: str, shade: str, ink: str) -> str:
@@ -881,15 +881,15 @@ SHOULDER = ("silhouette", "fleece", "fleece-dark", "jacket", "jacket-dark", "jac
 
 
 def crew_jacket(colours: dict[str, str]) -> str:
-    """Cazadora's jacket. Her ponytail hides its left shoulder, so that one is the other, mirrored."""
+    """Huntress's jacket. Her ponytail hides its left shoulder, so that one is the other, mirrored."""
     bare = ("hair", "hair-dark", "hair-light", "earring")
     return "\n".join([
-        clothes("cazadora", "M0 604H398V548H600V698H1024V1024H0Z", colours, bare, "jacket"),
-        f'<g transform="translate(1024 0) scale(-1 1)">{clothes("cazadora", "M0 604H398V548H424V699H0Z", colours, name="shoulder", only=SHOULDER)}</g>',
+        clothes("huntress", "M0 604H398V548H600V698H1024V1024H0Z", colours, bare, "jacket"),
+        f'<g transform="translate(1024 0) scale(-1 1)">{clothes("huntress", "M0 604H398V548H424V699H0Z", colours, name="shoulder", only=SHOULDER)}</g>',
     ])  # fmt: skip
 
 
-# Cazadora's cards and hands.
+# Huntress's cards and hands.
 FULL_HANDS = (
     oval(454, 890, 48, 40) + oval(566, 890, 48, 40)
     + "M414 789L463 773V763L546 759L550 771L603 790L584 880L520 896H490L440 880Z"
@@ -899,7 +899,7 @@ FULL_HANDS = (
 def cloud(
     name: str, points: list[tuple[float, float]], colours: tuple[str, str, str], ink: str, width: float, closed: str = "", *inside: str
 ) -> str:  # fmt: skip
-    """Fluffy hair in one piece, as Maniaca's: a lump between each point and the next, clockwise.
+    """Fluffy hair in one piece, as Maniac's: a lump between each point and the next, clockwise.
     `closed` is the path from the last point back to the first one."""
     base, dark, light = colours
     d = f"M{n(points[0][0])} {n(points[0][1])}"

@@ -2,7 +2,7 @@
 import type { SetupSample } from "$lib/setup/samples";
 
 export default {
-  options: { format: "parejas", target: 3000 },
+  options: { format: "pairs", target: 3000 },
   places: 4,
   bot: null,
 } satisfies SetupSample;

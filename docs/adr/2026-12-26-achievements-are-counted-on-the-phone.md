@@ -12,7 +12,7 @@ Google Play Games has no levels: an achievement is won or it isn't, or counts up
 ## Decision
 
 The count is kept on the device, like the purse (`frontend/src/lib/achievements/book.svelte.ts`), and grows once per finished game, from the last view of the table.
-What the view didn't say (a good bluff, a seña in every mano) is logged by the engine in `app/games/stats.py` and comes in `player_stats`, so the browser never works it out from the animations.
+What the view didn't say (a good bluff, a signal in every hand) is logged by the engine in `app/games/stats.py` and comes in `player_stats`, so the browser never works it out from the animations.
 
 Google Play Games is a copy that only goes out. Each level is an achievement of its own there (106 in all), and the app from Google Play tells it which ones the player has when it opens, when a game wins one and when their page is opened.
 Nothing is read back from it to count.

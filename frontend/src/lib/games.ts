@@ -1,26 +1,26 @@
 /**
  * The games hub's catalogue: every game the app offers or will offer, in the order the hub
  * shows them. Each is the `entry.ts` of its own folder, so this file lists none (docs/adding-a-game.md).
- * Game names are game terms, so they stay in Spanish in every language.
+ * A game's name is in each language, and some are the same in both (docs/vocabulary.md).
  */
 import type { RoomOptions } from "$lib/api/client";
 import { byGame } from "$lib/byGame";
 import { cardSrc, type Suit } from "$lib/cards";
 import { flags, gamesInApp } from "$lib/flags";
-import type { MessageKey } from "$lib/i18n.svelte";
+import { inLocale, type Label, type MessageKey } from "$lib/i18n.svelte";
 import type { Published } from "$lib/published";
 
 /** Games played at a table with other people or bots, set up with the shared screens: the API's. */
 export type TableGameId = RoomOptions["game"];
 
 /** Kinds of game, as the hub groups them. Social and arcade games join later. */
-export type GameGroup = "cartas" | "mesa" | "solitarios";
+export type GameGroup = "cards" | "table" | "solitaires";
 
 export interface GameEntry {
   /** Its folder's name, and its address: `/<id>`. */
   id: string;
-  name: string;
-  /** `solitarios`: for one person, played entirely in the browser (docs/adr/0013). */
+  name: Label;
+  /** `solitaires`: for one person, played entirely in the browser (docs/adr/0013). */
   group: GameGroup;
   /** Its place in the group. Without one it goes after those that have it, by name. */
   order?: number;
@@ -43,8 +43,11 @@ export interface GameEntry {
   paint?: readonly [string, string, string];
 }
 
-/** An entry as the hub reads it. `href` opens the game's own section; null: coming soon. */
-export type Game = GameEntry & { href: string | null };
+/**
+ * An entry as the hub reads it, with its name in the player's language. `href` opens the game's own
+ * section; null: coming soon.
+ */
+export type Game = Omit<GameEntry, "name"> & { readonly name: string; href: string | null };
 
 const last = Number.MAX_SAFE_INTEGER;
 /**
@@ -66,15 +69,21 @@ export const ENTRIES = Object.values(
 );
 
 export const GAMES: readonly Game[] = offered(ENTRIES, flags.everyGame)
-  .sort((a, b) => (a.order ?? last) - (b.order ?? last) || a.name.localeCompare(b.name, "es"))
-  .map((g) => ({ ...g, href: g.soon ? null : `/${g.id}` }));
+  .sort((a, b) => (a.order ?? last) - (b.order ?? last) || a.name.es.localeCompare(b.name.es, "es"))
+  .map(({ name, ...g }) => ({
+    ...g,
+    get name() {
+      return inLocale(name);
+    },
+    href: g.soon ? null : `/${g.id}`,
+  }));
 
-const SOLO_GAMES = GAMES.filter((g) => g.group === "solitarios");
+const SOLO_GAMES = GAMES.filter((g) => g.group === "solitaires");
 
 export const GROUPS: readonly { id: GameGroup; title: MessageKey }[] = [
-  { id: "cartas", title: "hub.group.cartas" },
-  { id: "mesa", title: "hub.group.mesa" },
-  { id: "solitarios", title: "hub.group.solitarios" },
+  { id: "cards", title: "hub.group.cards" },
+  { id: "table", title: "hub.group.table" },
+  { id: "solitaires", title: "hub.group.solitaires" },
 ];
 
 export function gamesIn(group: GameGroup): Game[] {
@@ -82,7 +91,7 @@ export function gamesIn(group: GameGroup): Game[] {
 }
 
 /** The art fanned on a game's tile: its own, or its cards. */
-export function tileCards(game: GameEntry): string[] {
+export function tileCards(game: Pick<GameEntry, "art" | "cards">): string[] {
   return game.art ? [...game.art] : (game.cards ?? []).map(([n, s]) => cardSrc(n, s));
 }
 
@@ -93,4 +102,7 @@ export function tileCards(game: GameEntry): string[] {
 export const isPlayPath = (path: string): boolean =>
   /^\/play\/[^/]+/.test(path) || SOLO_GAMES.some((g) => path.startsWith(`/${g.id}/play`));
 
-export const nameOfGame = (id: string): string => GAMES.find((g) => g.id === id)?.name ?? id;
+export const nameOfGame = (id: string): string => {
+  const entry = ENTRIES.find((g) => g.id === id);
+  return entry ? inLocale(entry.name) : id;
+};

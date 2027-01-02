@@ -9,7 +9,7 @@ const draw = (...rows: Row[]): Drawn => ({ component: Figure, props: { rows } })
 
 const plain = cards("Kp Kc Kd");
 const wild = cards("8p 8c *");
-if (problem(13, plain) || problem(8, wild)) throw new Error("not a juego");
+if (problem(13, plain) || problem(8, wild)) throw new Error("not a meld");
 const clean = cards("Kp Kc Kd Kt Kp Kc Kd");
 const dirty = cards("8p 8c 8d 8t 8p 2c *");
 const few = cards("Qp Qd 2c");
@@ -18,17 +18,17 @@ const opening = minimum(0);
 if (total(few) >= opening || total(enough) < opening) throw new Error("bad example");
 const top = cards("9d");
 const nines = cards("9p 9t");
-if (!canTake(top[0], nines, { frozen: true })) throw new Error("that pozo can't be taken");
+if (!canTake(top[0], nines, { frozen: true })) throw new Error("that pile can't be taken");
 
 export const CANASTA_GUIDE: Guide = {
   controls: [
     l(
       "Empezá levantando: tocá el **mazo**, o el **pozo** si te lo podés llevar.",
-      "Start by drawing: tap the **mazo**, or the **pozo** if you can take it.",
+      "Start by drawing: tap the **stock**, or the **pile** if you can take it.",
     ),
     l(
       "Para bajar un juego, tocá sus cartas en tu mano y después **Bajar**. Para agregar a uno que ya está en la mesa, tocá las cartas y después el juego.",
-      "To lay a juego down, tap its cards in your hand and then **Lay down**. To add to one on the table, tap the cards and then the juego.",
+      "To lay a meld down, tap its cards in your hand and then **Lay down**. To add to one on the table, tap the cards and then the meld.",
     ),
     l(
       "Terminá el turno con una sola carta elegida y **Tirar**.",
@@ -40,15 +40,15 @@ export const CANASTA_GUIDE: Guide = {
       title: l("Juntar cartas iguales", "Gathering equal cards"),
       body: l(
         "Un **juego** son tres cartas o más **del mismo número**. El palo no importa y no hay escaleras.",
-        "A **juego** is three or more cards **of the same number**. Suits don't matter and there are no runs.",
+        "A **meld** is three or more cards **of the same number**. Suits don't matter and there are no runs.",
       ),
       figure: draw({ cards: plain }),
     },
     {
-      title: l("Los comodines", "The comodines"),
+      title: l("Los comodines", "The jokers"),
       body: l(
         "Los **jokers** y los **doses** reemplazan cualquier carta. Cada juego lleva al menos dos cartas de verdad y tres comodines como mucho.",
-        "**Jokers** and **twos** stand for any card. Each juego needs at least two real cards and takes three comodines at most.",
+        "**Jokers** and **twos** stand for any card. Each meld needs at least two real cards and takes three jokers at most.",
       ),
       figure: draw({ caption: l("Tres ochos", "Three eights"), cards: wild }),
     },
@@ -56,15 +56,15 @@ export const CANASTA_GUIDE: Guide = {
       title: l("La canasta", "The canasta"),
       body: l(
         "Un juego de **siete cartas** es una canasta, lo que más puntos da. Es **limpia** si no tiene comodines y **sucia** si tiene.",
-        "A juego of **seven cards** is a canasta, which scores the most. It is **limpia** (clean) without comodines and **sucia** (dirty) with them.",
+        "A meld of **seven cards** is a canasta, which scores the most. It is **clean** without jokers and **mixed** with them.",
       ),
       figure: draw(
-        { caption: l("Limpia", "Limpia"), cards: clean },
-        { caption: l("Sucia", "Sucia"), cards: dirty },
+        { caption: l("Limpia", "Clean"), cards: clean },
+        { caption: l("Sucia", "Mixed"), cards: dirty },
       ),
       result: l(
         `Limpia: ${bonus(clean)} · Sucia: ${bonus(dirty)}`,
-        `Limpia: ${bonus(clean)} · Sucia: ${bonus(dirty)}`,
+        `Clean: ${bonus(clean)} · Mixed: ${bonus(dirty)}`,
       ),
     },
     {
@@ -92,26 +92,26 @@ export const CANASTA_GUIDE: Guide = {
       ],
     },
     {
-      title: l("Llevarse el pozo", "Taking the pozo"),
+      title: l("Llevarse el pozo", "Taking the pile"),
       body: l(
         "Con **dos cartas iguales a la de arriba** te llevás el pozo entero, en vez de levantar del mazo.",
-        "With **two cards that match the top one** you take the whole pozo, instead of drawing from the mazo.",
+        "With **two cards that match the top one** you take the whole pile, instead of drawing from the stock.",
       ),
       figure: draw(
-        { caption: l("Arriba del pozo", "On top of the pozo"), cards: top },
+        { caption: l("Arriba del pozo", "On top of the pile"), cards: top },
         { caption: l("En tu mano", "In your hand"), cards: nines },
       ),
-      result: l("El pozo es tuyo", "The pozo is yours"),
+      result: l("El pozo es tuyo", "The pile is yours"),
     },
     {
       title: l("Los treses", "The threes"),
       body: l(
         "Un tres **rojo** va solo a la mesa y vale 100, pero resta si no bajaste nada. Un tres **negro** tirado al pozo no deja que el siguiente se lo lleve.",
-        "A **red** three goes to the table by itself and is worth 100, but counts against you if you laid nothing down. A **black** three thrown on the pozo stops the next player from taking it.",
+        "A **red** three goes to the table by itself and is worth 100, but counts against you if you laid nothing down. A **black** three thrown on the pile stops the next player from taking it.",
       ),
       figure: draw(
         { caption: l("Premio", "Bonus"), cards: cards("3c 3d") },
-        { caption: l("Tapa el pozo", "Blocks the pozo"), cards: cards("3p 3t") },
+        { caption: l("Tapa el pozo", "Blocks the pile"), cards: cards("3p 3t") },
       ),
     },
     {
@@ -122,8 +122,8 @@ export const CANASTA_GUIDE: Guide = {
       ),
       lines: [
         { label: l("Cortar", "Cutting"), value: "+100" },
-        { label: l("Cada canasta limpia", "Each canasta limpia"), value: `+${bonus(clean)}` },
-        { label: l("Cada canasta sucia", "Each canasta sucia"), value: `+${bonus(dirty)}` },
+        { label: l("Cada canasta limpia", "Each clean canasta"), value: `+${bonus(clean)}` },
+        { label: l("Cada canasta sucia", "Each mixed canasta"), value: `+${bonus(dirty)}` },
       ],
     },
   ],

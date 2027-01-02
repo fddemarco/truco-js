@@ -62,8 +62,8 @@ describe("audio", () => {
   });
 
   it("gives moves their sound", () => {
-    expect(sfxFor("jugar")).toBe("card");
-    expect(sfxFor("reparto")).toBeNull();
+    expect(sfxFor("play")).toBe("card");
+    expect(sfxFor("deal")).toBeNull();
     expect(sfxFor("quiero")).toBeNull();
   });
 
@@ -124,7 +124,7 @@ describe("music", () => {
     expect(club.volume).toBeCloseTo(audio.profile.musicVolume);
     scene.play("/audio/story/club.ogg", "/audio/story/rain.ogg");
     expect(FakeAudio.made).toHaveLength(3); // the same music goes on
-    scene.play("/audio/story/roca.ogg", null);
+    scene.play("/audio/story/rock.ogg", null);
     vi.advanceTimersByTime(2_000);
     expect(FakeAudio.made.map((a) => a.paused)).toEqual([true, true, true, false]);
     scene.stop();
@@ -164,19 +164,19 @@ describe("music", () => {
     const audio = await freshAudio();
     const sounding = () => FakeAudio.made.filter((a) => !a.paused).map((a) => a.src);
     const invitation = audio.scoreScene();
-    invitation.play("/audio/story/roca.ogg", "/audio/story/rain.ogg");
+    invitation.play("/audio/story/rock.ogg", "/audio/story/rain.ogg");
     const lesson = audio.scoreScene();
-    lesson.play("/audio/story/roca.ogg", null);
+    lesson.play("/audio/story/rock.ogg", null);
     vi.advanceTimersByTime(2_000);
-    expect(FakeAudio.made).toHaveLength(2); // Roca's music didn't start again
-    expect(sounding()).toEqual(["/audio/story/roca.ogg"]);
+    expect(FakeAudio.made).toHaveLength(2); // Rock's music didn't start again
+    expect(sounding()).toEqual(["/audio/story/rock.ogg"]);
     lesson.play("/audio/story/club.ogg", null);
-    invitation.play("/audio/story/roca.ogg", null); // behind: it waits
+    invitation.play("/audio/story/rock.ogg", null); // behind: it waits
     vi.advanceTimersByTime(2_000);
     expect(sounding()).toEqual(["/audio/story/club.ogg"]);
     lesson.stop();
     vi.advanceTimersByTime(2_000);
-    expect(sounding()).toEqual(["/audio/story/roca.ogg"]);
+    expect(sounding()).toEqual(["/audio/story/rock.ogg"]);
     invitation.stop();
     vi.advanceTimersByTime(2_000);
     expect(sounding()).toEqual([]);
@@ -288,7 +288,7 @@ describe("music", () => {
     expect(player.src).toBe(at(1));
     const loaded = player.loaded.length;
     setPlaylist("mahjong"); // from its home to its table: nothing changes
-    setPlaylist("palabras"); // nor in another game with the same playlist
+    setPlaylist("wordboard"); // nor in another game with the same playlist
     setPlaylist(null);
     expect(player.loaded).toHaveLength(loaded);
     expect(FakeAudio.made).toHaveLength(1);

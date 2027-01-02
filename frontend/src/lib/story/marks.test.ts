@@ -6,11 +6,11 @@ import { parts, plain } from "./marks";
 
 describe("the marks in what the story says", () => {
   it("are bold for what is sung and italics for the other words", () => {
-    expect(parts("Sing **envido** in the *mano*.")).toEqual([
+    expect(parts("Sing **envido** in the *hand*.")).toEqual([
       { as: null, text: "Sing " },
       { as: "strong", text: "envido" },
       { as: null, text: " in the " },
-      { as: "em", text: "mano" },
+      { as: "em", text: "hand" },
       { as: null, text: "." },
     ]);
     expect(plain("**No quiero.**")).toBe("No quiero.");

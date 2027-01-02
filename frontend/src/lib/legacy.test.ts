@@ -24,4 +24,13 @@ describe("movedPath", () => {
     expect(movedPath("/players")).toBeNull();
     expect(movedPath("/learning")).toBeNull();
   });
+
+  it("sends the links from when the code was in Spanish to today's", () => {
+    expect(movedPath("/damas")).toBe("/checkers");
+    expect(movedPath("/casita/local", "?x=1")).toBe("/house/local?x=1");
+    expect(movedPath("/chancho/learn/cuatro-iguales")).toBe("/pig/learn/four-alike");
+    expect(movedPath("/truco/rules/senas")).toBe("/truco/rules/signals");
+    expect(movedPath("/rules/partido")).toBe("/truco/rules/match");
+    expect(movedPath("/play/damas")).toBeNull();
+  });
 });

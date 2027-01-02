@@ -5,7 +5,7 @@
   import { COLOURS } from "./board";
   import type { LudoView } from "./types";
 
-  // The partida is over: who won, and how far the others got (L7.2).
+  // The match is over: who won, and how far the others got (L7.2).
   let { view }: { view: LudoView } = $props();
 </script>
 
@@ -26,7 +26,7 @@
           </span>
           <span class="min-w-0 flex-1 truncate font-semibold">{s.name}</span>
           <span class="text-sm text-amber-100/80 tabular-nums">
-            {t("ludo.homeCount", { n: s.home, all: view.fichas })}
+            {t("ludo.homeCount", { n: s.home, all: view.pieces })}
           </span>
         </li>
       {/each}

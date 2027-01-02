@@ -4,10 +4,10 @@ from tests.samples import RoomSample, Sample
 
 SAMPLE = Sample(
     rooms=[
-        RoomSample({"format": "parejas", "target": 2000}, 4, teams=True),
-        RoomSample({"format": "mano_a_mano"}, 2),
+        RoomSample({"format": "pairs", "target": 2000}, 4, teams=True),
+        RoomSample({"format": "heads_up"}, 2),
     ],
     dealt="my_tiles",
-    table={"format": "mano_a_mano"},
-    move={"kind": "robar"},
+    table={"format": "heads_up"},
+    move={"kind": "draw"},
 )

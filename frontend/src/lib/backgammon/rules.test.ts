@@ -7,7 +7,7 @@ const OPENING = { mine: START, theirs: START };
 const FAR = side({ 1: 2 });
 
 describe("backgammon's moves", () => {
-  it("are the engine's, on boards of whole partidas", () => {
+  it("are the engine's, on boards of whole games", () => {
     const counts = (text: string) => [...text].map((n) => parseInt(n, 16));
     for (const turn of shared.turns) {
       const [mine, theirs, dice, ...starts] = turn.split(" ");

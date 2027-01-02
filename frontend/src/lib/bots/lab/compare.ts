@@ -4,19 +4,19 @@
  * bots say whether that carries over to rivals never met.
  */
 
-import { evaluate } from "@juegos/lab/eval";
-import type { Pool } from "@juegos/lab/pool";
+import { evaluate } from "@games/lab/eval";
+import type { Pool } from "@games/lab/pool";
 import type { BotSpec } from "../bots/bot.ts";
 import { nameOf } from "./catalog.ts";
 
 /** Saved bots no `deep` run trains against: hunters of past champions, past policies. */
 export const HELD_OUT = [
-  "hunter-faltero-clutch-1",
-  "hunter-faltero-clutch-2",
+  "hunter-falta-lover-clutch-1",
+  "hunter-falta-lover-clutch-2",
   "hunter-improve-1",
   "hunter-improve-2",
   "hunter-versus",
-  "hunter-derecho",
+  "hunter-straight",
   "threshold-tuned-1",
   "smart-tuned-1",
   "trap-champ",
@@ -40,12 +40,12 @@ export async function compare(
   log: (row: string) => void = () => {},
 ): Promise<string> {
   const lines = [
-    `${units.toLocaleString("en")} duplicate partido pairs per opponent, seed ${seed}. Pool: ${pool.length} bots; held out: ${heldOut.map(nameOf).join(", ")}.`,
+    `${units.toLocaleString("en")} duplicate match pairs per opponent, seed ${seed}. Pool: ${pool.length} bots; held out: ${heldOut.map(nameOf).join(", ")}.`,
     "",
     `| Bot | Pool | vs ${nameOf(base)} | Held out | vs ${nameOf(base)} | Worst held out | Against ${nameOf(base)} | p95 ms |`,
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
-  const o = { metric: "partido", seed, target: 30, ladder: [units], minEffect: 0 };
+  const o = { metric: "match", seed, target: 30, ladder: [units], minEffect: 0 };
   for (const cand of cands) {
     const others = (from: BotSpec[]) => from.filter((b) => nameOf(b) !== nameOf(cand));
     const a = await evaluate({ ...o, cand, base, pool: others(pool) }, workers);

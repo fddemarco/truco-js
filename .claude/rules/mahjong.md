@@ -2,7 +2,7 @@
 paths:
   - "frontend/src/lib/mahjong/**"
   - "frontend/src/routes/mahjong/**"
-  - "docs/reglamento-mahjong-solitario.md"
+  - "docs/rulebook-mahjong-solitaire.md"
   - "frontend/scripts/mahjong-tiles.mjs"
   - "tools/art/mahjong_glyphs.py"
 ---
@@ -10,7 +10,7 @@ paths:
 # Mahjong solitaire
 
 One player, all in the browser (ADR 0013), in `frontend/src/lib/mahjong/`.
-Rules: `docs/reglamento-mahjong-solitario.md` (M1-M6).
+Rules: `docs/rulebook-mahjong-solitaire.md` (M1-M6).
 
 - **Every deal can be won:** `deal.ts` deals backwards from the empty layout. The shuffle does the same with the tiles left.
 - A game is its seed and its moves (`game.ts`). Raise `DEAL_VERSION` when a seed stops giving the same deal.

@@ -1,8 +1,8 @@
-"""Playing a mano redonda or a pica-pica mano (caps. 7, 8, 10–13, 15).
+"""Playing a full table hand or a pica-pica hand (caps. 7, 8, 10–13, 15).
 
-`Contest` plays one mano redonda (6 players, or 4 two against two) or one duelo de pica-pica
+`Contest` plays one full table hand (6 players, or 4 two against two) or one duel de pica-pica
 (2 players).
-`PicaPicaHand` chains the duelos of a pica-pica mano (three, or two in 2 v 2).
+`PicaPicaHand` chains the duels of a pica-pica hand (three, or two in 2 v 2).
 
 Both expose the same step API, meant for the UI and for RL self-play:
 `actions_for(seat)`, `apply(action, seat)`, `to_act` (the seat the game is waiting for),
@@ -10,11 +10,11 @@ Both expose the same step API, meant for the UI and for RL self-play:
 
 The `GameConfig.mode` decides what players may do:
 - Strict: only `to_act` acts. Only the player in turn sings, envido is resolved automatically
-  and truthfully, and señas are a free probabilistic action (`ActionKind.SENA`).
-- Interactive: several players may act at once. Cantos fuera de turno and their lapsing
-  (13.4–13.6), irregular cantos and objections (12.3, 12.4), pardon by agreement (10.3, 12.5),
-  envido declarations with bluffing (11.4–11.6), reclamos judged by the engine (11.7, 11.8,
-  15.9), tapar (8.1), showing cards (9.7), future-duelo concessions (15.5) and timed señas
+  and truthfully, and signals are a free probabilistic action (`ActionKind.SIGNAL`).
+- Interactive: several players may act at once. Calls out of turn and their lapsing
+  (13.4–13.6), irregular calls and objections (12.3, 12.4), pardon by agreement (10.3, 12.5),
+  envido declarations with bluffing (11.4–11.6), claims judged by the engine (11.7, 11.8,
+  15.9), cover (8.1), showing cards (9.7), future-duel concessions (15.5) and timed signals
   with interference (15.6).
 """
 
@@ -31,19 +31,19 @@ from app.truco.envido import (
     VALID_DECLARATIONS,
     EnvidoCall,
     can_call,
-    provable_tantos,
+    provable_tallies,
     said_in_order,
-    tanto,
+    tally,
 )
 from app.truco.flor import FLOR_POINTS, FlorCall, FlorResult, FlorState, flor_value
 from app.truco.rounds import Play, hand_winner, round_winner
-from app.truco.signals import Sena, SenaEvent, SenaSeen
+from app.truco.signals import Signal, SignalEvent, SignalSeen
 from app.truco.table import duel_order, other, side, team_of
 from app.truco.truco import LADDER, TrucoCall, next_call
 
 
 class ActionKind(StrEnum):
-    PLAY = "jugar"
+    PLAY = "play"
     ENVIDO = "envido"
     REAL_ENVIDO = "real_envido"
     FALTA_ENVIDO = "falta_envido"
@@ -52,17 +52,17 @@ class ActionKind(StrEnum):
     VALE_CUATRO = "vale_cuatro"
     QUIERO = "quiero"
     NO_QUIERO = "no_quiero"
-    MAZO = "me_voy_al_mazo"
-    NOS_VAMOS = "nos_vamos_al_mazo"
-    SENA = "sena"  # strict mode
-    DECLARAR = "declarar"  # interactive mode from here on
+    DECK = "fold"
+    TEAM_FOLD = "team_fold"
+    SIGNAL = "signal"  # strict mode
+    DECLARE = "declare"  # interactive mode from here on
     SON_BUENAS = "son_buenas"
-    RECLAMAR = "reclamar"
-    OBJETAR = "objetar"
-    PERDON = "pedir_perdon"
-    ACEPTAR_PERDON = "aceptar_perdon"
-    TAPAR = "tapar"
-    MOSTRAR = "mostrar"
+    CLAIM = "claim"
+    CHALLENGE = "challenge"
+    APOLOGY = "apologize"
+    ACCEPT_APOLOGY = "accept_apology"
+    COVER = "cover"
+    SHOW = "show"
     FLOR = "flor"  # tables that play with flor (app/truco/flor.py)
     CONTRAFLOR = "contraflor"
     CONTRAFLOR_AL_RESTO = "contraflor_al_resto"
@@ -84,25 +84,25 @@ FLOR_ACTIONS = {
     ActionKind.CONTRAFLOR_AL_RESTO: FlorCall.AL_RESTO,
 }
 _ACTION_FOR = {call: kind for kind, call in (ENVIDO_ACTIONS | TRUCO_ACTIONS).items()}
-# Actions that effectively start a duelo de pica-pica (15.9).
+# Actions that effectively start a duel de pica-pica (15.9).
 STARTING_KINDS = {
     ActionKind.PLAY,
-    ActionKind.TAPAR,
-    ActionKind.MAZO,
+    ActionKind.COVER,
+    ActionKind.DECK,
     *ENVIDO_ACTIONS,
     *TRUCO_ACTIONS,
     *FLOR_ACTIONS,
 }
-# Actions that don't close the window to pardon the last canto.
-_KEEP_PARDON = {ActionKind.PERDON, ActionKind.ACEPTAR_PERDON, ActionKind.SENA, ActionKind.MOSTRAR}
+# Actions that don't close the window to pardon the last call.
+_KEEP_PARDON = {ActionKind.APOLOGY, ActionKind.ACCEPT_APOLOGY, ActionKind.SIGNAL, ActionKind.SHOW}
 
 
 @dataclass(frozen=True)
 class Action:
     kind: ActionKind
     card: Card | None = None
-    number: int | None = None  # DECLARAR
-    sena: Sena | None = None  # SENA
+    number: int | None = None  # DECLARE
+    signal: Signal | None = None  # SIGNAL
 
     @classmethod
     def play(cls, card: Card) -> "Action":
@@ -110,20 +110,20 @@ class Action:
 
     @classmethod
     def declare(cls, number: int) -> "Action":
-        return cls(ActionKind.DECLARAR, number=number)
+        return cls(ActionKind.DECLARE, number=number)
 
     @classmethod
-    def signal(cls, sena: Sena) -> "Action":
-        return cls(ActionKind.SENA, sena=sena)
+    def signalling(cls, signal: Signal) -> "Action":
+        return cls(ActionKind.SIGNAL, signal=signal)
 
 
 class Phase(StrEnum):
     """The phase of a contest; see `docs/state-machine.md`."""
 
     PLAYING = "playing"  # the player in turn plays or sings
-    ANSWERING = "answering"  # a canto sung in turn blocks play until answered (13.2)
+    ANSWERING = "answering"  # a call sung in turn blocks play until answered (13.2)
     DECLARING = "declaring"  # interactive envido declarations (11.4)
-    FINISHED = "finished"  # nobody acts, except interactive reclamos
+    FINISHED = "finished"  # nobody acts, except interactive claims
 
 
 class IllegalAction(ValueError):
@@ -132,7 +132,7 @@ class IllegalAction(ValueError):
 
 @dataclass
 class Pending:
-    """A canto waiting for an answer."""
+    """A call waiting for an answer."""
 
     family: Literal["envido", "truco"]
     chanter: int
@@ -150,15 +150,15 @@ class EnvidoResult:
     team: int
     points: int
     # seat -> what the table heard (None = son buenas; teammates of the best don't appear).
-    # Strict: said in turn from the real tantos (11.5). Interactive: what was declared.
-    tantos: dict[int, int | None] = field(default_factory=dict)
+    # Strict: said in turn from the real tallies (11.5). Interactive: what was declared.
+    tallies: dict[int, int | None] = field(default_factory=dict)
     winner_seat: int | None = None
-    chanter: int | None = None  # who sang the canto that got a no quiero
+    chanter: int | None = None  # who sang the call that got a no quiero
 
 
 @dataclass
 class Declaration:
-    """Interactive envido declarations, in turn from mano (11.4–11.6).
+    """Interactive envido declarations, from the opener (11.4–11.6).
 
     The first declares. A player whose team holds the best number stays silent; the others
     declare or say "son buenas" when their turn comes. A player who stayed silent speaks once
@@ -179,7 +179,7 @@ class Declaration:
 
     def beats(self, seat: int, number: int) -> bool:
         """`number` said by `seat` beats the best so far; a tie goes to whoever is closer to
-        mano (11.6)."""
+        hand (11.6)."""
         if self.best is None:
             return True
         if number != self.best_number:
@@ -208,7 +208,7 @@ class Declaration:
 
 @dataclass
 class _Undo:
-    """State before the last canto, for a pardon by agreement (10.3, 12.5)."""
+    """State before the last call, for a pardon by agreement (10.3, 12.5)."""
 
     team: int
     state: tuple
@@ -216,10 +216,10 @@ class _Undo:
 
 
 class Contest:
-    """One mano redonda or one duelo de pica-pica."""
+    """One full table hand or one duel de pica-pica."""
 
     _signals: dict[int, int] | None = None  # games pickled before the count read none
-    # Seats played by people: a partner's seña never escapes them (their table shows it once they
+    # Seats played by people: a partner's signal never escapes them (their table shows it once they
     # look at who made it), and in interactive mode they see each other's with their own eyes.
     people: frozenset[int] = frozenset()
     flor: FlorState | None = None  # None: the table plays without flor (1.6)
@@ -235,31 +235,31 @@ class Contest:
         config: GameConfig | None = None,
         rng: random.Random | None = None,
     ) -> None:
-        self.seats = list(seats)  # play order; seats[0] is mano
+        self.seats = list(seats)  # play order; seats[0] leads
         self.pica_pica = pica_pica
-        self.scores = scores  # partido score when this contest started
+        self.scores = scores  # match score when this contest started
         self.config = config or GameConfig()
         self.rng = rng or random.Random()
         self.dealt = {s: tuple(hands[s]) for s in self.seats}
         self.hands = {s: list(hands[s]) for s in self.seats}
         self.active = set(self.seats)
         self.rounds: list[list[Play]] = [[]]
-        self.results: list[int | None] = []  # ronda winners, None = parda
+        self.results: list[int | None] = []  # round winners, None = tie
         self.turn = self.seats[0]
         self.pending: list[Pending] = []
         self.envido_calls: list[EnvidoCall] = []
         self.envido: EnvidoResult | None = None
         self.truco_level = 0  # truco calls made
-        self.truco_accepted = 0  # truco calls querido
+        self.truco_accepted = 0  # truco calls accepted
         self.truco_holder: int | None = None  # team allowed to raise (12.1)
         self.truco_calls: list[TrucoCall] = []  # the chain sung, for its points (scoring)
         self.points = [0, 0]
-        self.winner: int | None = None  # team that won the truco part of the mano
+        self.winner: int | None = None  # team that won the truco part of the hand
         self.phase = Phase.PLAYING
         self.match_point = False  # a team reached 30 during this contest
         self.started = False  # first effective action made (15.9)
         # Interactive mode.
-        self.in_mazo: set[int] = set()  # cards put into the mazo: the envido can't be proven (8.3)
+        self.in_deck: set[int] = set()  # cards put into the deck: the envido can't be proven (8.3)
         self.tapados: set[int] = set()
         self.shown: set[int] = set()
         self.declaration: Declaration | None = None  # set while DECLARING
@@ -267,16 +267,16 @@ class Contest:
         self.claims: list[tuple[int, bool]] = []  # (seat, upheld)
         self.forfeited_to: int | None = None  # every point of this contest goes to this team
         self.interference_by: int | None = None
-        self.sena_events: list[SenaEvent] = []
+        self.signal_events: list[SignalEvent] = []
         self._undo: _Undo | None = None
-        # Señas noticed by chance: every one in strict mode, and a bot's side of the interactive.
-        self._seen: dict[int, list[SenaSeen]] = {}
-        self._signals = {}  # señas made as moves by each seat since the last one of the game
+        # Signals noticed by chance: every one in strict mode, and a bot's side of the interactive.
+        self._seen: dict[int, list[SignalSeen]] = {}
+        self._signals = {}  # signals made as moves by each seat since the last one of the game
         if self.config.scoring.flor:
             self.flor = FlorState()
 
     @property
-    def mano(self) -> int:
+    def opener(self) -> int:
         return self.seats[0]
 
     @property
@@ -294,7 +294,7 @@ class Contest:
             case Phase.ANSWERING:
                 answerable = self._answerable()
                 assert answerable is not None
-                return self._responder(answerable.chanter)
+                return self._answer(answerable.chanter)
             case Phase.DECLARING:
                 assert self.declaration is not None
                 return self.declaration.current
@@ -312,23 +312,23 @@ class Contest:
             return self._flor_rival(f.chanter)
         if f.settled or self.results:
             return None
-        canto = self._answerable()
-        if canto is None:
+        call = self._answerable()
+        if call is None:
             return self.turn if self._owes_flor(self.turn) else None
         # An envido or a truco was sung: every flor goes first, the chanter's side's too.
-        order = [*self._after(canto.chanter), canto.chanter]
+        order = [*self._after(call.chanter), call.chanter]
         return next((s for s in order if self._owes_flor(s)), None)
 
     def live_scores(self) -> tuple[int, int]:
         return (self.scores[0] + self.points[0], self.scores[1] + self.points[1])
 
-    def pending_canto(self) -> Pending | None:
-        """The canto that must be answered now, if any."""
+    def pending_call(self) -> Pending | None:
+        """The call that must be answered now, if any."""
         return self._answerable()
 
-    def senas_seen(self, seat: int) -> list[SenaSeen]:
-        """The señas `seat` noticed by chance. In interactive mode, the ones a bot made or saw:
-        between people they are timed and seen live (`sena_events`)."""
+    def signals_seen(self, seat: int) -> list[SignalSeen]:
+        """The signals `seat` noticed by chance. In interactive mode, the ones a bot made or saw:
+        between people they are timed and seen live (`signal_events`)."""
         return list(self._seen.get(seat, []))
 
     def legal_actions(self, seat: int | None = None) -> list[Action]:
@@ -343,18 +343,18 @@ class Contest:
         if flor is not None:
             return self._flor_moves() if seat == flor else []  # both modes: nobody else acts
         if not self.config.interactive and seat != self.to_act:
-            # Strict: only the player the game waits for acts; with `senas_off_turn`, the
-            # other active players may make señas meanwhile (the reglamento sets no turn for
+            # Strict: only the player the game waits for acts; with `signals_off_turn`, the
+            # other active players may make signals meanwhile (the rulebook sets no turn for
             # them, 14.4).
             if (
-                self.config.senas_off_turn
+                self.config.signals_off_turn
                 and seat in self.active
                 and self.phase in (Phase.PLAYING, Phase.ANSWERING)
                 and self._can_signal(seat)
             ):
-                return [Action.signal(s) for s in Sena]
+                return [Action.signalling(s) for s in Signal]
             return []
-        moves = [Action(ActionKind.RECLAMAR)] if self._claim_open(seat) else []
+        moves = [Action(ActionKind.CLAIM)] if self._claim_open(seat) else []
         match self.phase:
             case Phase.PLAYING if seat in self.active:
                 moves += self._moves_playing(seat)
@@ -372,7 +372,7 @@ class Contest:
         team = team_of(seat)
         if kind in STARTING_KINDS:
             self.started = True
-        if kind != ActionKind.SENA:
+        if kind != ActionKind.SIGNAL:
             self._signals = {}
         if kind in ENVIDO_ACTIONS or kind in TRUCO_ACTIONS:
             self._undo = _Undo(team, self._snapshot())
@@ -407,36 +407,36 @@ class Contest:
             else:
                 self.truco_taken_by = pending.chanter
                 self._finish(team_of(pending.chanter), rejected=True)
-        elif kind in (ActionKind.MAZO, ActionKind.TAPAR):
-            self._leave(seat, into_mazo=kind == ActionKind.MAZO)
-        elif kind == ActionKind.NOS_VAMOS:
+        elif kind in (ActionKind.DECK, ActionKind.COVER):
+            self._leave(seat, into_deck=kind == ActionKind.DECK)
+        elif kind == ActionKind.TEAM_FOLD:
             for s in self.seats:
                 if team_of(s) == team and s in self.active:
                     self.active.discard(s)
-                    self.in_mazo.add(s)
+                    self.in_deck.add(s)
             self._fold(team)
-        elif kind == ActionKind.SENA:
-            assert action.sena is not None
-            self._signal(seat, action.sena)
-        elif kind in (ActionKind.DECLARAR, ActionKind.SON_BUENAS):
+        elif kind == ActionKind.SIGNAL:
+            assert action.signal is not None
+            self._signal(seat, action.signal)
+        elif kind in (ActionKind.DECLARE, ActionKind.SON_BUENAS):
             self._declare(seat, action.number)
-        elif kind == ActionKind.RECLAMAR:
+        elif kind == ActionKind.CLAIM:
             self._claim(seat)
-        elif kind == ActionKind.OBJETAR:
+        elif kind == ActionKind.CHALLENGE:
             pending = self._take_answerable()
             self._restore_truco(pending.truco_before)
-        elif kind == ActionKind.PERDON:
+        elif kind == ActionKind.APOLOGY:
             assert self._undo is not None
             self._undo.proposed = True
-        elif kind == ActionKind.ACEPTAR_PERDON:
+        elif kind == ActionKind.ACCEPT_APOLOGY:
             assert self._undo is not None
             self._restore(self._undo.state)
             self._undo = None
-        elif kind == ActionKind.MOSTRAR:
+        elif kind == ActionKind.SHOW:
             self.shown.add(seat)
 
-        self._settle_cantos()
-        # The player in turn left the mano: once nothing blocks, the next one plays.
+        self._settle_calls()
+        # The player in turn left the hand: once nothing blocks, the next one plays.
         if self.phase is Phase.PLAYING and self.turn not in self.active:
             self._advance()
 
@@ -455,31 +455,31 @@ class Contest:
         self._enter(Phase.FINISHED)
 
     def concede(self, seat: int) -> None:
-        """`seat` already put their cards into the mazo before this duelo started (15.5)."""
-        self._leave(seat, into_mazo=True)
+        """`seat` already put their cards into the deck before this duel started (15.5)."""
+        self._leave(seat, into_deck=True)
 
     def close_claims(self) -> None:
         self.claims_open = False
 
-    def record_sena(self, event: SenaEvent) -> None:
-        """Interactive mode: a seña made by a participant of this contest."""
+    def record_signal(self, event: SignalEvent) -> None:
+        """Interactive mode: a signal made by a participant of this contest."""
         if not self.config.interactive:
-            raise IllegalAction("timed señas are only played in interactive mode")
+            raise IllegalAction("timed signals are only played in interactive mode")
         if event.seat not in self.active:
-            raise IllegalAction("only active players can make señas (8.1)")
+            raise IllegalAction("only active players can make signals (8.1)")
         if event.target is not None and (
             event.target not in self.seats
             or event.target == event.seat
             or team_of(event.target) != team_of(event.seat)
         ):
-            raise IllegalAction("a seña can only be aimed at a teammate at the table")
-        self.sena_events.append(event)
+            raise IllegalAction("a signal can only be aimed at a teammate at the table")
+        self.signal_events.append(event)
         # People watch it happen; a bot has no eyes, so it notices by chance, as in strict mode.
-        self._notice(event.seat, event.sena, [s for s in self.seats if s not in self.people])
+        self._notice(event.seat, event.signal, [s for s in self.seats if s not in self.people])
 
-    def bot_senas(self, seat: int) -> list[Sena]:
-        """Interactive mode: the señas a bot may make now, on its turn of a mano redonda and as
-        many as in strict mode (`senas_per_turn`)."""
+    def bot_signals(self, seat: int) -> list[Signal]:
+        """Interactive mode: the signals a bot may make now, on its turn of a full table hand and as
+        many as in strict mode (`signals_per_turn`)."""
         if (
             not self.config.interactive
             or not self.config.partners
@@ -487,20 +487,20 @@ class Contest:
             or seat != self.to_act
             or seat not in self.active
             or self.phase not in (Phase.PLAYING, Phase.ANSWERING)
-            or (self._signals or {}).get(seat, 0) >= self.config.senas_per_turn
+            or (self._signals or {}).get(seat, 0) >= self.config.signals_per_turn
         ):
             return []
-        return list(Sena)
+        return list(Signal)
 
-    def bot_sena(self, seat: int, sena: Sena) -> None:
-        """Interactive mode: a bot's seña, noticed by chance as a strict one. It isn't timed: a
+    def bot_signal(self, seat: int, signal: Signal) -> None:
+        """Interactive mode: a bot's signal, noticed by chance as a strict one. It isn't timed: a
         person who noticed it sees it when they look at the bot."""
-        if sena not in self.bot_senas(seat):
-            raise IllegalAction(f"seat {seat} can't make a seña now")
-        self._signal(seat, sena)
+        if signal not in self.bot_signals(seat):
+            raise IllegalAction(f"seat {seat} can't make a signal now")
+        self._signal(seat, signal)
 
     def interference(self, team: int) -> None:
-        """A player outside this duelo interfered (15.6)."""
+        """A player outside this duel interfered (15.6)."""
         if self.interference_by is None:
             self.interference_by = team
             self.award_all_to(other(team))
@@ -512,7 +512,7 @@ class Contest:
     def _moves_playing(self, seat: int) -> list[Action]:
         moves: list[Action] = []
         if self.config.interactive:
-            moves += self._answers(seat)  # cantos fuera de turno still waiting (13.4)
+            moves += self._answers(seat)  # calls out of turn still waiting (13.4)
             moves += self._pardon(seat)
         if seat == self.turn:
             moves += [Action.play(card) for card in self.hands[seat]]
@@ -544,7 +544,7 @@ class Contest:
         return moves
 
     def _answers(self, seat: int) -> list[Action]:
-        """Answers to the canto waiting now; any active rival may answer (10.1)."""
+        """Answers to the call waiting now; any active rival may answer (10.1)."""
         pending = self._answerable()
         if pending is None or team_of(pending.chanter) == team_of(seat):
             return []
@@ -553,41 +553,41 @@ class Contest:
             return moves + self._envido_actions()
         moves += self._truco_calls() if self.config.interactive else self._truco_raise()
         if pending.irregular:
-            moves.append(Action(ActionKind.OBJETAR))  # 12.3
+            moves.append(Action(ActionKind.CHALLENGE))  # 12.3
         return moves
 
     def _pardon(self, seat: int) -> list[Action]:
-        """Interactive: the last canto can be withdrawn by agreement (10.3, 12.5)."""
+        """Interactive: the last call can be withdrawn by agreement (10.3, 12.5)."""
         undo, team = self._undo, team_of(seat)
         if undo is None:
             return []
         if undo.team == team and not undo.proposed:
-            return [Action(ActionKind.PERDON)]
+            return [Action(ActionKind.APOLOGY)]
         if undo.team != team and undo.proposed:
-            return [Action(ActionKind.ACEPTAR_PERDON)]
+            return [Action(ActionKind.ACCEPT_APOLOGY)]
         return []
 
     def _anytime(self, seat: int) -> list[Action]:
         """Moves an active player has while playing or answering."""
-        moves = [Action(ActionKind.MAZO)]
+        moves = [Action(ActionKind.DECK)]
         if self.config.interactive:
-            moves.append(Action(ActionKind.TAPAR))
+            moves.append(Action(ActionKind.COVER))
         if not self.pica_pica and self.config.partners:
-            moves.append(Action(ActionKind.NOS_VAMOS))
+            moves.append(Action(ActionKind.TEAM_FOLD))
         if self.config.interactive and seat not in self.shown:
-            moves.append(Action(ActionKind.MOSTRAR))
+            moves.append(Action(ActionKind.SHOW))
         if self._can_signal(seat):
-            moves += [Action.signal(s) for s in Sena]  # strict: up to senas_per_turn a turn
+            moves += [Action.signalling(s) for s in Signal]  # strict: up to signals_per_turn a turn
         return moves
 
     def _can_signal(self, seat: int) -> bool:
-        """Strict: señas are free moves, `senas_per_turn` per seat between two moves of the
+        """Strict: signals are free moves, `signals_per_turn` per seat between two moves of the
         game (14.4)."""
         made = (self._signals or {}).get(seat, 0)
         return (
             not self.config.interactive
             and self.config.partners
-            and made < self.config.senas_per_turn
+            and made < self.config.signals_per_turn
         )
 
     # --- transitions ------------------------------------------------------------------
@@ -597,27 +597,27 @@ class Contest:
         if phase is not Phase.DECLARING:
             self.declaration = None
         if phase is Phase.FINISHED:
-            self.pending.clear()  # e.g. 30 reached: pending cantos have no effect (11.10)
+            self.pending.clear()  # e.g. 30 reached: pending calls have no effect (11.10)
 
-    def _settle_cantos(self) -> None:
-        """While playing or answering: a canto sung in turn blocks play until answered (13.2)."""
+    def _settle_calls(self) -> None:
+        """While playing or answering: a call sung in turn blocks play until answered (13.2)."""
         if self.phase in (Phase.PLAYING, Phase.ANSWERING):
             blocking = any(p.in_turn for p in self.pending)
             self._enter(Phase.ANSWERING if blocking else Phase.PLAYING)
 
     # --- strict mode ------------------------------------------------------------------
 
-    def _signal(self, seat: int, sena: Sena) -> None:
-        """A seña made as a move: counted for the turn, and noticed by chance."""
+    def _signal(self, seat: int, signal: Signal) -> None:
+        """A signal made as a move: counted for the turn, and noticed by chance."""
         self._signals = {**(self._signals or {}), seat: (self._signals or {}).get(seat, 0) + 1}
-        self._notice(seat, sena, self.seats)
+        self._notice(seat, signal, self.seats)
 
-    def _notice(self, seat: int, sena: Sena, observers: Iterable[int]) -> None:
-        """Each teammate across the table notices the seña with probability p (a person always
+    def _notice(self, seat: int, signal: Signal, observers: Iterable[int]) -> None:
+        """Each teammate across the table notices the signal with probability p (a person always
         does), each rival across it with probability q, and whoever notices it misreads it as one
-        of the other señas with probability e (a transmission error; no draw when e is 0). In a
-        duelo the rival is the only observer."""
-        ronda, n = len(self.results), self.config.players
+        of the other signals with probability e (a transmission error; no draw when e is 0). In a
+        duel the rival is the only observer."""
+        round, n = len(self.results), self.config.players
         for observer in observers:
             if observer == seat:
                 continue
@@ -625,16 +625,16 @@ class Contest:
                 continue  # only faces across the table can be seen (14.4)
             same_team = team_of(observer) == team_of(seat)
             if same_team:
-                chance = 1.0 if observer in self.people else self.config.sena_notice_p
+                chance = 1.0 if observer in self.people else self.config.signal_notice_p
             else:
-                chance = self.config.sena_leak_q
+                chance = self.config.signal_leak_q
             if self.rng.random() < chance:
-                read = sena
-                error = self.config.sena_error_e
+                read = signal
+                error = self.config.signal_error_e
                 if error > 0 and self.rng.random() < error:
-                    others = [s for s in Sena if s != sena]
+                    others = [s for s in Signal if s != signal]
                     read = others[self.rng.randrange(len(others))]
-                self._seen.setdefault(observer, []).append(SenaSeen(seat, read, ronda))
+                self._seen.setdefault(observer, []).append(SignalSeen(seat, read, round))
 
     # --- interactive mode ---------------------------------------------------------------
 
@@ -650,7 +650,7 @@ class Contest:
         self._enter(Phase.DECLARING)
 
     def _declare(self, seat: int, number: int | None) -> None:
-        """First number said counts (11.4); a tie goes to whoever is closer to mano (11.6)."""
+        """First number said counts (11.4); a tie goes to whoever is closer to the opener (11.6)."""
         d = self.declaration
         assert d is not None
         d.say(seat, number)
@@ -677,9 +677,9 @@ class Contest:
         assert e is not None and e.winner_seat is not None
         team = team_of(seat)
         if team != e.team:
-            declared = e.tantos[e.winner_seat]
-            # The winner must show cards making exactly that number; not if they are in the mazo.
-            upheld = e.winner_seat in self.in_mazo or declared not in self._provable(e.winner_seat)
+            declared = e.tallies[e.winner_seat]
+            # The winner must show cards making exactly that number; not if they are in the deck.
+            upheld = e.winner_seat in self.in_deck or declared not in self._provable(e.winner_seat)
         else:
             # A loser's false number only counts if their cards ended up exposed.
             upheld = any(
@@ -687,7 +687,7 @@ class Contest:
                 and n is not None
                 and self._fully_exposed(s)
                 and n not in self._provable(s)
-                for s, n in e.tantos.items()
+                for s, n in e.tallies.items()
             )
         self.claims.append((seat, upheld))
         if upheld:
@@ -695,14 +695,14 @@ class Contest:
 
     def _provable(self, seat: int) -> set[int]:
         """The numbers `seat`'s cards can show (11.7)."""
-        return provable_tantos(self.dealt[seat])
+        return provable_tallies(self.dealt[seat])
 
     def _fully_exposed(self, seat: int) -> bool:
-        played = sum(1 for ronda in self.rounds for s, _ in ronda if s == seat)
+        played = sum(1 for round in self.rounds for s, _ in round if s == seat)
         return seat in self.shown or played == len(self.dealt[seat])
 
     def _lapse_out_of_turn(self) -> None:
-        """Playing a card makes unanswered cantos fuera de turno lapse (13.5)."""
+        """Playing a card makes unanswered calls out of turn lapse (13.5)."""
         for pending in [p for p in self.pending if not p.in_turn]:
             self.pending.remove(pending)
             if pending.family == "envido":
@@ -746,13 +746,13 @@ class Contest:
         n = len(self.seats)
         return [self.seats[(i + k) % n] for k in range(1, n)]
 
-    def _responder(self, chanter: int) -> int:
+    def _answer(self, chanter: int) -> int:
         return next(
             s for s in self._after(chanter) if s in self.active and team_of(s) != team_of(chanter)
         )
 
     def _answerable(self) -> Pending | None:
-        """The canto to answer now: a pending envido goes first (11.11, 13.6)."""
+        """The call to answer now: a pending envido goes first (11.11, 13.6)."""
         envido = [p for p in self.pending if p.family == "envido"]
         return envido[-1] if envido else (self.pending[-1] if self.pending else None)
 
@@ -766,7 +766,7 @@ class Contest:
         return pending
 
     def _envido_open(self) -> bool:
-        """Envido can be sung during the first ronda, before any truco is querido (11.2), and
+        """Envido can be sung during the first round, before any truco is accepted (11.2), and
         not after a flor, which voids it."""
         if self.flor is not None and self.flor.sung:
             return False
@@ -780,14 +780,14 @@ class Contest:
         return [Action(_ACTION_FOR[call])] if call else []
 
     def _sings_in_turn(self, seat: int) -> bool:
-        """Strict: every canto is in turn. Interactive: sung by the player in turn (13.1)."""
+        """Strict: every call is in turn. Interactive: sung by the player in turn (13.1)."""
         return not self.config.interactive or seat == self.turn
 
     def _sing_envido(self, call: EnvidoCall, seat: int) -> None:
         existing = next((p for p in self.pending if p.family == "envido"), None)
         if existing:
             existing.chanter = seat  # a raise answers the previous call
-            # Raised by the player in turn: a canto en turno, it blocks play (13.2).
+            # Raised by the player in turn: a call en turn, it blocks play (13.2).
             existing.in_turn = existing.in_turn or self._sings_in_turn(seat)
         else:
             self.pending.append(
@@ -824,8 +824,8 @@ class Contest:
         self.truco_calls.append(LADDER[level - 1])
 
     def envido_stakes(self) -> tuple[tuple[int, int], int, int] | None:
-        """While an envido canto waits for an answer: what quiero is worth if each team wins
-        it, what no quiero gives the chanter's team, and that team (Anexo B.2/B.3, 11.9)."""
+        """While an envido call waits for an answer: what quiero is worth if each team wins
+        it, what no quiero gives the chanter's team, and that team (Annex B.2/B.3, 11.9)."""
         pending = next((p for p in self.pending if p.family == "envido"), None)
         if pending is None or not self.envido_calls:
             return None
@@ -848,22 +848,22 @@ class Contest:
     def _resolve_envido(self, *, accepted: bool, chanter: int) -> None:
         if accepted:
             contenders = [s for s in self.seats if s in self.active]
-            real = {s: tanto(self.dealt[s]) for s in contenders}
-            # Declared in turn from mano (11.4–11.6): only what the table would hear, so a tanto
-            # kept quiet is never revealed (11.5). The winner is the real best tanto's team.
-            tantos: dict[int, int | None]
-            tantos, winner = said_in_order(contenders, real)
+            real = {s: tally(self.dealt[s]) for s in contenders}
+            # Declared from the opener (11.4–11.6): only what the table would hear, so a tally
+            # kept quiet is never revealed (11.5). The winner is the real best tally's team.
+            tallies: dict[int, int | None]
+            tallies, winner = said_in_order(contenders, real)
             winner_seat: int | None = winner
             team = team_of(winner)
         else:
-            tantos, winner_seat, team = {}, None, team_of(chanter)
+            tallies, winner_seat, team = {}, None, team_of(chanter)
         points = self._envido_value(accepted=accepted, team=team)
         self.envido = EnvidoResult(
             list(self.envido_calls),
             accepted,
             team,
             points,
-            tantos,
+            tallies,
             winner_seat,
             None if accepted else chanter,
         )
@@ -882,7 +882,7 @@ class Contest:
         )
 
     def _flores(self) -> dict[int, int]:
-        """The flores of the players still in the mano, from the mano on."""
+        """The flores of the players still in the hand, from the opener on."""
         values = {s: flor_value(self.dealt[s]) for s in self.seats if s in self.active}
         return {s: v for s, v in values.items() if v is not None}
 
@@ -919,7 +919,7 @@ class Contest:
         if call != FlorCall.FLOR:
             return
         f.sung.append(seat)
-        # The envido of this mano is void, even one already sung.
+        # The envido of this hand is void, even one already sung.
         self.pending = [p for p in self.pending if p.family != "envido"]
         self.envido_calls = []
         if self._flor_rival(seat) is None:
@@ -934,7 +934,7 @@ class Contest:
         winner = value = None
         team = team_of(f.chanter)
         if accepted:
-            winner = max(flores, key=lambda s: flores[s])  # a tie: the first from mano (11.6)
+            winner = max(flores, key=lambda s: flores[s])  # a tie: the first from the opener (11.6)
             value, team = flores[winner], team_of(winner)
         points = self._flor_value(accepted=accepted, team=team)
         chanter = None if accepted else f.chanter
@@ -970,10 +970,10 @@ class Contest:
         )
         return quiero, self._flor_value(accepted=False, team=team_of(f.chanter))
 
-    def _leave(self, seat: int, *, into_mazo: bool) -> None:
-        """Irse al mazo or tapar: one player leaving is not the team's answer in redonda (8.5)."""
+    def _leave(self, seat: int, *, into_deck: bool) -> None:
+        """Folding or cover: one player leaving is not the team's answer in full table (8.5)."""
         self.active.discard(seat)
-        (self.in_mazo if into_mazo else self.tapados).add(seat)
+        (self.in_deck if into_deck else self.tapados).add(seat)
         team = team_of(seat)
         if not any(team_of(s) == team for s in self.active):
             self._fold(team)
@@ -989,19 +989,19 @@ class Contest:
     def _close_round(self) -> None:
         winner, starter = round_winner(self.rounds[-1], team_of)
         self.results.append(winner)
-        decided = hand_winner(self.results, team_of(self.mano))
+        decided = hand_winner(self.results, team_of(self.opener))
         if decided is not None:
             self._finish(decided)
             return
-        # After a parda the mano starts (7.6); an inactive starter passes to their right (7.4).
-        nxt = self.mano if winner is None else starter
+        # After a tie the hand starts (7.6); an inactive starter passes to their right (7.4).
+        nxt = self.opener if winner is None else starter
         if nxt not in self.active:
             nxt = next(s for s in self._after(nxt) if s in self.active)
         self.turn = nxt
         self.rounds.append([])
 
     def _fold(self, team: int) -> None:
-        """A whole team left the mano: pending cantos count as rejected (8.5, 15.7)."""
+        """A whole team left the hand: pending calls count as rejected (8.5, 15.7)."""
         early = self._left_early(team)
         self.truco_taken_by = next(
             (p.chanter for p in self.pending if p.family == "truco" and team_of(p.chanter) != team),
@@ -1012,21 +1012,21 @@ class Contest:
             if pending.family == "envido" and team_of(pending.chanter) != team:
                 self._resolve_envido(accepted=False, chanter=pending.chanter)
         if not self.finished:
-            # Their own truco, with nobody to take it back from, is no canto refused.
+            # Their own truco, with nobody to take it back from, is no call refused.
             self._finish(other(team), rejected=self.truco_taken_by is not None, early=early)
 
     def _left_early(self, team: int) -> bool:
-        """`team` leaves before playing a card, with nothing sung in the mano: a table may count
-        it double (`Scoring.early_mazo`)."""
+        """`team` leaves before playing a card, with nothing sung in the hand: a table may count
+        it double (`Scoring.early_fold`)."""
         return (
             not self.truco_calls
             and not self.envido_calls
             and not (self.flor is not None and self.flor.sung)
-            and all(team_of(s) != team for ronda in self.rounds for s, _ in ronda)
+            and all(team_of(s) != team for round in self.rounds for s, _ in round)
         )
 
     def _finish(self, team: int, *, rejected: bool = False, early: bool = False) -> None:
-        """`rejected`: the last truco canto was not querido (scored as its chain's no quiero)."""
+        """`rejected`: the last truco call was not accepted (scored as its chain's no quiero)."""
         self.winner = team
         self._enter(Phase.FINISHED)
         scoring = self.config.scoring
@@ -1036,7 +1036,7 @@ class Contest:
         else:
             points = scoring.truco_quiero(accepted)
         if early:
-            points = max(points, scoring.early_mazo)
+            points = max(points, scoring.early_fold)
         self._award(team, points)
 
     def _award(self, team: int, points: int) -> None:
@@ -1044,25 +1044,25 @@ class Contest:
             team = self.forfeited_to
         self.points[team] += points
         if self.pica_pica and self.config.scoring.by_difference:
-            return  # only the whole pica-pica mano scores
+            return  # only the whole pica-pica hand scores
         if self.live_scores()[team] >= self.config.scoring.target:
-            # The partido ends right away; pending cantos have no effect (11.10).
+            # The match ends right away; pending calls have no effect (11.10).
             self.match_point = True
             self._enter(Phase.FINISHED)
 
 
 class PicaPicaHand:
-    """Successive duelos: 1 vs 1, 2 vs 2, 3 vs 3, with no new deal in between (15.2–15.4).
+    """Successive duels: 1 vs 1, 2 vs 2, 3 vs 3, with no new deal in between (15.2–15.4).
 
     Two against two plays two: 1 vs 1 and 2 vs 2.
     """
 
-    people: frozenset[int] = frozenset()  # as in `Contest`, for each duelo
+    people: frozenset[int] = frozenset()  # as in `Contest`, for each duel
 
     def __init__(
         self,
         hands: Mapping[int, Sequence[Card]],
-        mano: int,
+        opener: int,
         scores: tuple[int, int] = (0, 0),
         config: GameConfig | None = None,
         rng: random.Random | None = None,
@@ -1071,9 +1071,9 @@ class PicaPicaHand:
         self.scores = scores
         self.config = config or GameConfig()
         self.rng = rng or random.Random()
-        self.pairs = duel_order(mano, self.config.players)
+        self.pairs = duel_order(opener, self.config.players)
         self.duels: list[Contest] = []
-        self.conceded: set[int] = set()  # future-duelo players who joined the mazo (15.5)
+        self.conceded: set[int] = set()  # future-duel players who joined the deck (15.5)
         self.finished = False
         self.match_point = False
         self._start_next()
@@ -1084,7 +1084,7 @@ class PicaPicaHand:
 
     @property
     def points(self) -> list[int]:
-        """What the mano gives each team so far, as the table scores it (`PicaPicaRule`)."""
+        """What the hand gives each team so far, as the table scores it (`PicaPicaRule`)."""
         return list(self._given(self.duels))
 
     def _given(self, duels: Sequence[Contest]) -> tuple[int, int]:
@@ -1104,7 +1104,7 @@ class PicaPicaHand:
         return (self.scores[0] + points[0], self.scores[1] + points[1])
 
     def _target_reached(self) -> bool:
-        """A team reached the target in the middle of the mano (15.1), which can't happen when
+        """A team reached the target in the middle of the hand (15.1), which can't happen when
         only the difference counts."""
         scoring = self.config.scoring
         return not scoring.by_difference and max(self.live_scores()) >= scoring.target
@@ -1121,14 +1121,14 @@ class PicaPicaHand:
         if duel == now:
             return self.current.actions_for(seat)
         if duel < now:
-            return self.duels[duel].actions_for(seat)  # reclamos until the next one starts (15.9)
+            return self.duels[duel].actions_for(seat)  # claims until the next one starts (15.9)
         if duel > now and self.config.interactive and seat not in self.conceded:
-            return [Action(ActionKind.MAZO)]
+            return [Action(ActionKind.DECK)]
         return []
 
     def apply(self, action: Action, seat: int | None = None) -> None:
         if self.finished:
-            raise IllegalAction("the pica-pica mano is over")
+            raise IllegalAction("the pica-pica hand is over")
         seat = self.to_act if seat is None else seat
         if seat is None or action not in self.actions_for(seat):
             raise IllegalAction(f"{action} is not legal for seat {seat} now")
@@ -1145,10 +1145,10 @@ class PicaPicaHand:
             self.conceded.add(seat)
         self._settle()
 
-    def record_sena(self, event: SenaEvent) -> int | None:
-        """Interactive señas. Returns the team that interfered, if any (15.6, C.3)."""
+    def record_signal(self, event: SignalEvent) -> int | None:
+        """Interactive signals. Returns the team that interfered, if any (15.6, C.3)."""
         if event.seat in self.current.seats:
-            self.current.record_sena(event)
+            self.current.record_signal(event)
             return None
         team = team_of(event.seat)
         self.current.interference(team)
@@ -1164,7 +1164,7 @@ class PicaPicaHand:
 
     def _settle(self) -> None:
         if self.current.started:
-            # Reclamos close once the next duelo starts (15.9); a duelo settled by concessions
+            # Claims close once the next duel starts (15.9); a duel settled by concessions
             # never starts, so close every earlier one, not just the last.
             for duel in self.duels[:-1]:
                 duel.close_claims()
@@ -1173,7 +1173,7 @@ class PicaPicaHand:
 
     def _after_duel(self) -> None:
         if self.current.match_point or self._target_reached():
-            # A team reached 30: the remaining duelos are not played (15.1).
+            # A team reached 30: the remaining duels are not played (15.1).
             self.finished = self.match_point = True
         elif len(self.duels) == len(self.pairs):
             self.finished = True
@@ -1184,12 +1184,12 @@ class PicaPicaHand:
         if self._target_reached():
             self.finished = self.match_point = True
         elif not self.current.started:
-            # The next duelo hasn't started, but somebody may have meddled in it (15.6).
+            # The next duel hasn't started, but somebody may have meddled in it (15.6).
             before = self._given(self.duels[:-1])
             self.current.scores = (self.scores[0] + before[0], self.scores[1] + before[1])
 
     def seat_people(self, people: frozenset[int]) -> None:
-        """Which seats are played by people, for the duelo on the table and the ones to come."""
+        """Which seats are played by people, for the duel on the table and the ones to come."""
         self.people = people
         self.current.people = people
 

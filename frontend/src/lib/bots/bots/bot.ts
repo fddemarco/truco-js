@@ -5,7 +5,7 @@ import { offered, type Observation } from "./obs.ts";
 
 export type Params = Record<string, number | string | null>;
 
-/** A bot picks one of `obs.legal`. It may keep state within a partido (`reset` starts one). */
+/** A bot picks one of `obs.legal`. It may keep state within a match (`reset` starts one). */
 export interface Bot {
   readonly name: string;
   act(obs: Observation, rng: Rng): number;

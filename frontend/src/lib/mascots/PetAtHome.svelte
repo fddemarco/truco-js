@@ -6,7 +6,7 @@
   import { mascotOf } from "./visits";
 
   // Who lives on the phone's home screen: the pets the player chose in the shop, one by day
-  // and one by night. Where there is no shop, Nocturna by night and Pochoclo by day.
+  // and one by night. Where there is no shop, Nocturna by night and Popcorn by day.
   const who = $derived(usedPet(theme.night) ?? mascotOf(theme.night));
 </script>
 

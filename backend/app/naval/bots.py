@@ -1,9 +1,9 @@
-"""Batalla naval's server bots, at three levels. A bot only gets a `Chart`, what its player knows
+"""Naval battle's server bots, at three levels. A bot only gets a `Chart`, what its player knows
 of the rival's waters, so it can't look at where the ships are:
 
-- `facil`: shoots anywhere and, after a hit, at any cell beside it.
+- `easy`: shoots anywhere and, after a hit, at any cell beside it.
 - `normal`: as people play: skips a cell between shots, and follows the line of two hits.
-- `dificil`: counts every way the ships afloat can still lie and shoots at the cell most of them
+- `hard`: counts every way the ships afloat can still lie and shoots at the cell most of them
   cover.
 """
 
@@ -18,14 +18,14 @@ HIT_WEIGHT = 50  # how much more each hit a way of lying covers makes it count
 
 
 class NavalLevel(StrEnum):
-    FACIL = "facil"
+    EASY = "easy"
     NORMAL = "normal"
-    DIFICIL = "dificil"
+    HARD = "hard"
 
 
 def choose(chart: Chart, count: int, level: NavalLevel, rng: random.Random) -> list[int]:
     """The `count` cells to shoot at. Each is chosen as if the ones before it had missed."""
-    pick = {NavalLevel.FACIL: _anywhere, NavalLevel.NORMAL: _by_eye, NavalLevel.DIFICIL: _likeliest}
+    pick = {NavalLevel.EASY: _anywhere, NavalLevel.NORMAL: _by_eye, NavalLevel.HARD: _likeliest}
     out: list[int] = []
     for _ in range(count):
         left = Chart(chart.open - set(out), chart.hits, chart.afloat, chart.touching)

@@ -10,7 +10,7 @@
     back="/truco/learn"
     backLabel={t("learn.backToPath")}
   />
-  <div data-look="pizarra" class="theme-table table-panel rounded-2xl p-4 sm:p-6">
+  <div data-look="chalkboard" class="theme-table table-panel rounded-2xl p-4 sm:p-6">
     <Cheatsheet />
   </div>
 </section>

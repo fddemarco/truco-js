@@ -96,9 +96,9 @@ writeFileSync(
   `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <body style="margin:0;padding:3rem 1.5rem;background:#1a0d08;color:#f8e6bd;font:18px/1.5 sans-serif">
 <h1>Ignitro</h1>
-<p>Para jugar, actualizá <b>Android System WebView</b> y <b>Chrome</b> en Google Play.</p>
+<p>Para play, actualizá <b>Android System WebView</b> y <b>Chrome</b> en Google Play.</p>
 <p>To play, update <b>Android System WebView</b> and <b>Chrome</b> on Google Play.</p>
-<p><a href="/" style="color:#ffc52e">Volver a probar · Try again</a></p>`,
+<p><a href="/" style="color:#ffc52e">Volver a try · Try again</a></p>`,
 );
 await shrink(out, developer ? null : ids.filter((id) => !shut.includes(id)));
 

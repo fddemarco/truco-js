@@ -9,7 +9,7 @@
   let stay = $state<HTMLButtonElement>();
   $effect(() => stay?.focus());
 
-  // The table's keys (cards, cantos) must not play under the question.
+  // The table's keys (cards, calls) must not play under the question.
   function onkeydown(e: KeyboardEvent) {
     e.stopPropagation();
     if (e.key === "Escape") onClose();

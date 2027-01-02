@@ -44,7 +44,7 @@ export function layHand(
 }
 
 /**
- * A juego's cards from the back to the front: the comodines first, so that the card on top is
+ * A meld's cards from the back to the front: the jokers first, so that the card on top is
  * a natural one and says the number; a canasta's top card is red if it is clean and black if
  * it isn't, as at a real table.
  */
@@ -56,16 +56,16 @@ export function stacked(cards: readonly Card[]): Card[] {
   return [...wilds, ...naturals.sort((x, y) => onTop(x) - onTop(y))];
 }
 
-/** How far down each card of a juego starts, in card widths. */
+/** How far down each card of a meld starts, in card widths. */
 export const STEP = 0.32;
-/** A card's height, and the most cards a juego shows one under the other, in card widths. */
+/** A card's height, and the most cards a meld shows one under the other, in card widths. */
 export const TALL = 1.5;
 const GAP = 1.14;
-const ROOMY = 5; // a side with fewer juegos leaves room for these
-const DEEP = 4; // and for juegos of this many cards
+const ROOMY = 5; // a side with fewer melds leaves room for these
+const DEEP = 4; // and for melds of this many cards
 
 /**
- * How wide a side's juegos are drawn, by how many cards each has: all of them fit across, and
+ * How wide a side's melds are drawn, by how many cards each has: all of them fit across, and
  * the tallest one down (a canasta is a pile, so six cards at most).
  */
 export function meldWidth(

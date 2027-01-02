@@ -7,7 +7,7 @@ import TableInputs from "./TableInputs.svelte";
 
 // The camera and the voice model are stood in for: nothing is opened in tests.
 const camera = vi.hoisted(() => ({ load: vi.fn(), start: vi.fn(), stop: vi.fn(), close: vi.fn() }));
-vi.mock("$lib/senas/landmarker", () => ({
+vi.mock("$lib/signals/landmarker", () => ({
   FaceCamera: class {
     delegate = "CPU";
     load = camera.load;
@@ -30,7 +30,7 @@ const action = (kind: GameAction["kind"]): GameAction => ({
   kind,
   card: null,
   number: null,
-  sena: null,
+  signal: null,
 });
 const view = (over: Partial<GameView> = {}) =>
   ({
@@ -48,7 +48,7 @@ function setup(v: GameView) {
     busy: false,
     timed: false,
     onAct: vi.fn(),
-    onSena: vi.fn(),
+    onSignal: vi.fn(),
     onMaking: vi.fn(),
   });
 }
@@ -80,15 +80,15 @@ describe("TableInputs", () => {
     await vi.waitFor(() => expect(camera.start).toHaveBeenCalledOnce());
   });
 
-  it("reads no seña while the player talks to the microphone", async () => {
+  it("reads no signal while the player talks to the microphone", async () => {
     updateProfile({ camera: true, voice: true });
-    const onSena = vi.fn();
+    const onSignal = vi.fn();
     render(TableInputs, {
       view: view({ mode: "interactive", to_act: 0, actions: [action("truco")] }),
       busy: false,
       timed: true,
       onAct: vi.fn(),
-      onSena,
+      onSignal,
       onMaking: vi.fn(),
     });
     await fireEvent.click(screen.getByTestId("camera-toggle"));
@@ -106,20 +106,20 @@ describe("TableInputs", () => {
     show({ jawOpen: 0.6 }, 1000);
     await fireEvent.pointerUp(mic);
     show({}, 1000);
-    expect(onSena).not.toHaveBeenCalled();
+    expect(onSignal).not.toHaveBeenCalled();
     show({ jawOpen: 0.6 }, 1000);
     show({}, 1000);
-    expect(onSena).toHaveBeenCalledOnce();
-    expect(onSena.mock.calls[0][0]).toBe("sena_07");
+    expect(onSignal).toHaveBeenCalledOnce();
+    expect(onSignal.mock.calls[0][0]).toBe("signal_07");
   });
 
-  it("has no camera in pica-pica, which has no señas", () => {
+  it("has no camera in pica-pica, which has no signals", () => {
     updateProfile({ camera: true });
     setup(view({ seats: [{}, {}] as GameView["seats"] }));
     expect(screen.queryByTestId("camera-toggle")).toBeNull();
   });
 
-  it("offers the microphone only when a canto can be said", async () => {
+  it("offers the microphone only when a call can be said", async () => {
     updateProfile({ voice: true });
     const { rerender } = setup(view({ actions: [] }));
     const mic = screen.getByTestId("voice-button") as HTMLButtonElement;

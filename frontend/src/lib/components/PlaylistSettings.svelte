@@ -11,7 +11,7 @@
     togglePlaying,
   } from "$lib/audio.svelte";
   import { GAMES, nameOfGame } from "$lib/games";
-  import { t } from "$lib/i18n.svelte";
+  import { inLocale, t } from "$lib/i18n.svelte";
   import type { IconName } from "$lib/icons";
   import { profile, updateProfile, type PlaylistPrefs } from "$lib/profile.svelte";
   import {
@@ -105,7 +105,7 @@
   >
     <p class="min-w-0 flex-1 basis-40" data-testid="now-playing">
       <span class="block truncate font-semibold">
-        {nowPlaying.song?.title ?? t("playlist.nothing")}
+        {nowPlaying.song ? inLocale(nowPlaying.song.title) : t("playlist.nothing")}
       </span>
       <span class="block truncate text-sm text-slate-600">
         {nowPlaying.song ? t(`playlist.${nowPlaying.song.category}`) : ""}
@@ -220,7 +220,7 @@
                   <input
                     type="checkbox"
                     class="h-5 w-5 accent-indigo-600"
-                    aria-label={t("playlist.include", { song: song.title })}
+                    aria-label={t("playlist.include", { song: inLocale(song.title) })}
                     checked={on}
                     onchange={(e) => chooseSongs([song], e.currentTarget.checked)}
                   />
@@ -234,11 +234,11 @@
                       : 'text-slate-500'}"
                   aria-label={here && nowPlaying.playing
                     ? t("playlist.pause")
-                    : t("playlist.playSong", { song: song.title })}
+                    : t("playlist.playSong", { song: inLocale(song.title) })}
                   aria-current={here || undefined}
                   onclick={() => press(song)}
                 >
-                  <span class="min-w-0 flex-1 truncate">{song.title}</span>
+                  <span class="min-w-0 flex-1 truncate">{inLocale(song.title)}</span>
                   <span class="shrink-0 text-xs font-normal text-slate-500">{from(song)}</span>
                   <Icon
                     name={here && nowPlaying.playing ? "pause" : "play"}

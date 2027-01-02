@@ -1,10 +1,10 @@
-/** Mahjong solitario in the hub and in its own section ($lib/games). */
+/** Mahjong solitaire in the hub and in its own section ($lib/games). */
 import type { GameEntry } from "$lib/games";
 
 export default {
   id: "mahjong",
-  name: "Mahjong solitario",
-  group: "solitarios",
+  name: { es: "Mahjong solitario", en: "Mahjong solitaire" },
+  group: "solitaires",
   order: 14,
   hint: "hub.mahjong",
   players: [1, 1],

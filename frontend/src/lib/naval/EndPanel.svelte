@@ -5,7 +5,7 @@
   import { other, seaOf, type Side } from "./show";
   import type { NavalView } from "./types";
 
-  // The partida is over: who won, and both seas with every ship (N6.3).
+  // The match is over: who won, and both seas with every ship (N6.3).
   let { view, names, near }: { view: NavalView; names: readonly [string, string]; near: number } =
     $props();
   const winner = $derived(view.winners[0]);

@@ -5,14 +5,14 @@
  */
 export const TITLES = {
   vecinal: { es: "Campeón vecinal", en: "Block champion" },
-  barrial: { es: "Campeón barrial", en: "Local champion" },
+  neighborhood: { es: "Campeón barrial", en: "Local champion" },
   municipal: { es: "Campeón municipal", en: "City champion" },
   provincial: { es: "Campeón provincial", en: "Provincial champion" },
-  nacional: { es: "Campeón nacional", en: "National champion" },
+  national: { es: "Campeón nacional", en: "National champion" },
   panamericano: { es: "Campeón panamericano", en: "Pan-American champion" },
   intercontinental: { es: "Campeón intercontinental", en: "Intercontinental champion" },
   olimpico: { es: "Campeón olímpico", en: "Olympic champion" },
-  mundial: { es: "Campeón mundial", en: "World champion" },
+  world: { es: "Campeón mundial", en: "World champion" },
 };
 
 export type Title = keyof typeof TITLES;

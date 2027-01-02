@@ -4,11 +4,11 @@ from tests.samples import RoomSample, Sample
 
 SAMPLE = Sample(
     rooms=[
-        RoomSample({"format": "mano_a_mano", "target": 15}, 2),
-        RoomSample({"format": "tres"}, 3),
-        RoomSample({"format": "parejas"}, 4, teams=True),
-        RoomSample({"format": "cuatro"}, 4),
+        RoomSample({"format": "heads_up", "target": 15}, 2),
+        RoomSample({"format": "three"}, 3),
+        RoomSample({"format": "pairs"}, 4, teams=True),
+        RoomSample({"format": "four"}, 4),
     ],
-    table={"format": "mano_a_mano"},
-    move={"card": {"number": 1, "suit": "oro"}, "take": []},
+    table={"format": "heads_up"},
+    move={"card": {"number": 1, "suit": "coin"}, "take": []},
 )

@@ -23,7 +23,7 @@ describe("the games' scores", () => {
     // The story's go round under its comics, and aren't in any playlist.
     const told = game === "story";
     // The curtain's two endings sound once, and it is timed to their two bars.
-    const once = told && ["telon", "fin"].includes(name);
+    const once = told && ["curtain", "finale"].includes(name);
     if (once) expect(seconds).toBeCloseTo(4, 0);
     else expect(seconds).toBeGreaterThan(told ? 30 : 60);
     expect(seconds).toBeLessThan(150);

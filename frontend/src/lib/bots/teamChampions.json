@@ -1,6 +1,6 @@
 {
-  "parejas": {
-    "bot": "team-senas-parejas-5",
+  "pairs": {
+    "bot": "team-signals-pairs-5",
     "spec": {
       "family": "team-deep",
       "params": {
@@ -10,8 +10,8 @@
       }
     }
   },
-  "redonda": {
-    "bot": "team-senas-redonda-14",
+  "full_table": {
+    "bot": "team-signals-full-table-14",
     "spec": {
       "family": "team-deep",
       "params": {
@@ -21,8 +21,8 @@
       }
     }
   },
-  "redonda-shared": {
-    "bot": "team-shared-redonda-7",
+  "full_table-shared": {
+    "bot": "team-shared-full-table-7",
     "spec": {
       "family": "team-deep",
       "params": {
@@ -33,8 +33,8 @@
       }
     }
   },
-  "parejas-shared": {
-    "bot": "team-shared-parejas-4",
+  "pairs-shared": {
+    "bot": "team-shared-pairs-4",
     "spec": {
       "family": "team-deep",
       "params": {

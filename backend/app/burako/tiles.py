@@ -1,12 +1,12 @@
-"""Burako's tiles (U1): 1 to 13 in four colours, twice, and two comodines, 106 in all. Two
+"""Burako's tiles (U1): 1 to 13 in four colours, twice, and two jokers, 106 in all. Two
 copies of a tile are equal, so a hand is a list where a tile may be twice."""
 
 import random
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-COLORS = ("negro", "azul", "rojo", "amarillo")
-COMODIN = "comodin"  # the colour of the comodines, whose number is 0
+COLORS = ("black", "blue", "red", "yellow")
+JOKER_COLOR = "joker"  # the colour of the jokers, whose number is 0
 TOP = 13
 
 
@@ -16,26 +16,26 @@ class Tile:
     color: str
 
     def __post_init__(self) -> None:
-        if self.color == COMODIN:
+        if self.color == JOKER_COLOR:
             if self.number != 0:
-                raise ValueError("a comodín has no number")
+                raise ValueError("a joker has no number")
         elif self.color not in COLORS or not 1 <= self.number <= TOP:
             raise ValueError(f"invalid tile: {self.number} {self.color}")
 
     def __str__(self) -> str:
-        return COMODIN if self.comodin else f"{self.number} {self.color}"
+        return JOKER_COLOR if self.joker else f"{self.number} {self.color}"
 
     @property
-    def comodin(self) -> bool:
+    def joker(self) -> bool:
         return self.number == 0
 
     @property
     def wild(self) -> bool:
-        """It can stand for another tile: a comodín or a two (U1.2)."""
+        """It can stand for another tile: a joker or a two (U1.2)."""
         return self.number in (0, 2)
 
 
-JOKER = Tile(0, COMODIN)
+JOKER = Tile(0, JOKER_COLOR)
 
 
 def value(t: Tile) -> int:
@@ -62,5 +62,5 @@ def shuffled(rng: random.Random) -> list[Tile]:
 
 
 def order(t: Tile) -> tuple[int, int]:
-    """How a hand is sorted: by colour, 1 to 13, the comodines last."""
-    return (len(COLORS) if t.comodin else COLORS.index(t.color)), t.number
+    """How a hand is sorted: by colour, 1 to 13, the jokers last."""
+    return (len(COLORS) if t.joker else COLORS.index(t.color)), t.number

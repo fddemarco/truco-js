@@ -2,7 +2,7 @@
 // `pnpm gen-mahjong` after changing anything here; the output is committed.
 //
 // <id>.svg       a face (60 x 80, transparent: the table draws the tile under it), ids as in
-//                src/lib/mahjong/tiles.ts: d1-d9 círculos, b1-b9 bambúes, c1-c9 caracteres,
+//                src/lib/mahjong/tiles.ts: d1-d9 círculos, b1-b9 bambúes, c1-c9 tempers,
 //                we ws ww wn winds, dr dg dw dragons, f1-f4 flowers, s1-s4 seasons.
 //                ww-en.svg is the west wind with a W: its letter is the only one that changes
 //                with the language

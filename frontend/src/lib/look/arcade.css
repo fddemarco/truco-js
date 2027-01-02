@@ -130,7 +130,7 @@
   content: none;
 }
 /* A lesson is a blackboard in every look (docs/table-design.md, Lessons). */
-:root[data-look="arcade"] .table-panel[data-look="pizarra"] {
+:root[data-look="arcade"] .table-panel[data-look="chalkboard"] {
   --slate: var(--table-panel);
   --edge: var(--table-panel-edge);
 }

@@ -1,7 +1,7 @@
 /** Dominó for someone new: the controls and examples counted by rules.ts. */
 import { l, only, type Figure as Drawn, type Guide, type Text } from "$lib/guide/guide";
 import Figure from "./Figure.svelte";
-import { cierre, dominoPoints, endsOf, fits, salidaOf, tiles } from "./rules";
+import { block, dominoPoints, endsOf, fits, startOf, tiles } from "./rules";
 import { pips, type Tile } from "./types";
 
 const TABLE = l("En la mesa", "On the table");
@@ -25,7 +25,7 @@ const [a, b] = endsOf(blocked);
 const dealt = tiles("65 44 22");
 const others = [tiles("53 10"), tiles("66")];
 const closed = [tiles("21 30"), tiles("54"), tiles("62 00")];
-const end = cierre(closed);
+const end = block(closed);
 if (end?.winner !== 0) throw new Error("bad example");
 
 export const DOMINO_GUIDE: Guide = {
@@ -40,7 +40,7 @@ export const DOMINO_GUIDE: Guide = {
     ),
     l(
       "Si no tenés ninguna, tocá el **pozo** para robar. Cuando no se puede robar, la mesa pasa sola.",
-      "If you have none, tap the **pozo** to draw. When you can't draw, the table passes for you.",
+      "If you have none, tap the **boneyard** to draw. When you can't draw, the table passes for you.",
     ),
   ],
   examples: [
@@ -64,21 +64,21 @@ export const DOMINO_GUIDE: Guide = {
       ),
       figure: draw({ caption: HAND, hand: dealt }),
       result: l(
-        `Si nadie tiene uno más alto, salís con el ${name(salidaOf(dealt))}`,
-        `If nobody has a higher one, you open with the ${name(salidaOf(dealt))}`,
+        `Si nadie tiene uno más alto, salís con el ${name(startOf(dealt))}`,
+        `If nobody has a higher one, you open with the ${name(startOf(dealt))}`,
       ),
     },
     {
       title: l("Si no te entra ninguna", "When none fits"),
       body: l(
         "Robás del pozo hasta sacar una que entre. Si ya no se puede robar, o juegan en parejas, pasás.",
-        "You draw from the pozo until one fits. If no more can be drawn, or you play in pairs, you pass.",
+        "You draw from the boneyard until one fits. If no more can be drawn, or you play in pairs, you pass.",
       ),
       figure: draw({ caption: TABLE, line: blocked }, { caption: HAND, hand: none }),
       result: l(`Ni ${a} ni ${b}: a robar`, `No ${a} and no ${b}: draw`),
     },
     {
-      title: l("¡Dominó!", "¡Dominó!"),
+      title: l("¡Dominó!", "Domino!"),
       body: l(
         "Gana la mano el que pone su **última ficha**, y se anota los puntos que les quedaron a los demás.",
         "Whoever plays their **last tile** wins the hand, and scores the points the others are left with.",
@@ -90,7 +90,7 @@ export const DOMINO_GUIDE: Guide = {
       ),
     },
     {
-      title: l("El cierre", "The cierre"),
+      title: l("El cierre", "The block"),
       body: l(
         "Si nadie puede jugar más, la mano se cierra y gana el que tiene **menos puntos** en sus fichas.",
         "If nobody can play any more, the hand is blocked, and whoever holds the **fewest points** wins.",

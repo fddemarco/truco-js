@@ -7,15 +7,15 @@ import pytest
 
 from app.games import registry
 from app.games.catalogue import GAMES
-from app.games.chancho.schemas import ChanchoRoomOptions
 from app.games.chinchon.schemas import ChinchonRoomOptions
+from app.games.pig.schemas import PigRoomOptions
 from app.games.room import Room
 from tests.samples import SAMPLES
 from tests.test_rooms import Table, clock, member, places  # noqa: F401  (clock: a fixture)
 
-NORMAL = {"kind": "bot", "level": "dificil", "marker": "escudo"}
-TRES = {"game": "escoba", "format": "tres"}
-PAREJAS = {"game": "escoba", "format": "parejas"}
+NORMAL = {"kind": "bot", "level": "hard", "marker": "shield"}
+THREE = {"game": "escoba", "format": "three"}
+PAIRS = {"game": "escoba", "format": "pairs"}
 
 
 class Any(Table):
@@ -23,7 +23,7 @@ class Any(Table):
 
     def __init__(self, client, **options):
         self.client = client
-        body = {"options": options, "name": "Ana", "character": "sombra"}
+        body = {"options": options, "name": "Ana", "character": "shadow"}
         res = client.post("/api/rooms", json=body)
         assert res.status_code == 201, res.text
         self.id, self.host = res.json()["id"], res.json()["token"]
@@ -48,7 +48,7 @@ def test_a_room_becomes_its_game(client, clock, game, room):  # noqa: F811
     view = table.view(beto)
     assert view["game"] == game and view["started"] and view["me"] == 1
     assert [s["name"] for s in view["seats"]][:2] == ["Ana", "Beto"]
-    assert all(s["marker"] == "escudo" for s in view["seats"][2:])
+    assert all(s["marker"] == "shield" for s in view["seats"][2:])
     for key, value in options.items():
         if key not in ("players", "game"):
             assert view[key] == value
@@ -58,13 +58,13 @@ def test_a_room_becomes_its_game(client, clock, game, room):  # noqa: F811
 
 
 def test_the_same_people_play_another(client, clock):  # noqa: F811
-    table = Any(client, game="chancho", players=3)
+    table = Any(client, game="pig", players=3)
     beto = table.join("Beto")
     host_token = table.start(2, bot=NORMAL)["host_token"]
     client.post(f"/api/games/{table.id}/end", headers={"X-Host-Token": host_token})
     room = table.ask("POST", "again", token=beto)
-    assert room["game"] == "chancho" and places(room) == {0: "Ana", 1: "Beto", 2: "bot"}
-    assert room["seats"][2]["bot"] == "level:dificil"
+    assert room["game"] == "pig" and places(room) == {0: "Ana", 1: "Beto", 2: "bot"}
+    assert room["seats"][2]["bot"] == "level:hard"
     table.start()
     assert table.view()["started"]
 
@@ -79,27 +79,27 @@ def test_the_host_changes_how_many_play(client):
 
 
 def test_a_room_keeps_its_game(client):
-    table = Any(client, **PAREJAS)
+    table = Any(client, **PAIRS)
     table.ask("PUT", "options", {"game": "chinchon"}, status=400)
     table.ask("PUT", "options", {"game": "nope"}, status=422)
-    assert client.post("/api/rooms", json={"options": {"format": "tres"}}).status_code == 422
+    assert client.post("/api/rooms", json={"options": {"format": "three"}}).status_code == 422
 
 
 def test_browser_bots_sit_where_the_game_has_them(client):
     bot = {"kind": "client_bot", "client_bot": "pimc"}
-    table = Any(client, **TRES)
+    table = Any(client, **THREE)
     assert table.bots(1, bot=bot)["seats"][1]["bot"] == "pimc"
     started = table.start(2, bot=NORMAL)
     assert [(i, b["name"]) for i, b in started["bots"].items()] == [("1", "pimc")]
-    chancho = Any(client, game="chancho", players=3)
-    chancho.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
-    chancho.ask("PUT", "bots", {"bots": [{"kind": "client_bot", "place": 1}]}, status=400)
+    pig = Any(client, game="pig", players=3)
+    pig.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
+    pig.ask("PUT", "bots", {"bots": [{"kind": "client_bot", "place": 1}]}, status=400)
     for game in (g for g, entry in GAMES.items() if not entry.client_bots):
         other = Any(client, game=game)
         other.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
 
 
-@pytest.mark.parametrize("options", [ChinchonRoomOptions(players=3), ChanchoRoomOptions(players=5)])
+@pytest.mark.parametrize("options", [ChinchonRoomOptions(players=3), PigRoomOptions(players=5)])
 def test_the_dice_draw_every_place_when_nobody_has_a_partner(options):
     room = Room("r", options, "Ana", None)
     token = room.seats[0].token

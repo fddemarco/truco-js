@@ -9,24 +9,24 @@
   const counts = $derived(view.last_count ?? []);
   const rows = $derived([
     {
-      key: "escoba.count.cartas" as const,
+      key: "escoba.count.cards" as const,
       detail: (i: number) => String(counts[i].cards),
-      points: (i: number) => counts[i].points_cartas,
+      points: (i: number) => counts[i].points_cards,
     },
     {
-      key: "escoba.count.oros" as const,
-      detail: (i: number) => String(counts[i].oros),
-      points: (i: number) => counts[i].points_oros,
+      key: "escoba.count.coins" as const,
+      detail: (i: number) => String(counts[i].coins),
+      points: (i: number) => counts[i].points_coins,
     },
     {
-      key: "escoba.count.siete" as const,
-      detail: (i: number) => (counts[i].siete_de_oro ? "✓" : ""),
-      points: (i: number) => counts[i].points_siete,
+      key: "escoba.count.seven" as const,
+      detail: (i: number) => (counts[i].seven_of_coins ? "✓" : ""),
+      points: (i: number) => counts[i].points_seven,
     },
     {
-      key: "escoba.count.setenta" as const,
-      detail: (i: number) => String(counts[i].setenta ?? "—"),
-      points: (i: number) => counts[i].points_setenta,
+      key: "escoba.count.seventy" as const,
+      detail: (i: number) => String(counts[i].seventy ?? "—"),
+      points: (i: number) => counts[i].points_seventy,
     },
     {
       key: "escoba.count.escobas" as const,

@@ -1,7 +1,7 @@
-"""The Spanish deck (baraja española), shared by every card game.
+"""The Spanish deck (Spanish deck), shared by every card game.
 
 The full deck has 48 cards: 1 to 12 in four suits. Truco and escoba play the 40-card deck
-without the 8s and 9s; chinchón plays all 48 (and comodines, which join with it). What a
+without the 8s and 9s; chinchón plays all 48 (and jokers, which join with it). What a
 card is worth is each game's own business (truco's ranks live in app/truco/cards.py).
 No web or database imports: the engines that use it run in the browser too.
 """
@@ -12,10 +12,10 @@ from enum import StrEnum
 
 
 class Suit(StrEnum):
-    ESPADA = "espada"
-    BASTO = "basto"
-    ORO = "oro"
-    COPA = "copa"
+    SWORD = "sword"
+    CLUB = "club"
+    COIN = "coin"
+    CUP = "cup"
 
 
 NUMBERS_48 = tuple(range(1, 13))
@@ -37,7 +37,7 @@ class SpanishCard:
         object.__setattr__(self, "suit", Suit(self.suit))
 
     def __str__(self) -> str:
-        return f"{self.number} de {self.suit}s"
+        return f"{self.number} of {self.suit}s"
 
 
 def new_deck[C: SpanishCard](card: type[C]) -> list[C]:

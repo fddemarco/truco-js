@@ -19,5 +19,5 @@ The night has the animals that are awake then or that like the dark, and the day
 It keeps the app's cast consistent, but to a player it is one more thing to read that changes nothing.
 No name, text or picture in the shop or anywhere else pairs a pet with a character, and any player can have any pet.
 
-**In the shop a pet is only its name,** in every language: "Siglo", not "Siglo, la tortuga".
+**In the shop a pet is only its name,** in every language: "Siglo", not "Siglo, the tortoise".
 Its picture is right over it and already says which animal it is.

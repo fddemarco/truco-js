@@ -1,5 +1,5 @@
 /**
- * Batalla naval's course: three short levels (shooting, the fleet, the hunt), each ending in a
+ * Naval battle's course: three short levels (shooting, the fleet, the hunt), each ending in a
  * practice game against a bot. Every answer a rule decides is worked out by `board.ts`, so a
  * lesson can't contradict the game (`course.test.ts` checks each one).
  */
@@ -16,18 +16,18 @@ import Figure from "./Figure.svelte";
 import type { Sea } from "./show";
 import type { NavalCreate, Ship, ShipKind } from "./types";
 
-/** The learner against a fácil bot, with hints. */
+/** The learner against an easy bot, with hints. */
 const practice: TablePractice = {
   path: "/api/naval",
   body: ({ name, character }): NavalCreate => ({
-    tiros: "repite",
-    fleet: "clasica",
+    firing: "hit_again",
+    fleet: "classic",
     touching: false,
     speed: "normal",
     assisted: true,
     seats: [
       { kind: "human", name, character },
-      { kind: "bot", level: "facil" },
+      { kind: "bot", level: "easy" },
     ],
   }),
 };
@@ -65,11 +65,11 @@ const targets = ["G3", "C7", "C8", "B7"];
 
 // --- level 2: the fleet -----------------------------------------------------------------------
 
-const placed = [ship("acorazado", "C3"), ship("submarino", "F8", true)];
+const placed = [ship("battleship", "C3"), ship("submarine", "F8", true)];
 /** Where the cruiser could go. */
-const spots = [ship("crucero", "D4"), ship("crucero", "E4"), ship("crucero", "D6", true)];
-const around = halo(cellsOf(ship("destructor", "E5")));
-const FLEET = FLEETS.clasica;
+const spots = [ship("cruiser", "D4"), ship("cruiser", "E4"), ship("cruiser", "D6", true)];
+const around = halo(cellsOf(ship("destroyer", "E5")));
+const FLEET = FLEETS.classic;
 const cellCount = (kinds: readonly ShipKind[]) =>
   kinds.reduce((sum, kind) => sum + cellsOf({ kind, cell: 0, down: false }).length, 0);
 
@@ -96,7 +96,7 @@ const runs: { text: string; long: number }[] = [
   { text: "C6-G6", long: 5 },
   { text: "J7-J9", long: 3 },
 ];
-const CARRIER = cellCount(["portaaviones"]);
+const CARRIER = cellCount(["carrier"]);
 const even = Array.from({ length: SIDE * SIDE }, (_, c) => c).filter(
   (c) => (Math.floor(c / SIDE) + (c % SIDE)) % 2 === 0,
 );
@@ -104,15 +104,14 @@ const even = Array.from({ length: SIDE * SIDE }, (_, c) => c).filter(
 export const NAVAL_COURSE: Course = {
   game: "naval",
   base: "/naval",
-  name: "Batalla naval",
   intro: l(
     "Tres niveles cortos: tirar, ubicar la flota y cazar barcos. Cada uno termina con una partida de práctica contra un bot.",
     "Three short levels: shooting, placing the fleet and hunting ships. Each one ends with a practice game against a bot.",
   ),
   levels: [
     {
-      id: "tirar",
-      title: l("Agua, tocado, hundido", "Agua, tocado, hundido"),
+      id: "fire",
+      title: l("Agua, tocado, hundido", "Miss, hit, sunk"),
       summary: l("Dos mares, una letra y un número.", "Two seas, a letter and a number."),
       practice,
       steps: [
@@ -121,7 +120,7 @@ export const NAVAL_COURSE: Course = {
           title: l("Dos mares escondidos", "Two hidden seas"),
           body: l(
             "Cada uno esconde su flota en su mar. En tu turno tirás a una casilla del mar rival y te contestan: **agua** si no había nada (anillo blanco), **tocado** si le diste a un barco (rombo rojo) o **hundido** si era su última casilla. Gana el que hunde toda la flota del otro.",
-            "Each player hides a fleet in their sea. On your turn you shoot at a cell of the rival's sea and get an answer: **agua** (water) if there was nothing (white ring), **tocado** (hit) if you hit a ship (red diamond) or **hundido** (sunk) if it was its last cell. Whoever sinks the whole rival fleet wins.",
+            "Each player hides a fleet in their sea. On your turn you shoot at a cell of the rival's sea and get an answer: **miss** if there was nothing (white ring), **hit** (hit) if you hit a ship (red diamond) or **sunk** (sunk) if it was its last cell. Whoever sinks the whole rival fleet wins.",
           ),
           figure: draw(sea({ hits: "D5", water: "B2 G8 I4" }), RIVAL),
         },
@@ -141,7 +140,7 @@ export const NAVAL_COURSE: Course = {
           title: l("El que pega, repite", "A hit shoots again"),
           body: l(
             "En una partida común, si tocás o hundís volvés a tirar, y el turno pasa con el agua (N4.2). También se puede jugar de a un tiro, o en **salva**: tantos tiros juntos como barcos te queden a flote.",
-            "In a usual game, if you hit or sink you shoot again, and the turn passes with an agua (N4.2). You can also play one shot each, or in **salvas** (volleys): as many shots together as ships you have left afloat.",
+            "In a usual game, if you hit or sink you shoot again, and the turn passes with a miss (N4.2). You can also play one shot each, or in **salvoes**: as many shots together as ships you have left afloat.",
           ),
         },
         {
@@ -159,7 +158,7 @@ export const NAVAL_COURSE: Course = {
       ],
     },
     {
-      id: "flota",
+      id: "fleet",
       title: l("Ubicar la flota", "Placing the fleet"),
       summary: l("Dónde puede ir cada barco.", "Where each ship can go."),
       practice,
@@ -174,11 +173,11 @@ export const NAVAL_COURSE: Course = {
           figure: draw(
             sea({
               ships: [
-                ship("portaaviones", "B2"),
-                ship("acorazado", "D9", true),
-                ship("crucero", "E3", true),
-                ship("submarino", "I6"),
-                ship("destructor", "G6"),
+                ship("carrier", "B2"),
+                ship("battleship", "D9", true),
+                ship("cruiser", "E3", true),
+                ship("submarine", "I6"),
+                ship("destroyer", "G6"),
               ],
             }),
             OWN,
@@ -215,7 +214,7 @@ export const NAVAL_COURSE: Course = {
       ],
     },
     {
-      id: "cazar",
+      id: "hunt",
       title: l("Cazar barcos", "Hunting ships"),
       summary: l(
         "Seguir la línea, saltear casillas y descartar agua.",
@@ -245,8 +244,8 @@ export const NAVAL_COURSE: Course = {
           ),
           figure: draw(
             sea({
-              ships: [ship("destructor", "E5")],
-              sunk: [ship("destructor", "E5")],
+              ships: [ship("destroyer", "E5")],
+              sunk: [ship("destroyer", "E5")],
               hits: "E5 E6",
             }),
             RIVAL,

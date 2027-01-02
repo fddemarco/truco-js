@@ -8,4 +8,4 @@ Now the app opens on its home and waits. Nothing starts that the player didn't t
 - **The first username is still free**, from that dialog or from the profile.
 - **The weekly offer** counts somebody as a player once they have a username or have begun the story.
 
-It replaces "choosing a name leads to the story" in [the story comes first](2026-12-28-the-story-comes-first.md). The rest of that stands: the story is the first sign of truco's home, and Partida local opens after chapter 1.
+It replaces "choosing a name leads to the story" in [the story comes first](2026-12-28-the-story-comes-first.md). The rest of that stands: the story is the first sign of truco's home, and Local match opens after chapter 1.

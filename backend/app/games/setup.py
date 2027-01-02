@@ -1,5 +1,5 @@
 """Turning a `GameCreate` into a table: seats (bots with their settings, characters, names) and
-scoring, and the canto chains a game can score. No web or database imports, so the API
+scoring, and the call chains a game can score. No web or database imports, so the API
 (`routers/games.py`) and the browser's offline games (`app/games/local.py`, run by Pyodide)
 build games the same way.
 """
@@ -21,7 +21,7 @@ from app.games.schemas import (
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.envido import EnvidoCall
 from app.truco.scoring import (
-    REGLAMENTO,
+    RULEBOOK,
     ChainPoints,
     PicaPicaRule,
     Scoring,
@@ -76,14 +76,14 @@ def seats(body: GameCreate) -> list[Seat]:
 
 def scoring(setup: ScoringSetup | None) -> Scoring:
     if setup is None:
-        return REGLAMENTO
+        return RULEBOOK
     try:
         return Scoring.build(
             setup.target,
             [(c.chain, ChainPoints(c.quiero, c.no_quiero)) for c in setup.chains],
             falta=setup.falta,
             flor=setup.flor,
-            early_mazo=setup.early_mazo,
+            early_fold=setup.early_fold,
             pica_pica=setup.pica_pica,
         )
     except ScoringError as e:
@@ -94,8 +94,8 @@ def config(body: GameOptions) -> GameConfig:
     try:
         config = GameConfig(mode=body.mode, format=body.format, scoring=scoring(body.scoring))
         if not config.mixed:
-            # No pica-pica manos: the table doesn't play by that variant, so it doesn't list it.
-            config = replace(config, scoring=replace(config.scoring, pica_pica=PicaPicaRule.SUMA))
+            # No pica-pica hands: the table doesn't play by that variant, so it doesn't list it.
+            config = replace(config, scoring=replace(config.scoring, pica_pica=PicaPicaRule.SUM))
         return config
     except SetupError:
         raise
@@ -114,8 +114,8 @@ def deals(body: GameCreate) -> FixedDeals | None:
         or sum(s.kind == "human" for s in body.seats) != 1
     ):
         raise SetupError("fixed deals are for one person against a bot, one against one, strict")
-    for mano in [*fixed.manos, *([fixed.match_point] if fixed.match_point else [])]:
-        if len({*mano[0], *mano[1]}) != 6:
+    for hand in [*fixed.hands, *([fixed.match_point] if fixed.match_point else [])]:
+        if len({*hand[0], *hand[1]}) != 6:
             raise SetupError("a fixed deal repeats a card")
     return fixed
 
@@ -125,7 +125,7 @@ def team_names(body: GameOptions) -> tuple[str, str] | None:
 
 
 def scoring_info() -> ScoringInfo:
-    """Every canto chain a game can give points to, with the reglamento's points."""
+    """Every call chain a game can give points to, with the rulebook's points."""
     chains = []
     for chain in envido_chains():
         calls = [EnvidoCall(c) for c in chain]
@@ -133,9 +133,9 @@ def scoring_info() -> ScoringInfo:
         quiero = (
             None
             if falta
-            else REGLAMENTO.envido_points(calls, True, pica_pica=False, scores=(0, 0), winner=0)
+            else RULEBOOK.envido_points(calls, True, pica_pica=False, scores=(0, 0), winner=0)
         )
-        no_quiero = REGLAMENTO.envido_points(calls, False, pica_pica=False, scores=(0, 0), winner=0)
+        no_quiero = RULEBOOK.envido_points(calls, False, pica_pica=False, scores=(0, 0), winner=0)
         chains.append(
             ChainInfo(family="envido", chain=list(chain), quiero=quiero, no_quiero=no_quiero)
         )
@@ -145,8 +145,8 @@ def scoring_info() -> ScoringInfo:
             ChainInfo(
                 family="truco",
                 chain=list(chain),
-                quiero=REGLAMENTO.truco_quiero(calls),
-                no_quiero=REGLAMENTO.truco_no_quiero(calls),
+                quiero=RULEBOOK.truco_quiero(calls),
+                no_quiero=RULEBOOK.truco_no_quiero(calls),
             )
         )
-    return ScoringInfo(target=REGLAMENTO.target, chains=chains)
+    return ScoringInfo(target=RULEBOOK.target, chains=chains)

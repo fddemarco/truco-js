@@ -1,6 +1,6 @@
 # Each avatar has a country, shown as a flag
 
-Tiburón, Roca and Novato are from Argentina, Fanfarrón from Uruguay, Maníaca from Brazil, Cazadora from Venezuela, Cabulera from Italy, Sombra from Spain, Calculadora from Finland and Voltio from Japan. The avatars won in the story are all from Argentina.
+Shark, Rock and Rookie are from Argentina, Braggart from Uruguay, Maniac from Brazil, Huntress from Venezuela, Mystic from Italy, Shadow from Spain, Calculator from Finland and Volt from Japan. The avatars won in the story are all from Argentina.
 
 Where an avatar is chosen the flag is on the corner of its portrait, because a long name leaves no room on a phone. In the story it is beside the name. It isn't at the tables, where there is already enough around a face. The country's name is what a screen reader says, and what a mouse shows over the flag.
 

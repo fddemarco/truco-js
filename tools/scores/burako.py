@@ -10,18 +10,18 @@ from app.burako.tiles import total
 
 def worth(e: Event) -> int:
     match e.kind:
-        case "bajar":
+        case "lay":
             return total(e.tiles)
         case "canasta":
             return 200 if e.pure else 100
-        case "cerrar":
+        case "close":
             return 100
     return 0
 
 
 def plays(rng: random.Random) -> Iterator[int]:
     hand = Hand(Config(rng.choice(list(BurakoFormat))), rng)
-    level = rng.choice([BurakoLevel.FACIL, BurakoLevel.NORMAL])  # a dificil one is slow
+    level = rng.choice([BurakoLevel.EASY, BurakoLevel.NORMAL])  # a hard one is slow
     while (seat := hand.to_act) is not None:
         shown = len(hand.events)
         hand.play(seat, choose(hand, seat, level, rng))

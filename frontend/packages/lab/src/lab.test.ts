@@ -47,7 +47,7 @@ describe("a game behind the contract", () => {
   });
 
   it("rejects a metric the game doesn't have", () => {
-    expect(() => runTask(highcard, task({ metric: "partido" }))).toThrow(/no metric/);
+    expect(() => runTask(highcard, task({ metric: "match" }))).toThrow(/no metric/);
   });
 });
 

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { APP_NAME } from "$lib/app";
   import { t } from "$lib/i18n.svelte";
-  import Fosforos from "./Fosforos.svelte";
+  import Matchsticks from "./Matchsticks.svelte";
   import { copyGame, FIRST, offerAt, payShare, shareGame, type Outcome } from "./share";
 
-  // Fósforos for sharing the game: what each time pays, with the ones already earned put out, and
+  // Matchsticks for sharing the game: what each time pays, with the ones already earned put out, and
   // the two ways to send the link. Once nothing more is paid it says what Monday brings, and it can
   // still be shared.
   let outcome = $state<Outcome | null>(null);
@@ -35,13 +35,13 @@
       {t(`shop.share.${how}`)}
     </p>
     <ol class="mt-2 flex gap-2">
-      {#each offer.prizes as fosforos, i (i)}
+      {#each offer.prizes as matchsticks, i (i)}
         <li
           class="prize"
           class:next={!offer.over && i === offer.earned}
           class:earned={i < offer.earned}
         >
-          <Fosforos n={fosforos} />
+          <Matchsticks n={matchsticks} />
         </li>
       {/each}
     </ol>

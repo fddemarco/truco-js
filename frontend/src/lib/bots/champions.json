@@ -11,7 +11,7 @@
   },
   "hall_of_fame": [
     {
-      "name": "rl-faltero-clutch",
+      "name": "rl-falta-lover-clutch",
       "family": "rl",
       "params": {
         "hidden": 32,
@@ -20,7 +20,7 @@
       }
     },
     {
-      "name": "rl-derecho-2-clutch",
+      "name": "rl-straight-2-clutch",
       "family": "rl",
       "params": {
         "hidden": 32,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "name": "rl-partido-nomem",
+      "name": "rl-match-nomem",
       "family": "rl",
       "params": {
         "hidden": 32,

@@ -12,13 +12,13 @@
    * answer, and they cross at the equilibrium. In each corner someone gains by changing.
    */
   const MOST = 0.6;
-  let canto = $state(0);
+  let call = $state(0);
   let bluffs = $state(10);
   let accepts = $state(45);
 
-  const s = $derived(TRUCOS[canto]);
-  const share = $derived(equilibriumBluffShare(s.querido, s.noQuerido));
-  const least = $derived(minimumAcceptance(s.querido, s.noQuerido, s.base));
+  const s = $derived(TRUCOS[call]);
+  const share = $derived(equilibriumBluffShare(s.accepted, s.noAccepted));
+  const least = $derived(minimumAcceptance(s.accepted, s.noAccepted, s.base));
   const x = $derived(bluffs / 100);
   const a = $derived(accepts / 100);
   // Whole percents: standing on a line is standing at the balance.
@@ -40,7 +40,7 @@
 </script>
 
 <div class="chart space-y-2" data-testid="chart-equilibrium">
-  <Pick label={t("learn.stat.canto")} options={TRUCOS.map((k) => k.name)} bind:value={canto} />
+  <Pick label={t("learn.stat.call")} options={TRUCOS.map((k) => k.name)} bind:value={call} />
   <Plot
     label={t("learn.chart.balance.label", { share: percent(share, 1), least: percent(least, 1) })}
     x={[0, MOST]}
@@ -52,7 +52,7 @@
     regions={[
       {
         name: t("learn.chart.balance.bluffMore"),
-        color: INK.canto,
+        color: INK.call,
         points: [
           [0, 0],
           [0, least],
@@ -129,6 +129,6 @@
         bind:value={accepts}
       />
     </div>
-    <Verdict move={t(you)} color={INK.canto}>{t(rival)}</Verdict>
+    <Verdict move={t(you)} color={INK.call}>{t(rival)}</Verdict>
   </Plot>
 </div>

@@ -1,11 +1,11 @@
 /**
  * Bots with distinct styles, for a diverse pool and a ladder of difficulty (Elo tiers):
  *
- * - maniac: sings the biggest canto it can and accepts everything; plays its best card.
- * - pasivo: never sings, folds to every canto, plays its best card. The floor below random.
+ * - maniac: sings the biggest call it can and accepts everything; plays its best card.
+ * - passive: never sings, folds to every call, plays its best card. The floor below random.
  * - scorekeeper: decides on the win-chance tables, but its bars move with the score: careful
  *   when ahead, reckless when behind.
- * - mirror: adapts to the rival over the partido (`Memory`): calls more against a rival that
+ * - mirror: adapts to the rival over the match (`Memory`): calls more against a rival that
  *   sings often or bluffs, bluffs more against one that folds.
  * - noisy: any bot (`base`, a BotSpec as JSON) that plays a random legal move with chance
  *   `epsilon`: a difficulty knob for the same strategy.
@@ -44,8 +44,8 @@ export class ManiacBot implements Bot {
   }
 }
 
-export class PasivoBot implements Bot {
-  readonly name = "pasivo";
+export class PassiveBot implements Bot {
+  readonly name = "passive";
   act(obs: Observation): number {
     const a = legal(obs, A.NO_QUIERO);
     if (a >= 0) return a;
@@ -61,7 +61,7 @@ function decide(obs: Observation, rng: Rng, cards: SmartBot, shift: number, bluf
   const answering = d.phase === ANSWERING && d.answerableChanter() !== seat;
   const envidoOpen =
     obs.isLegal(A.ENVIDO) || obs.isLegal(A.REAL_ENVIDO) || obs.isLegal(A.FALTA_ENVIDO);
-  const pe = envidoOpen || d.envidoPending !== NOBODY ? envidoChance(d, seat, obs.myTanto()) : 0;
+  const pe = envidoOpen || d.envidoPending !== NOBODY ? envidoChance(d, seat, obs.myTally()) : 0;
   const pt = trucoChance(d, seat);
   if (answering) {
     const onEnvido = d.envidoPending !== NOBODY && d.envidoPending !== seat;
@@ -135,7 +135,7 @@ export class NoisyBot implements Bot {
 }
 
 register("maniac", () => new ManiacBot());
-register("pasivo", () => new PasivoBot());
+register("passive", () => new PassiveBot());
 register("scorekeeper", () => new ScorekeeperBot());
 register("mirror", () => new MirrorBot());
 register("noisy", (params) => new NoisyBot(params));

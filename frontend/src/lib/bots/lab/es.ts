@@ -1,6 +1,6 @@
 /**
  * Evolution strategies (OpenAI-ES, antithetic) on an `rl` net's weights: the fitness is what
- * we care about, partidos won by the greedy policy against a pool, so no reward shaping and no
+ * we care about, matches won by the greedy policy against a pool, so no reward shaping and no
  * sampling policy. Each generation perturbs the weights by +/- sigma * eps for `pairs` random
  * directions; both sides of a pair play the same deals (common random numbers), so their
  * difference is paired, and the step follows the fitness differences, rank-normalized.
@@ -9,14 +9,14 @@
 import type { BotSpec } from "../bots/bot.ts";
 import { Net } from "../bots/rl.ts";
 import { Rng } from "../sim/rng.ts";
-import type { Pool } from "@juegos/lab/pool";
-import type { Task } from "@juegos/lab/runner";
+import type { Pool } from "@games/lab/pool";
+import type { Task } from "@games/lab/runner";
 
 export type EsOptions = {
   pairs: number;
   sigma: number;
   lr: number;
-  units: number; // duplicate partido pairs per opponent per candidate
+  units: number; // duplicate match pairs per opponent per candidate
   pool: BotSpec[];
   seed: number;
 };
@@ -25,14 +25,14 @@ function spec(net: Net): BotSpec {
   return { family: "rl", params: { hidden: net.hidden, weights: net.toString() } };
 }
 
-/** Mean partido score (-1..1 per unit) of each net against the pool, on one seed. */
+/** Mean match score (-1..1 per unit) of each net against the pool, on one seed. */
 async function fitness(nets: Net[], o: EsOptions, seed: number, workers: Pool): Promise<number[]> {
   const tasks: Task[] = [];
   const where: number[] = [];
   nets.forEach((net, i) => {
     const me = spec(net);
     for (const opp of o.pool) {
-      tasks.push({ metric: "partido", seed, from: 0, to: o.units, target: 30, me, opp });
+      tasks.push({ metric: "match", seed, from: 0, to: o.units, target: 30, me, opp });
       where.push(i);
     }
   });

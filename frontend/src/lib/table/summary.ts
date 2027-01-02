@@ -28,7 +28,7 @@ export interface End {
 }
 
 /** A tile's medal, from one of the drawings of the game's achievements. */
-export const tileMedal = (glyph: string): string => medalSrc("oro", glyph);
+export const tileMedal = (glyph: string): string => medalSrc("gold", glyph);
 
 export function faceOf(seat: TableSeatView): NonNullable<Tile["face"]> {
   return { src: avatarSrc(seat.character ?? characterFor(seat.seat)), name: seat.name };

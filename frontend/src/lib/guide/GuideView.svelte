@@ -7,7 +7,7 @@
 
   /**
    * How to play a game, on one page: the controls at the top, the examples below and the whole
-   * reglamento (`rules`, markdown in the reader's language) at the end, with a shortcut to it.
+   * rulebook (`rules`, markdown in the reader's language) at the end, with a shortcut to it.
    * The text is ours, bundled at build time: safe to render as HTML.
    */
   let {
@@ -17,7 +17,7 @@
   }: {
     guide: Guide;
     rules: string;
-    /** The reglamento's colours and size (typography classes): a dark panel's or a page's. */
+    /** The rulebook's colours and size (typography classes): a dark panel's or a page's. */
     prose?: string;
   } = $props();
 

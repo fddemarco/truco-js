@@ -50,7 +50,7 @@
       [11, 99.9]
     ]
   },
-  "redonda-4": {
+  "full_table-4": {
     "plays": 453058,
     "percentiles": [
       [3, 83.2],
@@ -71,7 +71,7 @@
       [18, 99.9]
     ]
   },
-  "redonda-6": {
+  "full_table-6": {
     "plays": 409054,
     "percentiles": [
       [4, 92.6],

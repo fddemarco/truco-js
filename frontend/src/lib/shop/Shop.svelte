@@ -20,8 +20,8 @@
 
   // The shop: every thing on its shelf, what everyone has from the start among them, so that
   // going back to it is the same tap. A tap puts on what the player has; what they don't have
-  // opens large, with its price, and is put on as it is bought. What they are short of fósforos
-  // for opens the offer of Ignitro completo instead (short.ts).
+  // opens large, with its price, and is put on as it is bought. What they are short of matchsticks
+  // for opens the offer of Ignitro full instead (short.ts).
   const open = $derived(itemOf(page.state.sheet ?? ""));
   const TITLES: Record<string, MessageKey> = {
     back: "shop.back",
@@ -40,7 +40,7 @@
     if (has(item)) use(item);
     else if (item.price === null || !offeredFor(item.price)) openSheet(item.id);
   }
-  // Bought, with fósforos or with money: back to the shelf, to see it on.
+  // Bought, with matchsticks or with money: back to the shelf, to see it on.
   $effect(() => {
     if (open && has(open)) closeSheets();
   });

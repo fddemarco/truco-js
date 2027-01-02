@@ -2,9 +2,9 @@ The rules the app plays by. There is no official Argentine rulebook, so these ar
 
 ## B1. The pieces
 
-1. A board with 24 triangular points, in four quarters of six. The bar (barra) separates the two quarters on the right from the two on the left (Galore).
+1. A board with 24 triangular points, in four quarters of six. The **bar** separates the two quarters on the right from the two on the left (Galore).
 2. Each player has fifteen checkers of their colour, two dice and a cup (Galore).
-3. Each player numbers the points from their own side, 1 to 24. Points 1 to 6 are their **home** (casa). One player's point 1 is the other's 24 (Galore).
+3. Each player numbers the points from their own side, 1 to 24. Points 1 to 6 are their **home**. One player's point 1 is the other's 24 (Galore).
 4. **Option:** the doubling cube, a big die with the numbers 2, 4, 8, 16, 32 and 64 (Galore).
 
 ## B2. How it starts

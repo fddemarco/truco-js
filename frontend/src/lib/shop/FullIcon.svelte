@@ -5,7 +5,7 @@
   import ItemPicture from "./ItemPicture.svelte";
   import { canOffer, openOffer } from "./short";
 
-  // The home's way to Ignitro completo, for as long as the player hasn't got it: its pet's face in
+  // The home's way to Ignitro full, for as long as the player hasn't got it: its pet's face in
   // the light of a match. It opens the offer (FullOffer), which then waits a week to open itself.
   const pet = ONLY.find((item) => item.kind === "pet");
   const name = t("shop.full.title", { app: APP_NAME });

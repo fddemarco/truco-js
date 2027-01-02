@@ -8,25 +8,25 @@ import type { Locale } from "$lib/i18n.svelte";
 import data from "./habits.json" with { type: "json" };
 
 export type Worth = {
-  /** Partidos lost without the habit, in points of a hundred, and the 95% margin. */
+  /** Matches lost without the habit, in points of a hundred, and the 95% margin. */
   table: [number, number];
   strong: [number, number];
 };
 export type Rate = { seen: number; share: number };
 export type RivalRow = {
-  /** Last ronda, my card loses, no truco sung yet: how often it sings. */
+  /** Last round, my card loses, no truco sung yet: how often it sings. */
   bluff: Rate;
   /** How often that rival refuses there. */
   refuses: Rate;
-  /** First-ronda truco with one good card and no brava, envido over: how often it accepts. */
+  /** First-round truco with one good card and no top card, envido over: how often it accepts. */
   pays: Rate;
 };
 export type Habits = {
   bot: string;
-  /** Duplicate partido pairs per rival behind each worth, and partidos behind the rates. */
+  /** Duplicate match pairs per rival behind each worth, and matches behind the rates. */
   units: number;
-  partidos: number;
-  /** Partidos won with every habit on. */
+  matches: number;
+  /** Matches won with every habit on. */
   wins: { table: number; strong: number };
   worth: Record<string, Worth>;
   rates: Record<string, Rate>;
@@ -40,11 +40,11 @@ const l = (es: string, en: string): Text => ({ es, en });
 
 /** The habits the lessons teach, each switched off by the lab (`HABITS` in
  * `bots/bots/habits.ts`), under a name that says it by
- * itself: those worth 2 partidos in 100 or more against either group, and those that lose. */
+ * itself: those worth 2 matches in 100 or more against either group, and those that lose. */
 export const SHOWN_HABITS: { id: string; name: Text }[] = [
   { id: "bluff", name: l("Farolear con cartas bajas", "Bluffing with low cards") },
-  { id: "lastBluff", name: l("Farolear la última perdida", "Bluffing a lost last ronda") },
-  { id: "pay", name: l("Querer trucos sin brava", "Accepting trucos with no brava") },
+  { id: "lastBluff", name: l("Farolear la última perdida", "Bluffing a lost last round") },
+  { id: "pay", name: l("Querer trucos sin brava", "Accepting trucos with no top card") },
   { id: "fold", name: l("No querer con mano floja", "Refusing with a weak hand") },
   { id: "leadHigh", name: l("Abrir sin mostrar la mejor", "Opening without showing its best") },
   { id: "leadLow", name: l("Abrir con la única buena", "Opening with its only good card") },

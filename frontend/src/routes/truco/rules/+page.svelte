@@ -4,7 +4,7 @@
   import { SECTIONS } from "$lib/rules";
 </script>
 
-<!-- Someone new gets the controls and the examples first; the reglamento is below, by topic. -->
+<!-- Someone new gets the controls and the examples first; the rulebook is below, by topic. -->
 <section class="card mb-6 space-y-4">
   <h1 class="text-2xl font-black">{t("settings.howto")}</h1>
   <HowToPlay link={false} />

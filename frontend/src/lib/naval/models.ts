@@ -95,7 +95,7 @@ const bridge = (x: number, y: number, w: number): Part[] => [
 ];
 
 const MODELS: Record<ShipKind, () => Part[]> = {
-  portaaviones: () => [
+  carrier: () => [
     ...hull(5, 0.6, 1.1, 0.24),
     painted(plate(outline(5, 0.86, 0.5), 0.34, 0.06), "dark"),
     ...[0, 1, 2, 3, 4].map((i) =>
@@ -109,21 +109,21 @@ const MODELS: Record<ShipKind, () => Part[]> = {
       painted(box(0.09, 0.04, 0.34), "red", [x + 0.04, 0.48, -0.24]),
     ]),
   ],
-  acorazado: () => [
+  battleship: () => [
     ...hull(4, 0.74, 1.2, 0.28),
     ...turret(0.25, 0.36, -1, 1.15),
     ...bridge(1.6, 0.36, 0.8),
     ...funnel(1.02, 0.36, 0.13),
     ...turret(2.35, 0.36, 1, 1.15),
   ],
-  crucero: () => [
+  cruiser: () => [
     ...hull(3, 0.62, 1.05, 0.25),
     ...bridge(1.15, 0.33, 0.62),
     ...funnel(0.62, 0.33),
     ...funnel(0.3, 0.33),
     ...turret(1.8, 0.33, 1),
   ],
-  submarino: () => {
+  submarine: () => {
     const body = turned([
       [0, -1.4],
       [0.1, -1.36],
@@ -142,13 +142,13 @@ const MODELS: Record<ShipKind, () => Part[]> = {
       painted(box(0.24, 0.3, 0.04), "red", [-0.28, 0.2, 0]),
     ];
   },
-  destructor: () => [
+  destroyer: () => [
     ...hull(2, 0.52, 0.9, 0.2),
     ...bridge(0.62, 0.28, 0.44),
     ...funnel(0.2, 0.28, 0.09),
     ...turret(1.06, 0.28, 1, 0.75),
   ],
-  lancha: () => [
+  patrol_boat: () => [
     ...hull(1, 0.42, 0.45, 0.14),
     painted(box(0.3, 0.18, 0.26), "white", [-0.05, 0.3, 0]),
     painted(drum(0.015, 0.3), "dark", [-0.1, 0.5, 0]),

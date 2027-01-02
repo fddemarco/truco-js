@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nameOfGame } from "$lib/games";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { preloadAvatars } from "$lib/avatar/preload";
@@ -7,7 +8,7 @@
   import NavalTable from "./NavalTable.svelte";
   import { NavalSession } from "./session.svelte";
 
-  // A batalla naval table: the session keeps it fresh and plays the moves as beats; TableShell
+  // A naval battle table: the session keeps it fresh and plays the moves as beats; TableShell
   // draws what every table game shares (lobby, seat switcher, the curtain between two players
   // on one device).
   let { gameId, onRoom }: { gameId: string; onRoom?: (next: TableView) => void } = $props();
@@ -23,7 +24,7 @@
   });
 </script>
 
-<TableShell {game} gameName="Batalla naval">
+<TableShell {game} gameName={nameOfGame("naval")}>
   {#snippet table(view)}
     <!-- Until the next player's own view comes, what there is has the other one's ships. -->
     {#if game.seat === null || view.me === game.seat}

@@ -28,7 +28,7 @@ describe("the games catalogue", () => {
   it("gives every game a sensible table size and art on its tile", () => {
     for (const game of GAMES) {
       const [min, max] = game.players;
-      expect(min).toBeGreaterThanOrEqual(game.group === "solitarios" ? 1 : 2);
+      expect(min).toBeGreaterThanOrEqual(game.group === "solitaires" ? 1 : 2);
       expect(max).toBeGreaterThanOrEqual(min);
       expect(tileCards(game).length).toBeGreaterThan(0);
       expect(tileCards(game).every((src) => /\.(webp|svg)$/.test(src))).toBe(true);
@@ -58,7 +58,7 @@ const files = Object.keys(import.meta.glob(["./*/*.ts", "../routes/*/**/+page.sv
 const has = (path: string) => files.includes(path);
 
 describe.each(GAMES.map((g) => [g.id, g] as const))("the files of %s", (id, game) => {
-  const solo = game.group === "solitarios";
+  const solo = game.group === "solitaires";
 
   it("are all there", () => {
     const own = ["entry", "messages", "label"];

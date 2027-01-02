@@ -1,7 +1,7 @@
 /** Ludo for someone new: the controls, and examples worked out by rules.ts. */
 import { l, SPACE, type Figure as Drawn, type Guide } from "$lib/guide/guide";
 import Figure from "./Figure.svelte";
-import { eaten, META, landing, type Side } from "./rules";
+import { eaten, GOAL, landing, type Side } from "./rules";
 
 const reds = (...tokens: number[]): Side => ({ arm: 0, tokens });
 const yellows = (...tokens: number[]): Side => ({ arm: 2, tokens });
@@ -25,8 +25,8 @@ const barrier = [reds(7, 0, 0, 0), yellows(36, 36, 0, 0)];
 must(landing(barrier, 0, 0, 3) === null && landing(barrier, 0, 0, 5) === null, "it is a barrier");
 const star = [reds(7, 0, 0, 0), yellows(35, 0, 0, 0)];
 must(eaten(star, 0, landing(star, 0, 0, 2)!).length === 0, "the star is safe");
-const ending = [reds(META - 3, META, META, 0)];
-must(landing(ending, 0, 0, 3) === META && landing(ending, 0, 0, 4) === null, "the exact number");
+const ending = [reds(GOAL - 3, GOAL, GOAL, 0)];
+must(landing(ending, 0, 0, 3) === GOAL && landing(ending, 0, 0, 4) === null, "the exact number");
 
 export const LUDO_EXAMPLES = { leaving, eating, barrier, star, ending };
 
@@ -51,15 +51,15 @@ export const LUDO_GUIDE: Guide = {
       title: l("La vuelta entera", "All the way round"),
       body: l(
         "Tus fichas salen de la casa, dan toda la vuelta en el sentido del reloj y suben por la recta de tu color. Gana el primero que lleva **todas sus fichas a la meta**, en el centro.",
-        "Your tokens leave their casa, go all the way round clockwise and climb the straight of your colour. The first to get **all their tokens to the meta**, in the middle, wins.",
+        "Your tokens leave their home, go all the way round clockwise and climb the home stretch of your colour. The first to get **all their tokens to the goal**, in the middle, wins.",
       ),
-      figure: draw({ sides: [reds(1, 18, 53, META), yellows(0, 0, 0, 30)] }),
+      figure: draw({ sides: [reds(1, 18, 53, GOAL), yellows(0, 0, 0, 30)] }),
     },
     {
       title: l("Con un 6 se sale", "A 6 comes out"),
       body: l(
         "Para sacar una ficha de la casa hace falta un **6**. Además, con cada 6 **tirás otra vez**. Pero ojo: al tercero seguido perdés el turno.",
-        "You need a **6** to bring a token out of the casa. Every 6 also lets you **roll again**. But careful: the third in a row loses the turn.",
+        "You need a **6** to bring a token out of the home. Every 6 also lets you **roll again**. But careful: the third in a row loses the turn.",
       ),
       figure: draw({ sides: leaving, die: 6, show: [0], crop: OUT }),
     },
@@ -67,7 +67,7 @@ export const LUDO_GUIDE: Guide = {
       title: l("Comer", "Taking a token"),
       body: l(
         "Si terminás justo donde hay una ficha rival, te la comés: **vuelve a su casa** y vos tirás otra vez.",
-        "If you stop exactly where a rival's token is, you take it: it **goes back to its casa** and you roll again.",
+        "If you stop exactly where a rival's token is, you take it: it **goes back to its home** and you roll again.",
       ),
       figure: draw({ sides: eating, die: 3, show: [0], crop: LEFT }),
     },
@@ -75,7 +75,7 @@ export const LUDO_GUIDE: Guide = {
       title: l("Casillas seguras", "Safe squares"),
       body: l(
         "En las **estrellas** y en las **salidas** nadie come a nadie: las fichas comparten la casilla.",
-        "On the **stars** and the **salidas** nobody takes anybody: tokens share the square.",
+        "On the **stars** and the **starts** nobody takes anybody: tokens share the square.",
       ),
       figure: draw({ sides: star, die: 2, show: [0], crop: LEFT }),
     },

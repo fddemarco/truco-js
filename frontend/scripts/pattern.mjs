@@ -43,10 +43,10 @@ const angleAt = (vine, t) => vine.start + vine.way * t * TURNS * 2 * Math.PI;
 
 /** Four places kept free for the suits, well spread. */
 const suits = [
-  { suit: "espada", x: 190, y: 170, r: 24, tilt: 38 },
-  { suit: "copa", x: 900, y: 110, r: 24, tilt: -8 },
-  { suit: "oro", x: 540, y: 500, r: 24, tilt: 0 },
-  { suit: "basto", x: 1210, y: 560, r: 24, tilt: -32 },
+  { suit: "sword", x: 190, y: 170, r: 24, tilt: 38 },
+  { suit: "cup", x: 900, y: 110, r: 24, tilt: -8 },
+  { suit: "coin", x: 540, y: 500, r: 24, tilt: 0 },
+  { suit: "club", x: 1210, y: 560, r: 24, tilt: -32 },
 ];
 
 const vines = [{ x: 420, y: 230, r: 54, way: 1, start: 0.4, depth: 0 }];
@@ -158,10 +158,10 @@ function draw(vine) {
 
 /** The suits, in one colour and about 100 units tall. */
 const SUITS = {
-  espada: `<path d="M0-52 7-40V18H-7V-40Z"/><path d="M-26 18H26V26H-26Z"/><path d="M-4 26H4V42H-4Z"/><circle cy="47" r="6"/>`,
-  copa: `<path d="M-30-40H30C30-8 16 8 5 11V34L24 42V48H-24V42L-5 34V11C-16 8-30-8-30-40Z"/>`,
-  oro: `<path fill-rule="evenodd" d="M0-38A38 38 0 1 1 0 38 38 38 0 1 1 0-38ZM0-30A30 30 0 1 0 0 30 30 30 0 1 0 0-30Z"/><path d="M0-23 6-8 21-9 10 2 14 17 0 9-14 17-10 2-21-9-6-8Z"/>`,
-  basto: `<path d="M-8 49C-11 22-17-8-15-34-14-50 14-52 15-36 17-8 11 22 8 49 4 52-4 52-8 49Z"/><path d="M14-24C24-36 36-32 38-26 32-18 22-16 14-24ZM-13 6C-24-2-34 4-35 10-28 16-19 14-13 6Z"/>`,
+  sword: `<path d="M0-52 7-40V18H-7V-40Z"/><path d="M-26 18H26V26H-26Z"/><path d="M-4 26H4V42H-4Z"/><circle cy="47" r="6"/>`,
+  cup: `<path d="M-30-40H30C30-8 16 8 5 11V34L24 42V48H-24V42L-5 34V11C-16 8-30-8-30-40Z"/>`,
+  coin: `<path fill-rule="evenodd" d="M0-38A38 38 0 1 1 0 38 38 38 0 1 1 0-38ZM0-30A30 30 0 1 0 0 30 30 30 0 1 0 0-30Z"/><path d="M0-23 6-8 21-9 10 2 14 17 0 9-14 17-10 2-21-9-6-8Z"/>`,
+  club: `<path d="M-8 49C-11 22-17-8-15-34-14-50 14-52 15-36 17-8 11 22 8 49 4 52-4 52-8 49Z"/><path d="M14-24C24-36 36-32 38-26 32-18 22-16 14-24ZM-13 6C-24-2-34 4-35 10-28 16-19 14-13 6Z"/>`,
 };
 const symbol = ({ suit, x, y, r, tilt }) =>
   `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${n(r / 40)}5)">${SUITS[suit]}</g>`;

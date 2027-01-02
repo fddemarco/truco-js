@@ -14,23 +14,23 @@ export function newsOf(
   const lines = events.map((e) => {
     const [who, n] = [name(e.seat), e.die ?? 0];
     switch (e.kind) {
-      case "reparto":
-        return t("ludo.ev.reparto", { name: who });
-      case "tirar":
-        return t("ludo.ev.tirar", { name: who, n });
-      case "tres_seises":
-        return t("ludo.ev.tresSeises", { name: who });
-      case "pasar":
-        return t(events[0].die === 6 ? "ludo.ev.sigue" : "ludo.ev.pasar", {
+      case "deal":
+        return t("ludo.ev.deal", { name: who });
+      case "roll":
+        return t("ludo.ev.roll", { name: who, n });
+      case "three_sixes":
+        return t("ludo.ev.threeSixes", { name: who });
+      case "pass":
+        return t(events[0].die === 6 ? "ludo.ev.again" : "ludo.ev.pass", {
           name: who,
           n: events[0].die ?? 0,
         });
-      case "mover":
-        return e.start === 0 ? t("ludo.ev.salir", { name: who }) : null;
-      case "comer":
-        return t("ludo.ev.comer", { name: who, other: name(e.target) });
-      case "llegar":
-        return t("ludo.ev.llegar", { name: who });
+      case "move":
+        return e.start === 0 ? t("ludo.ev.come_out", { name: who }) : null;
+      case "capture":
+        return t("ludo.ev.capture", { name: who, other: name(e.target) });
+      case "arrive":
+        return t("ludo.ev.arrive", { name: who });
       default:
         return null;
     }

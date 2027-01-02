@@ -121,8 +121,8 @@
 <svelte:window {onkeydown} />
 
 {#snippet face(c: Card, cls: string)}
-  {#if c.suit === "comodin"}
-    <PlayingCard comodin={c.number === 2 ? 2 : 1} class={cls} />
+  {#if c.suit === "joker"}
+    <PlayingCard joker={c.number === 2 ? 2 : 1} class={cls} />
   {:else}
     <PlayingCard number={c.number} suit={c.suit as Suit} class={cls} />
   {/if}
@@ -144,7 +144,7 @@
 {/snippet}
 
 <section
-  data-look="pizarra"
+  data-look="chalkboard"
   class="theme-table table-panel mx-auto max-w-2xl space-y-4 rounded-2xl p-4 sm:p-6"
   data-testid="lesson"
 >

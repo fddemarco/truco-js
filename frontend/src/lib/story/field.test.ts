@@ -4,7 +4,7 @@ import { STORY_CAST } from "$lib/avatar/storyCast";
 import { build } from "$lib/bots/bots/index";
 import { botSpec } from "$lib/bots/roster";
 import { playField } from "./field";
-import { due, newLeague, nextFor, PLAYER, withPartido } from "./league";
+import { due, newLeague, nextFor, PLAYER, withMatch } from "./league";
 import { TIER_IDS, TIERS } from "./tiers";
 
 describe("the rivals", () => {
@@ -21,7 +21,7 @@ describe("the rivals", () => {
   });
 
   it("make a beginner's mistakes at their levels, and never move at random", () => {
-    expect(botSpec("mentiroso~50")).toMatchObject({
+    expect(botSpec("bluffer~50")).toMatchObject({
       family: "beginner",
       params: { misjudge: 0.5 },
     });
@@ -34,7 +34,7 @@ describe("the rivals", () => {
   });
 });
 
-describe("the partidos between rivals", () => {
+describe("the matches between rivals", () => {
   it.each(TIER_IDS)("are played to the end of the league, always the same (%s)", async (id) => {
     const tier = TIERS[id];
     const run = async () => {
@@ -44,7 +44,7 @@ describe("the partidos between rivals", () => {
         if (next?.kind !== "match" && next?.kind !== "playoff") return { league, next };
         const { rival: b, leg, kind } = next;
         const match = { a: PLAYER, b, leg, playoff: kind === "playoff" };
-        league = await playField(tier, withPartido(league, match, [30, 20]));
+        league = await playField(tier, withMatch(league, match, [30, 20]));
         expect(due(tier, league)).toEqual([]);
       }
     };

@@ -85,10 +85,10 @@ def expression(f: Figure) -> tuple[str, str]:
     """The face it has all along: what the hair covers of it, and what goes over the hair."""
     module = importlib.import_module(f"cast.{f.id}")
     avatar: Avatar = module.AVATAR
-    rest, senas = dict(avatar.rest), avatar.senas
+    rest, signals = dict(avatar.rest), avatar.signals
 
-    def both(sena: str) -> tuple[str, str]:
-        s = senas[sena]
+    def both(signal: str) -> tuple[str, str]:
+        s = signals[signal]
         return s.get("eye-left", rest["eye-left"]), s.get("eye-right", rest["eye-right"])
 
     if f.eyes == "wide":
@@ -96,12 +96,12 @@ def expression(f: Figure) -> tuple[str, str]:
     elif f.eyes == "wink":
         rest["eye-left"], rest["eye-right"] = both("02")
     elif f.eyes == "shut":
-        one = senas["02"]["eye-left"]
+        one = signals["02"]["eye-left"]
         rest["eye-left"] = one
         rest["eye-right"] = moved(one, f"matrix(-1 0 0 1 {2 * f.chin[0]} 0)")
     to = f"translate({f.mouth_at[0]} {f.mouth_at[1]})"
     if f.mouth == "grin":
-        rest["mouth"] = senas["04"]["mouth"]
+        rest["mouth"] = signals["04"]["mouth"]
     elif f.mouth == "laugh":
         rest["mouth"] = moved(laugh(module.LOOK, f.smile), to)
     elif f.mouth == "gape":

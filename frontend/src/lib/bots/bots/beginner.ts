@@ -4,15 +4,15 @@
  * (docs/adr/2026-12-28-weaker-bots-forget-and-misjudge.md).
  *
  * - `forget`: what it doesn't take into account, joined by "+": "rival" (how the rival played in
- *   the earlier manos), "score", "played" (the cards of the rondas already closed) and "said"
- *   (what was sung in this mano). Only for a `deep` base: the others don't read their inputs apart.
+ *   the earlier hands), "score", "played" (the cards of the rounds already closed) and "said"
+ *   (what was sung in this hand). Only for a `deep` base: the others don't read their inputs apart.
  * - `loose`: how evenly it chooses among the moves it likes, 0 always the best one, and never one
  *   that it likes less than `floor` times its favourite. Only for a `deep` base too.
  * - `misjudge`: the chance that it takes one of its cards for another, up to `REACH` places away
  *   in truco's order.
  * - `miscount`: how many steps off its count of the envido can be.
  *
- * What it believes of its hand is drawn once and lasts the mano, so its moves fit together.
+ * What it believes of its hand is drawn once and lasts the hand, so its moves fit together.
  */
 
 import type { Duel } from "../sim/duel.ts";
@@ -22,15 +22,15 @@ import { actionOf, DeepBot, DeepNet, forget, FORGETS, shapeOf, type Forgets } fr
 import { Doubt, forgotten, Misjudgement } from "./mistakes.ts";
 import { Observation } from "./obs.ts";
 
-/** Which mano this is: the score changes every one. */
-const manoOf = (d: Duel) => (d.scores[0] * 64 + d.scores[1]) * 2 + d.mano;
+/** Which hand this is: the score changes every one. */
+const handIdOf = (d: Duel) => (d.scores[0] * 64 + d.scores[1]) * 2 + d.opener;
 
 /** A net that leaves out some of what it reads and doesn't always choose its favourite. */
 class ForgetfulBot extends DeepBot {
   private readonly forgets: Forgets[];
   private readonly forgetsRival: boolean;
   private readonly doubt: Doubt;
-  private mano = -1;
+  private handId = -1;
 
   constructor(net: DeepNet, params: Params) {
     super(net);
@@ -42,13 +42,13 @@ class ForgetfulBot extends DeepBot {
 
   override reset(): void {
     super.reset();
-    this.mano = -1;
+    this.handId = -1;
   }
 
   override think(obs: Observation): number {
-    const mano = manoOf(obs.d);
-    if (this.forgetsRival && mano !== this.mano) this.recall.reset();
-    this.mano = mano;
+    const handId = handIdOf(obs.d);
+    if (this.forgetsRival && handId !== this.handId) this.recall.reset();
+    this.handId = handId;
     const moves = super.think(obs);
     if (this.forgets.length) {
       forget(this.x, obs.d, this.forgets);
@@ -63,11 +63,11 @@ class ForgetfulBot extends DeepBot {
   }
 }
 
-/** The mano as the bot believes it is. */
+/** The hand as the bot believes it is. */
 class Belief extends Observation {
-  tanto = 0;
-  override myTanto(): number {
-    return this.tanto;
+  tally = 0;
+  override myTally(): number {
+    return this.tally;
   }
 }
 
@@ -76,7 +76,7 @@ export class BeginnerBot implements Bot {
   private readonly base: Bot;
   private readonly hand: Misjudgement;
   private readonly belief = new Belief();
-  private mano = -1;
+  private handId = -1;
 
   constructor(params: Params) {
     const spec = JSON.parse(String(params.base ?? '{"family":"random"}')) as BotSpec;
@@ -91,23 +91,23 @@ export class BeginnerBot implements Bot {
 
   reset(): void {
     this.base.reset?.();
-    this.mano = -1;
+    this.handId = -1;
   }
 
   act(obs: Observation, rng: Rng): number {
     if (!this.hand.any) return this.base.act(obs, rng);
     const { belief, hand } = this;
     const { d, seat } = obs;
-    const mano = manoOf(d);
-    if (mano !== this.mano) hand.look(d.dealt.subarray(seat * 3, seat * 3 + 3), rng);
-    this.mano = mano;
-    for (let i = 0; i < d.rondas * 2 + d.inRonda; i++) hand.seePlayed(d.played[i]);
+    const handId = handIdOf(d);
+    if (handId !== this.handId) hand.look(d.dealt.subarray(seat * 3, seat * 3 + 3), rng);
+    this.handId = handId;
+    for (let i = 0; i < d.rounds * 2 + d.inRound; i++) hand.seePlayed(d.played[i]);
     belief.d.copyFrom(d);
     belief.seat = seat;
     belief.nLegal = obs.nLegal;
     for (let i = seat * 3; i < seat * 3 + 3; i++) belief.d.hand[i] = hand.believed(d.hand[i]);
     for (let i = 0; i < obs.nLegal; i++) belief.legal[i] = hand.believed(obs.legal[i]);
-    belief.tanto = hand.tanto(obs.myTanto());
+    belief.tally = hand.tally(obs.myTally());
     return hand.real(this.base.act(belief, rng));
   }
 }

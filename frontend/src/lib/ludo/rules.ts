@@ -1,18 +1,18 @@
 /**
- * Ludo's rules for moving a token, for the lessons and the examples (docs/reglamento-ludo.md).
+ * Ludo's rules for moving a token, for the lessons and the examples (docs/rulebook-ludo.md).
  * At the table the server decides: `backend/app/ludo/`. `cases.json`, tables with what each
  * token can do, keeps the two equal (`tests/ludo/test_shared.py` and `rules.test.ts`).
  *
- * A token's place is its step, the same count for every colour: 0 in its casa, 1 on its salida,
- * up to 51 on the shared track, 52 to 56 on its recta final and 57 on the meta.
+ * A token's place is its step, the same count for every colour: 0 in its home, 1 on its start,
+ * up to 51 on the shared track, 52 to 56 on its home stretch and 57 on the goal.
  */
 export const TRACK = 52;
 export const ARM = 13;
-export const CASA = 0;
-export const SALIDA = 1;
+export const HOME = 0;
+export const START = 1;
 export const LAST = 51;
-export const META = 57;
-/** Squares from a salida to its star (L1.4). */
+export const GOAL = 57;
+/** Squares from a start to its star (L1.4). */
 export const STAR = 8;
 
 /** Who plays from an arm of the board, and its tokens' steps. */
@@ -23,7 +23,7 @@ export interface Side {
 
 /** The track's square under a token of `arm`, or null off the track. */
 export const square = (arm: number, step: number): number | null =>
-  step >= SALIDA && step <= LAST ? (arm * ARM + step - 1) % TRACK : null;
+  step >= START && step <= LAST ? (arm * ARM + step - 1) % TRACK : null;
 
 export const isSafe = (at: number): boolean => at % ARM === 0 || at % ARM === STAR;
 
@@ -50,13 +50,13 @@ export function landing(
   seat: number,
   token: number,
   die: number,
-  barreras = true,
+  blockades = true,
 ): number | null {
   const step = sides[seat].tokens[token];
-  if (step === CASA) return die === 6 ? SALIDA : null; // (L3.2, L5.3)
+  if (step === HOME) return die === 6 ? START : null; // (L3.2, L5.3)
   const end = step + die;
-  if (end > META) return null; // (L6.2)
-  for (let s = step + 1; barreras && s <= end; s++) if (blocked(sides, seat, s)) return null;
+  if (end > GOAL) return null; // (L6.2)
+  for (let s = step + 1; blockades && s <= end; s++) if (blocked(sides, seat, s)) return null;
   return end;
 }
 

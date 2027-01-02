@@ -17,18 +17,18 @@ const against = (rival: string) => ({ format: "pica_pica", mode: "strict", rival
 
 export const SEMINAR: Level[] = [
   {
-    id: "seminario-juego",
+    id: "seminar-game",
     tier: "seminar",
     title: l("Qué juego es este", "What game this is"),
     summary: l("El truco visto por la teoría de juegos.", "Truco as game theory sees it."),
-    practice: against("zorro"),
+    practice: against("fox"),
     steps: [
       {
         kind: "info",
         title: l("Jugar con lo que se sabe", "Playing with what you know"),
         body: l(
           tex`Un partido es un juego finito, con azar, de suma cero y de **información imperfecta**. En cada turno hay una historia completa $h$, con todas las cartas, pero vos solo conocés tu estado de información $$s = I(h).$$ Ahí están tus cartas, lo jugado, lo cantado, el tanteador y las señas que viste. Una estrategia $\pi(a \mid s)$ dice con qué probabilidad hacés cada jugada $a$ cuando sabés $s$.`,
-          tex`A partido is a finite, zero-sum game with chance and **imperfect information**. At each turn there is a full history $h$, with every card, but you only know your information state $$s = I(h).$$ It has your cards, what was played and sung, the score and the señas you saw. A strategy $\pi(a \mid s)$ says how likely you are to make each move $a$ when you know $s$.`,
+          tex`A match is a finite, zero-sum game with chance and **imperfect information**. At each turn there is a full history $h$, with every card, but you only know your information state $$s = I(h).$$ It has your cards, what was played and sung, the score and the signals you saw. A strategy $\pi(a \mid s)$ says how likely you are to make each move $a$ when you know $s$.`,
         ),
       },
       {
@@ -58,7 +58,7 @@ export const SEMINAR: Level[] = [
         title: l("Qué promete un equilibrio", "What an equilibrium promises"),
         body: l(
           tex`Sea $u(\pi, \sigma)$ la chance de que $\pi$ le gane el partido a $\sigma$. Mano a mano existe un **equilibrio de Nash**: una estrategia $\pi^*$ que asegura el valor del juego $v$ contra quien sea, $$u(\pi^*, \sigma) \ge v \quad \text{para toda } \sigma.$$ No dice cómo ganarle más a un rival flojo. Dice cómo no tener un punto débil.`,
-          tex`Let $u(\pi, \sigma)$ be the chance that $\pi$ beats $\sigma$ in a partido. One against one there is a **Nash equilibrium**: a strategy $\pi^*$ that secures the value of the game $v$ against anybody, $$u(\pi^*, \sigma) \ge v \quad \text{for every } \sigma.$$ It doesn't say how to win more from a weak rival. It says how to have no weak point.`,
+          tex`Let $u(\pi, \sigma)$ be the chance that $\pi$ beats $\sigma$ in a match. One against one there is a **Nash equilibrium**: a strategy $\pi^*$ that secures the value of the game $v$ against anybody, $$u(\pi^*, \sigma) \ge v \quad \text{for every } \sigma.$$ It doesn't say how to win more from a weak rival. It says how to have no weak point.`,
         ),
       },
       {
@@ -76,7 +76,7 @@ export const SEMINAR: Level[] = [
             "Que nadie te saque ventaja a la larga",
             "That nobody has an edge over you in the long run",
           ),
-          l("Ganar todos los partidos", "Winning every partido"),
+          l("Ganar todos los partidos", "Winning every match"),
         ],
         answer: 1,
         explain: l(
@@ -89,13 +89,13 @@ export const SEMINAR: Level[] = [
         title: l("Con compañeros se pierde la garantía", "With partners the promise is gone"),
         body: l(
           "Dos o tres compañeros ganan juntos, pero cada uno sabe algo distinto. El equipo entero no recuerda todo lo que sus jugadores vieron, y un equilibrio de estrategias separadas puede ser peor que lo mejor que el equipo lograría coordinado. **Tesis 1:** el truco de a muchos no es el mano a mano repetido, es otro problema, y las señas son parte de él.",
-          "Two or three partners win together, but each knows something different. The team as a whole doesn't remember all that its players saw, and an equilibrium of separate strategies can be worse than the best the team could do coordinated. **Thesis 1:** truco with partners isn't one against one repeated, it is another problem, and the señas are part of it.",
+          "Two or three partners win together, but each knows something different. The team as a whole doesn't remember all that its players saw, and an equilibrium of separate strategies can be worse than the best the team could do coordinated. **Thesis 1:** truco with partners isn't one against one repeated, it is another problem, and the signals are part of it.",
         ),
       },
     ],
   },
   {
-    id: "seminario-precio",
+    id: "seminar-price",
     tier: "seminar",
     title: l("El precio de un punto", "The price of a point"),
     summary: l("Contra quién jugás cambia la cuenta.", "Who you play against changes the sum."),
@@ -103,27 +103,27 @@ export const SEMINAR: Level[] = [
     steps: [
       {
         kind: "info",
-        title: l("Se cobra en partidos", "It is paid in partidos"),
+        title: l("Se cobra en partidos", "It is paid in matches"),
         body: l(
           tex`Lo que querés ganar es el partido. Llamemos $W_o(a, b)$ a la chance de ganarlo contra el rival $o$ con $a$ puntos tuyos y $b$ de él. Si en una mano vos sacás $x$ y él $y$ con probabilidad $q_{xy}$, $$W_o(a,b) = \sum_{x,y} q_{xy}\, W_o(a+x,\, b+y),$$ y vale 1 cuando llegás a 30. Un punto vale lo que mueve a $W_o$: depende del tanteador **y del rival**.`,
-          tex`What you want to win is the partido. Call $W_o(a, b)$ the chance of winning it against the rival $o$ with $a$ points of yours and $b$ of theirs. If in a mano you take $x$ and they take $y$ with probability $q_{xy}$, $$W_o(a,b) = \sum_{x,y} q_{xy}\, W_o(a+x,\, b+y),$$ and it is 1 when you reach 30. A point is worth what it moves $W_o$: it depends on the score **and on the rival**.`,
+          tex`What you want to win is the match. Call $W_o(a, b)$ the chance of winning it against the rival $o$ with $a$ points of yours and $b$ of theirs. If in a hand you take $x$ and they take $y$ with probability $q_{xy}$, $$W_o(a,b) = \sum_{x,y} q_{xy}\, W_o(a+x,\, b+y),$$ and it is 1 when you reach 30. A point is worth what it moves $W_o$: it depends on the score **and on the rival**.`,
         ),
       },
       {
         kind: "info",
-        title: l("La falta en las malas", "The falta in the malas"),
-        // 11.9: in the malas the falta is the partido; refused, it gives one point (Anexo B).
+        title: l("La falta en las malas", "The falta in the lower half"),
+        // 11.9: in the lower half the falta is the match; refused, it gives one point (Annex B).
         body: l(
           tex`Si los dos están en las malas, la falta envido decide el partido: ganarla es $W_+ = 1$, perderla $W_- = 0$, y no querer le da un punto al rival. La cuenta de siempre se vuelve muy corta: $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-} = W_o(a,\, b+1).$$ Para querer tenés que ganar el envido más seguido de lo que ganarías **el partido** si no querés.`,
-          tex`If both are in the malas, the falta envido decides the partido: winning it is $W_+ = 1$, losing it $W_- = 0$, and refusing gives the rival one point. The usual sum gets very short: $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-} = W_o(a,\, b+1).$$ To accept you have to win the envido more often than you would win **the partido** by refusing.`,
+          tex`If both are in the lower half, the falta envido decides the match: winning it is $W_+ = 1$, losing it $W_- = 0$, and refusing gives the rival one point. The usual sum gets very short: $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-} = W_o(a,\, b+1).$$ To accept you have to win the envido more often than you would win **the match** by refusing.`,
         ),
       },
       {
         kind: "info",
-        title: l("El mismo canto, otro rival", "The same canto, another rival"),
+        title: l("El mismo canto, otro rival", "The same call, another rival"),
         body: l(
           tex`La curva de la falta sigue casi a la diagonal: cuanto mejor sos que el rival, más tanto necesitás. El truco apenas se mueve, porque arriesga pocos puntos. Las curvas suponen que tu ventaja $\varepsilon$ es pareja: ganás cada resultado $(1+\varepsilon)$ veces lo normal y el rival $(1-\varepsilon)$.`,
-          tex`The falta's curve nearly follows the diagonal: the better you are than the rival, the more tanto you need. The truco hardly moves, because it risks few points. The curves take your edge $\varepsilon$ to be even: you get each result $(1+\varepsilon)$ times as often as usual, and the rival $(1-\varepsilon)$.`,
+          tex`The falta's curve nearly follows the diagonal: the better you are than the rival, the more tally you need. The truco hardly moves, because it risks few points. The curves take your edge $\varepsilon$ to be even: you get each result $(1+\varepsilon)$ times as often as usual, and the rival $(1-\varepsilon)$.`,
         ),
         stat: "rivalPrice",
       },
@@ -131,26 +131,26 @@ export const SEMINAR: Level[] = [
         kind: "choice",
         prompt: l(
           "Van 10 a 10 y a este rival le ganás el 86 % de los partidos. Te canta falta envido. ¿Desde qué chance de ganarla querés?",
-          "It is 10–10 and you beat this rival in 86% of partidos. They sing falta envido. From what chance of winning it do you accept?",
+          "It is 10–10 and you beat this rival in 86% of matches. They sing falta envido. From what chance of winning it do you accept?",
         ),
         options: [pct(25), pct(50), pct(82)],
         answer: 2,
         explain: l(
           "Si no querés, con 10 a 11 seguís ganando el partido el 82 % de las veces. Querer con menos es regalarle una oportunidad.",
-          "If you refuse, at 10–11 you still win the partido 82% of the time. Accepting with less hands them an opportunity.",
+          "If you refuse, at 10–11 you still win the match 82% of the time. Accepting with less hands them an opportunity.",
         ),
       },
       {
         kind: "choice",
         prompt: l(
           "Ahora el rival es mucho mejor: le ganás 3 de cada 10 partidos. Van 10 a 10, te canta falta y calculás 45 % de ganarla.",
-          "Now the rival is much better: you win 3 partidos in 10. It is 10–10, they sing falta and you reckon a 45% chance of winning it.",
+          "Now the rival is much better: you win 3 matches in 10. It is 10–10, they sing falta and you reckon a 45% chance of winning it.",
         ),
         options: [l("Quiero", "Quiero"), l("No quiero", "No quiero")],
         answer: 0,
         explain: l(
           "Jugando normal ganás menos del 30 %. Un envido al 45 % es el mejor partido que te van a ofrecer.",
-          "Playing on you win less than 30%. An envido at 45% is the best partido you will be offered.",
+          "Playing on you win less than 30%. An envido at 45% is the best match you will be offered.",
         ),
       },
       {
@@ -158,31 +158,31 @@ export const SEMINAR: Level[] = [
         title: l("Tesis 2: el favorito no sortea", "Thesis 2: the favourite draws no lots"),
         body: l(
           "No hay un tanto bueno en abstracto. Contra alguien más flojo, achicate en las apuestas grandes y dejá que las manos hagan su trabajo. Contra alguien mejor, buscá la falta temprano, mientras todavía vale el partido entero.",
-          "No tanto is good in the abstract. Against somebody weaker, back out of the big bets and let the manos do their work. Against somebody better, look for the falta early, while it is still worth the whole partido.",
+          "No tally is good in the abstract. Against somebody weaker, back out of the big bets and let the hands do their work. Against somebody better, look for the falta early, while it is still worth the whole match.",
         ),
       },
     ],
   },
   {
-    id: "seminario-suerte",
+    id: "seminar-luck",
     tier: "seminar",
     title: l("Medir con suerte", "Measuring through luck"),
-    summary: l("Cuántos partidos prueban algo.", "How many partidos prove anything."),
-    practice: against("veleta-2"),
+    summary: l("Cuántos partidos prueban algo.", "How many matches prove anything."),
+    practice: against("weathervane-2"),
     steps: [
       {
         kind: "info",
         title: l("El ruido de las cartas", "The noise of the cards"),
         body: l(
           tex`Si ganás una fracción $p$ de los partidos, después de $n$ partidos sueltos lo que observás se aleja de $p$ en $$\pm 1{,}96\,\sqrt{\frac{p(1-p)}{n}}$$ el 95 % de las veces. La raíz es cruel: para achicar el error a la mitad hacen falta cuatro veces más partidos.`,
-          tex`If you win a share $p$ of partidos, after $n$ separate partidos what you observe strays from $p$ by up to $$\pm 1.96\,\sqrt{\frac{p(1-p)}{n}}$$ 95% of the time. The root is cruel: to halve the error you need four times as many partidos.`,
+          tex`If you win a share $p$ of matches, after $n$ separate matches what you observe strays from $p$ by up to $$\pm 1.96\,\sqrt{\frac{p(1-p)}{n}}$$ 95% of the time. The root is cruel: to halve the error you need four times as many matches.`,
         ),
       },
       {
         kind: "choice",
         prompt: l(
           "Le ganaste 6 de 10 partidos a un amigo. ¿Jugás mejor?",
-          "You won 6 of 10 partidos against a friend. Do you play better?",
+          "You won 6 of 10 matches against a friend. Do you play better?",
         ),
         options: [
           l("Sí, 60 % es bastante más que la mitad", "Yes, 60% is well over half"),
@@ -191,7 +191,7 @@ export const SEMINAR: Level[] = [
         answer: 1,
         explain: l(
           "El margen con 10 partidos es de unos 30 puntos para cada lado. Con 6 de 10, podrías ganar entre 3 y 9 de cada 10.",
-          "The margin with 10 partidos is about 30 points each way. With 6 out of 10, you could be winning anything from 3 to 9 in 10.",
+          "The margin with 10 matches is about 30 points each way. With 6 out of 10, you could be winning anything from 3 to 9 in 10.",
         ),
       },
       {
@@ -199,7 +199,7 @@ export const SEMINAR: Level[] = [
         title: l("Las mismas cartas, al revés", "The same cards, the other way round"),
         body: l(
           tex`Para sacar suerte del medio se juegan **pares**: dos partidos con las mismas cartas y los lugares cambiados. Si los resultados del par tienen correlación $\rho$, el margen de $n$ pares es $$\pm 1{,}96\,\sqrt{\frac{p(1-p)(1+\rho)}{2n}}.$$ Lo que las cartas te dan en uno te lo sacan en el otro, así que $\rho$ es negativa y el margen baja.`,
-          tex`To take luck out, one plays **pairs**: two partidos with the same cards and the seats swapped. If the results of a pair have correlation $\rho$, the margin of $n$ pairs is $$\pm 1.96\,\sqrt{\frac{p(1-p)(1+\rho)}{2n}}.$$ What the cards give you in one they take away in the other, so $\rho$ is negative and the margin shrinks.`,
+          tex`To take luck out, one plays **pairs**: two matches with the same cards and the seats swapped. If the results of a pair have correlation $\rho$, the margin of $n$ pairs is $$\pm 1.96\,\sqrt{\frac{p(1-p)(1+\rho)}{2n}}.$$ What the cards give you in one they take away in the other, so $\rho$ is negative and the margin shrinks.`,
         ),
       },
       {
@@ -222,7 +222,7 @@ export const SEMINAR: Level[] = [
     ],
   },
   {
-    id: "seminario-jugadas",
+    id: "seminar-moves",
     tier: "seminar",
     title: l("Todas las jugadas", "Every move"),
     summary: l("Cómo aprende un bot, y qué copiarle.", "How a bot learns, and what to copy."),
@@ -233,7 +233,7 @@ export const SEMINAR: Level[] = [
         title: l("Qué hubiera pasado", "What would have happened"),
         body: l(
           tex`Para entrenar a los bots se congela una decisión y se juega la mano hasta el final una vez por **cada** jugada legal, con las mismas cartas. Cada final se cobra en partidos, $q(a) = W_o(z(a))$, donde $z$ es el tanteador que queda. Lo que se aprende es la ventaja sobre el promedio: $$g(a) = q(a) - \frac{1}{|\mathcal{A}|} \sum_{b \in \mathcal{A}} q(b).$$`,
-          tex`To train the bots, a decision is frozen and the mano is played to its end once for **every** legal move, with the same cards. Each ending is paid in partidos, $q(a) = W_o(z(a))$, where $z$ is the score it leaves. What is learnt is the gain over the average: $$g(a) = q(a) - \frac{1}{|\mathcal{A}|} \sum_{b \in \mathcal{A}} q(b).$$`,
+          tex`To train the bots, a decision is frozen and the hand is played to its end once for **every** legal move, with the same cards. Each ending is paid in matches, $q(a) = W_o(z(a))$, where $z$ is the score it leaves. What is learnt is the gain over the average: $$g(a) = q(a) - \frac{1}{|\mathcal{A}|} \sum_{b \in \mathcal{A}} q(b).$$`,
         ),
       },
       {
@@ -265,7 +265,7 @@ export const SEMINAR: Level[] = [
         kind: "choice",
         prompt: l(
           "Quisiste un truco con 40 % de chance de ganar la mano, y la perdiste. ¿Jugaste mal?",
-          "You accepted a truco with a 40% chance of winning the mano, and lost it. Did you play badly?",
+          "You accepted a truco with a 40% chance of winning the hand, and lost it. Did you play badly?",
         ),
         options: [
           l("Sí: perdiste 2 puntos en vez de 1", "Yes: you lost 2 points instead of 1"),
@@ -282,13 +282,13 @@ export const SEMINAR: Level[] = [
         title: l("Tesis 4: compará jugadas", "Thesis 4: compare moves"),
         body: l(
           "Después de una mano, no te preguntes si ganaste. Preguntate qué hubiera pasado con cada una de las otras jugadas, con las mismas cartas, y contra ese rival. De todo lo que se probó para que los bots aprendieran, esa pregunta fue de lo que más sirvió.",
-          "After a mano, don't ask whether you won. Ask what would have happened with each of the other moves, with the same cards, and against that rival. Of all that was tried to make the bots learn, that question was among what helped most.",
+          "After a hand, don't ask whether you won. Ask what would have happened with each of the other moves, with the same cards, and against that rival. Of all that was tried to make the bots learn, that question was among what helped most.",
         ),
       },
     ],
   },
   {
-    id: "seminario-red",
+    id: "seminar-network",
     tier: "seminar",
     title: l("Qué aprende una red", "What a network learns"),
     summary: l("Las cartas, los vicios y un techo.", "The cards, the bad habits and a ceiling."),
@@ -299,7 +299,7 @@ export const SEMINAR: Level[] = [
         title: l("Un jugador en tres renglones", "A player in three lines"),
         body: l(
           tex`El Campeón mano a mano entra en esto: $$\begin{aligned} h_1 &= \mathrm{ReLU}(W_1 x + b_1) \\ h_2 &= h_1 + \mathrm{ReLU}(W_2 h_1 + b_2) \\ \pi &= \mathrm{softmax}(W_p h_2 + b_p) \end{aligned}$$ $x$ son 370 números con lo que sabe, cada capa tiene 32 unidades y salen 10 jugadas: 13.258 parámetros. No busca ni calcula manos futuras: mira y juega.`,
-          tex`The one-against-one Champion fits in this: $$\begin{aligned} h_1 &= \mathrm{ReLU}(W_1 x + b_1) \\ h_2 &= h_1 + \mathrm{ReLU}(W_2 h_1 + b_2) \\ \pi &= \mathrm{softmax}(W_p h_2 + b_p) \end{aligned}$$ $x$ is 370 numbers with what it knows, each layer has 32 units and 10 moves come out: 13,258 parameters. It doesn't search or work out future manos: it looks and plays.`,
+          tex`The one-against-one Champion fits in this: $$\begin{aligned} h_1 &= \mathrm{ReLU}(W_1 x + b_1) \\ h_2 &= h_1 + \mathrm{ReLU}(W_2 h_1 + b_2) \\ \pi &= \mathrm{softmax}(W_p h_2 + b_p) \end{aligned}$$ $x$ is 370 numbers with what it knows, each layer has 32 units and 10 moves come out: 13,258 parameters. It doesn't search or work out future hands: it looks and plays.`,
         ),
       },
       {
@@ -316,7 +316,7 @@ export const SEMINAR: Level[] = [
         title: l("Los vicios se heredan", "Bad habits are inherited"),
         body: l(
           "Los rivales de entrenamiento tenían un error: se iban aunque su carta en la mesa ya estuviera ganando. La red aprendió a cantar truco en manos perdidas, y parecía buenísima. Al corregir ese error en un solo rival, sus victorias contra él bajaron de 91,7 % a 81,7 %. **Un error compartido por todos se aprende como si fuera una estrategia.**",
-          "The training rivals had a flaw: they folded even when their card on the table was already winning. The network learnt to sing truco in lost manos, and looked brilliant. When that flaw was mended in a single rival, its wins against it fell from 91.7% to 81.7%. **A mistake that everybody shares is learnt as if it were a strategy.**",
+          "The training rivals had a flaw: they folded even when their card on the table was already winning. The network learnt to sing truco in lost hands, and looked brilliant. When that flaw was mended in a single rival, its wins against it fell from 91.7% to 81.7%. **A mistake that everybody shares is learnt as if it were a strategy.**",
         ),
       },
       {
@@ -340,7 +340,7 @@ export const SEMINAR: Level[] = [
         title: l("El techo", "The ceiling"),
         body: l(
           "Con compañeros, la segunda generación ya jugaba tan bien contra rivales nuevos como la última. Millones de partidos más no movieron la aguja. ¿Es el límite del truco, o el de esta manera de medir? Lo contestan las clases del cazador y de los ciclos.",
-          "With partners, the second generation already did as well against new rivals as the last. Millions of partidos more didn't move the needle. Is it the limit of truco, or of this way of measuring? The classes on the hunter and on cycles answer it.",
+          "With partners, the second generation already did as well against new rivals as the last. Millions of matches more didn't move the needle. Is it the limit of truco, or of this way of measuring? The classes on the hunter and on cycles answer it.",
         ),
         stat: "generations",
       },
@@ -349,17 +349,17 @@ export const SEMINAR: Level[] = [
         title: l("Tesis 5: cambiá de rivales", "Thesis 5: change your rivals"),
         body: l(
           "Importó más contra quién se aprendía que el tamaño del cerebro o la cantidad de partidos. Si siempre jugás con los mismos, te volvés especialista en ellos. Para mejorar, buscá a alguien que juegue distinto antes que jugar más.",
-          "Who one learnt against mattered more than the size of the brain or the number of partidos. If you always play the same people, you become a specialist in them. To get better, look for somebody who plays differently before playing more.",
+          "Who one learnt against mattered more than the size of the brain or the number of matches. If you always play the same people, you become a specialist in them. To get better, look for somebody who plays differently before playing more.",
         ),
       },
     ],
   },
   {
-    id: "seminario-senas",
+    id: "seminar-signals",
     tier: "seminar",
-    title: l("Lo que dice una seña", "What a seña says"),
+    title: l("Lo que dice una seña", "What a signal says"),
     summary: l("Información, silencio y mentira.", "Information, silence and lies."),
-    practice: { format: "redonda", mode: "strict" },
+    practice: { format: "full_table", mode: "strict" },
     steps: [
       {
         kind: "info",
@@ -374,7 +374,7 @@ export const SEMINAR: Level[] = [
         title: l("La mejor carta del compañero", "Your partner's best card"),
         body: l(
           "Una red aparte intentó adivinar la mejor carta que le queda a un compañero. Con las cartas ya salidas, duda como entre diez cartas. Las señas lo bajan a siete. Mirar además cada jugada y cada canto casi no agrega nada.",
-          "A separate network tried to guess the best card a partner has left. With the cards already out, it doubts as if between ten cards. The señas bring it down to seven. Watching every play and canto as well adds almost nothing.",
+          "A separate network tried to guess the best card a partner has left. With the cards already out, it doubts as if between ten cards. The signals bring it down to seven. Watching every play and call as well adds almost nothing.",
         ),
         stat: "guesses",
       },
@@ -383,7 +383,7 @@ export const SEMINAR: Level[] = [
         title: l("La mentira y el silencio", "The lie and the silence"),
         body: l(
           tex`Alguien tiene el ancho de espadas con chance $\pi_0 = \tfrac{3}{37}$. Si hace la seña también sin tenerlo, con frecuencia $b$, verla te deja en $$P(\text{ancho} \mid \text{seña}) = \frac{\pi_0}{\pi_0 + (1-\pi_0)\,b}.$$ No verla también informa, y más cuanto mejor mirás: si notás una fracción $n$ de las señas, $$\begin{aligned} P(&\text{ancho} \mid \text{nada}) \\ &= \frac{\pi_0(1-n)}{\pi_0(1-n) + (1-\pi_0)(1-bn)}. \end{aligned}$$`,
-          tex`Somebody holds the ancho de espadas with chance $\pi_0 = \tfrac{3}{37}$. If they also make its seña without it, with frequency $b$, seeing it leaves you at $$P(\text{ancho} \mid \text{seña}) = \frac{\pi_0}{\pi_0 + (1-\pi_0)\,b}.$$ Not seeing it informs too, and more the better you look: if you notice a share $n$ of the señas, $$\begin{aligned} P(&\text{ancho} \mid \text{nothing}) \\ &= \frac{\pi_0(1-n)}{\pi_0(1-n) + (1-\pi_0)(1-bn)}. \end{aligned}$$`,
+          tex`Somebody holds the ancho of swords with chance $\pi_0 = \tfrac{3}{37}$. If they also make its signal without it, with frequency $b$, seeing it leaves you at $$P(\text{ancho} \mid \text{signal}) = \frac{\pi_0}{\pi_0 + (1-\pi_0)\,b}.$$ Not seeing it informs too, and more the better you look: if you notice a share $n$ of the signals, $$\begin{aligned} P(&\text{ancho} \mid \text{nothing}) \\ &= \frac{\pi_0(1-n)}{\pi_0(1-n) + (1-\pi_0)(1-bn)}. \end{aligned}$$`,
         ),
       },
       {
@@ -391,21 +391,21 @@ export const SEMINAR: Level[] = [
         title: l("Pocas mentiras alcanzan", "A few lies are enough"),
         body: l(
           "La carta es rara, así que una seña falsa cada tanto pesa mucho: las mentiras salen de todas las manos sin ancho, que son casi todas. Mirá dónde la seña pasa a valer lo mismo que una moneda.",
-          "The card is rare, so a false seña now and then weighs a lot: the lies come from every hand without the ancho, which is nearly all of them. See where the seña comes to be worth no more than a coin.",
+          "The card is rare, so a false signal now and then weighs a lot: the lies come from every hand without the ancho, which is nearly all of them. See where the signal comes to be worth no more than a coin.",
         ),
-        stat: "sena",
+        stat: "signal",
       },
       {
         kind: "choice",
         prompt: l(
           "Un rival hace la seña del ancho de espadas en 1 de cada 5 manos en que no lo tiene, y siempre que lo tiene. La viste. ¿Qué es más probable?",
-          "A rival makes the seña of the ancho de espadas in 1 of every 5 hands without it, and always with it. You saw it. Which is more likely?",
+          "A rival makes the signal of the ancho of swords in 1 of every 5 hands without it, and always with it. You saw it. Which is more likely?",
         ),
         options: [l("Que lo tenga", "That they have it"), l("Que mienta", "That they are lying")],
         answer: 1,
         explain: l(
           "Lo tiene el 31 % de las veces. Aun así subió mucho desde el 8 % de antes: una seña dudosa también es información.",
-          "They have it 31% of the time. Even so it rose a lot from the 8% before: a doubtful seña is information too.",
+          "They have it 31% of the time. Even so it rose a lot from the 8% before: a doubtful signal is information too.",
         ),
       },
       {
@@ -413,13 +413,13 @@ export const SEMINAR: Level[] = [
         title: l("Tesis 6: coordinar es no pisarse", "Thesis 6: coordinating is not clashing"),
         body: l(
           "Lo que más vale de jugar en equipo no son las señas. Entre bots de reglas, coordinar sumó de 10 a 13 puntos de cada 100 partidos, casi todo por **no gastar una carta alta cuando un compañero ya va ganando la ronda**. Sin hacer señas, el Campeón de 3 contra 3 pierde apenas 2 o 3. Y si los rivales las vieran todas, convendría no hacer ninguna.",
-          "What is worth most in playing as a team isn't the señas. Among rule-based bots, coordinating added 10 to 13 partidos in 100, nearly all from **not spending a high card when a partner is already winning the ronda**. Without señas, the 3 v 3 Champion loses only 2 or 3. And if the rivals saw them all, it would be better to make none.",
+          "What is worth most in playing as a team isn't the signals. Among rule-based bots, coordinating added 10 to 13 matches in 100, nearly all from **not spending a high card when a partner is already winning the round**. Without signals, the 3 v 3 Champion loses only 2 or 3. And if the rivals saw them all, it would be better to make none.",
         ),
       },
     ],
   },
   {
-    id: "seminario-explotable",
+    id: "seminar-exploitable",
     tier: "seminar",
     title: l("Cazar al Campeón", "Hunting the Champion"),
     summary: l("El agujero está en el envido.", "The hole is in the envido."),
@@ -438,16 +438,16 @@ export const SEMINAR: Level[] = [
         title: l("24 minutos", "24 minutes"),
         body: l(
           "Una copia del Campeón de 3 contra 3, entrenada 24 minutos solo contra él, le ganó el 72,6 % de los partidos. Otras dos, 73,8 % y 73,6 %. En el truco salían parejos: toda la diferencia estaba en el envido. El cazador casi nunca lo abre. Espera a que lo cante el Campeón y lo sube, casi siempre a falta, y el Campeón se achica.",
-          "A copy of the 3 v 3 Champion, trained for 24 minutes against it alone, won 72.6% of partidos. Two others, 73.8% and 73.6%. They were level in the truco: the whole difference was in the envido. The hunter hardly ever opens it. It waits for the Champion to sing and raises, mostly to falta, and the Champion backs out.",
+          "A copy of the 3 v 3 Champion, trained for 24 minutes against it alone, won 72.6% of matches. Two others, 73.8% and 73.6%. They were level in the truco: the whole difference was in the envido. The hunter hardly ever opens it. It waits for the Champion to sing and raises, mostly to falta, and the Champion backs out.",
         ),
       },
       {
         kind: "info",
-        title: l("Por qué funciona sin tanto", "Why it works without a tanto"),
-        // 11.9 and Anexo B: refused, the falta after an envido gives its 2 points.
+        title: l("Por qué funciona sin tanto", "Why it works without a tally"),
+        // 11.9 and Annex B: refused, the falta after an envido gives its 2 points.
         body: l(
           tex`Van 0 a 0 y el rival, que es mano, canta envido. Si subís a falta y no quiere con frecuencia $f$, $$\begin{aligned} V = {}& f\,W(2,0) \\ &+ (1-f)\,P(\text{ganás} \mid \text{quiere}). \end{aligned}$$ Cuando $f$ es grande, tu tanto casi no entra en la cuenta. Probá con 20: si el rival solo quiere con 31 o más, **la falta es tu mejor respuesta**.`,
-          tex`It is 0–0 and the rival, who is mano, sings envido. If you raise to falta and they refuse with frequency $f$, $$\begin{aligned} V = {}& f\,W(2,0) \\ &+ (1-f)\,P(\text{you win} \mid \text{they accept}). \end{aligned}$$ When $f$ is large, your tanto hardly enters the sum. Try 20: if the rival only accepts with 31 or more, **the falta is your best answer**.`,
+          tex`It is 0–0 and the rival, who leads, sings envido. If you raise to falta and they refuse with frequency $f$, $$\begin{aligned} V = {}& f\,W(2,0) \\ &+ (1-f)\,P(\text{you win} \mid \text{they accept}). \end{aligned}$$ When $f$ is large, your tally hardly enters the sum. Try 20: if the rival only accepts with 31 or more, **the falta is your best answer**.`,
         ),
         stat: "faltaRaise",
       },
@@ -455,13 +455,13 @@ export const SEMINAR: Level[] = [
         kind: "choice",
         prompt: l(
           "Van 0 a 0, abriste el envido con 27 de mano y te suben a falta. Este rival sube con cualquier cosa. ¿Qué hacés?",
-          "It is 0–0, you opened the envido with 27 as mano and they raise to falta. This rival raises with anything. What do you do?",
+          "It is 0–0, you opened the envido with 27 leading and they raise to falta. This rival raises with anything. What do you do?",
         ),
         options: [l("Quiero", "Quiero"), l("No quiero", "No quiero")],
         answer: 0,
         explain: l(
           "Contra una mano cualquiera, 27 de mano gana el 83 % de las veces, y no querer te deja por debajo de la mitad. Contra alguien que solo sube con 31, sería al revés.",
-          "Against any hand, 27 as mano wins 83% of the time, and refusing leaves you under a half. Against somebody who only raises with 31, it would be the other way round.",
+          "Against any hand, 27 leading wins 83% of the time, and refusing leaves you under a half. Against somebody who only raises with 31, it would be the other way round.",
         ),
       },
       {
@@ -486,13 +486,13 @@ export const SEMINAR: Level[] = [
         title: l("Tesis 7: no abras para irte", "Thesis 7: don't open just to fold"),
         body: l(
           "Quien abre el envido y se achica ante cada subida está pagando por cantar. Antes de abrir, decidí con qué tanto vas a querer la falta. Y mirá al rival: si abre seguido y nunca quiere, subile aunque no tengas nada. Ese fue el punto débil hasta del Campeón.",
-          "Whoever opens the envido and backs out of every raise is paying to sing. Before you open, decide with what tanto you will accept the falta. And watch the rival: if they open often and never accept, raise even with nothing. That was the weak point even of the Champion.",
+          "Whoever opens the envido and backs out of every raise is paying to sing. Before you open, decide with what tally you will accept the falta. And watch the rival: if they open often and never accept, raise even with nothing. That was the weak point even of the Champion.",
         ),
       },
     ],
   },
   {
-    id: "seminario-ciclos",
+    id: "seminar-cycles",
     tier: "seminar",
     title: l("Nadie es el mejor", "Nobody is the best"),
     summary: l("Ciclos, mezclas y una liga.", "Cycles, mixes and a league."),
@@ -503,7 +503,7 @@ export const SEMINAR: Level[] = [
         title: l("Quién le gana a quién", "Who beats whom"),
         body: l(
           "Sin el cazador, los bots se ordenan solos: cada generación les gana a los de reglas. El cazador rompe la fila. Les gana a las cuatro generaciones y pierde con los tres bots de reglas, que son los más flojos de la tabla. Elegí a uno y mirá cuántos partidos les gana a los demás.",
-          "Without the hunter, the bots fall in line: every generation beats the rule-based ones. The hunter breaks the line. It beats all four generations and loses to the three rule-based bots, the weakest in the table. Pick one and see how many partidos it wins against the rest.",
+          "Without the hunter, the bots fall in line: every generation beats the rule-based ones. The hunter breaks the line. It beats all four generations and loses to the three rule-based bots, the weakest in the table. Pick one and see how many matches it wins against the rest.",
         ),
         stat: "matches",
       },
@@ -520,7 +520,7 @@ export const SEMINAR: Level[] = [
         answer: 1,
         explain: l(
           "En el truco, ganarle a alguien no se hereda. El cazador le gana al Campeón el 73 % de los partidos, como la tijera al papel.",
-          "In truco, beating somebody isn't passed on. The hunter wins 73% of partidos against the Champion, as scissors beat paper.",
+          "In truco, beating somebody isn't passed on. The hunter wins 73% of matches against the Champion, as scissors beat paper.",
         ),
       },
       {
@@ -552,7 +552,7 @@ export const SEMINAR: Level[] = [
     ],
   },
   {
-    id: "seminario-tesis",
+    id: "seminar-thesis",
     tier: "seminar",
     title: l("Defensa de la tesis", "Defending the thesis"),
     summary: l("Qué sabemos del truco, y qué no.", "What we know about truco, and what we don't."),
@@ -563,7 +563,7 @@ export const SEMINAR: Level[] = [
         title: l("De dónde salen los puntos", "Where the points come from"),
         body: l(
           "En seis partidos mano a mano que personas les ganaron a los bots, el truco salió empatado y el envido decidió todo. Al cazador le pasó lo mismo en 3 contra 3. Cuidado con la conclusión: son seis partidos, solo se guardaron los ganados, y las cartas ayudaron.",
-          "In six one-against-one partidos that people won against the bots, the truco came out level and the envido decided everything. The same happened to the hunter in 3 v 3. Mind the conclusion: they are six partidos, only the wins were kept, and the cards helped.",
+          "In six one-against-one matches that people won against the bots, the truco came out level and the envido decided everything. The same happened to the hunter in 3 v 3. Mind the conclusion: they are six matches, only the wins were kept, and the cards helped.",
         ),
         stat: "origins",
       },
@@ -572,7 +572,7 @@ export const SEMINAR: Level[] = [
         title: l("De qué está hecho el techo", "What the ceiling is made of"),
         body: l(
           "Contra los rivales de siempre, el Campeón ganaba 9 de cada 10 y nada lo mejoraba. Parecía el límite del truco. Era el límite de la pregunta: se entrenaba y se medía con el mismo promedio, y ser difícil de cazar no sumaba puntos. Cambiar a los rivales por cazadores movió en horas lo que millones de partidos no habían movido.",
-          "Against the usual rivals, the Champion won 9 in 10 and nothing made it better. It looked like the limit of truco. It was the limit of the question: it trained and was measured on the same average, and being hard to hunt earned nothing. Swapping the rivals for hunters moved in hours what millions of partidos hadn't.",
+          "Against the usual rivals, the Champion won 9 in 10 and nothing made it better. It looked like the limit of truco. It was the limit of the question: it trained and was measured on the same average, and being hard to hunt earned nothing. Swapping the rivals for hunters moved in hours what millions of matches hadn't.",
         ),
       },
       {
@@ -582,7 +582,7 @@ export const SEMINAR: Level[] = [
           "What shows that the 3 v 3 Champion wasn't playing close to optimally?",
         ),
         options: [
-          l("Que no ganaba todos los partidos", "That it didn't win every partido"),
+          l("Que no ganaba todos los partidos", "That it didn't win every match"),
           l("Que 24 minutos alcanzaron para cazarlo", "That 24 minutes were enough to hunt it"),
           l("Que su red es chica", "That its network is small"),
         ],
@@ -616,7 +616,7 @@ export const SEMINAR: Level[] = [
         title: l("Lo que no se sabe", "What isn't known"),
         body: l(
           "Casi todo se midió una sola vez, contra bots propios, a 30 y sin flor. Que las señas se noten o se filtren es un supuesto, no una medida de personas. Nadie sabe cuánto vale la mejor estrategia posible, ni cada cuánto una persona les gana a estos bots. Una tesis honesta dice también dónde termina.",
-          "Nearly everything was measured once, against bots of the same house, to 30 and without flor. How often señas are noticed or leak is an assumption, not a measure of people. Nobody knows what the best possible strategy is worth, nor how often a person beats these bots. An honest thesis also says where it ends.",
+          "Nearly everything was measured once, against bots of the same house, to 30 and without flor. How often signals are noticed or leak is an assumption, not a measure of people. Nobody knows what the best possible strategy is worth, nor how often a person beats these bots. An honest thesis also says where it ends.",
         ),
       },
       {
@@ -624,7 +624,7 @@ export const SEMINAR: Level[] = [
         title: l("El truco, en tres ideas", "Truco, in three ideas"),
         body: l(
           "**Los partidos se escapan por el envido.** En lo que se midió, el truco salió parejo y la diferencia estuvo en contestar las subidas. **No hay jugada buena sin rival:** la misma carta es un acierto o un error según quién está enfrente y cómo va el partido. **Nadie es el mejor:** el equilibrio existe, mano a mano, pero nadie lo encontró, y hasta el Campeón tiene quien le gane. Por eso se sigue jugando.",
-          "**Partidos slip away through the envido.** In what was measured, the truco came out level and the difference was in answering the raises. **No move is good without a rival:** the same card is right or wrong depending on who sits across and how the partido goes. **Nobody is the best:** the equilibrium exists, one against one, but nobody has found it, and even the Champion has somebody who beats it. That is why people keep playing.",
+          "**Matches slip away through the envido.** In what was measured, the truco came out level and the difference was in answering the raises. **No move is good without a rival:** the same card is right or wrong depending on who sits across and how the match goes. **Nobody is the best:** the equilibrium exists, one against one, but nobody has found it, and even the Champion has somebody who beats it. That is why people keep playing.",
         ),
       },
     ],

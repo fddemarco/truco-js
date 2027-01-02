@@ -8,7 +8,7 @@ from app.games import registry
 from app.models import GameRecord
 
 HUMAN = {"kind": "human"}
-BOT = {"kind": "bot", "bot_preset": "prolijo"}
+BOT = {"kind": "bot", "bot_preset": "tidy"}
 
 
 def table(client, humans: int = 2) -> tuple[str, list[str]]:

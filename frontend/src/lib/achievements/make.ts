@@ -1,8 +1,8 @@
-/** How a small game writes its achievements: three levels to each one that counts, and the hazañas.
+/** How a small game writes its achievements: three levels to each one that counts, and the feats.
  * Plain Node reads it (scripts/play-achievements.ts). */
 import type { Achievement, Deed, Level, Material, Text } from "./levels";
 
-const THREE: Material[] = ["madera", "piedra", "bronce"];
+const THREE: Material[] = ["wood", "stone", "bronze"];
 const levels = (goals: readonly number[]): Level[] =>
   goals.map((goal, i) => ({ material: THREE[i], goal }));
 
@@ -17,9 +17,9 @@ export function makers<G extends string>(glyphs: Record<G, string>) {
   ): Achievement => ({ id, group, name, text, glyph: glyphs[id], levels: its });
   return {
     counted: (id: G, name: Text, text: Text, goals: [number, number, number]) =>
-      make("trayectoria", id, name, text, levels(goals)),
-    hazana: (id: G, name: Text, text: Text) =>
-      make("hazanas", id, name, text, [{ material: null, goal: 1 }]),
+      make("career", id, name, text, levels(goals)),
+    feat: (id: G, name: Text, text: Text) =>
+      make("feats", id, name, text, [{ material: null, goal: 1 }]),
   };
 }
 

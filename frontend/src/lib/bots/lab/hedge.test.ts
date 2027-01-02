@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { Pool } from "@juegos/lab/pool";
-import { runTask, type Task } from "@juegos/lab/runner";
+import type { Pool } from "@games/lab/pool";
+import { runTask, type Task } from "@games/lab/runner";
 import { PRESETS } from "../bots/index.ts";
 import { format, hedge, hedges } from "./hedge.ts";
 import { truco } from "./play.ts";
 import { distance, fingerprint, formatStyles, ownStyle } from "./style.ts";
 
-const [prolijo, envidioso, cauteloso] = PRESETS;
+const [tidy, envidoLover, cautious] = PRESETS;
 
 describe("hedge", () => {
   it("measures the worst rivals and the distance to the best answer to each", () => {
@@ -28,29 +28,29 @@ describe("hedge", () => {
   it("keeps every bot's games with the right rival", async () => {
     const run = (tasks: Task[]) => Promise.resolve(tasks.map((t) => runTask(truco, t)));
     const pool = { run } as unknown as Pool;
-    const { rows, rates } = await hedge([prolijo, cauteloso], [prolijo, cauteloso], 120, 1, pool);
-    expect(rates[0][1]).toBeGreaterThan(0.9); // prolijo runs over cauteloso
+    const { rows, rates } = await hedge([tidy, cautious], [tidy, cautious], 120, 1, pool);
+    expect(rates[0][1]).toBeGreaterThan(0.9); // tidy runs over cautious
     expect(rates[1][0]).toBeCloseTo(1 - rates[0][1], 1);
     expect(rates[0][0]).toBeCloseTo(0.5, 1);
-    expect(format(rows)).toContain("| cauteloso |");
+    expect(format(rows)).toContain("| cautious |");
   });
 });
 
 describe("style", () => {
   it("puts a bot next to itself and away from another", () => {
-    const rivals = [envidioso];
-    const print = (b: typeof prolijo, seed: number) => fingerprint(b, rivals, 60, seed);
-    const same = distance(print(prolijo, 1), print(prolijo, 2));
-    const other = distance(print(prolijo, 1), print(cauteloso, 1));
-    expect(distance(print(prolijo, 1), print(prolijo, 1))).toBe(0);
+    const rivals = [envidoLover];
+    const print = (b: typeof tidy, seed: number) => fingerprint(b, rivals, 60, seed);
+    const same = distance(print(tidy, 1), print(tidy, 2));
+    const other = distance(print(tidy, 1), print(cautious, 1));
+    expect(distance(print(tidy, 1), print(tidy, 1))).toBe(0);
     expect(same).toBeLessThan(0.05);
     expect(other).toBeGreaterThan(0.3);
   });
 
   it("says whether a bot has a style the table lacks", () => {
-    const twin = { ...prolijo, name: "twin" };
-    const report = ownStyle([twin], [prolijo, envidioso, cauteloso], 60, 1, [envidioso]);
-    expect(report.cands[0].near[0]).toEqual({ name: "prolijo", distance: 0 });
+    const twin = { ...tidy, name: "twin" };
+    const report = ownStyle([twin], [tidy, envidoLover, cautious], 60, 1, [envidoLover]);
+    expect(report.cands[0].near[0]).toEqual({ name: "tidy", distance: 0 });
     expect(report.bar).toBeGreaterThan(0);
     expect(formatStyles(report)).toMatch(/\| twin \|.*\| no \|/);
   });

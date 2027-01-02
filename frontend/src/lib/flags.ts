@@ -45,45 +45,45 @@ export interface Flag {
 }
 export const FLAGS = {
   everyGame: {
-    what: "Todos los juegos (sin esto, los que la app tiene)",
-    notInApp: "sus juegos se eligen uno por uno, abajo",
+    what: "Every game (without this, those the app has)",
+    notInApp: "its games are chosen one by one, below",
     at: "/",
   },
   online: {
-    what: "Todo lo que necesita el servidor: salas, partidas online y cuentas",
+    what: "Everything that needs the server: rooms, online matches and accounts",
     server: true,
-    notInApp: "la app no tiene servidor",
+    notInApp: "the app has no server",
     at: "/truco",
   },
   interactive: {
-    what: "El modo interactivo del truco, y su lección",
+    what: "Truco's interactive mode, and its lesson",
     at: "/truco/local",
   },
   voiceAndCamera: {
-    what: "Cantar con la voz y señas con la cámara",
-    notInApp: "faltan los permisos de Android y los modelos",
+    what: "Calls by voice and signals by camera",
+    notInApp: "the Android permissions and the models are missing",
     at: "/settings",
   },
   accounts: {
-    what: "Cuentas con Google: todos entran antes de jugar (con la tienda, y con el id de Google en lib/account/address.json)",
-    notInApp: "falta su servidor público (docs/deployment.md)",
+    what: "Accounts with Google: everyone signs in before playing (with the shop, and with Google's id in lib/account/address.json)",
+    notInApp: "its public server is missing (docs/deployment.md)",
     needs: "online",
     at: "/settings/game",
   },
-  shop: { what: "Tienda, y fósforos por los logros", at: "/shop" },
-  payments: { what: "Pagos con plata en la tienda", at: "/shop" },
-  sharing: { what: "Fósforos por compartir el juego, en la tienda", at: "/shop" },
-  achievements: { what: "Logros, en los juegos que los tienen", at: "/truco/achievements" },
-  story: { what: "Modo historia del truco", at: "/truco/story" },
-  novataStory: {
-    what: "Elegir a Novata en el modo historia (falta su propia historia)",
+  shop: { what: "The shop, and matchsticks for the achievements", at: "/shop" },
+  payments: { what: "Paying with money in the shop", at: "/shop" },
+  sharing: { what: "Matchsticks for sharing the game, in the shop", at: "/shop" },
+  achievements: { what: "Achievements, in the games that have them", at: "/truco/achievements" },
+  story: { what: "Truco's story mode", at: "/truco/story" },
+  noviceStory: {
+    what: "Choosing Novice in the story mode (her own story is still to come)",
     needs: "story",
     at: "/truco/story",
   },
-  stickers: { what: "Stickers para WhatsApp y Telegram", at: "/stickers" },
-  petsAtHome: { what: "Mascotas en el inicio del teléfono", at: "/" },
-  party: { what: "Modo Fiesta, en Dónde está la bolita", at: "/bolita" },
-  victories: { what: "La escena del MVP al terminar un juego", at: "/truco/local" },
+  stickers: { what: "Stickers for WhatsApp and Telegram", at: "/stickers" },
+  petsAtHome: { what: "Pets on the phone's home page", at: "/" },
+  party: { what: "Party mode, in Where's the ball?", at: "/ball" },
+  victories: { what: "The MVP's scene at the end of a game", at: "/truco/local" },
 } as const satisfies Record<string, Flag>;
 export type FlagName = keyof typeof FLAGS;
 export type Flags = Record<FlagName, boolean>;

@@ -1,4 +1,4 @@
-"""Registers Batalla naval (`app/games/entry.py`)."""
+"""Registers Naval battle (`app/games/entry.py`)."""
 
 from app.games.entry import GameEntry
 from app.games.naval.schemas import (
@@ -13,7 +13,7 @@ from app.naval.game import PLAYERS
 
 ENTRY = GameEntry(
     id="naval",
-    about=("Batalla naval: create a partida and move (place the ships or shoot)."),
+    about=("Naval battle: create a match and move (place the ships or shoot)."),
     options=NavalOptions,
     create=NavalCreate,
     seat=NavalSeatSetup,

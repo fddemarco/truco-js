@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { NUMBER, SUIT, SUITS } from "$lib/bots/sim/cards";
-import { Rng } from "@juegos/lab/rng";
+import { Rng } from "@games/lab/rng";
 import { Hand, newDeck } from "../sim/game";
 import type { EscobaView } from "../types";
 import { observe } from "./bots";
@@ -44,7 +44,7 @@ describe("escoba's bots at the table", () => {
     }
   });
 
-  it("pick one of the view's moves, falling back to dificil for a bot no longer rated", () => {
+  it("pick one of the view's moves, falling back to hard for a bot no longer rated", () => {
     const deck = newDeck();
     new Rng(9).shuffle(deck);
     const hand = new Hand({ players: 4, teams: 2 }, 0, deck);

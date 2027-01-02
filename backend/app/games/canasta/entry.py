@@ -13,8 +13,7 @@ from app.games.entry import GameEntry
 ENTRY = GameEntry(
     id="canasta",
     about=(
-        "Canasta: create a partida and move (draw or take the pozo, put cards down, "
-        "throw one, cut)."
+        "Canasta: create a match and move (draw or take the pile, put cards down, throw one, cut)."
     ),
     options=CanastaOptions,
     create=CanastaCreate,

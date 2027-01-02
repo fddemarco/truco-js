@@ -1,9 +1,9 @@
 /**
- * Game scoring setup: the partido length, points per canto chain and the variants the table
- * plays by, flor among them ($lib/setup/variants; backend app/truco/scoring.py). A chain is the sequence of cantos sung in one family, envido or truco:
+ * Game scoring setup: the match length, points per call chain and the variants the table
+ * plays by, flor among them ($lib/setup/variants; backend app/truco/scoring.py). A chain is the sequence of calls sung in one family, envido or truco:
  * "envido, real envido" is not "real envido". The server lists the chains that can be sung
- * (GET /api/games/scoring) with the reglamento's points, which are the defaults: anything not
- * configured plays as the reglamento. Each chain is defined at most once.
+ * (GET /api/games/scoring) with the rulebook's points, which are the defaults: anything not
+ * configured plays as the rulebook. Each chain is defined at most once.
  */
 import type { ChainInfo, ChainSetup, FaltaRule, PicaPicaRule, ScoringInfo } from "$lib/api/client";
 
@@ -13,17 +13,17 @@ export const FAMILIES: Family[] = ["envido", "truco"];
 export interface ScoringPrefs {
   target: number;
   chains: ChainSetup[];
-  /** What a falta envido querido is worth. */
+  /** What a falta envido accepted is worth. */
   falta: FaltaRule;
   /** The table plays with flor. */
   flor: boolean;
-  /** The points for a team when the other goes to the mazo before playing or singing. */
-  early_mazo: 1 | 2;
-  /** A pica-pica mano gives every point of its duelos, or only the difference between the teams. */
+  /** The points for a team when the other folds before playing or singing. */
+  early_fold: 1 | 2;
+  /** A pica-pica hand gives every point of its duels, or only the difference between the teams. */
   pica_pica: PicaPicaRule;
 }
 
-export const FALTA_RULES: FaltaRule[] = ["reglamento", "puntero", "partido"];
+export const FALTA_RULES: FaltaRule[] = ["rulebook", "leader", "match"];
 export const DEFAULT_TARGET = 30;
 export const MIN_TARGET = 10;
 export const MAX_TARGET = 60;
@@ -31,14 +31,14 @@ export const MAX_POINTS = 60;
 export const DEFAULT_SCORING: ScoringPrefs = {
   target: DEFAULT_TARGET,
   chains: [],
-  falta: "reglamento",
+  falta: "rulebook",
   flor: false,
-  early_mazo: 1,
-  pica_pica: "suma",
+  early_fold: 1,
+  pica_pica: "sum",
 };
 
 /** Spanish in every locale. */
-export const CANTO_LABELS: Record<string, string> = {
+export const CALL_LABELS: Record<string, string> = {
   envido: "Envido",
   real_envido: "Real envido",
   falta_envido: "Falta envido",
@@ -49,10 +49,10 @@ export const CANTO_LABELS: Record<string, string> = {
 
 export const chainKey = (chain: readonly string[]) => chain.join(">");
 export const chainLabel = (chain: readonly string[]) =>
-  chain.map((c) => CANTO_LABELS[c] ?? c).join(" → ");
+  chain.map((c) => CALL_LABELS[c] ?? c).join(" → ");
 
-/** The cantos that can follow `prefix` in a chain of `family` (only within its hierarchy). */
-export function nextCantos(info: ScoringInfo, family: Family, prefix: readonly string[]): string[] {
+/** The calls that can follow `prefix` in a chain of `family` (only within its hierarchy). */
+export function nextCalls(info: ScoringInfo, family: Family, prefix: readonly string[]): string[] {
   const out: string[] = [];
   for (const c of info.chains) {
     if (c.family !== family || c.chain.length <= prefix.length) continue;
@@ -69,7 +69,7 @@ export function findChain(info: ScoringInfo, chain: readonly string[]): ChainInf
 
 const LADDER = ["truco", "retruco", "vale_cuatro"];
 
-/** Points with nothing configured for this field: "falta" for falta envido querido. */
+/** Points with nothing configured for this field: "falta" for falta envido accepted. */
 export function defaults(
   info: ScoringInfo,
   chains: readonly ChainSetup[],
@@ -80,7 +80,7 @@ export function defaults(
     if (set != null) return set;
     return findChain(info, c)?.quiero ?? "falta";
   };
-  // No quiero: what the chain without its last canto is worth querido, or 1 for one canto. A
+  // No quiero: what the chain without its last call is worth accepted, or 1 for one call. A
   // truco that skips a level is refused for what that level is worth (12.3).
   const level = LADDER.indexOf(chain[chain.length - 1]);
   const skips = level > 0 && chain[chain.length - 2] !== LADDER[level - 1];
@@ -106,7 +106,7 @@ export function parseScoring(raw: unknown): ScoringPrefs {
     if (!item || typeof item !== "object") continue;
     const { chain, quiero, no_quiero } = item as Record<string, unknown>;
     if (!Array.isArray(chain) || !chain.length || chain.length > 4) continue;
-    if (!chain.every((c) => typeof c === "string" && c in CANTO_LABELS)) continue;
+    if (!chain.every((c) => typeof c === "string" && c in CALL_LABELS)) continue;
     const key = chainKey(chain);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -121,8 +121,8 @@ export function parseScoring(raw: unknown): ScoringPrefs {
     chains,
     falta: FALTA_RULES.find((r) => r === data.falta) ?? DEFAULT_SCORING.falta,
     flor: data.flor === true,
-    early_mazo: data.early_mazo === 2 ? 2 : 1,
-    pica_pica: data.pica_pica === "diferencia" ? "diferencia" : "suma",
+    early_fold: data.early_fold === 2 ? 2 : 1,
+    pica_pica: data.pica_pica === "difference" ? "difference" : "sum",
   };
 }
 
@@ -141,12 +141,11 @@ export function setChain(
 export const removeChain = (chains: readonly ChainSetup[], chain: readonly string[]) =>
   chains.filter((c) => chainKey(c.chain) !== chainKey(chain));
 
-/** What a new game sends: null when it is all the reglamento. */
+/** What a new game sends: null when it is all the rulebook. */
 export function scoringSetup(prefs: ScoringPrefs) {
   const chains = prefs.chains.filter((c) => c.quiero !== null || c.no_quiero !== null);
-  const { target, falta, flor, early_mazo, pica_pica } = prefs;
-  const usual =
-    falta === DEFAULT_SCORING.falta && !flor && early_mazo === 1 && pica_pica === "suma";
+  const { target, falta, flor, early_fold, pica_pica } = prefs;
+  const usual = falta === DEFAULT_SCORING.falta && !flor && early_fold === 1 && pica_pica === "sum";
   if (target === DEFAULT_TARGET && !chains.length && usual) return null;
-  return { target, chains, falta, flor, early_mazo, pica_pica };
+  return { target, chains, falta, flor, early_fold, pica_pica };
 }

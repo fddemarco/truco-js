@@ -3,9 +3,9 @@ import type { GameEntry } from "$lib/games";
 
 export default {
   id: "burako",
-  name: "Burako",
-  group: "mesa",
+  name: { es: "Burako", en: "Burako" },
+  group: "table",
   hint: "hub.burako",
   players: [2, 4],
-  art: ["/burako/6-rojo.svg", "/burako/comodin.svg", "/burako/8-rojo.svg"],
+  art: ["/burako/6-red.svg", "/burako/joker.svg", "/burako/8-red.svg"],
 } satisfies GameEntry;

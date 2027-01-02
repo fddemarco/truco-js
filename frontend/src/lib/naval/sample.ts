@@ -2,7 +2,7 @@
 import type { SetupSample } from "$lib/setup/samples";
 
 export default {
-  options: { tiros: "repite", fleet: "clasica", touching: false },
+  options: { firing: "hit_again", fleet: "classic", touching: false },
   places: 2,
   bot: null,
 } satisfies SetupSample;

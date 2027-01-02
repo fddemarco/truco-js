@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { cards, type TablePractice } from "$lib/learn/course";
 import { courseProblems } from "$lib/learn/check";
 import { ESCOBA_COURSE, handPoints } from "./course";
-import { better, captures, setenta, sum, sweepable, sweeps, value } from "./rules";
+import { better, captures, seventy, sum, sweepable, sweeps, value } from "./rules";
 
 describe("escoba rules for the lessons", () => {
   it("values cards toward 15 (E1.2)", () => {
@@ -20,9 +20,9 @@ describe("escoba rules for the lessons", () => {
     expect([4, 5, 14, 15].map(sweepable)).toEqual([false, true, true, false]);
   });
 
-  it("counts the setenta, none without every suit (E8.4)", () => {
-    expect(setenta(cards("7o 6c 1e 12b 3o 2c"))).toBe(65);
-    expect(setenta(cards("7o 7c 7e 6o"))).toBeNull();
+  it("counts the seventy, none without every suit (E8.4)", () => {
+    expect(seventy(cards("7o 6c 1e 12b 3o 2c"))).toBe(65);
+    expect(seventy(cards("7o 7c 7e 6o"))).toBeNull();
     expect(better(69, 76)).toBe("rival");
     expect(better(null, 51)).toBe("rival");
     expect(better(60, 60)).toBe("nobody");
@@ -30,8 +30,8 @@ describe("escoba rules for the lessons", () => {
   });
 
   it("counts a hand's points, a tie scoring nothing (E8)", () => {
-    const pile = { cards: 20, oros: 5, sieteDeOro: false, setenta: 60, escobas: 0 };
-    expect(handPoints({ ...pile, cards: 21, sieteDeOro: true, escobas: 2 }, pile)).toBe(4);
+    const pile = { cards: 20, coins: 5, sevenOfCoins: false, seventy: 60, escobas: 0 };
+    expect(handPoints({ ...pile, cards: 21, sevenOfCoins: true, escobas: 2 }, pile)).toBe(4);
     expect(handPoints(pile, pile)).toBe(0);
   });
 });
@@ -39,7 +39,11 @@ describe("escoba rules for the lessons", () => {
 describe("escoba course", () => {
   it("holds together", () => {
     expect(courseProblems(ESCOBA_COURSE)).toEqual([]);
-    expect(ESCOBA_COURSE.levels.map((x) => x.id)).toEqual(["sumar-15", "la-cuenta", "con-cabeza"]);
+    expect(ESCOBA_COURSE.levels.map((x) => x.id)).toEqual([
+      "make-fifteen",
+      "the-count",
+      "with-your-head",
+    ]);
   });
 
   it("has the answers its explanations give", () => {
@@ -53,17 +57,17 @@ describe("escoba course", () => {
     ]);
   });
 
-  it("practises one on one against a fácil bot", () => {
+  it("practises one on one against an easy bot", () => {
     const body = (ESCOBA_COURSE.levels[0].practice as TablePractice).body({
       name: "Ana",
       character: null,
     });
     expect(body).toMatchObject({
-      format: "mano_a_mano",
+      format: "heads_up",
       assisted: true,
       seats: [
         { kind: "human", name: "Ana" },
-        { kind: "bot", level: "facil" },
+        { kind: "bot", level: "easy" },
       ],
     });
   });

@@ -5,7 +5,7 @@
   import { profile, USERNAME_MAX } from "$lib/profile.svelte";
   import Sheet from "$lib/setup/Sheet.svelte";
   import { closeSheets } from "$lib/setup/sheets";
-  import Fosforos from "$lib/shop/Fosforos.svelte";
+  import Matchsticks from "$lib/shop/Matchsticks.svelte";
   import { isDimmed, offeredFor } from "$lib/shop/short";
   import { rename, renamePrice, tidy, usernamePrice } from "./username";
 
@@ -43,7 +43,7 @@
         form="username"
         class="btn btn-primary min-h-12 items-center justify-center gap-3 text-base"
         disabled={same || isDimmed(price)}
-        >{t("profile.renameDo")}{#if price}<Fosforos n={price} />{/if}</button
+        >{t("profile.renameDo")}{#if price}<Matchsticks n={price} />{/if}</button
       >
       <AccountTrouble />
     </div>

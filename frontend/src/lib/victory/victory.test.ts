@@ -96,12 +96,12 @@ describe.each(SCENES)("$character", (scene) => {
   }); // prettier-ignore
 });
 
-it("Novato's stage is dark around the light, from the first instant", () => {
-  const novato = SCENES.find((s) => s.character === "novato")!;
-  const [, far] = /data-part="spot"[^]*?M-(\d+) /.exec(readFileSync("static/victory/novato.svg", "utf8")) ?? []; // prettier-ignore
+it("Rookie's stage is dark around the light, from the first instant", () => {
+  const rookie = SCENES.find((s) => s.character === "rookie")!;
+  const [, far] = /data-part="spot"[^]*?M-(\d+) /.exec(readFileSync("static/victory/rookie.svg", "utf8")) ?? []; // prettier-ignore
   for (const view of [viewOf(1920, 1080), viewOf(412, 915)])
     for (let t = 0; t < 1; t += 1 / 60) {
-      const { x = 0, y = 0, scale } = poseOf(novato, t, view).spot;
+      const { x = 0, y = 0, scale } = poseOf(rookie, t, view).spot;
       const reach = +far * (scale as number);
       expect(reach - Math.abs(x)).toBeGreaterThan(view.wide / 2);
       expect(y - reach).toBeLessThan(view.top);
@@ -110,8 +110,8 @@ it("Novato's stage is dark around the light, from the first instant", () => {
 });
 
 describe("the word of a game", () => {
-  const roca = SCENES.find((s) => s.character === "roca")!;
-  const said = (voices?: string[]) => [...new Set([0, 1, 2, 3].map((luck) => wordFor(roca, luck, voices)?.id))]; // prettier-ignore
+  const rock = SCENES.find((s) => s.character === "rock")!;
+  const said = (voices?: string[]) => [...new Set([0, 1, 2, 3].map((luck) => wordFor(rock, luck, voices)?.id))]; // prettier-ignore
   it("is one of the chosen, or none", () => {
     expect(said(["finished"])).toEqual(["finished"]);
     expect(said(["finished", "patience"])).toEqual(["patience", "finished"]);
@@ -169,32 +169,32 @@ describe("the MVP", () => {
 
   it("in truco is who won the most for the team that won", () => {
     const player_stats = [
-      { seat: 0, rondas: 2, envidos: 2 },
-      { seat: 1, rondas: 9, envidos: 9 }, // the other team
-      { seat: 2, rondas: 5, envidos: 0 },
+      { seat: 0, rounds: 2, envidos: 2 },
+      { seat: 1, rounds: 9, envidos: 9 }, // the other team
+      { seat: 2, rounds: 5, envidos: 0 },
     ];
     const game = { result: { winner: 0 }, player_stats };
     const stats = [{ key: "mvp", seat: 2, value: 12 }];
     expect(who(over("truco", { ...game, stats }))).toBe(CHARACTERS[2]); // as the results say
-    expect(who(over("truco", { ...game, stats: [] }))).toBe(CHARACTERS[0]); // an older partido
+    expect(who(over("truco", { ...game, stats: [] }))).toBe(CHARACTERS[0]); // an older match
   });
   it("without partners is the winner", () => {
     expect(who(over("ludo", { winner: 3 }))).toBe(CHARACTERS[3]);
-    expect(who(over("damas", { winners: [1] }))).toBe(CHARACTERS[1]);
+    expect(who(over("checkers", { winners: [1] }))).toBe(CHARACTERS[1]);
   });
   it("between partners is who closed the last hand, or either", () => {
     const won = { winner: 1, last_hand: { out: 3 } };
     expect(who(over("domino", won))).toBe(CHARACTERS[3]);
     expect([CHARACTERS[1], CHARACTERS[3]]).toContain(who(over("domino", { winner: 1 })));
   });
-  it("in chancho is who has the fewest letters, if only one does", () => {
+  it("in pig is who has the fewest letters, if only one does", () => {
     const letters = (...n: number[]) =>
-      over("chancho", { eliminacion: false }, n.map((l, i) => seat(i, { letters: l }))); // prettier-ignore
+      over("pig", { elimination: false }, n.map((l, i) => seat(i, { letters: l }))); // prettier-ignore
     expect(who(letters(7, 1, 3))).toBe(CHARACTERS[1]);
     expect(who(letters(7, 1, 1))).toBeUndefined();
   });
   it("is nobody on a tie, in a game given up, or where the game doesn't say", () => {
-    expect(who(over("damas", { winners: [] }))).toBeUndefined();
+    expect(who(over("checkers", { winners: [] }))).toBeUndefined();
     expect(who(over("generala", { winners: [0, 2] }))).toBeUndefined();
     expect(who(over("ludo", { winner: 0, ended: { reason: "forfeit" } }))).toBeUndefined();
     expect(who(over("unknown", { winner: 0 }))).toBeUndefined();

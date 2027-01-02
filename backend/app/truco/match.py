@@ -1,7 +1,7 @@
-"""A partido a 30: deals, mano types, scoreboard, reclamos and sanctions.
+"""A match a 30: deals, hand types, scoreboard, claims and sanctions.
 
 Covers 1.3–1.5, 5.5–5.7, 11.7, 15.1, 15.6, 15.9 and 19.2.
-The deal is automated, so the reglamento's physical incidents (dealing errors, cutting,
+The deal is automated, so the rulebook's physical incidents (dealing errors, cutting,
 dropped, lost or extra cards) can't happen and are not modelled.
 """
 
@@ -13,20 +13,20 @@ from app.truco.cards import Card, shuffled_deck
 from app.truco.config import Format, GameConfig
 from app.truco.hand import Action, ActionKind, Contest, PicaPicaHand
 from app.truco.scoring import PICA_PICA_FROM
-from app.truco.signals import SenaEvent
-from app.truco.table import choose_first_dealer, mano_of, order_from, other, right_of
+from app.truco.signals import SignalEvent
+from app.truco.table import choose_first_dealer, opener_of, order_from, other, right_of
 
 WARNINGS_TO_LOSE = 2
 
 
 class HandKind(StrEnum):
-    REDONDA = "redonda"
+    FULL_TABLE = "full_table"
     PICA_PICA = "pica_pica"
 
 
 class ResultKind(StrEnum):
-    DEPORTIVO = "deportivo"
-    SANCION = "sancion"
+    ON_POINTS = "on_points"
+    PENALTY = "penalty"
 
 
 class MatchError(RuntimeError):
@@ -41,7 +41,7 @@ class MatchResult:
 
     @property
     def administrative(self) -> bool:
-        return self.kind != ResultKind.DEPORTIVO
+        return self.kind != ResultKind.ON_POINTS
 
 
 @dataclass(frozen=True)
@@ -68,9 +68,9 @@ class Match:
         self.hand: Contest | PicaPicaHand | None = None
         self.hand_kind: HandKind | None = None
         self.history: list[HandRecord] = []
-        self.warnings = [0, 0]  # advertencias disciplinarias per team
+        self.warnings = [0, 0]  # warnings disciplinary per team
         self.result: MatchResult | None = None
-        # Interactive reclamos about the last mano stay open until the next deal (11.7, 15.9).
+        # Interactive claims about the last hand stay open until the next deal (11.7, 15.9).
         self._claimable: PicaPicaHand | Contest | None = None
         self._last_hand: Contest | PicaPicaHand | None = None
         self._before_last: tuple[list[int], bool] = ([0, 0], False)
@@ -86,15 +86,15 @@ class Match:
 
     @property
     def last_hand(self) -> Contest | PicaPicaHand | None:
-        """The last finished mano (its cards stay visible until the next deal)."""
+        """The last finished hand (its cards stay visible until the next deal)."""
         return self._last_hand
 
     def next_hand_kind(self) -> HandKind:
-        """Pica-pica alternates with redonda after a team reaches 5, until one reaches 25 (15.1).
+        """Pica-pica alternates with full table after a team reaches 5, until one reaches 25 (15.1).
 
         With another target, until one is as close to it as 25 is to 30 (scoring). The
-        redonda and parejas formats never play pica-pica, and a pica-pica partido (one
-        against one) plays every mano as its single duelo.
+        full table and pairs formats never play pica-pica, and a pica-pica match (one
+        against one) plays every hand as its single duel.
         """
         if self.config.format == Format.PICA_PICA:
             return HandKind.PICA_PICA
@@ -103,19 +103,19 @@ class Match:
             or not self.pica_pica_started
             or max(self.score) >= self.config.scoring.pica_pica_until
         ):
-            return HandKind.REDONDA
+            return HandKind.FULL_TABLE
         last = self.history[-1].kind
-        return HandKind.PICA_PICA if last == HandKind.REDONDA else HandKind.REDONDA
+        return HandKind.PICA_PICA if last == HandKind.FULL_TABLE else HandKind.FULL_TABLE
 
     def deal(self, cards: dict[int, list[Card]] | None = None) -> Contest | PicaPicaHand:
-        """Start the next mano; this is the cut that closes the last reclamos.
+        """Start the next hand; this is the cut that closes the last claims.
 
         `cards` overrides the random deal (tests, replays).
         """
         if self.finished:
-            raise MatchError("the partido is over")
+            raise MatchError("the match is over")
         if self.hand is not None:
-            raise MatchError("a mano is in progress")
+            raise MatchError("a hand is in progress")
         if self._claimable is not None:
             self._claimable.close_claims()
             self._claimable = None
@@ -129,7 +129,7 @@ class Match:
         return []
 
     def _claimed(self, seat: int) -> Contest:
-        """What `seat` can still claim about once the mano is over: in a pica-pica, its duelo."""
+        """What `seat` can still claim about once the hand is over: in a pica-pica, its duel."""
         hand = self._claimable
         assert hand is not None
         if isinstance(hand, Contest):
@@ -138,46 +138,46 @@ class Match:
 
     def play(self, action: Action, seat: int | None = None) -> None:
         if self.hand is None:
-            if action.kind == ActionKind.RECLAMAR and seat is not None:
+            if action.kind == ActionKind.CLAIM and seat is not None:
                 if action not in self.actions_for(seat):
-                    raise MatchError("no reclamo open for this seat")
+                    raise MatchError("no claim open for this seat")
                 self._claimed(seat).apply(action, seat)
                 self._rescore_last_hand()
                 return
-            raise MatchError("no mano in progress")
+            raise MatchError("no hand in progress")
         self.hand.apply(action, seat)
         if self.hand.finished:
             self._close_hand(self._hand_points())
 
-    def sena(self, event: SenaEvent) -> None:
-        """Interactive señas. A seña from outside the current duelo is interference (15.6)."""
+    def signal(self, event: SignalEvent) -> None:
+        """Interactive signals. A signal from outside the current duel is interference (15.6)."""
         if not self.config.interactive:
-            raise MatchError("timed señas are only played in interactive mode")
+            raise MatchError("timed signals are only played in interactive mode")
         if not self.config.partners:
             raise MatchError("one against one, there is no partner to signal")
         if self.hand is None:
-            raise MatchError("no mano in progress")
+            raise MatchError("no hand in progress")
         if isinstance(self.hand, Contest):
-            self.hand.record_sena(event)
+            self.hand.record_signal(event)
             return
-        offender = self.hand.record_sena(event)
+        offender = self.hand.record_signal(event)
         if self.hand.finished:
             self._close_hand(self._hand_points())
         if offender is not None and (self.result is None or not self.result.administrative):
             self.warn(offender)
 
     def warn(self, team: int) -> None:
-        """Advertencia disciplinaria; the 2.ª in the partido loses it (19.2)."""
+        """Warning disciplinary; the 2.ª in the match loses it (19.2)."""
         self._check_open_for_sanctions()
         self.warnings[team] += 1
         if self.warnings[team] >= WARNINGS_TO_LOSE:
-            self._end(ResultKind.SANCION, other(team))
+            self._end(ResultKind.PENALTY, other(team))
 
     # --- internals -------------------------------------------------------------------
 
     def _deal(self, cards: dict[int, list[Card]] | None) -> Contest | PicaPicaHand:
-        mano = mano_of(self.dealer, self.players)
-        order = order_from(mano, self.players)
+        opener = opener_of(self.dealer, self.players)
+        order = order_from(opener, self.players)
         if cards is None:
             # One card at a time, starting to the dealer's right (5.5).
             deck = shuffled_deck(self.rng)
@@ -188,7 +188,7 @@ class Match:
         self.hand_kind = self.next_hand_kind()
         scores = (self.score[0], self.score[1])
         if self.hand_kind == HandKind.PICA_PICA and self.players == 2:
-            # One against one: the whole mano is one duelo, scored like a mano (11.3).
+            # One against one: the whole hand is one duel, scored like a hand (11.3).
             self.hand = Contest(
                 order,
                 cards,
@@ -198,7 +198,7 @@ class Match:
                 rng=self.rng,
             )
         elif self.hand_kind == HandKind.PICA_PICA:
-            self.hand = PicaPicaHand(cards, mano, scores, self.config, self.rng)
+            self.hand = PicaPicaHand(cards, opener, scores, self.config, self.rng)
         else:
             self.hand = Contest(
                 order,
@@ -229,10 +229,10 @@ class Match:
             self.pica_pica_started = True
         for t in (0, 1):
             if self.score[t] >= self.config.scoring.target:
-                self._end(ResultKind.DEPORTIVO, t)
+                self._end(ResultKind.ON_POINTS, t)
 
     def _rescore_last_hand(self) -> None:
-        """A reclamo moved the points of the last mano: score it again (11.7, 11.10)."""
+        """A claim moved the points of the last hand: score it again (11.7, 11.10)."""
         assert self._last_hand is not None
         before, pica_pica_started = self._before_last
         points = (self._last_hand.points[0], self._last_hand.points[1])
@@ -244,12 +244,12 @@ class Match:
         self.result = None
         for t in (0, 1):
             if self.score[t] >= self.config.scoring.target:
-                self._end(ResultKind.DEPORTIVO, t)
+                self._end(ResultKind.ON_POINTS, t)
 
     def _check_open_for_sanctions(self) -> None:
         # Conduct can still change a sporting result (16.8, 19.2).
         if self.result is not None and self.result.administrative:
-            raise MatchError("the partido already has an administrative result")
+            raise MatchError("the match already has an administrative result")
 
     def _end(self, kind: ResultKind, winner: int) -> None:
         self.result = MatchResult(kind, winner, (self.score[0], self.score[1]))

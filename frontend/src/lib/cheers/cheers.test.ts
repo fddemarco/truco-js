@@ -5,7 +5,7 @@ import burako from "$lib/burako/cheers";
 import { byGame } from "$lib/byGame";
 import canasta from "$lib/canasta/cheers";
 import generala from "$lib/generala/cheers";
-import palabras from "$lib/palabras/cheers";
+import wordboard from "$lib/wordboard/cheers";
 import { profile, updateProfile } from "$lib/profile.svelte";
 import type { Beat } from "$lib/table/beats";
 import CheersSettings from "$lib/components/CheersSettings.svelte";
@@ -146,62 +146,62 @@ describe("each game scores its moves", () => {
   const level = (game: GameCheers<any>, b: never, mySeats = [0]): Score =>
     cheerFor(game, b, mySeats)?.level ?? 0;
 
-  /** The end of a mano of truco: a table of `players`, all in pairs of rivals. */
-  const mano = (points: number[], hand_kind = "redonda", players = 4) =>
+  /** The end of an opener of truco: a table of `players`, all in pairs of rivals. */
+  const hand = (points: number[], hand_kind = "full_table", players = 4) =>
     beat(
-      { event: { kind: "fin_mano", points } },
+      { event: { kind: "hand_end", points } },
       {
         hand_kind,
         seats: Array.from({ length: players }, (_, seat) => ({ seat, team: seat % 2 })),
       },
     );
 
-  it("truco: what the team wins a mano by, a partner's too, never a rival's", () => {
-    expect([1, 3, 4, 5, 6].map((n) => level(truco, mano([n, 0])))).toEqual([0, 0, 1, 2, 3]);
-    expect(level(truco, mano([6, 0]), [2])).toBe(3);
-    expect(level(truco, mano([6, 0]), [1])).toBe(0);
-    expect(level(truco, mano([0, 6]), [1])).toBe(3);
-    expect(level(truco, mano([6, 0]), [])).toBe(0);
+  it("truco: what the team wins a hand by, a partner's too, never a rival's", () => {
+    expect([1, 3, 4, 5, 6].map((n) => level(truco, hand([n, 0])))).toEqual([0, 0, 1, 2, 3]);
+    expect(level(truco, hand([6, 0]), [2])).toBe(3);
+    expect(level(truco, hand([6, 0]), [1])).toBe(0);
+    expect(level(truco, hand([0, 6]), [1])).toBe(3);
+    expect(level(truco, hand([6, 0]), [])).toBe(0);
     // Only the difference counts: the rivals' points take from it.
-    expect(level(truco, mano([6, 2]))).toBe(1);
-    expect(level(truco, mano([6, 5]))).toBe(0);
-    expect(level(truco, mano([4, 6]))).toBe(0);
-    const envido = beat({ event: { kind: "envido_resuelto", points: [6, 0] } }, { seats: teams });
-    expect(level(truco, envido)).toBe(0); // it counts when the mano ends
+    expect(level(truco, hand([6, 2]))).toBe(1);
+    expect(level(truco, hand([6, 5]))).toBe(0);
+    expect(level(truco, hand([4, 6]))).toBe(0);
+    const envido = beat({ event: { kind: "envido_resolved", points: [6, 0] } }, { seats: teams });
+    expect(level(truco, envido)).toBe(0); // it counts when the hand ends
   });
 
-  it("truco: a pica-pica takes more the more duelos it adds up", () => {
+  it("truco: a pica-pica takes more the more duels it adds up", () => {
     const first = (players: number) =>
       Array.from({ length: 12 }, (_, n) => n).find((n) =>
-        level(truco, mano([n, 0], "pica_pica", players)),
+        level(truco, hand([n, 0], "pica_pica", players)),
       );
     expect([2, 4, 6].map(first)).toEqual([3, 5, 6]);
   });
 
   it("generala: the points written, once the dice have landed", () => {
     const box = (points: number, seat = 0) =>
-      beat({ events: [{ kind: "anotar", seat, points: [points] }] });
+      beat({ events: [{ kind: "write", seat, points: [points] }] });
     expect([0, 25, 40, 45, 100].map((n) => level(generala, box(n)))).toEqual([0, 0, 1, 2, 3]);
     expect(level(generala, box(100, 1))).toBe(0);
-    const servida = beat({ kind: "tirar", think: 200, events: [{ kind: "servida", seat: 0 }] });
-    expect(cheerFor(generala, servida, [0])).toEqual({ level: 3, after: 640 });
+    const served = beat({ kind: "roll", think: 200, events: [{ kind: "served", seat: 0 }] });
+    expect(cheerFor(generala, served, [0])).toEqual({ level: 3, after: 640 });
   });
 
-  it("Letrero: the points of a play", () => {
+  it("Wordboard: the points of a play", () => {
     const play = (points: number) =>
-      beat({ events: [{ kind: "jugar", seat: 0, points: [points] }] });
-    expect([12, 38, 60, 90].map((n) => level(palabras, play(n)))).toEqual([0, 1, 2, 3]);
-    expect(level(palabras, beat({ events: [{ kind: "cambiar", seat: 0 }] }))).toBe(0);
+      beat({ events: [{ kind: "play", seat: 0, points: [points] }] });
+    expect([12, 38, 60, 90].map((n) => level(wordboard, play(n)))).toEqual([0, 1, 2, 3]);
+    expect(level(wordboard, beat({ events: [{ kind: "swap", seat: 0 }] }))).toBe(0);
   });
 
   it("burako and canasta: what goes down and the bonuses it earns", () => {
-    const four = [8, 9, 10, 11].map((number) => ({ number, suit: "rojo" }));
-    const down = { kind: "bajar", seat: 0, cards: four };
+    const four = [8, 9, 10, 11].map((number) => ({ number, suit: "red" }));
+    const down = { kind: "lay", seat: 0, cards: four };
     expect(level(burako, beat({ events: [down] }))).toBe(0);
     const made = (e: object) => beat({ events: [down, { kind: "canasta", seat: 0, ...e }] });
     expect(level(burako, made({ pure: false }))).toBe(1);
     expect(level(burako, made({ pure: true }))).toBe(2);
-    const closed = [down, { kind: "canasta", seat: 0, pure: true }, { kind: "cerrar", seat: 0 }];
+    const closed = [down, { kind: "canasta", seat: 0, pure: true }, { kind: "close", seat: 0 }];
     expect(level(burako, beat({ events: closed }))).toBe(3);
     expect(level(canasta, beat({ events: [down] }))).toBe(0);
     expect(level(canasta, made({ clean: false }))).toBe(1);

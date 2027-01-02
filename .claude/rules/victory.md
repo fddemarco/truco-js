@@ -7,7 +7,7 @@ paths:
   - "frontend/static/audio/victory/**"
   - "tools/art/victory.py"
   - "tools/art/victories/**"
-  - "tools/art/tiburon_3d.py"
+  - "tools/art/shark_3d.py"
   - "tools/victory/**"
 ---
 
@@ -27,15 +27,15 @@ paths:
   The pick and the word come from the game's id, so every device at the table sees the same.
 - `TableSession.finale` holds it: set as the game ends on screen (never for a game that was over on arrival), and the session is `busy` until `endFinale()`, which is what makes the results wait. `TableShell` draws it, after a great play's word if one is on the table.
 - It must never get in the way: a tap or a key skips it, without a connection it gives way at once, with reduced motion it is one still picture, and the player switches it off in the settings (`profile.victories`).
-- **`/dev` > Ver y escuchar** (`lib/dev/`, a popup) shows what the app has outside a game: these scenes, the words over the table (`lib/cheers/`), and every picture and sound in `static/`, by folder, from a list that `vite.config.ts` makes: a new file needs nothing.
+- **`/dev` > Look and listen** (`lib/dev/`, a popup) shows what the app has outside a game: these scenes, the words over the table (`lib/cheers/`), and every picture and sound in `static/`, by folder, from a list that `vite.config.ts` makes: a new file needs nothing.
 - **`flags.victories`** switches it for the site and for the app (`/dev`): without it there are no scenes, and no setting for them. It is off: the scenes are experimental.
 - **A scene is a function of time,** so any instant can be looked at alone: `body` is its pose (its expression is in the drawing), and `around(t, view)` what moves behind. Its words are in `<character>.json` beside it.
   `beat.json` has how long a scene is, its beats and when its word is said, the same for all; `tools/victory` reads it for the tunes, so make them again after changing it.
   `types.ts` brings the avatar in and has it pose, `Victory.svelte` cuts in and out, `figure.ts` bends the avatar, `rig.ts` has the easings, `stage.ts` fetches the drawing and writes the poses.
-- **The drawings** are `static/victory/<character>.svg`, from `uv run tools/art/victory.py [character...]`: the avatar from its portrait (`assets/bases/` and its face; Tiburón's from `tools/art/tiburon.py`), with the clothes that the cards and the hands hid painted over them and one expression (`figures.py`; `figure.py` flattens it all into paths), and what is around in `<character>.py`, all in `tools/art/victories/`. Never edit the SVGs by hand. Flat inks with a black line.
+- **The drawings** are `static/victory/<character>.svg`, from `uv run tools/art/victory.py [character...]`: the avatar from its portrait (`assets/bases/` and its face; Shark's from `tools/art/shark.py`), with the clothes that the cards and the hands hid painted over them and one expression (`figures.py`; `figure.py` flattens it all into paths), and what is around in `<character>.py`, all in `tools/art/victories/`. Never edit the SVGs by hand. Flat inks with a black line.
 - **The sounds** are in `static/audio/victory/`, by `tools/victory/sounds.py`: `tunes [character...]` makes `<character>.ogg` (its music and noises, `tunes.py`), and `voices <folder>` imports `<character>-<word>.ogg` from takes recorded with a voice model outside (the prompts and the file names: `docs/art-prompts.md`, Part 7).
   A game only plays the ones chosen in `/dev`, a tick for each (`voices` in `published.json`, `victoryVoices` in `lib/flags.ts`); an avatar without any has no voice, and its scene plays the same.
   Leave the voices as the model says them: shifting the pitch, stretching them, a rough resampling or a limiter makes them sound broken.
 - **To add a word:** a line in the scene's JSON, its prompt in Part 7, and its take, with `"recorded": true` in the line once its file is there. Then it is ticked in `/dev`.
-- Look at them all in `/dev` > Ver y escuchar (`lib/dev/Scenes.svelte`): with each word, frame by frame, with any entrance, and in the shape of a computer and of a phone. Check a scene in both: what is at the sides falls outside a tall window.
-- **3D is only a try:** `tools/art/tiburon_3d.py` is Tiburón and his scene in Blender's Python, and nothing in the app uses it. His hair is what doesn't look right yet.
+- Look at them all in `/dev` > Look and listen (`lib/dev/Scenes.svelte`): with each word, frame by frame, with any entrance, and in the shape of a computer and of a phone. Check a scene in both: what is at the sides falls outside a tall window.
+- **3D is only a try:** `tools/art/shark_3d.py` is Shark and his scene in Blender's Python, and nothing in the app uses it. His hair is what doesn't look right yet.

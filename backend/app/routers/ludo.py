@@ -23,18 +23,18 @@ CREATE_EXAMPLES: dict[str, Example] = {
     "short": {
         "summary": "Three people, two tokens each and no barriers",
         "value": {
-            "fichas": 2,
-            "barreras": False,
+            "pieces": 2,
+            "blockades": False,
             "seats": [{"kind": "human"}, {"kind": "human"}, {"kind": "human"}],
         },
     },
 }
 
 PLAY_EXAMPLES: dict[str, Example] = {
-    "tirar": {"summary": "Roll the die", "value": {"kind": "tirar"}},
-    "mover": {
+    "roll": {"summary": "Roll the die", "value": {"kind": "roll"}},
+    "move": {
         "summary": "Move the second token what the die says",
-        "value": {"kind": "mover", "token": 1},
+        "value": {"kind": "move", "token": 1},
     },
 }
 
@@ -53,10 +53,10 @@ def new_game(
     body: Annotated[LudoCreate, Body(openapi_examples=CREATE_EXAMPLES)],
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
-    """A new partida: 2 to 4 seats (bots with a `level`: `facil`, `normal`, `dificil`), `fichas`
-    (4 or 2 each), `barreras` (two tokens together stop the rivals) and `premio` (another roll
+    """A new match: 2 to 4 seats (bots with a `level`: `easy`, `normal`, `hard`), `pieces`
+    (4 or 2 each), `blockades` (two tokens together stop the rivals) and `bonus` (another roll
     for eating or getting home). Human seats are taken with `POST /api/games/{game_id}/join`;
-    the partida starts once all of them are."""
+    the match starts once all of them are."""
     return create_game(body, creator)
 
 
@@ -70,7 +70,7 @@ def play(
     body: Annotated[LudoPlay, Body(openapi_examples=PLAY_EXAMPLES)],
     token: SeatToken,
 ) -> LudoView:
-    """`tirar`: roll; the server decides the number. If it leaves one move, or none, the table
-    makes it or passes. `mover`: move `token`, one of the view's `moves`. Another game's table
+    """`roll`: roll; the server decides the number. If it leaves one move, or none, the table
+    makes it or passes. `move`: move `token`, one of the view's `moves`. Another game's table
     is 404 here."""
     return run_game(game_id, lambda g: as_kind(g, LudoSession).play(token, body), body.since)

@@ -1,42 +1,48 @@
-import { TEAM_NAMES } from "./teams";
+import { teamNames } from "./teams";
 import type { ActionKind, GameAction, GameView } from "$lib/api/client";
-import { cardName, type Suit } from "$lib/cards";
-import type { MessageKey } from "$lib/i18n.svelte";
+import { cardName } from "$lib/cardText";
+import { type Suit } from "$lib/cards";
+import { localized, type Label, type MessageKey } from "$lib/i18n.svelte";
 
-/** Cantos and answers are game terms: Spanish in every locale. */
-/** The modality of a mano (§2). Game terms: Spanish in every locale. */
-export const HAND_KINDS: Record<string, string> = { redonda: "Redonda", pica_pica: "Pica-pica" };
+/** The modality of a hand (§2). */
+export const HAND_KINDS: Readonly<Record<string, string>> = localized({
+  full_table: { es: "Redonda", en: "Full table" },
+  pica_pica: { es: "Pica-pica", en: "Pica-pica" },
+});
 
-export const ACTION_LABELS: Record<ActionKind, string> = {
-  jugar: "Jugar",
-  envido: "Envido",
-  real_envido: "Real envido",
-  falta_envido: "Falta envido",
-  truco: "Truco",
-  retruco: "Quiero retruco",
-  vale_cuatro: "Quiero vale cuatro",
-  quiero: "Quiero",
-  no_quiero: "No quiero",
-  me_voy_al_mazo: "Me voy al mazo",
-  nos_vamos_al_mazo: "Nos vamos al mazo",
-  sena: "Seña",
-  declarar: "Declarar",
-  son_buenas: "Son buenas",
-  reclamar: "Reclamar",
-  objetar: "Objetar",
-  pedir_perdon: "Pedir perdón",
-  aceptar_perdon: "Aceptar perdón",
-  tapar: "Tapar",
-  mostrar: "Mostrar cartas",
-  flor: "Flor",
-  contraflor: "Contraflor",
-  contraflor_al_resto: "Contraflor al resto",
-};
+/** A call of truco: the same in every locale. */
+const call = (name: string): Label => ({ es: name, en: name });
+
+export const ACTION_LABELS = localized<ActionKind>({
+  play: { es: "Jugar", en: "Play" },
+  envido: call("Envido"),
+  real_envido: call("Real envido"),
+  falta_envido: call("Falta envido"),
+  truco: call("Truco"),
+  retruco: call("Quiero retruco"),
+  vale_cuatro: call("Quiero vale cuatro"),
+  quiero: call("Quiero"),
+  no_quiero: call("No quiero"),
+  fold: { es: "Me voy al mazo", en: "I fold" },
+  team_fold: { es: "Nos vamos al mazo", en: "We fold" },
+  signal: { es: "Seña", en: "Signal" },
+  declare: { es: "Declarar", en: "Declare" },
+  son_buenas: call("Son buenas"),
+  claim: { es: "Reclamar", en: "Claim" },
+  challenge: { es: "Objetar", en: "Object" },
+  apologize: { es: "Pedir perdón", en: "Apologize" },
+  accept_apology: { es: "Aceptar perdón", en: "Accept apology" },
+  cover: { es: "Tapar", en: "Cover" },
+  show: { es: "Mostrar cartas", en: "Show cards" },
+  flor: call("Flor"),
+  contraflor: call("Contraflor"),
+  contraflor_al_resto: call("Contraflor al resto"),
+});
 
 // --- seating ---------------------------------------------------------------------------------
 // A rectangular table, three per side (1.2). Going around it, side 0 has seats 0-1-2 from left
 // to right and side 1 continues with 3-4-5, so play (seat + 1, to the right, 5.5) moves around
-// the table. Two against two (parejas) sits two per side the same way: 0-1 and 2-3. Mirrors
+// the table. Two against two (pairs) sits two per side the same way: 0-1 and 2-3. Mirrors
 // `app/truco/table.py`.
 
 export const tableSide = (seat: number, players = 6): number => Math.floor(seat / (players / 2));
@@ -53,7 +59,7 @@ export function seatsAcross(viewer: number, players = 6): number[] {
 
 /**
  * The table's three columns, from the viewer's left to their right: the players across
- * (`far`) and on the viewer's side (`near`). One against one (a pica-pica partido), the two
+ * (`far`) and on the viewer's side (`near`). One against one (a pica-pica match), the two
  * sit face to face in the middle column; two against two, at the ends. Empty columns are null.
  */
 export function tableColumns(
@@ -69,7 +75,7 @@ export function tableColumns(
 }
 
 /**
- * The next deal, once a mano is over. The server deals by itself at `deal_at` (its clock; the
+ * The next deal, once a hand is over. The server deals by itself at `deal_at` (its clock; the
  * offset turns it into this device's). Nobody cuts: the table only counts down.
  */
 
@@ -77,7 +83,7 @@ export function tableColumns(
  * 70 %; open (on hover), 70 % of each card shows, spread along an arc. */
 /**
  * Keys for a keyed `{#each}` over cards: `number-suit`, with `#2`, `#3`... on repeats: a
- * deck can have two of a card (chinchón's comodines), and a duplicate key throws in Svelte and
+ * deck can have two of a card (chinchón's jokers), and a duplicate key throws in Svelte and
  * stops the table from rendering.
  */
 export function cardKeys(cards: readonly { number: number; suit: string }[]): string[] {
@@ -106,10 +112,10 @@ export function fanWidth(n: number, open: boolean): number {
 }
 
 /**
- * A score as fósforos: squares of five, enough for the target (a 30 partido: six, three for
- * malas and three for buenas, 1.3).
+ * A score as matchsticks: squares of five, enough for the target (a 30 match: six, three for
+ * lower half and three for upper half, 1.3).
  */
-export function tally(points: number, target = 30): number[] {
+export function tallyMarks(points: number, target = 30): number[] {
   const p = Math.max(0, Math.min(target, points));
   return Array.from({ length: Math.ceil(target / 5) }, (_, i) =>
     Math.max(0, Math.min(5, p - i * 5)),
@@ -118,16 +124,17 @@ export function tally(points: number, target = 30): number[] {
 
 /** Two different team names, avoiding `current` when possible. */
 export function drawTeamNames(random = Math.random, current: string[] = []): [string, string] {
-  const fresh = TEAM_NAMES.filter((n) => !current.includes(n));
-  const pool = fresh.length >= 2 ? fresh : TEAM_NAMES;
+  const all = teamNames();
+  const fresh = all.filter((n) => !current.includes(n));
+  const pool = fresh.length >= 2 ? fresh : all;
   const a = pool[Math.floor(random() * pool.length)];
   const rest = pool.filter((n) => n !== a);
   return [a, rest[Math.floor(random() * rest.length)]];
 }
 
 export function actionLabel(action: GameAction): string {
-  if (action.kind === "declarar") return String(action.number);
-  if (action.kind === "jugar" && action.card) {
+  if (action.kind === "declare") return String(action.number);
+  if (action.kind === "play" && action.card) {
     return cardName(action.card.number, action.card.suit as Suit);
   }
   return ACTION_LABELS[action.kind];
@@ -135,7 +142,7 @@ export function actionLabel(action: GameAction): string {
 
 export function canPlay(view: GameView, number: number, suit: string): boolean {
   return view.actions.some(
-    (a) => a.kind === "jugar" && a.card?.number === number && a.card?.suit === suit,
+    (a) => a.kind === "play" && a.card?.number === number && a.card?.suit === suit,
   );
 }
 
@@ -143,8 +150,8 @@ export function canPlay(view: GameView, number: number, suit: string): boolean {
 
 const TRUCO_LEVELS = ["", "Truco", "Retruco", "Vale cuatro"];
 
-/** The canto waiting for an answer, if any: its label (a game term) and who sang it. */
-export function pendingCanto(view: GameView): { label: string; chanter: number } | null {
+/** The call waiting for an answer, if any: its label (a game term) and who sang it. */
+export function pendingCall(view: GameView): { label: string; chanter: number } | null {
   const p = view.pending.at(-1);
   if (!p) return null;
   const label =
@@ -162,16 +169,16 @@ export interface EnvidoSaid {
   number: number | null;
 }
 
-/** The envido's players in turn, from mano (11.4): the duelo's two in pica-pica. */
+/** The envido's players in turn, from the opener (11.4): the duel's two in pica-pica. */
 function envidoTurns(view: GameView): number[] {
-  const mano = view.mano ?? 0;
+  const opener = view.opener ?? 0;
   const n = view.seats.length;
-  const fromMano = (seat: number) => (seat - mano + n) % n;
+  const fromOpener = (seat: number) => (seat - opener + n) % n;
   const seats = view.duel ?? view.seats.map((s) => s.seat);
-  return [...seats].sort((a, b) => fromMano(a) - fromMano(b));
+  return [...seats].sort((a, b) => fromOpener(a) - fromOpener(b));
 }
 
-/** Whether `a` beats the best number said so far; a tie goes to whoever is closer to mano (11.6). */
+/** Whether `a` beats the best number said so far; a tie goes to whoever is closer to the opener (11.6). */
 function beatsSaid(a: EnvidoSaid, best: EnvidoSaid | null, turns: number[]): boolean {
   if (a.number === null) return false;
   if (best === null || best.number === null) return true;
@@ -180,7 +187,7 @@ function beatsSaid(a: EnvidoSaid, best: EnvidoSaid | null, turns: number[]): boo
 }
 
 /**
- * The numbers said in the envido, in the order they were said (11.4–11.6): turns from mano,
+ * The numbers said in the envido, in the order they were said (11.4–11.6): turns from the opener,
  * and a player whose team holds the best number waits until it no longer does. A JSON object
  * loses that order, so it is replayed here, as the engine does (`said_in_order`, `Declaration`).
  */
@@ -209,9 +216,9 @@ export function envidoOrder(said: Record<string, number | null>, turns: number[]
 export function envidoSaid(view: GameView, beatKind: string | null = null): EnvidoSaid[] {
   const turns = envidoTurns(view);
   if (view.phase === "declaring") return envidoOrder(view.declarations, turns);
-  const showing = beatKind === "declarar" || beatKind === "son_buenas";
-  if ((showing || beatKind === "envido_resuelto") && view.envido?.accepted) {
-    return envidoOrder(view.envido.tantos, turns);
+  const showing = beatKind === "declare" || beatKind === "son_buenas";
+  if ((showing || beatKind === "envido_resolved") && view.envido?.accepted) {
+    return envidoOrder(view.envido.tallies, turns);
   }
   return [];
 }
@@ -245,16 +252,16 @@ export function prompt(
   }
   if (!view.started) return { tone: "wait", key: "game.waiting" };
   const kinds = new Set(view.actions.map((a) => a.kind));
-  // Between manos the next deal comes by itself (see `nextDeal`), but reclamos stay open.
-  if (view.can_deal && !kinds.has("reclamar")) return { tone: "wait", key: "game.prompt.dealWait" };
+  // Between hands the next deal comes by itself (see `nextDeal`), but claims stay open.
+  if (view.can_deal && !kinds.has("claim")) return { tone: "wait", key: "game.prompt.dealWait" };
   if (kinds.has("flor")) return { tone: "answer", key: "game.prompt.flor" };
-  const canto = pendingCanto(view);
-  // Interactive: a canto fuera de turno can be answered while play goes on (13.4).
-  if ((kinds.has("quiero") || kinds.has("no_quiero")) && canto) {
+  const call = pendingCall(view);
+  // Interactive: a calls out of turn can be answered while play goes on (13.4).
+  if ((kinds.has("quiero") || kinds.has("no_quiero")) && call) {
     return {
       tone: "answer",
       key: "game.prompt.answer",
-      vars: { name: name(canto.chanter), canto: canto.label },
+      vars: { name: name(call.chanter), call: call.label },
     };
   }
   const other = view.to_act !== null && view.to_act !== undefined && view.to_act !== view.me;
@@ -263,16 +270,16 @@ export function prompt(
       if (!other) return { tone: "answer", key: "game.prompt.declare" };
       break;
     case "answering":
-      if (other && canto) {
+      if (other && call) {
         return {
           tone: "wait",
           key: "game.prompt.waitAnswer",
-          vars: { name: name(view.to_act!), canto: canto.label },
+          vars: { name: name(view.to_act!), call: call.label },
         };
       }
       break;
     case "playing":
-      if (kinds.has("jugar")) return { tone: "go", key: "game.prompt.play" };
+      if (kinds.has("play")) return { tone: "go", key: "game.prompt.play" };
       break;
   }
   if (other) return { tone: "wait", key: "game.prompt.wait", vars: { name: name(view.to_act!) } };
@@ -282,24 +289,24 @@ export function prompt(
     : { tone: "wait", key: "game.prompt.idle" };
 }
 
-/** The state of the mano at a glance: rondas so far, and the envido and truco. */
+/** The state of the hand at a glance: rounds so far, and the envido and truco. */
 export interface TableStatus {
-  /** One entry per ronda of the current mano or duelo: the winning team, "parda", or null if
+  /** One entry per round of the current hand or duel: the winning team, "tie", or null if
    * still being played. */
-  rondas: (number | "parda" | null)[];
+  rounds: (number | "tie" | null)[];
   envido: {
     label: string;
     state: "sung" | "accepted" | "rejected";
     points?: number;
-    /** The winning tanto, as said at the table. */
-    tanto?: number | null;
+    /** The winning tally, as said at the table. */
+    tally?: number | null;
   } | null;
   truco: { label: string; state: "sung" | "accepted" } | null;
 }
 
 export function status(view: GameView): TableStatus {
-  const rondas: TableStatus["rondas"] = [0, 1, 2].map((i) => {
-    if (i < view.results.length) return view.results[i] ?? "parda";
+  const rounds: TableStatus["rounds"] = [0, 1, 2].map((i) => {
+    if (i < view.results.length) return view.results[i] ?? "tie";
     return null;
   });
   let envido: TableStatus["envido"] = null;
@@ -316,7 +323,7 @@ export function status(view: GameView): TableStatus {
           ? "rejected"
           : "accepted",
       points: last?.points,
-      tanto: last?.value,
+      tally: last?.value,
     };
   }
   const calls = view.envido?.calls ?? view.envido_calls;
@@ -327,9 +334,9 @@ export function status(view: GameView): TableStatus {
           label,
           state: view.envido.accepted ? "accepted" : "rejected",
           points: view.envido.points,
-          tanto:
+          tally:
             view.envido.winner_seat != null
-              ? (view.envido.tantos[view.envido.winner_seat] ?? null)
+              ? (view.envido.tallies[view.envido.winner_seat] ?? null)
               : null,
         }
       : { label, state: "sung" };
@@ -341,5 +348,5 @@ export function status(view: GameView): TableStatus {
           state: view.truco_accepted >= view.truco_level ? "accepted" : "sung",
         }
       : null;
-  return { rondas, envido, truco };
+  return { rounds, envido, truco };
 }

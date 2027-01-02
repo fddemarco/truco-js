@@ -4,12 +4,20 @@ import type { GameMusic } from "$lib/songs";
 export default {
   playlist: "jazz",
   songs: [
-    { title: "Foxtrot de las cinco", category: "jazz", file: "/audio/canasta/te-con-canasta.ogg" },
     {
-      title: "Bolero de terciopelo",
-      category: "tropical",
-      file: "/audio/canasta/el-pozo-es-mio.ogg",
+      title: { es: "Foxtrot de las cinco", en: "Five O'Clock Foxtrot" },
+      category: "jazz",
+      file: "/audio/canasta/tea-with-canasta.ogg",
     },
-    { title: "Zapatos de swing", category: "jazz", file: "/audio/canasta/comodin.ogg" },
+    {
+      title: { es: "Bolero de terciopelo", en: "Velvet Bolero" },
+      category: "tropical",
+      file: "/audio/canasta/the-pile-is-mine.ogg",
+    },
+    {
+      title: { es: "Zapatos de swing", en: "Swing Shoes" },
+      category: "jazz",
+      file: "/audio/canasta/joker.ogg",
+    },
   ],
 } satisfies GameMusic;

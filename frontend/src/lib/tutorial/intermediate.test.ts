@@ -5,7 +5,7 @@ import { acceptValue, breakEven, singBreakEven, singValue, trucoPoints } from ".
 
 const Q = trucoPoints("truco", true);
 const N = trucoPoints("truco", false);
-/** What the mano is worth before anyone sings truco. */
+/** What the hand is worth before anyone sings truco. */
 const B = 1;
 
 function answerOf(level: string, prompt: RegExp): string {
@@ -31,9 +31,9 @@ describe("intermediate lessons: the numbers they teach", () => {
     const p = 0.4;
     expect(acceptValue(p, B)).toBeCloseTo(-0.2, 12);
     expect(singValue(0, p, Q, N)).toBeCloseTo(-0.4, 12);
-    expect(answerOf("apuestas", /Do you sing truco/)).toBe("No");
+    expect(answerOf("bets", /Do you sing truco/)).toBe("No");
     expect(acceptValue(p, Q)).toBeGreaterThan(-N);
-    expect(answerOf("apuestas", /Do you accept/)).toBe("Yes");
+    expect(answerOf("bets", /Do you accept/)).toBe("Yes");
   });
 
   it("counts three bluffs", () => {

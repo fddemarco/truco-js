@@ -2,7 +2,7 @@
   import AccountTrouble from "$lib/account/AccountTrouble.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
-  import Fosforos from "$lib/shop/Fosforos.svelte";
+  import Matchsticks from "$lib/shop/Matchsticks.svelte";
   import { isDimmed, isShort, offeredFor } from "$lib/shop/short";
   import { timeText } from "$lib/timeText";
   import { skipPrice, skipWait, story } from "./story.svelte";
@@ -37,7 +37,7 @@
     onclick={() => offeredFor(price) || skipWait(id)}
   >
     <span class="name">{t(place ? "truco.story.arrive" : "truco.story.startNow")}</span>
-    <span class="price"><Fosforos n={price} /></span>
+    <span class="price"><Matchsticks n={price} /></span>
   </button>
   <AccountTrouble />
 </div>
@@ -100,7 +100,7 @@
     background: linear-gradient(#ffe08a 45%, #f5a915 45%);
     transform-origin: 0 50%;
   }
-  /* What is paid with fósforos is green, and what is only played, gold. */
+  /* What is paid with matchsticks is green, and what is only played, gold. */
   .skip {
     display: flex;
     width: 100%;

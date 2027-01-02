@@ -15,7 +15,7 @@ import {
   YELLOW,
 } from "$lib/hub/press";
 
-/** Batalla naval: the battleship against the sun. */
+/** Naval battle: the battleship against the sun. */
 export default function naval(name: string): string {
   const [first, ...rest] = name.split(" ");
   const waves = (y: number, x: number) =>

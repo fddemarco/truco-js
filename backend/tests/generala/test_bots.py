@@ -8,7 +8,7 @@ import pytest
 
 from app.generala.averages import AVERAGES
 from app.generala.bots import Choice, GeneralaLevel, choose
-from app.generala.game import Config, Partida
+from app.generala.game import Config, Match
 from app.generala.odds import all_rolls, before_last, best_keep, keeping
 from app.generala.sheet import ROLLS, Box, points
 from app.generala.strategy import STATES, open_boxes, state, writer
@@ -17,7 +17,7 @@ LEVELS = list(GeneralaLevel)
 
 
 def turn(dice, rolls=1, sheet=None, only=()):
-    p = Partida(Config(2), random.Random(3))
+    p = Match(Config(2), random.Random(3))
     p.to_act, p.dice, p.rolls = 0, list(dice), rolls
     p.sheets[0] = dict(sheet or {})
     if only:
@@ -29,9 +29,9 @@ def pick(level, *args, **kwargs):
     return choose(turn(*args, **kwargs), 0, level, random.Random(3))
 
 
-def play(levels, seed, doble=True):
+def play(levels, seed, double=True):
     rng = random.Random(seed)
-    p = Partida(Config(len(levels), doble), rng)
+    p = Match(Config(len(levels), double), rng)
     p.deal()
     while not p.finished:
         seat = p.to_act
@@ -66,11 +66,11 @@ def test_two_rolls_for_a_generala():
 def test_every_sheet_has_its_number():
     for number in range(STATES):
         sheet, free = open_boxes(number)
-        assert state(sheet, Box.DOBLE in free) == number or not free
+        assert state(sheet, Box.DOUBLE in free) == number or not free
         assert set(sheet) | set(free) == set(Box)
     assert state({}, True) == 511
     assert state({Box.GENERALA: 0}, True) != state({Box.GENERALA: 50}, True)
-    assert state({}, False) == state({Box.DOBLE: 0}, True)
+    assert state({}, False) == state({Box.DOUBLE: 0}, True)
 
 
 @pytest.mark.parametrize("number", [0b1, 1 << 8, 3 << 9, 1 << 9, 0b100000011, 511, 300, 1700])
@@ -78,10 +78,10 @@ def test_the_averages_agree_with_the_odds(number):
     """A sheet's average is its next turn's: the table isn't stale (`averages.py --check` looks
     at every sheet)."""
     sheet, free = open_boxes(number)
-    doble = Box.DOBLE in free
+    double = Box.DOUBLE in free
 
     def later(box, scored):
-        return AVERAGES[state({**sheet, box: scored}, doble)] / 100
+        return AVERAGES[state({**sheet, box: scored}, double)] / 100
 
     kept = before_last(writer(sheet, free, later), ROLLS - 1)
     served = writer(sheet, free, later, served=True)
@@ -104,27 +104,27 @@ def test_a_poker_is_kept_or_written(level):
 
 
 @pytest.mark.parametrize("level", LEVELS)
-@pytest.mark.parametrize("doble", [True, False])
-def test_every_level_plays_whole_partidas(level, doble):
+@pytest.mark.parametrize("double", [True, False])
+def test_every_level_plays_whole_matches(level, double):
     for seed in range(5):
-        p = play([level] * 3, seed, doble)
+        p = play([level] * 3, seed, double)
         assert p.finished and p.winners
 
 
 def test_normal_goes_for_what_the_dice_suggest():
     level = GeneralaLevel.NORMAL
-    assert pick(level, [2, 3, 6, 4, 5]).box == Box.ESCALERA
+    assert pick(level, [2, 3, 6, 4, 5]).box == Box.STRAIGHT
     assert pick(level, [2, 3, 3, 4, 5]).keep in ((0, 1, 3, 4), (0, 2, 3, 4))
     assert pick(level, [2, 2, 6, 6, 4]).keep == (0, 1, 2, 3)
     assert pick(level, [2, 2, 6, 1, 4]).keep == (0, 1)
     # The twos are used: what is there of a number still open.
-    assert pick(level, [2, 2, 6, 1, 4], sheet={Box.DOS: 4}).keep == (2,)
+    assert pick(level, [2, 2, 6, 1, 4], sheet={Box.TWO: 4}).keep == (2,)
 
 
-def test_dificil_crosses_out_the_cheapest_box():
+def test_hard_crosses_out_the_cheapest_box():
     """Nothing came: the ones or the doble go, never the sixes."""
-    choice = pick(GeneralaLevel.DIFICIL, [2, 2, 3, 4, 6], rolls=3, only=(Box.UNO, Box.SEIS))
-    assert choice.box == Box.UNO
+    choice = pick(GeneralaLevel.HARD, [2, 2, 3, 4, 6], rolls=3, only=(Box.ONE, Box.SIX))
+    assert choice.box == Box.ONE
 
 
 @pytest.fixture(scope="module")
@@ -132,17 +132,17 @@ def means():
     """What each level scores on average, over the same dice."""
 
     def mean(level):
-        ended = [p for p in (play([level] * 2, seed) for seed in range(60)) if p.servida is None]
+        ended = [p for p in (play([level] * 2, seed) for seed in range(60)) if p.served is None]
         return sum(sum(p.totals) for p in ended) / (2 * len(ended))
 
     return {level: mean(level) for level in LEVELS}
 
 
-def test_dificil_scores_what_the_table_says(means):
-    """Its average over many partidas is the one worked out for an empty sheet."""
-    assert abs(means[GeneralaLevel.DIFICIL] - AVERAGES[511] / 100) < 8
+def test_hard_scores_what_the_table_says(means):
+    """Its average over many matches is the one worked out for an empty sheet."""
+    assert abs(means[GeneralaLevel.HARD] - AVERAGES[511] / 100) < 8
 
 
 def test_each_level_scores_more_than_the_one_below(means):
-    facil, normal, dificil = means.values()
-    assert facil + 5 < normal and normal + 3 < dificil
+    easy, normal, hard = means.values()
+    assert easy + 5 < normal and normal + 3 < hard

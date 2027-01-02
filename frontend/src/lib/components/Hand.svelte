@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { CardModel } from "$lib/api/client";
-  import { cardName, type Suit } from "$lib/cards";
+  import { cardName } from "$lib/cardText";
+  import { type Suit } from "$lib/cards";
   import { cardKeys, fanLayout, fanWidth } from "$lib/game";
   import { cssLength, type Length } from "$lib/view";
   import PlayingCard from "./PlayingCard.svelte";
@@ -65,7 +66,7 @@
     {/each}
   </div>
 {:else}
-  <!-- No cards left (the end of the mano): keep the hand's height, so the table doesn't move. -->
+  <!-- No cards left (the end of the hand): keep the hand's height, so the table doesn't move. -->
   <div
     style="--w: {w}; height: calc(1.8 * var(--w))"
     aria-hidden="true"

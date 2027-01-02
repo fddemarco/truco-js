@@ -24,7 +24,7 @@ One prompt is one picture, and must make sense to somebody who has read nothing 
 Write sentences, not keywords, in this order:
 
 1. **The action:** one thing happening, in one or two sentences, with who is on the left and on the right.
-2. **The characters:** only their names, and nobody else by name. The prompt opens with what each attached picture is, in order (“1) the drawing style, 2) Novato, 3) Roca”), and says “copy each character exactly as they are in their picture, with a whole body in the pose of the scene”. Don't describe them: their picture does it, and the four drawings of chapter 2 asked for like this were the most faithful.
+2. **The characters:** only their names, and nobody else by name. The prompt opens with what each attached picture is, in order (“1) the drawing style, 2) Rookie, 3) Rock”), and says “copy each character exactly as they are in their picture, with a whole body in the pose of the scene”. Don't describe them: their picture does it, and the four drawings of chapter 2 asked for like this were the most faithful.
 3. **The place:** the fixed text of the place, with where things are.
 4. **The light:** the hour, and where it comes from.
 5. **The camera:** from where, how near, and what is in front.
@@ -33,7 +33,7 @@ Write sentences, not keywords, in this order:
 
 - **Say what there is, not what there isn't:** “an empty chair”, not “nobody sits there”. Models tend to draw what is named.
 - **Leave out** what other chapters do with an object, why someone feels something, and the tags of the table.
-- **The words are under the picture,** in the dialog box, so the picture needs no room for them. Only a canto goes over it: ask for a plain zone there, and never for the balloon.
+- **The words are under the picture,** in the dialog box, so the picture needs no room for them. Only a call goes over it: ask for a plain zone there, and never for the balloon.
 - **Keep the important part in the middle:** on a phone the sides are cut, and the camera goes across.
 - **The style picture gives only the way of drawing:** say “not its people, its place or its light”, and use one of outdoors for the scenes outdoors.
 - **A place needs its country and its time:** “a small country town” with hats and boots came out as the Wild West. Say what its houses, its street and its clothes are like.
@@ -56,7 +56,7 @@ Taken from chapter 1's finished pictures. It isn't painted: asking for “a pain
 4. **REUSE drawings by editing** the first one: select the part, say only what changes, and “keep everything else exactly the same”.
    Download both: an edit takes the place of the original in the project.
 5. **After many edits** the faces drift: start again from the reference pictures.
-6. **Novata's version last:** edit the finished picture and change only the character.
+6. **Novice's version last:** edit the finished picture and change only the character.
 
 What Flow can do is in [its help page](https://support.google.com/flow/answer/16729550), and it changes often. Google's own [advice on prompts](https://developers.googleblog.com/en/how-to-prompt-gemini-2-5-flash-image-generation-for-the-best-results/) says the same about sentences, about naming what there is and about drifting faces.
 

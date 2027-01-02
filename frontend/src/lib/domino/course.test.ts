@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { courseProblems } from "$lib/learn/check";
 import type { TablePractice } from "$lib/learn/course";
 import { DOMINO_COURSE } from "./course";
-import { cierre, dominoPoints, endsAfter, endsOf, fits, salidaOf, tiles, unseen } from "./rules";
+import { block, dominoPoints, endsAfter, endsOf, fits, startOf, tiles, unseen } from "./rules";
 
 describe("dominó rules for the lessons", () => {
   it("opens with the highest double, else the highest tile (D4.1)", () => {
-    expect(salidaOf(tiles("65 11 00"))).toEqual({ a: 1, b: 1 });
-    expect(salidaOf(tiles("64 65 10"))).toEqual({ a: 6, b: 5 });
+    expect(startOf(tiles("65 11 00"))).toEqual({ a: 1, b: 1 });
+    expect(startOf(tiles("64 65 10"))).toEqual({ a: 6, b: 5 });
   });
 
   it("joins a tile at either end by the same number (D5.1)", () => {
@@ -22,10 +22,10 @@ describe("dominó rules for the lessons", () => {
     expect(() => tiles("7")).toThrow();
   });
 
-  it("scores a dominó and a cierre, a tie scoring nothing (D6.4, D7)", () => {
+  it("scores a dominó and a block, a tie scoring nothing (D6.4, D7)", () => {
     expect(dominoPoints([tiles("53"), tiles("66 00")])).toBe(20);
-    expect(cierre([tiles("55"), tiles("21"), tiles("43")])).toEqual({ winner: 1, points: 11 });
-    expect(cierre([tiles("21"), tiles("30")])).toBeNull();
+    expect(block([tiles("55"), tiles("21"), tiles("43")])).toEqual({ winner: 1, points: 11 });
+    expect(block([tiles("21"), tiles("30")])).toBeNull();
     expect(unseen(5, tiles("55 54 21"))).toBe(5);
   });
 });
@@ -34,9 +34,9 @@ describe("dominó course", () => {
   it("holds together", () => {
     expect(courseProblems(DOMINO_COURSE)).toEqual([]);
     expect(DOMINO_COURSE.levels.map((x) => x.id)).toEqual([
-      "unir-fichas",
-      "domino-o-cierre",
-      "con-cabeza",
+      "join-tiles",
+      "domino-or-block",
+      "with-your-head",
     ]);
   });
 
@@ -61,14 +61,14 @@ describe("dominó course", () => {
     for (const line of lines) line.slice(1).forEach((tile, i) => expect(tile.a).toBe(line[i].b));
   });
 
-  it("practises one on one against a fácil bot", () => {
+  it("practises one on one against an easy bot", () => {
     const practice = DOMINO_COURSE.levels[0].practice as TablePractice;
     expect(practice.body({ name: "Ana", character: null })).toMatchObject({
-      format: "mano_a_mano",
+      format: "heads_up",
       assisted: true,
       seats: [
         { kind: "human", name: "Ana" },
-        { kind: "bot", level: "facil" },
+        { kind: "bot", level: "easy" },
       ],
     });
   });

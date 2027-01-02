@@ -36,7 +36,7 @@ describe("the paper's numbers", () => {
 
   it("figure 2: the generations", () => {
     const written = [...generations.matchAll(/>(\d\d\.\d)</g)].map((m) => Number(m[1]));
-    expect([...GENERATIONS.senas, ...GENERATIONS.shared]).toEqual(written);
+    expect([...GENERATIONS.signals, ...GENERATIONS.shared]).toEqual(written);
   });
 
   it("table 10: guessing a partner's card", () => {

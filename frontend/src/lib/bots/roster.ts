@@ -5,11 +5,11 @@
  * (`levels.ts`) are the difficulties of one style of play.
  */
 import { LEVELS, misjudging } from "./levels.ts";
-import { LESSON_BOT } from "./rocaLesson.ts";
+import { LESSON_BOT } from "./rockLesson.ts";
 import data from "./roster.json" with { type: "json" };
 import type { BotSpec } from "./bots/bot.ts";
 import type { Marker } from "$lib/api/client";
-import type { Tier } from "@juegos/lab/elo";
+import type { Tier } from "@games/lab/elo";
 import { TITLES, type Title } from "./titles.ts";
 
 export type Label = { es: string; en: string };
@@ -18,40 +18,40 @@ export type Label = { es: string; en: string };
 export const PICKS: { key: string; marker: Marker; label: Label; title?: Title }[] = [
   {
     key: "deep-32-long",
-    marker: "corona",
-    label: TITLES.mundial,
-    title: "mundial",
+    marker: "crown",
+    label: TITLES.world,
+    title: "world",
   },
   {
     key: "deep-32-long~10",
-    marker: "corona",
-    label: TITLES.nacional,
-    title: "nacional",
+    marker: "crown",
+    label: TITLES.national,
+    title: "national",
   },
   {
     key: "deep-32-long~25",
-    marker: "corona",
+    marker: "crown",
     label: TITLES.provincial,
     title: "provincial",
   },
   {
     key: "deep-32-long~50",
-    marker: "corona",
-    label: TITLES.barrial,
-    title: "barrial",
+    marker: "crown",
+    label: TITLES.neighborhood,
+    title: "neighborhood",
   },
-  { key: "odds2-pool-1", marker: "diamante", label: { es: "Calculador", en: "Calculator" } },
-  { key: "scorekeeper", marker: "campana", label: { es: "Contador", en: "Scorekeeper" } },
-  { key: "remador", marker: "ancla", label: { es: "Remador", en: "Comeback" } },
-  { key: "codicioso", marker: "llama", label: { es: "Codicioso", en: "Greedy" } },
-  { key: "zorro", marker: "pica", label: { es: "Zorro", en: "Fox" } },
-  { key: "veleta-2", marker: "bandera", label: { es: "Veleta", en: "Weathervane" } },
-  { key: "mirror", marker: "ojo", label: { es: "Espejo", en: "Mirror" } },
-  { key: "sheriff", marker: "escudo", label: { es: "Sheriff", en: "Sheriff" } },
-  { key: "mentiroso", marker: "luna", label: { es: "Mentiroso", en: "Bluffer" } },
-  { key: "maniac", marker: "rayo", label: { es: "Maníaco", en: "Maniac" } },
-  { key: "envidioso", marker: "corazon", label: { es: "Envidioso", en: "Envido lover" } },
-  { key: "random", marker: "trebol", label: { es: "Al azar", en: "Random" } },
+  { key: "odds2-pool-1", marker: "diamond", label: { es: "Calculador", en: "Calculator" } },
+  { key: "scorekeeper", marker: "bell", label: { es: "Contador", en: "Scorekeeper" } },
+  { key: "comeback", marker: "anchor", label: { es: "Remador", en: "Comeback" } },
+  { key: "greedy", marker: "flame", label: { es: "Codicioso", en: "Greedy" } },
+  { key: "fox", marker: "spade", label: { es: "Zorro", en: "Fox" } },
+  { key: "weathervane-2", marker: "flag", label: { es: "Veleta", en: "Weathervane" } },
+  { key: "mirror", marker: "eye", label: { es: "Espejo", en: "Mirror" } },
+  { key: "sheriff", marker: "shield", label: { es: "Sheriff", en: "Sheriff" } },
+  { key: "bluffer", marker: "moon", label: { es: "Mentiroso", en: "Bluffer" } },
+  { key: "maniac", marker: "bolt", label: { es: "Maníaco", en: "Maniac" } },
+  { key: "envido-lover", marker: "heart", label: { es: "Envidioso", en: "Envido lover" } },
+  { key: "random", marker: "clover", label: { es: "Al azar", en: "Random" } },
 ];
 
 export type RatedBot = {
@@ -88,14 +88,14 @@ export const CHAMPION: RatedBot = ROSTER[0];
 /** Former champions' keys, each to the bot that took its place at the table, so a game a
  * browser hosted against one keeps playing after a promotion. */
 const RETIRED: Record<string, string> = {
-  "rl-faltero-clutch": "deep-32-long",
-  "rl-faltero-clutch~10": "deep-32-long~10",
-  "rl-faltero-clutch~25": "deep-32-long~25",
-  "rl-faltero-clutch~50": "deep-32-long~50",
-  "rl-derecho-2-clutch": "deep-32-long",
-  "rl-derecho-2-clutch~10": "deep-32-long~10",
-  "rl-derecho-2-clutch~25": "deep-32-long~25",
-  "rl-derecho-2-clutch~50": "deep-32-long~50",
+  "rl-falta-lover-clutch": "deep-32-long",
+  "rl-falta-lover-clutch~10": "deep-32-long~10",
+  "rl-falta-lover-clutch~25": "deep-32-long~25",
+  "rl-falta-lover-clutch~50": "deep-32-long~50",
+  "rl-straight-2-clutch": "deep-32-long",
+  "rl-straight-2-clutch~10": "deep-32-long~10",
+  "rl-straight-2-clutch~25": "deep-32-long~25",
+  "rl-straight-2-clutch~50": "deep-32-long~50",
   "rl-maniac2-mem": "deep-32-long",
   "rl-maniac2-mem~10": "deep-32-long~10",
   "rl-maniac2-mem~25": "deep-32-long~25",
@@ -109,7 +109,7 @@ export function ratedBot(key: string): RatedBot | undefined {
 }
 
 /** What plays a `client_bot` key: a rated bot, or a level of one that isn't rated
- * (`mentiroso~50`), for the rivals in between ($lib/story), or Roca when he teaches. */
+ * (`bluffer~50`), for the rivals in between ($lib/story), or Rock when he teaches. */
 export function botSpec(key: string): BotSpec | undefined {
   const rated = ratedBot(key);
   if (rated) return rated.spec;

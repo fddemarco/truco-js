@@ -48,12 +48,12 @@ describe("buying with money", () => {
     expect(Object.keys(till.prices).sort()).toEqual([FULL, pet.product].sort());
   });
 
-  it("gives the whole shop with Ignitro completo, and puts on only what was wanted", async () => {
-    const [shark, back] = [itemOf("pet-shark")!, itemOf("back-sol")!];
+  it("gives the whole shop with Ignitro full, and puts on only what was wanted", async () => {
+    const [shark, back] = [itemOf("pet-shark")!, itemOf("back-sun")!];
     expect(await pay(FULL, back)).toBe("bought");
     expect([has(shark), isUsed(shark), has(back), isUsed(back)]).toEqual([true, false, true, true]);
     expect(ITEMS.filter((item) => !has(item))).toEqual([]);
-    expect([purse.fosforos, purse.bought]).toEqual([WELCOME, []]);
+    expect([purse.matchsticks, purse.bought]).toEqual([WELCOME, []]);
     expect(hasFull()).toBe(flags.shop);
   });
 
@@ -71,8 +71,8 @@ describe("asking what was bought", () => {
     expect(has(pet)).toBe(false);
   });
 
-  it("leaves what fósforos bought when Ignitro completo is given back", async () => {
-    const tiles = itemOf("back-azulejos")!;
+  it("leaves what matchsticks bought when Ignitro full is given back", async () => {
+    const tiles = itemOf("back-tiles")!;
     await buy(tiles);
     await pay(FULL);
     refundAll();

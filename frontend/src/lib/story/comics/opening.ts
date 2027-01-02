@@ -1,8 +1,8 @@
 /**
- * Chapter 1 of the story, "Un cuatro", until the first partido against Roca, shot by shot
+ * Chapter 1 of the story, "Un cuatro", until the first match against Rock, shot by shot
  * (docs/story-script.md). It goes on in `teacher.ts`. A comic's pictures are in
  * static/comics/<comic>. What the box says is `truco.comic.<comic>.<shot>.<n>`, and `says` tells
- * who says each line. Only the cantos, the laugh and the score are over the picture.
+ * who says each line. Only the calls, the laugh and the score are over the picture.
  */
 import type { Shot } from "./comics";
 
@@ -10,7 +10,7 @@ export const OPENING: Shot[] = [
   {
     id: "arrives",
     says: [null, null],
-    music: "lluvia",
+    music: "drizzle",
     rain: true,
     enter: "dark",
     tall: [0.35, 0.6],
@@ -45,7 +45,7 @@ export const OPENING: Shot[] = [
   },
   {
     id: "warned",
-    says: ["novata", "novata"],
+    says: ["novice", "novice"],
     enter: "push",
     tall: [0.55, 0.05],
   },
@@ -53,17 +53,17 @@ export const OPENING: Shot[] = [
     // Everyone else is out of the picture: only now is it clear how alone he is.
     id: "alone",
     says: [null, null],
-    music: "roca",
+    music: "rock",
     enter: "dark",
     tall: [0.55, 0.55],
     wide: [{ x: 0.52, y: 0.1, z: 1.7 }, { z: 1 }],
     slow: 7,
   },
-  { id: "deals", says: [null, "roca"], enter: "fade", tall: [0.5, 0.5] },
+  { id: "deals", says: [null, "rock"], enter: "fade", tall: [0.5, 0.5] },
   {
     id: "accepts",
     says: [null, null],
-    music: "partido",
+    music: "match",
     enter: "push",
     tall: [0.1, 0.55],
     words: [{ text: "accepts", as: "speech", x: 50, y: 22.3, width: 34, size: 11.5 }],
@@ -81,7 +81,7 @@ export const OPENING: Shot[] = [
   },
   {
     id: "sighs",
-    says: ["roca", null],
+    says: ["rock", null],
     enter: "fade",
     tall: [0.4, 1],
   },
@@ -89,7 +89,7 @@ export const OPENING: Shot[] = [
   {
     id: "lip",
     says: [null, null],
-    music: "silencio",
+    music: "silence",
     enter: "fade",
     tall: [0.5, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.45, z: 1.3 }],
@@ -103,7 +103,7 @@ export const OPENING: Shot[] = [
   },
   {
     id: "folds",
-    says: [null, "roca", null],
+    says: [null, "rock", null],
     enter: "fade",
     tall: [0.6, 0.35],
   },
@@ -125,7 +125,7 @@ export const OPENING: Shot[] = [
   {
     id: "laughs",
     says: [null],
-    music: "risa",
+    music: "laughter",
     enter: "flash",
     tall: [0.1, 0.1],
     words: [{ text: "laughs", as: "speech", x: 36.2, y: 32.5, width: 23, size: 6.8 }],
@@ -139,7 +139,7 @@ export const OPENING: Shot[] = [
   },
   {
     id: "again",
-    says: ["roca", "roca"],
+    says: ["rock", "rock"],
     enter: "fade",
     tall: [0.55, 0.95],
   },

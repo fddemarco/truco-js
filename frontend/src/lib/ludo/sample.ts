@@ -2,7 +2,7 @@
 import type { SetupSample } from "$lib/setup/samples";
 
 export default {
-  options: { fichas: 4, barreras: true, premio: true },
+  options: { pieces: 4, blockades: true, bonus: true },
   places: 2,
   bot: null,
 } satisfies SetupSample;

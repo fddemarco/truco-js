@@ -6,7 +6,7 @@
   import Slider from "./Slider.svelte";
   import Verdict from "./Verdict.svelte";
 
-  /** The interval of a win rate as partidos are added, and where it stops touching 50%: the first
+  /** The interval of a win rate as matches are added, and where it stops touching 50%: the first
    * moment in which one can say who plays better. */
   const MOST = 2000;
   const FROM = 10;
@@ -41,14 +41,14 @@
     regions={[
       {
         name: t("learn.seminar.sample.band"),
-        color: INK.canto,
+        color: INK.call,
         points: [...edge(1), ...edge(-1).reverse()],
       },
     ]}
     lines={[
       {
         name: "",
-        color: INK.canto,
+        color: INK.call,
         points: [
           [Math.log10(FROM), p],
           [Math.log10(MOST), p],
@@ -57,7 +57,7 @@
     ]}
     rules={[{ axis: "y", at: 0.5, label: t("learn.seminar.sample.even"), below: true }]}
     marker={{ x: Math.log10(pairs) }}
-    dots={[{ x: Math.log10(pairs), y: p, color: INK.canto }]}
+    dots={[{ x: Math.log10(pairs), y: p, color: INK.call }]}
     points={need >= FROM && need <= MOST
       ? [
           {
@@ -95,7 +95,7 @@
     />
     <Verdict
       move={t(sure ? "learn.seminar.sample.sure" : "learn.seminar.sample.unsure")}
-      color={sure ? INK.canto : INK.quiet}
+      color={sure ? INK.call : INK.quiet}
     >
       {t("learn.seminar.sample.values", {
         low: percent(Math.max(0, p - margin), 1),

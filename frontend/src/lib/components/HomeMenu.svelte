@@ -20,7 +20,7 @@
   // A game's home on the hub's table: its box is the one just picked up there,
   // and says the game's name. Beside it, the ways to play
   // (PlayButtons), and a card for each thing that is one level down: the four, the worst of the
-  // deck, to start learning, the ancho de espadas, which ends any argument, for the reglamento,
+  // deck, to start learning, the ancho of swords, which ends any argument, for the rulebook,
   // and a king for the achievements. Truco's story, where there is one, is the first of the signs.
   // A one-player game has no room or bots: it brings its own ways to play, drawn with `PlaySign`.
   let { game: id = "truco", play }: { game?: string; play?: Snippet<[typeof BigChoice]> } =
@@ -32,21 +32,21 @@
     [
       {
         href: `/${id}/learn`,
-        src: cardSrc(4, "copa"),
+        src: cardSrc(4, "cup"),
         title: t("home.learn"),
         hint: t(isTruco ? "home.learnHint" : "gameHome.learnHint"),
         on: game.lessons !== false,
       },
       {
         href: `/${id}/rules`,
-        src: cardSrc(1, "espada"),
+        src: cardSrc(1, "sword"),
         title: t("home.rules"),
         hint: t(isTruco ? "home.rulesHint" : "gameHome.rulesHint"),
         on: true,
       },
       {
         href: `/${id}/achievements`,
-        src: cardSrc(12, "oro"),
+        src: cardSrc(12, "coin"),
         title: t("achievements.title"),
         hint: t("achievements.homeHint"),
         on: flags.achievements && !!ACHIEVEMENTS[id],

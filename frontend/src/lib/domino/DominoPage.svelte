@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nameOfGame } from "$lib/games";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { play } from "$lib/audio.svelte";
@@ -28,7 +29,7 @@
   });
 </script>
 
-<TableShell {game} gameName={DOMINO.name}>
+<TableShell {game} gameName={nameOfGame("domino")}>
   {#snippet table(view)}
     <DominoTable
       {view}

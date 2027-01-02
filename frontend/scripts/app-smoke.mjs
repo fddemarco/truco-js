@@ -98,7 +98,7 @@ if (await run("Capacitor.isNativePlatform()")) {
   );
   if (!alert.includes("No encontramos WhatsApp")) throw new Error(`the stickers: ${alert}`);
   // Through Android, as WhatsApp gets them, they are the files that the page shows.
-  for (const file of ["senas/tiburon-01.webp", "senas/tray.png", "fuego/fire.webp"]) {
+  for (const file of ["signals/shark-01.webp", "signals/tray.png", "fire/fire.webp"]) {
     const same = await run(`(async () => {
       const bytes = async (url) => {
         const res = await fetch(url);
@@ -115,10 +115,10 @@ if (await run("Capacitor.isNativePlatform()")) {
 }
 shoot("3-stickers");
 
-// The first game is the story's, which starts at once: its comic, and Roca's table. Partida local opens after them.
+// The first game is the story's, which starts at once: its comic, and Rock's table. Local matches open after them.
 await run("location.href = '/truco/story'");
 await press("button", "Saltar");
-await until("Roca's table", () => run("location.pathname.startsWith('/play/local.')"));
+await until("Rock's table", () => run("location.pathname.startsWith('/play/local.')"));
 await press("button", "Ya sé jugar");
 await press("button", "Saltar");
 await until("the end of the comic", () =>

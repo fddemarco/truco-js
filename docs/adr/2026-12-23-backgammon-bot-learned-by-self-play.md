@@ -11,7 +11,7 @@ Whatever knows it has to run in two places: in the API, a serverless function th
 
 ## Decision
 
-`tools/backgammon/train.py` teaches a network of 196 inputs, 80 hidden units and 5 answers (the chance of winning, and of each kind of gammon) by playing 600,000 partidas against itself, as TD-Gammon did. It runs by hand, takes about twenty minutes and needs numba, which only the tool depends on. It writes the weights, as whole thousandths, into `backend/app/backgammon/network.py`: one text constant of 43 KB, committed like any generated file.
+`tools/backgammon/train.py` teaches a network of 196 inputs, 80 hidden units and 5 answers (the chance of winning, and of each kind of gammon) by playing 600,000 games against itself, as TD-Gammon did. It runs by hand, takes about twenty minutes and needs numba, which only the tool depends on. It writes the weights, as whole thousandths, into `backend/app/backgammon/network.py`: one text constant of 43 KB, committed like any generated file.
 
 The engine reads it with plain Python: no numpy, no model file, no machine learning library. The bot looks one roll ahead at its four best boards. On the four-core machine that trained it, a turn takes 15 ms on average and 0.4 s at worst.
 

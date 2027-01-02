@@ -40,7 +40,7 @@ const src = (name: Sfx) => `/audio/${name}.ogg`;
 /** The sound a move makes, if any. */
 export function sfxFor(kind: string): Sfx | null {
   switch (kind) {
-    case "jugar":
+    case "play":
       return "card";
     default:
       return null;

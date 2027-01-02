@@ -9,19 +9,19 @@
 The one against one champion is the strongest bot at the table, the source of assisted mode's hints and the bot every later one is measured against. Since the first RL bots it was the same kind of net (`rl`): one layer of 32 units over 34 summary numbers, which decides when to sing and answer. Which card to play was a fixed rule.
 
 - Three days of training changes (rewards, rivals, memory) moved it a few points at a time.
-- Its weak spots were wide: the best saved hunter (a bot trained only to beat one other bot) wins about 8 partidos in 10 against it, and 9 in 10 once it is trained more against the pool (`rl-control`, note 0105).
+- Its weak spots were wide: the best saved hunter (a bot trained only to beat one other bot) wins about 8 matches in 10 against it, and 9 in 10 once it is trained more against the pool (`rl-control`, note 0105).
 - The bots run in the browser of whoever hosts the game, so a net's size is download and its time is the player's phone.
 
 ## Decision
 
-- **The champion's family is `deep`** (`bots/deep.ts`): two layers that read the cards themselves, one by one, and who sang what in each ronda, and choose among the cards in hand as well as the cantos. It still sees only what its seat may know, and a test swaps the rival's hidden cards to prove it.
+- **The champion's family is `deep`** (`bots/deep.ts`): two layers that read the cards themselves, one by one, and who sang what in each round, and choose among the cards in hand as well as the calls. It still sees only what its seat may know, and a test swaps the rival's hidden cards to prove it.
 - **It is trained by `pnpm lab deep`** (`lab/deep.ts`): it first imitates an earlier bot, then plays the pool. Every legal move of half its decisions is replayed on the same cards, as in [0006](0006-reward-decisions-and-gate-promotions.md), and the policy moves toward all of them at once, held close to the one that played.
 - **Nets stay small.** The champion has two layers of 32, 13,000 weights in 18 kB, and takes about 0.01 ms per decision. Weights are stored in 8 bits, once per bot: the difficulty levels point to the champion's instead of repeating it.
 - **Reports include rivals held out of training** (`pnpm lab compare`), beside the pool. The pool still decides whether a bot may replace the champion ([0009](0009-promote-on-the-test-population-alone.md)); between two that may, the one that does better on held-out rivals wins, because people aren't in the pool.
 
 ## Options considered
 
-All trained for 15 minutes on 4 cores from the same start, one run each, and compared on fresh deals (note 0105). Gains are partidos won over the old champion.
+All trained for 15 minutes on 4 cores from the same start, one run each, and compared on fresh deals (note 0105). Gains are matches won over the old champion.
 
 | Option                                          | Over the pool | On held-out rivals |
 | ----------------------------------------------- | ------------- | ------------------ |

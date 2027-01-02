@@ -10,7 +10,7 @@ OPENAPI_URL = "/api/openapi.json"
 
 DESCRIPTION = """
 The API behind Ignitro, a bar table of games. Truco, the first of them, follows
-[its reglamento](https://github.com/fddemarco/truco-js/blob/main/docs/reglamento-truco.md);
+[its rulebook](https://github.com/fddemarco/truco-js/blob/main/docs/rulebook-truco.md);
 rule numbers like (11.4) point into it. The full guide, with curl walkthroughs, is
 [docs/api.md](https://github.com/fddemarco/truco-js/blob/main/docs/api.md).
 
@@ -20,17 +20,17 @@ rule numbers like (11.4) point into it. The full guide, with curl walkthroughs, 
    answers with the game's `id`.
 2. **Take your seat** with `POST /api/games/{game_id}/join` (seat 0). It answers with your
    seat `token`. Paste it into the `X-Seat-Token` field of the routes below.
-3. **Look at the table** with `GET /api/games/{game_id}`. The first mano is dealt a couple of
+3. **Look at the table** with `GET /api/games/{game_id}`. The first hand is dealt a couple of
    seconds after everyone joined (`deal_at`), on the first request after that. Once it is
    dealt, `my_cards` are your cards and `actions` your legal moves right now.
 4. **Move** with `POST /api/games/{game_id}/act`: send one of `actions` as `action`. The
-   examples cover every canto (envido, truco and their answers), playing a card and the strict
-   señas. Interactive-mode señas, with a body spot and a duration, are
-   `POST /api/games/{game_id}/sena`.
+   examples cover every call (envido, truco and their answers), playing a card and the strict
+   signals. Interactive-mode signals, with a body spot and a duration, are
+   `POST /api/games/{game_id}/signal`.
 
-Game terms (mano, ronda, envido, truco, quiero, seña, irse al mazo...) stay in Spanish, in
-the API too: action kinds are the Spanish expressions (`quiero`, `no_quiero`,
-`me_voy_al_mazo`).
+The API is in English, except for what truco's players sing (truco, retruco, vale cuatro,
+envido, flor, quiero, no quiero, son buenas...): those words are the same in every language,
+and so are the actions' kinds (`quiero`, `no_quiero`).
 """
 
 _SHARED = "Joining a seat and reading the table go through `games`, like every table game."
@@ -40,7 +40,7 @@ TAGS = [
     {
         "name": "games",
         "description": "Game sessions: create a truco game, join a seat, read the table (of "
-        "any game), move (cantos, cards, señas), and the moves of client-side bots. Seat tokens "
+        "any game), move (calls, cards, signals), and the moves of client-side bots. Seat tokens "
         "travel in the `X-Seat-Token` header, never in the URL. Clients poll "
         "`GET /api/games/{game_id}` about every 2 s: there is no push.",
     },
@@ -63,7 +63,7 @@ TAGS = [
     {"name": "logs", "description": "Intake for the browser's structured log entries."},
     {
         "name": "account",
-        "description": "The account of a player who signed in with Google, and the fósforos and "
+        "description": "The account of a player who signed in with Google, and the matchsticks and "
         "things it has. Its token travels in the `X-Account-Token` header, never in the URL.",
     },
 ]

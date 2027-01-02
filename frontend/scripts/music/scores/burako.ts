@@ -1,7 +1,7 @@
 /** Burako: a long table, the whole family and a wooden rack each. Chamamé, a choro for its Brazilian cousin, a Sunday tune. */
 import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
-const canastaPura: Song = {
+const cleanCanasta: Song = {
   tempo: 160,
   bar: 3,
   band: {
@@ -27,7 +27,7 @@ const canastaPura: Song = {
   const answer =
     "r/2. | r/8 c5 e5 g5 e5 c5 | r/2. | r/8 b4 d5 g5 d5 b4 | r/2. | r/8 c5 d5 f#5 a5 f#5 | r/2. | b5/8 a5 g5 f5 d5 b4 | r/2. | r/8 e5 g5 c6 g5 e5 | r/2. | r/8 b4 d5 e5 g#5 b5 | r/2. | r | r/8 d5 g5 b5 a5 g5 | d5/4 r/2";
   const rhythm = { guitar: strum, second: pluck, bass: low };
-  canastaPura.form = [
+  cleanCanasta.form = [
     { chords: "G | D7 | G | D7", parts: { guitar: strum, second: pluck } },
     { chords: a, parts: { accordion: duet(pure, "G major"), ...rhythm } },
     { chords: b, parts: { violin: river, accordion: answer, ...rhythm } },
@@ -43,7 +43,7 @@ const canastaPura: Song = {
   ];
 }
 
-const meVoyAlMuerto: Song = {
+const takingThePot: Song = {
   tempo: 88,
   bar: 4,
   band: {
@@ -75,7 +75,7 @@ const meVoyAlMuerto: Song = {
     "g5/8. e5/16 c5/8 e5 g5/4. a5/8 | bb5/8. a5/16 g5/8 e5 c#5/2 | f5/8. d5/16 a4/8 d5 f5/4. g5/8 | a5/8. g5/16 f5/8 d5 b4/2 | c5/16 e5 g5 c6 b5 g5 e5 g5 c6/4. b5/8 | a5/16 g5 e5 c#5 e5 g5 a5 g5 f#5 d5 a4 c5 d5 f#5 a5 c6 | b5/8. g5/16 f5/8 d5 b4 d5 f5 g5 | e5/4 c5 g#4/8 b4 d5 e5";
   const under = "c5/2 a4 | b4/2 g#4 | c5/2 e5 | c#5/2 g4 | a4/2 f4 | c5/2 a4 | a4/2 g#4 | a4/2 r";
   const rhythm = { cavaquinho: cavaco, guitar: seven, bass: low, pandeiro: kit };
-  meVoyAlMuerto.form = [
+  takingThePot.form = [
     { chords: "Am | E7", parts: { guitar: seven, pandeiro: kit } },
     { chords: a, parts: { flute: hurry, ...rhythm } },
     { chords: b, parts: { clarinet: cousin, ...rhythm } },
@@ -92,7 +92,7 @@ const meVoyAlMuerto: Song = {
   ];
 }
 
-const domingoEnFamilia: Song = {
+const familySunday: Song = {
   tempo: 98,
   bar: 4,
   band: {
@@ -122,7 +122,7 @@ const domingoEnFamilia: Song = {
   const window =
     "b5/4. a5/8 g5/4 f#5 | a5/4. e5/8 c#5/2 | g5/4. f#5/8 e5/4 d5 | f#5/2 a4 | b4/8 d5 f#5 g5 b5/4 a5 | a#5/4. f#5/8 e5/4 c#5 | d5/4. f#5/8 b5/4 a5 | g5/2 e5/4 c#5";
   const rhythm = { keys, strum, bass: low, kit };
-  domingoEnFamilia.form = [
+  familySunday.form = [
     {
       chords: "Dmaj7 | Gmaj7 | Dmaj7 | A7sus4 A7",
       parts: { keys, strum, kit: drums({ hat: "xoxoxoxo" }) },
@@ -142,7 +142,7 @@ const domingoEnFamilia: Song = {
 }
 
 export default {
-  "canasta-pura": canastaPura,
-  "me-voy-al-muerto": meVoyAlMuerto,
-  "domingo-en-familia": domingoEnFamilia,
+  "clean-canasta": cleanCanasta,
+  "taking-the-pot": takingThePot,
+  "family-sunday": familySunday,
 } satisfies Record<string, Song>;

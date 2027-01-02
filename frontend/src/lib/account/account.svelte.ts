@@ -1,6 +1,6 @@
 /**
- * The player's account: their fósforos and things kept on the server, once they sign in with Google
- * (docs/adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md).
+ * The player's account: their matchsticks and things kept on the server, once they sign in with Google
+ * (docs/adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-matchsticks.md).
  *
  * The purse ($lib/shop/purse) shows a copy of what the server last said. Playing and winning work
  * without a connection: the phone adds the gift, and says all its gifts each time it can, which the
@@ -85,7 +85,7 @@ export async function sync(): Promise<boolean> {
 /** The ids of payments nobody answered: asking again with the same one can't charge twice. */
 const unanswered: Partial<Record<Payment["kind"], string>> = {};
 
-async function pay({ kind, what, fosforos }: Payment): Promise<boolean> {
+async function pay({ kind, what, matchsticks }: Payment): Promise<boolean> {
   if (account.busy) return false;
   account.busy = true;
   account.trouble = null;
@@ -94,7 +94,7 @@ async function pay({ kind, what, fosforos }: Payment): Promise<boolean> {
     const answer = await ask((token, signal) =>
       api.POST("/api/account/spend", {
         params: header(token),
-        body: { kind, what: id, fosforos },
+        body: { kind, what: id, matchsticks },
         signal,
       }),
     );

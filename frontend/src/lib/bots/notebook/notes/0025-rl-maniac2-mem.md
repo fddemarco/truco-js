@@ -4,19 +4,19 @@
 
 ## Hypothesis
 
-Same as note 0024 with the rival memory: maniac's habits (sings every mano, never folds) are what the memory measures, so this run gains more against maniac than 0024.
+Same as note 0024 with the rival memory: maniac's habits (sings every hand, never folds) are what the memory measures, so this run gains more against maniac than 0024.
 
 ## Command
 
 ```
-pnpm lab rl --iterations 25 --updates 30 --batch 400 --partidos 1 --memory 1 --init rl-partido-nomem --lr 0.002 --ema 0.98 --self 0.2 --league 0.2 --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo,maniac,maniac,maniac,maniac,scorekeeper,mirror --eval-pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo,maniac,scorekeeper,mirror --gate rl-partido-nomem --seed 24 --workers 2 --slug rl-maniac2-mem --hypothesis 'Same as note 0024 with the rival memory: maniac'\''s habits (sings every mano, never folds) are what the memory measures, so this run gains more against maniac than 0024.'
+pnpm lab rl --iterations 25 --updates 30 --batch 400 --matches 1 --memory 1 --init rl-match-nomem --lr 0.002 --ema 0.98 --self 0.2 --league 0.2 --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,bluffer,envido-lover,tidy,maniac,maniac,maniac,maniac,scorekeeper,mirror --eval-pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,bluffer,envido-lover,tidy,maniac,scorekeeper,mirror --gate rl-match-nomem --seed 24 --workers 2 --slug rl-maniac2-mem --hypothesis 'Same as note 0024 with the rival memory: maniac'\''s habits (sings every hand, never folds) are what the memory measures, so this run gains more against maniac than 0024.'
 ```
 
 ## Results
 
-Gate: rl-partido-nomem; eval: 2,000 duplicate partido pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, mentiroso, envidioso, prolijo, maniac, scorekeeper, mirror.
+Gate: rl-match-nomem; eval: 2,000 duplicate match pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, bluffer, envido lover, tidy, maniac, scorekeeper, mirror.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | --------------- |
 | 1         | 104,475       | 0.322       | 0.21    | 79.4%             | +0.5% +/- 0.3    | yes (league 1)  |
 | 2         | 219,808       | 0.222       | 0.22    | 79.4%             | +0.6% +/- 0.3    | yes (league 2)  |
@@ -44,36 +44,36 @@ Gate: rl-partido-nomem; eval: 2,000 duplicate partido pairs per opponent, seed 7
 | 24        | 2,945,243     | 0.265       | 0.30    | 80.8%             | +2.0% +/- 0.4    | no              |
 | 25        | 3,079,126     | 0.258       | 0.29    | 80.5%             | +1.6% +/- 0.4    | no              |
 
-### Fresh-seed check against the champion rl-partido-nomem (seed 1001, held-out cauteloso, ahorrativo and random added)
+### Fresh-seed check against the champion rl-match-nomem (seed 1001, held-out cautious, thrifty and random added)
 
-**rl-maniac2-mem vs rl-partido-nomem: +1.9% +/- 0.2 (better)**, partidos won, paired over the pool
+**rl-maniac2-mem vs rl-match-nomem: +1.9% +/- 0.2 (better)**, matches won, paired over the pool
 
-4,000 duplicate partido pairs per opponent, seed 1001, target 30, 14.9 s. ms per decision: rl-maniac2-mem mean 0.0045, p50 0.0042, p95 0.0051; rl-partido-nomem mean 0.0039, p50 0.0037, p95 0.0045.
+4,000 duplicate match pairs per opponent, seed 1001, target 30, 14.9 s. ms per decision: rl-maniac2-mem mean 0.0045, p50 0.0042, p95 0.0051; rl-match-nomem mean 0.0039, p50 0.0037, p95 0.0045.
 
-| Opponent      | rl-maniac2-mem | rl-partido-nomem | Difference     |
-| ------------- | -------------- | ---------------- | -------------- |
-| odds2-pool-1  | 62.4% +/- 0.8  | 61.5% +/- 0.8    | +0.9% +/- 0.8  |
-| odds-tuned-1  | 68.5% +/- 0.8  | 65.0% +/- 0.8    | +3.5% +/- 0.7  |
-| smart-tuned-1 | 69.2% +/- 0.8  | 73.8% +/- 0.8    | -4.7% +/- 0.7  |
-| scorekeeper   | 74.5% +/- 0.8  | 69.2% +/- 0.8    | +5.3% +/- 0.7  |
-| mirror        | 80.2% +/- 0.8  | 76.7% +/- 0.8    | +3.5% +/- 0.7  |
-| mentiroso     | 83.0% +/- 0.7  | 84.3% +/- 0.7    | -1.3% +/- 0.6  |
-| sheriff       | 85.1% +/- 0.7  | 84.7% +/- 0.7    | +0.4% +/- 0.5  |
-| caller        | 86.7% +/- 0.7  | 85.8% +/- 0.7    | +1.0% +/- 0.4  |
-| maniac        | 90.7% +/- 0.6  | 72.5% +/- 0.9    | +18.1% +/- 0.9 |
-| envidioso     | 93.8% +/- 0.5  | 94.0% +/- 0.5    | -0.2% +/- 0.3  |
-| ahorrativo    | 94.0% +/- 0.5  | 93.5% +/- 0.5    | +0.6% +/- 0.3  |
-| prolijo       | 95.0% +/- 0.5  | 95.0% +/- 0.5    | 0.0% +/- 0.3   |
-| random        | 96.0% +/- 0.4  | 96.0% +/- 0.4    | 0.0% +/- 0.4   |
-| cauteloso     | 100.0% +/- 0.0 | 100.0% +/- 0.0   | 0.0% +/- 0.0   |
-| pool          | 84.2% +/- 0.3  | 82.3% +/- 0.3    | +1.9% +/- 0.2  |
+| Opponent      | rl-maniac2-mem | rl-match-nomem | Difference     |
+| ------------- | -------------- | -------------- | -------------- |
+| odds2-pool-1  | 62.4% +/- 0.8  | 61.5% +/- 0.8  | +0.9% +/- 0.8  |
+| odds-tuned-1  | 68.5% +/- 0.8  | 65.0% +/- 0.8  | +3.5% +/- 0.7  |
+| smart-tuned-1 | 69.2% +/- 0.8  | 73.8% +/- 0.8  | -4.7% +/- 0.7  |
+| scorekeeper   | 74.5% +/- 0.8  | 69.2% +/- 0.8  | +5.3% +/- 0.7  |
+| mirror        | 80.2% +/- 0.8  | 76.7% +/- 0.8  | +3.5% +/- 0.7  |
+| bluffer       | 83.0% +/- 0.7  | 84.3% +/- 0.7  | -1.3% +/- 0.6  |
+| sheriff       | 85.1% +/- 0.7  | 84.7% +/- 0.7  | +0.4% +/- 0.5  |
+| caller        | 86.7% +/- 0.7  | 85.8% +/- 0.7  | +1.0% +/- 0.4  |
+| maniac        | 90.7% +/- 0.6  | 72.5% +/- 0.9  | +18.1% +/- 0.9 |
+| envido lover  | 93.8% +/- 0.5  | 94.0% +/- 0.5  | -0.2% +/- 0.3  |
+| thrifty       | 94.0% +/- 0.5  | 93.5% +/- 0.5  | +0.6% +/- 0.3  |
+| tidy          | 95.0% +/- 0.5  | 95.0% +/- 0.5  | 0.0% +/- 0.3   |
+| random        | 96.0% +/- 0.4  | 96.0% +/- 0.4  | 0.0% +/- 0.4   |
+| cautious      | 100.0% +/- 0.0 | 100.0% +/- 0.0 | 0.0% +/- 0.0   |
+| pool          | 84.2% +/- 0.3  | 82.3% +/- 0.3  | +1.9% +/- 0.2  |
 
-From a random starting score: **rl-maniac2-mem vs rl-partido-nomem: +1.5% +/- 0.2 (better)**, partidos won from a random score, paired over the pool
+From a random starting score: **rl-maniac2-mem vs rl-match-nomem: +1.5% +/- 0.2 (better)**, matches won from a random score, paired over the pool
 
-Head to head (seed 1001, 2,000 pairs): rl-maniac2-mem wins 52.8% +/- 0.9 against rl-partido-nomem and 62.4% +/- 1.1 against odds2-pool-1.
+Head to head (seed 1001, 2,000 pairs): rl-maniac2-mem wins 52.8% +/- 0.9 against rl-match-nomem and 62.4% +/- 1.1 against odds2-pool-1.
 
 ## Verdict
 
 Verdict: keep
 
-Confirmed and promoted: with the rival memory and maniac weighted up, the RL bot beats the champion rl-partido-nomem by +1.9% +/- 0.2 over the pool (+1.5% from random scores) and 52.8% head to head; against maniac 72.5% to 90.7%, scorekeeper +5.3%, mirror +3.5%. The same run without the memory (note 0024) gained 1.5%. It gives back 4.7% against smart-tuned-1.
+Confirmed and promoted: with the rival memory and maniac weighted up, the RL bot beats the champion rl-match-nomem by +1.9% +/- 0.2 over the pool (+1.5% from random scores) and 52.8% head to head; against maniac 72.5% to 90.7%, scorekeeper +5.3%, mirror +3.5%. The same run without the memory (note 0024) gained 1.5%. It gives back 4.7% against smart-tuned-1.

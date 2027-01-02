@@ -1,14 +1,14 @@
-"""The skins of Maniaca, Fanfarrón and Novato that the shop sells: the same face, dressed as another."""
+"""The skins of Maniac, Braggart and Rookie that the shop sells: the same face, dressed as another."""
 
 # ruff: noqa: E501
 import math
 from dataclasses import replace
 
-from cast import fanfarron, maniaca, novato
+from cast import braggart, maniac, rookie
 from cast import wardrobe as w
 from cast.kit import Avatar, C
 
-INK, SKIN = maniaca.LOOK.ink, (maniaca.LOOK.skin, maniaca.LOOK.shade)
+INK, SKIN = maniac.LOOK.ink, (maniac.LOOK.skin, maniac.LOOK.shade)
 GOLD = ("#f2bb3d", "#c0842a", "#ffe08a")
 CREAM = ("#fff6e6", "#d9c8bd", "#ffffff")
 
@@ -33,21 +33,21 @@ def bolt(x: float, y: float, size: float, colour: str, edge: float = 6) -> str:
     return f'<path fill="{colour}" stroke="{INK}" stroke-width="{edge}" stroke-linejoin="round" transform="translate({x} {y}) scale({size})" d="{BOLT}"/>'
 
 
-# --- Maniaca -----------------------------------------------------------------------------------
+# --- Maniac -----------------------------------------------------------------------------------
 
 # Her head, her hair and her earring. The collar of her jacket starts under her chin.
 HER_HEAD = "M-71 18H601V412H330L300 402H206L176 412H-71Z" + w.oval(254, 274, 137, 134)
 
 
 def wild(name: str, clothes: str, *on_top: str, hair: dict[str, str], behind: str = "") -> Avatar:
-    area = w.traced("maniaca")["face-area"].split(' d="')[1].split('"')[0]
+    area = w.traced("maniac")["face-area"].split(' d="')[1].split('"')[0]
     return replace(
-        maniaca.AVATAR,
-        id=f"maniaca_{name}",
+        maniac.AVATAR,
+        id=f"maniac_{name}",
         name=f"Maniaca ({name})",
         body=w.body(
             "-71 18 672 672", area, behind, clothes,
-            w.clothes("maniaca", HER_HEAD, hair, without=("jacket", "jacket-dark", "jacket-light"), name="head"),
+            w.clothes("maniac", HER_HEAD, hair, without=("jacket", "jacket-dark", "jacket-light"), name="head"),
             *on_top,
         ),
     )  # fmt: skip
@@ -61,8 +61,8 @@ NIGHT = [
 ]  # fmt: skip
 SLEEP = [(150, 176, C), (196, 148), (254, 140), (312, 148), (362, 176, C), (372, 204), (356, 222), (318, 214), (284, 196), (254, 190), (224, 196), (190, 214), (154, 222), (138, 204)]  # fmt: skip
 
-PIJAMA = wild(
-    "pijama",
+PAJAMAS = wild(
+    "pajamas",
     "\n".join([
         w.puffy_jersey(PYJAMA, PYJAMA, SKIN, INK, trim="#fff6e6"),
         '<clipPath id="pyjama-cut"><path d="M60 440H200L170 500L166 540L146 640L200 680H40V540ZM452 440H312L342 500L346 540L366 640L312 680H472V540Z"/></clipPath>',
@@ -83,8 +83,8 @@ SKULL = (
     f'<circle cx="-7" cy="-3" r="4.800" fill="{INK}"/><circle cx="7" cy="-3" r="4.800" fill="{INK}"/><path stroke="{INK}" stroke-width="2.600" d="M-4 11V18M4 11V18"/></g>'
 )  # fmt: skip
 
-ROCKERA = wild(
-    "rockera",
+ROCKER = wild(
+    "rocker",
     w.puffy_jacket(
         LEATHER, LEATHER, ("#e23f78", "#a8244f"), SKIN, INK,
         *[f'<path fill="#dfe3ec" stroke="{INK}" stroke-width="4" stroke-linejoin="round" d="M{x} {y - 9}L{x + 8} {y + 6}H{x - 8}Z"/>' for a, y in STUDS for x in (a, 512 - a)],
@@ -98,8 +98,8 @@ ROCKERA = wild(
 HERO = ("#3d6fe0", "#2949a8", "#83a9ff")
 CAPE = [(196, 420, C), (120, 440), (60, 500), (20, 590), (-6, 676, C), (60, 660), (120, 688, C), (256, 660), (392, 688, C), (452, 660), (518, 676, C), (492, 590), (452, 500), (392, 440), (316, 420, C)]  # fmt: skip
 
-HEROINA = wild(
-    "heroina",
+SUPERHEROINE = wild(
+    "superheroine",
     "\n".join([
         w.puffy_jersey(HERO, HERO, SKIN, INK, trim=GOLD[0]),
         w.piece("yoke", [(200, 408, C), (150, 436), (126, 456, C), (180, 480), (256, 492), (332, 480), (386, 456, C), (362, 436), (312, 408, C), (292, 440), (256, 452), (220, 440)], "#d8323f", INK, 6.5, w.flat([(120, 462), (256, 480), (392, 462), (392, 500), (120, 500)], "#96203a")),
@@ -115,16 +115,16 @@ HEROINA = wild(
     behind=w.piece("cape", CAPE, "#d8323f", INK, 7.5, w.flat([(120, 440), (80, 560), (90, 700), (140, 700), (150, 480)], "#96203a"), w.flat([(392, 440), (432, 560), (422, 700), (372, 700), (362, 480)], "#96203a")),
 )  # fmt: skip
 
-WILD = [PIJAMA, ROCKERA, HEROINA]
+WILD = [PAJAMAS, ROCKER, SUPERHEROINE]
 
-# --- Fanfarrón ---------------------------------------------------------------------------------
+# --- Braggart ---------------------------------------------------------------------------------
 
 
 def boaster(name: str, clothes: str, *on_top: str) -> Avatar:
-    """Fanfarrón without his hat: `on_top` goes on his head."""
+    """Braggart without his hat: `on_top` goes on his head."""
     return replace(
-        fanfarron.AVATAR,
-        id=f"fanfarron_{name}",
+        braggart.AVATAR,
+        id=f"braggart_{name}",
         name=f"Fanfarrón ({name})",
         body=w.body(
             "-90 -12 689 689", w.oval(254, 254, 130, 129),
@@ -149,8 +149,8 @@ def tail(x: float, y: float, turn: float = 0) -> str:
 
 CROWN = "M136 150L112 34L176 82L206 14L256 70L306 14L336 82L400 34L376 150Q256 112 136 150Z"
 
-REY = boaster(
-    "rey",
+KING = boaster(
+    "king",
     "\n".join([
         w.puffy_suit(ROBE, ROBE[0], (CREAM[0], CREAM[1]), (GOLD[0], GOLD[1]), SKIN, INK),
         w.piece("tunic", [(206, 420, C), (190, 540), (196, 672, C), (256, 682), (316, 672, C), (322, 540), (306, 420, C)], "#4b3f8f", INK, 6.5, w.flat([(196, 640), (256, 620), (316, 640), (316, 700), (196, 700)], "#352a6b")),
@@ -171,8 +171,8 @@ FELT = ("#39333f", "#241f2a", "#645c70")
 TRICORN = [(-14, 160, C), (18, 108), (70, 62), (140, 30), (256, 14), (372, 30), (442, 62), (494, 108), (526, 160, C), (470, 156), (400, 164), (340, 160), (256, 132), (172, 160), (112, 164), (42, 156)]  # fmt: skip
 BRAID = [(-14, 160, C), (42, 156), (112, 164), (172, 160), (256, 132), (340, 160), (400, 164), (470, 156), (526, 160, C)]  # fmt: skip
 
-PIRATA = replace(boaster(
-    "pirata",
+PIRATE = replace(boaster(
+    "pirate",
     "\n".join([
         w.puffy_suit(NAVY, GOLD[0], (CREAM[0], CREAM[1]), ("#d8323f", "#96203a"), SKIN, INK),
         w.piece("sailor", [(206, 414, C), (196, 520), (200, 676, C), (256, 684), (312, 676, C), (316, 520), (306, 414, C)], CREAM[0], INK, 6.5, *[w.flat(f"M150 {y}H360V{y + 15}H150Z", "#d8323f") for y in range(424, 700, 32)], w.flat([(300, 420), (296, 700), (340, 700), (340, 420)], INK, 'fill-opacity="0.15"')),
@@ -198,8 +198,8 @@ QUIFF = [
 ]  # fmt: skip
 SUIT = ("#fbf8f2", "#cfc6d6", "#ffffff")
 
-IDOLO = boaster(
-    "idolo",
+IDOL = boaster(
+    "idol",
     "\n".join([
         w.puffy_suit(SUIT, SUIT[0], (SKIN[0], SKIN[1]), (GOLD[0], GOLD[1]), SKIN, INK),
         w.piece("chest", [(206, 374, C), (216, 480), (256, 590, C), (296, 480), (306, 374, C)], SKIN[0], INK, 6, w.flat([(190, 380, C), (210, 420), (256, 436), (302, 420), (322, 380, C)], SKIN[1])),
@@ -220,27 +220,27 @@ IDOLO = boaster(
     ),
 )  # fmt: skip
 
-# --- Novato ------------------------------------------------------------------------------------
+# --- Rookie ------------------------------------------------------------------------------------
 
-NIGHT_INK, MINT = novato.LOOK.ink, (novato.LOOK.skin, novato.LOOK.shade)
+NIGHT_INK, MINT = rookie.LOOK.ink, (rookie.LOOK.skin, rookie.LOOK.shade)
 
 
-def beginner(name: str, clothes: str, *on_top: str, frame: tuple[float, float, float] = novato.PLAIN.frame, behind: str = "") -> Avatar:  # fmt: skip
-    """Novato without his woollen hat."""
+def beginner(name: str, clothes: str, *on_top: str, frame: tuple[float, float, float] = rookie.PLAIN.frame, behind: str = "") -> Avatar:  # fmt: skip
+    """Rookie without his woollen hat."""
     return replace(
-        novato.PLAIN,
-        id=f"novato_{name}",
+        rookie.PLAIN,
+        id=f"rookie_{name}",
         name=f"Novato ({name})",
         frame=frame,
-        body=novato.dressed("\n".join([behind, clothes]), "\n".join(on_top)),
+        body=rookie.dressed("\n".join([behind, clothes]), "\n".join(on_top)),
     )
 
 
 GI = ("#fbfaf6", "#c9cbdc", "#ffffff")
 RIBBON = ("#e0444e", "#9c2436")
 
-KARATECA = beginner(
-    "karateca",
+KARATE = beginner(
+    "karate",
     "\n".join([
         w.puffy_jersey(GI, GI, MINT, NIGHT_INK, trim=GI[0]),
         w.piece("chest", [(206, 374, C), (226, 450), (268, 520, C), (300, 440), (306, 374, C)], MINT[0], NIGHT_INK, 6, w.flat([(190, 380, C), (212, 420), (256, 436), (300, 420), (322, 380, C)], MINT[1])),
@@ -268,8 +268,8 @@ def spike(x: float, y: float, turn: float, size: float = 1) -> str:
     return f'<path fill="{SPIKES[0]}" stroke="{NIGHT_INK}" stroke-width="7" stroke-linejoin="round" transform="translate({x} {y}) rotate({turn}) scale({size})" d="M-26 14Q-12 -14 0 -38Q12 -14 26 14Z"/>'
 
 
-DINOSAURIO = beginner(
-    "dinosaurio",
+DINOSAUR = beginner(
+    "dinosaur",
     "\n".join([
         w.puffy_jersey(DINO, DINO, MINT, NIGHT_INK, trim=DINO[0]),
         w.piece("belly", [(214, 420, C), (188, 500), (186, 600), (204, 664, C), (256, 672), (308, 664, C), (326, 600), (324, 500), (298, 420, C)], BELLY, NIGHT_INK, 6, *[f'<path fill="none" stroke="#d9c883" stroke-width="6" d="M170 {y}Q256 {y + 14} 342 {y}"/>' for y in (600, 628, 654)]),
@@ -287,8 +287,8 @@ DINOSAURIO = beginner(
 TOQUE = [(148, 116), (112, 92), (106, 46), (140, 14), (184, 20), (206, -10), (256, -18), (306, -10), (328, 20), (372, 14), (406, 46), (400, 92), (364, 116), (356, 150, C), (256, 160), (156, 150, C)]  # fmt: skip
 TOMATO = ("#dc3f3a", "#97242c")
 
-COCINERO = beginner(
-    "cocinero",
+COOK = beginner(
+    "cook",
     "\n".join([
         w.puffy_jersey(GI, GI, MINT, NIGHT_INK, trim=GI[0]),
         w.piece("flap", [(190, 440, C), (318, 440, C), (336, 540), (324, 672, C), (188, 676, C), (176, 540)], GI[0], NIGHT_INK, 6, w.flat([(300, 430), (310, 690), (350, 690), (350, 430)], GI[1])),
@@ -304,6 +304,6 @@ COCINERO = beginner(
     frame=(-22, -30, 556),
 )  # fmt: skip
 
-BEGINNERS = [KARATECA, DINOSAURIO, COCINERO]
+BEGINNERS = [KARATE, DINOSAUR, COOK]
 
-AVATARS = [*WILD, REY, PIRATA, IDOLO, *BEGINNERS]
+AVATARS = [*WILD, KING, PIRATE, IDOL, *BEGINNERS]

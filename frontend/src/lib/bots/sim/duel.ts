@@ -1,25 +1,25 @@
 /**
- * One mano of a one against one partido (pica-pica format), strict mode: a fast port of
+ * One opener of a one against one match (pica-pica format), strict mode: a fast port of
  * `backend/app/truco/hand.py`'s `Contest` for the bots, kept equal to it by the golden games
  * (`golden/`, `sim.test.ts`). The Python engine is the spec; a rule changes there first.
  *
- * Strict mode (the reglamento as the bots play it): only the seat in turn acts, every canto is
- * sung in turn and blocks play until answered (13.2), envido is resolved from the real tantos
- * in turn from the mano (11.4-11.6), and the right to raise the truco passes to whoever
- * accepted it (12.1). One against one there are no partners: no señas, no "nos vamos".
+ * Strict mode (the rulebook as the bots play it): only the seat in turn acts, every call is
+ * sung in turn and blocks play until answered (13.2), envido is resolved from the real tallies
+ * from the opener (11.4-11.6), and the right to raise the truco passes to whoever
+ * accepted it (12.1). One against one there are no partners: no signals, no "nos vamos".
  *
  * Everything lives in fields and typed arrays allocated once, so `copyFrom` is a cheap
  * snapshot for search bots and the hot path allocates nothing.
  */
 
 import * as A from "./actions.ts";
-import { RANK, tanto } from "./cards.ts";
+import { RANK, tally } from "./cards.ts";
 
 export const PLAYING = 0;
 export const ANSWERING = 1;
 export const FINISHED = 2;
-/** A ronda nobody won (7.2). */
-export const PARDA = 2;
+/** A round nobody won (7.2). */
+export const TIE = 2;
 export const NOBODY = -1;
 
 const E = 0;
@@ -27,7 +27,7 @@ const R = 1;
 const F = 2;
 const ENVIDO_VALUE = [2, 3, 0];
 
-// Anexo B.2: the only envido sequences. A sequence is coded base 4, each call + 1.
+// Annex B.2: the only envido sequences. A sequence is coded base 4, each call + 1.
 const VALID = new Uint8Array(256);
 for (const seq of [
   [E],
@@ -54,30 +54,30 @@ export function logAction(entry: number): number {
 }
 
 export class Duel {
-  /** Points that win the partido (1.3; scoring's target). */
+  /** Points that win the match (1.3; scoring's target). */
   target = 30;
-  /** A fixed falta envido (15.8: 6 in a duelo inside a partido with partners); 0: the
+  /** A fixed falta envido (15.8: 6 in a duel inside a match with partners); 0: the
    * regular one, what the leader lacks (11.3); -1: what its winner lacks, a table's variant.
    * Set before the deal and kept by it. */
   falta = 0;
   /** A flor was sung (a table's variant, which the sim doesn't play): the envido is over. Set
    * before the deal and kept by it. */
   noEnvido = false;
-  /** The partido score when the mano was dealt. */
+  /** The match score when the hand was dealt. */
   readonly scores = new Int16Array(2);
-  mano = 0;
+  opener = 0;
   /** Cards dealt, seat x 3 + i. */
   readonly dealt = new Int8Array(6);
   /** Cards still in hand (-1 once played), seat x 3 + i. */
   readonly hand = new Int8Array(6);
-  /** Cards played, ronda x 2 + k, and who played each. */
+  /** Cards played, round x 2 + k, and who played each. */
   readonly played = new Int8Array(6);
   readonly playedBy = new Int8Array(6);
-  /** Cards played in the current ronda. */
-  inRonda = 0;
-  /** Ronda winners (seat = team here), PARDA for a tie. */
+  /** Cards played in the current round. */
+  inRound = 0;
+  /** Round winners (seat = team here), TIE for a tie. */
   readonly results = new Int8Array(3);
-  rondas = 0;
+  rounds = 0;
   turn = 0;
   phase = PLAYING;
 
@@ -88,40 +88,46 @@ export class Duel {
   envidoPending = NOBODY; // the chanter of an envido waiting for an answer
   trucoPending = NOBODY; // the chanter of a truco waiting for an answer
   trucoLevel = 0; // truco calls made
-  trucoAccepted = 0; // truco calls querido
+  trucoAccepted = 0; // truco calls accepted
   trucoHolder = NOBODY; // the team allowed to raise (12.1)
 
-  /** The envido once settled: whether it was querido, the team that scored and the points. */
+  /** The envido once settled: whether it was accepted, the team that scored and the points. */
   envidoDone = false;
   envidoAccepted = false;
   envidoTeam = NOBODY;
   envidoPoints = 0;
-  /** What each seat said aloud when the envido was querido; -1 = "son buenas" or silent (11.5). */
+  /** What each seat said aloud when the envido was accepted; -1 = "son buenas" or silent (11.5). */
   readonly said = new Int8Array(2);
 
   readonly points = new Int16Array(2);
-  /** The team that won the truco part of the mano (or the mazo). */
+  /** The team that won the truco part of the hand (or the deck). */
   winner = NOBODY;
-  /** A team reached the target during this mano (11.10). */
+  /** A team reached the target during this hand (11.10). */
   matchPoint = false;
 
   /** Every move, `seat << 6 | action`, in order. */
   readonly log = new Int8Array(32);
   logLen = 0;
 
-  /** Deals `cards` (seat 0's three, then seat 1's) with `mano` to start, at `scores`. */
-  deal(cards: ArrayLike<number>, mano: number, score0: number, score1: number, target = 30): this {
+  /** Deals `cards` (seat 0's three, then seat 1's) with `hand` to start, at `scores`. */
+  deal(
+    cards: ArrayLike<number>,
+    opener: number,
+    score0: number,
+    score1: number,
+    target = 30,
+  ): this {
     this.target = target;
     this.scores[0] = score0;
     this.scores[1] = score1;
-    this.mano = mano;
+    this.opener = opener;
     for (let i = 0; i < 6; i++) {
       this.dealt[i] = cards[i];
       this.hand[i] = cards[i];
     }
-    this.inRonda = 0;
-    this.rondas = 0;
-    this.turn = mano;
+    this.inRound = 0;
+    this.rounds = 0;
+    this.turn = opener;
     this.phase = PLAYING;
     this.envidoLen = 0;
     this.envidoCode = 0;
@@ -149,14 +155,14 @@ export class Duel {
     this.falta = o.falta;
     this.noEnvido = o.noEnvido;
     this.scores.set(o.scores);
-    this.mano = o.mano;
+    this.opener = o.opener;
     this.dealt.set(o.dealt);
     this.hand.set(o.hand);
     this.played.set(o.played);
     this.playedBy.set(o.playedBy);
-    this.inRonda = o.inRonda;
+    this.inRound = o.inRound;
     this.results.set(o.results);
-    this.rondas = o.rondas;
+    this.rounds = o.rounds;
     this.turn = o.turn;
     this.phase = o.phase;
     this.envidoCalls.set(o.envidoCalls);
@@ -184,19 +190,19 @@ export class Duel {
     return this.phase === FINISHED;
   }
 
-  /** The seat the game waits for, or NOBODY once the mano is over. */
+  /** The seat the game waits for, or NOBODY once the hand is over. */
   get toAct(): number {
     if (this.phase === PLAYING) return this.turn;
     if (this.phase === ANSWERING) return 1 - this.answerableChanter();
     return NOBODY;
   }
 
-  /** The canto to answer now: a pending envido goes first (11.11, 13.6). */
+  /** The call to answer now: a pending envido goes first (11.11, 13.6). */
   answerableChanter(): number {
     return this.envidoPending !== NOBODY ? this.envidoPending : this.trucoPending;
   }
 
-  /** Whether the canto to answer now is an envido. */
+  /** Whether the call to answer now is an envido. */
   answeringEnvido(): boolean {
     return this.phase === ANSWERING && this.envidoPending !== NOBODY;
   }
@@ -205,9 +211,9 @@ export class Duel {
     return this.scores[team] + this.points[team];
   }
 
-  /** Envido can be sung in the first ronda, before any truco is querido (11.2). */
+  /** Envido can be sung in the first round, before any truco is accepted (11.2). */
   envidoOpen(): boolean {
-    return !this.noEnvido && this.envidoLen === 0 && this.rondas === 0 && this.trucoAccepted === 0;
+    return !this.noEnvido && this.envidoLen === 0 && this.rounds === 0 && this.trucoAccepted === 0;
   }
 
   canCallEnvido(call: number): boolean {
@@ -234,7 +240,7 @@ export class Duel {
         if (this.envidoOpen()) n = this.envidoMoves(out, n); // envido first (13.6)
       }
     }
-    out[n++] = A.MAZO;
+    out[n++] = A.DECK;
     return n;
   }
 
@@ -283,38 +289,38 @@ export class Duel {
         break;
       }
     }
-    const at = this.rondas * 2 + this.inRonda++;
+    const at = this.rounds * 2 + this.inRound++;
     this.played[at] = card;
     this.playedBy[at] = seat;
-    if (this.inRonda < 2) this.turn = 1 - seat;
-    else this.closeRonda();
+    if (this.inRound < 2) this.turn = 1 - seat;
+    else this.closeRound();
   }
 
-  /** The higher card wins the ronda; equal ranks are parda (7.2). */
-  private closeRonda(): void {
-    const at = this.rondas * 2;
+  /** The higher card wins the round; equal ranks are tie (7.2). */
+  private closeRound(): void {
+    const at = this.rounds * 2;
     const a = RANK[this.played[at]];
     const b = RANK[this.played[at + 1]];
-    const winner = a === b ? PARDA : a > b ? this.playedBy[at] : this.playedBy[at + 1];
-    this.results[this.rondas++] = winner;
-    this.inRonda = 0;
+    const winner = a === b ? TIE : a > b ? this.playedBy[at] : this.playedBy[at + 1];
+    this.results[this.rounds++] = winner;
+    this.inRound = 0;
     const decided = this.handWinner();
     if (decided !== NOBODY) {
       this.finish(decided);
       return;
     }
-    this.turn = winner === PARDA ? this.mano : winner; // after a parda the mano starts (7.6)
+    this.turn = winner === TIE ? this.opener : winner; // after a tie the hand starts (7.6)
   }
 
-  /** The mano's winner from the ronda results, or NOBODY while undecided (7.6). */
+  /** The hand's winner from the round results, or NOBODY while undecided (7.6). */
   private handWinner(): number {
     const r = this.results;
-    if (this.rondas >= 2) {
-      if (r[0] === PARDA && r[1] !== PARDA) return r[1];
-      if (r[0] !== PARDA && (r[1] === PARDA || r[1] === r[0])) return r[0];
+    if (this.rounds >= 2) {
+      if (r[0] === TIE && r[1] !== TIE) return r[1];
+      if (r[0] !== TIE && (r[1] === TIE || r[1] === r[0])) return r[0];
     }
-    if (this.rondas === 3) {
-      if (r[2] === PARDA) return r[0] !== PARDA ? r[0] : this.mano;
+    if (this.rounds === 3) {
+      if (r[2] === TIE) return r[0] !== TIE ? r[0] : this.opener;
       return r[2];
     }
     return NOBODY;
@@ -337,7 +343,7 @@ export class Duel {
   }
 
   /** Envido and real envido sum; falta envido is what the leader lacks, or what the winner
-   * lacks while both are in malas (Anexo B.2, 11.3). */
+   * lacks while both are in the lower half (Annex B.2, 11.3). */
   envidoValue(accepted: boolean, team: number): number {
     const len = this.envidoLen;
     if (!accepted) {
@@ -365,11 +371,11 @@ export class Duel {
   private resolveEnvido(accepted: boolean, chanter: number): void {
     let team = chanter;
     if (accepted) {
-      // Said in turn from the mano: the mano says theirs; the pie says theirs only if it wins,
-      // else "son buenas" (11.4-11.6). A tie goes to the mano.
-      const m = this.mano;
-      const tm = this.tantoOf(m);
-      const tp = this.tantoOf(1 - m);
+      // Said from the opener: the hand says theirs; the last to play says theirs only if it wins,
+      // else "son buenas" (11.4-11.6). A tie goes to the opener.
+      const m = this.opener;
+      const tm = this.tallyOf(m);
+      const tp = this.tallyOf(1 - m);
       this.said[m] = tm;
       team = tp > tm ? 1 - m : m;
       if (team !== m) this.said[1 - m] = tp;
@@ -382,12 +388,12 @@ export class Duel {
     this.award(team, points);
   }
 
-  tantoOf(seat: number): number {
+  tallyOf(seat: number): number {
     const d = this.dealt;
-    return tanto(d[seat * 3], d[seat * 3 + 1], d[seat * 3 + 2]);
+    return tally(d[seat * 3], d[seat * 3 + 1], d[seat * 3 + 2]);
   }
 
-  /** Me voy al mazo: pending cantos count as not querido (8.5). */
+  /** Fold: pending calls count as not accepted (8.5). */
   private fold(seat: number): void {
     const rival = 1 - seat;
     if (this.envidoPending === rival) {
@@ -399,7 +405,7 @@ export class Duel {
     if (this.phase !== FINISHED) this.finish(rival);
   }
 
-  /** The truco part goes to `team`: what was querido, or 1 (12.2). */
+  /** The truco part goes to `team`: what was accepted, or 1 (12.2). */
   private finish(team: number): void {
     this.winner = team;
     this.phase = FINISHED;
@@ -411,7 +417,7 @@ export class Duel {
   private award(team: number, points: number): void {
     this.points[team] += points;
     if (this.liveScore(team) >= this.target) {
-      // The partido ends right away; pending cantos have no effect (11.10).
+      // The match ends right away; pending calls have no effect (11.10).
       this.matchPoint = true;
       this.phase = FINISHED;
       this.envidoPending = NOBODY;

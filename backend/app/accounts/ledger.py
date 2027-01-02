@@ -1,11 +1,11 @@
-"""What an account has: a list of movements that only grows, and nothing else. The fósforos are
+"""What an account has: a list of movements that only grows, and nothing else. The matchsticks are
 their sum, and the things are those that have one, so there is no second number to keep in step.
 
 A movement is one of a `kind` and a `what`, and there is one of each at most: asking twice for the
 same thing (a phone that lost the answer) changes nothing.
 
 Every change starts with `lock`, which makes the requests of one account wait for each other: two
-phones can't spend the same fósforos. What things cost and what is given is in `prices.json`,
+phones can't spend the same matchsticks. What things cost and what is given is in `prices.json`,
 written by the frontend's tests from its own lists (`make shop-prices`).
 """
 
@@ -32,7 +32,7 @@ ITEMS: dict[str, int] = _PRICES["items"]
 
 
 class CantPay(Exception):
-    """Not enough fósforos, or another price than the player was shown."""
+    """Not enough matchsticks, or another price than the player was shown."""
 
 
 def lock(session: Session, account_id: str) -> bool:
@@ -56,7 +56,7 @@ def read(session: Session, account_id: str) -> AccountRead:
         return sorted(m.what for m in all_of_it if m.kind == kind)
 
     return AccountRead(
-        fosforos=sum(m.fosforos for m in all_of_it),
+        matchsticks=sum(m.matchsticks for m in all_of_it),
         items=whats(Movement.ITEM),
         gifts=whats(Movement.GIFT),
     )
@@ -66,7 +66,7 @@ def welcome(session: Session, account_id: str) -> None:
     """What a new account starts with."""
     session.add(
         AccountMovement(
-            account_id=account_id, kind=Movement.WELCOME, what="welcome", fosforos=WELCOME
+            account_id=account_id, kind=Movement.WELCOME, what="welcome", matchsticks=WELCOME
         )
     )
 
@@ -78,22 +78,24 @@ def give(session: Session, account_id: str, gifts: Iterable[str]) -> None:
     for gift in {g for g in gifts if g in GIFTS} - paid:
         session.add(
             AccountMovement(
-                account_id=account_id, kind=Movement.GIFT, what=gift, fosforos=GIFTS[gift]
+                account_id=account_id, kind=Movement.GIFT, what=gift, matchsticks=GIFTS[gift]
             )
         )
 
 
-def spend(session: Session, account_id: str, kind: Movement, what: str, fosforos: int) -> None:
-    """Pay `fosforos` for something, once. A thing of the shop's costs what it costs here. What
+def spend(session: Session, account_id: str, kind: Movement, what: str, matchsticks: int) -> None:
+    """Pay `matchsticks` for something, once. A thing of the shop's costs what it costs here. What
     only the phone knows (a wait, another username) costs what the phone says."""
     before = _movements(session, account_id)
     if any(m.kind == kind and m.what == what for m in before):
         return
-    if kind == Movement.ITEM and ITEMS.get(what) != fosforos:
+    if kind == Movement.ITEM and ITEMS.get(what) != matchsticks:
         raise CantPay("that isn't its price")
-    if sum(m.fosforos for m in before) < fosforos:
-        raise CantPay("not enough fósforos")
-    session.add(AccountMovement(account_id=account_id, kind=kind, what=what, fosforos=-fosforos))
+    if sum(m.matchsticks for m in before) < matchsticks:
+        raise CantPay("not enough matchsticks")
+    session.add(
+        AccountMovement(account_id=account_id, kind=kind, what=what, matchsticks=-matchsticks)
+    )
 
 
 def erase(session: Session, account_id: str) -> None:

@@ -1,4 +1,4 @@
-"""Batalla naval's API models: creating a table, a move and the table as a seat sees it. They
+"""Naval battle's API models: creating a table, a move and the table as a seat sees it. They
 extend the platform's (`app/games/table_schemas.py`).
 
 A cell is a number, row by row: 0 is A1, 9 is A10, 10 is B1 and 99 is J10."""
@@ -17,7 +17,7 @@ from app.games.table_schemas import (
 )
 from app.naval.board import CELLS, Fleet, ShipKind
 from app.naval.bots import NavalLevel
-from app.naval.game import PLAYERS, Result, Tiros
+from app.naval.game import PLAYERS, Firing, Result
 
 Cell = Annotated[int, Field(ge=0, lt=CELLS)]
 MAX_SHIPS = 10
@@ -32,14 +32,14 @@ class NavalSeatSetup(BaseModel):
 
 
 class NavalOptions(BaseModel):
-    """How a batalla naval table plays, whoever sits at it."""
+    """How a naval battle table plays, whoever sits at it."""
 
     game: Literal["naval"] = "naval"
-    tiros: Tiros = Tiros.REPITE  # a turn's shots: one, again after a hit, or a volley
-    fleet: Fleet = Fleet.CLASICA
+    firing: Firing = Firing.HIT_AGAIN  # a turn's shots: one, again after a hit, or a volley
+    fleet: Fleet = Fleet.CLASSIC
     touching: bool = False  # the ships of a fleet may touch each other
     speed: GameSpeed = "normal"  # every table has it; nothing waits between hands here
-    # Assisted: each human seat's view carries a `hint`, where a dificil bot would shoot.
+    # Assisted: each human seat's view carries a `hint`, where a hard bot would shoot.
     assisted: bool = False
 
 
@@ -58,10 +58,10 @@ class ShipModel(BaseModel):
 
 
 class NavalPlay(BaseModel):
-    """`colocar` places the whole fleet (`ships`), once. `tirar` fires at `cells` of the rival's
+    """`place` places the whole fleet (`ships`), once. `fire` fires at `cells` of the rival's
     waters, as many as the view's `volley`."""
 
-    kind: Literal["colocar", "tirar"]
+    kind: Literal["place", "fire"]
     ships: list[ShipModel] = Field([], max_length=MAX_SHIPS)
     cells: list[Cell] = Field([], max_length=MAX_SHIPS)
     since: int | None = None  # the last step the client has (see NavalView.steps)
@@ -71,7 +71,7 @@ class NavalSeatView(TableSeatView):
     """A player and what everyone can see of their waters."""
 
     ready: bool  # their ships are placed
-    # Where their ships are: only for themselves, and for everyone once the partida is over.
+    # Where their ships are: only for themselves, and for everyone once the match is over.
     ships: list[ShipModel] | None = None
     sunk: list[ShipModel] = []
     hits: list[int] = []  # the rival's shots that hit, by cell
@@ -104,23 +104,23 @@ class NavalStepView(BaseModel):
 
 
 class NavalView(TableView[NavalSeatView]):
-    """The batalla naval table as a seat sees it: never where the rival's ships afloat are, nor
+    """The naval battle table as a seat sees it: never where the rival's ships afloat are, nor
     anyone's for a spectator. `score` is the ships each seat sank. While the ships are placed
     (`placing`), `to_act` is the viewer until theirs are, since both place at the same time.
-    Events: `reparto` (it starts), `colocar` (`seat` is ready), `empieza` (`seat` shoots first),
-    `tirar` (`seat`, `shots`) and `resultado` (`seat` won)."""
+    Events: `deal` (it starts), `place` (`seat` is ready), `starts` (`seat` shoots first),
+    `fire` (`seat`, `shots`) and `result` (`seat` won)."""
 
     game: str = "naval"
     events: list[NavalEventView] = []  # type: ignore[reportIncompatibleVariableOverride]
-    tiros: Tiros
+    firing: Firing
     fleet: Fleet
     fleet_ships: list[ShipKind]  # the ships of each fleet, the longest first
     touching: bool
     placing: bool = False
     turn: int = 0  # volleys fired
     volley: int = 0  # how many shots whoever's turn it is fires at once
-    assisted: bool = False  # the partida gives hints
-    hint: list[int] = []  # assisted: where a dificil bot would shoot, on your turn
+    assisted: bool = False  # the match gives hints
+    hint: list[int] = []  # assisted: where a hard bot would shoot, on your turn
     winners: list[int] = []
     finished: bool = False
     # The steps after the request's `since` (on arrival: the ones since the viewer's last move,

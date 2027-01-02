@@ -7,7 +7,7 @@ type Row = { caption?: Text; dice: number[]; kept?: number[] };
 const draw = (...rows: Row[]): Drawn => ({ component: Figure, props: { rows } });
 
 const fours = [4, 1, 4, 4, 3];
-const escalera = [2, 3, 4, 5, 6];
+const straight = [2, 3, 4, 5, 6];
 const full = [3, 3, 3, 1, 1];
 const poker = [6, 6, 6, 6, 2];
 const generala = [5, 5, 5, 5, 5];
@@ -65,8 +65,8 @@ export const GENERALA_GUIDE: Guide = {
       ),
       figure: draw({ dice: fours, kept: [0, 2, 3] }),
       result: l(
-        `En la casilla del 4: 4 + 4 + 4 = ${points("cuatro", fours)}`,
-        `In the box of the 4s: 4 + 4 + 4 = ${points("cuatro", fours)}`,
+        `En la casilla del 4: 4 + 4 + 4 = ${points("four", fours)}`,
+        `In the box of the 4s: 4 + 4 + 4 = ${points("four", fours)}`,
       ),
     },
     {
@@ -79,17 +79,17 @@ export const GENERALA_GUIDE: Guide = {
         {
           caption: worth(
             "Escalera, cinco seguidos",
-            "Escalera, five in a row",
-            points("escalera", escalera),
+            "Straight, five in a row",
+            points("straight", straight),
           ),
-          dice: escalera,
+          dice: straight,
         },
         {
-          caption: worth("Full, tres y dos", "Full, three and two", points("full", full)),
+          caption: worth("Full, tres y dos", "Full house, three and two", points("full", full)),
           dice: full,
         },
         {
-          caption: worth("Póker, cuatro iguales", "Póker, four of a kind", points("poker", poker)),
+          caption: worth("Póker, cuatro iguales", "Poker, four of a kind", points("poker", poker)),
           dice: poker,
         },
         {
@@ -106,12 +106,12 @@ export const GENERALA_GUIDE: Guide = {
       title: l("Servido", "Served"),
       body: l(
         "Si una escalera, un full o un póker sale en el **primer tiro**, vale 5 más. Una generala servida **gana la partida**.",
-        "If an escalera, a full or a póker comes on the **first roll**, it is worth 5 more. A served generala **wins the game**.",
+        "If a straight, a full house or a poker comes on the **first roll**, it is worth 5 more. A served generala **wins the game**.",
       ),
       figure: draw({ caption: l("Primer tiro", "First roll"), dice: poker }),
       result: l(
         `Póker servido: ${points("poker", poker)} + ${SERVED} = ${points("poker", poker, { served: true })}`,
-        `Served póker: ${points("poker", poker)} + ${SERVED} = ${points("poker", poker, { served: true })}`,
+        `Served poker: ${points("poker", poker)} + ${SERVED} = ${points("poker", poker, { served: true })}`,
       ),
     },
     {
@@ -122,8 +122,8 @@ export const GENERALA_GUIDE: Guide = {
       ),
       figure: draw({ dice: poor }),
       result: l(
-        `En la casilla del 2: ${points("dos", poor)}. En la del full: ${points("full", poor)}`,
-        `In the box of the 2s: ${points("dos", poor)}. In the full's: ${points("full", poor)}`,
+        `En la casilla del 2: ${points("two", poor)}. En la del full: ${points("full", poor)}`,
+        `In the box of the 2s: ${points("two", poor)}. In the full house's: ${points("full", poor)}`,
       ),
     },
     {
@@ -134,13 +134,13 @@ export const GENERALA_GUIDE: Guide = {
       ),
       lines: [
         { label: l("Los números, como mucho", "The numbers, at most"), value: 105 },
-        { label: l("Escalera", "Escalera"), value: points("escalera", escalera) },
-        { label: l("Full", "Full"), value: points("full", full) },
-        { label: l("Póker", "Póker"), value: points("poker", poker) },
+        { label: l("Escalera", "Straight"), value: points("straight", straight) },
+        { label: l("Full", "Full house"), value: points("full", full) },
+        { label: l("Póker", "Poker"), value: points("poker", poker) },
         { label: l("Generala", "Generala"), value: points("generala", generala) },
         {
-          label: l("Doble generala", "Doble generala"),
-          value: points("doble", generala, { generala: true }),
+          label: l("Doble generala", "Double generala"),
+          value: points("double", generala, { generala: true }),
         },
       ],
     },

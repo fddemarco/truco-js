@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nameOfGame } from "$lib/games";
   import { onMount, untrack } from "svelte";
   import { goto } from "$app/navigation";
   import GameTable from "$lib/components/GameTable.svelte";
@@ -10,10 +11,10 @@
   import cheers from "$lib/truco/cheers";
   import { t } from "$lib/i18n.svelte";
   import { Lesson } from "$lib/story/lesson/lesson.svelte";
-  import RocaTalk from "$lib/story/lesson/RocaTalk.svelte";
-  import { leagueOf, tell, tellsAt } from "$lib/story/partido";
+  import RockTalk from "$lib/story/lesson/RockTalk.svelte";
+  import { leagueOf, tell, tellsAt } from "$lib/story/match";
   import { momentOf } from "$lib/story/tells.svelte";
-  import { leaveRoca, story, taught } from "$lib/story/story.svelte";
+  import { leaveRock, story, taught } from "$lib/story/story.svelte";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
 
@@ -29,29 +30,29 @@
   onMount(() => preloadDeck("spanish"));
   onMount(() => game.start());
 
-  // A partido of the story mode goes back to it, and tells it how it ended.
+  // A match of the story mode goes back to it, and tells it how it ended.
   const league = leagueOf(game.gameId);
   $effect(() => {
     const { view } = game;
     if (league && view) untrack(() => void tell(view));
   });
 
-  // A rival alone against the player lets a seña slip now and then, before moving.
+  // A rival alone against the player lets a signal slip now and then, before moving.
   const tells = tellsAt(game);
   if (tells) game.holds = (latest) => tells.holds(latest);
   onMount(() => () => tells?.stop());
   $effect(() => {
     const { view, busy } = game;
     if (tells?.due && !busy && view && momentOf(view) === tells.due.at)
-      untrack(() => tells.show(profile.timing.senaMs));
+      untrack(() => tells.show(profile.timing.signalMs));
   });
 
-  // Roca's lesson: he speaks between the moves, and at match point the story goes on.
-  const CLUB = "/truco/story/barrial";
+  // Rock's lesson: he speaks between the moves, and at match point the story goes on.
+  const CLUB = "/truco/story/neighborhood";
   const lesson = story().lesson === game.gameId ? new Lesson() : null;
   if (lesson) {
     game.holds = (latest) => lesson.holds(latest);
-    // What he says about a mano is said over its cards.
+    // What he says about a hand is said over its cards.
     game.holdsDeal = ({ started, phase }) =>
       started && !phase && (game.busy || lesson.lines.length > 0);
   }
@@ -62,7 +63,7 @@
   $effect(() => {
     const { view, busy } = game;
     if (!lesson || !view || busy) return;
-    if (view.ended) leaveRoca();
+    if (view.ended) leaveRock();
     else untrack(() => lesson.settled(view));
   });
   $effect(() => {
@@ -80,8 +81,8 @@
     return lesson && view ? { ...view, actions: lesson.allowed(view) } : view;
   });
 
-  // Fetch every seated character's faces and señas while the lobby fills and the deck is
-  // shuffled, so the first seña at the table is already decoded.
+  // Fetch every seated character's faces and signals while the lobby fills and the deck is
+  // shuffled, so the first signal at the table is already decoded.
   $effect(() => {
     if (game.view) preloadAvatars(game.view.seats.map((s) => s.character));
   });
@@ -99,7 +100,7 @@
 <TableShell
   {game}
   {cheers}
-  gameName="truco"
+  gameName={nameOfGame("truco")}
   seatNote={teamOf}
   back={league || lesson ? { href: league ?? CLUB, label: t("truco.story.goOn") } : null}
 >
@@ -116,11 +117,13 @@
       busy={game.busy}
       onAct={(a) => game.act(a)}
       nextDeal={lesson ? null : game.plan}
-      onSena={view.mode === "interactive" ? (s, spot, ms) => game.sena(s, spot, ms) : undefined}
-      face={tells?.sena && tells.seat !== null ? { seat: tells.seat, sena: tells.sena } : null}
+      onSignal={view.mode === "interactive" ? (s, spot, ms) => game.signal(s, spot, ms) : undefined}
+      face={tells?.signal && tells.seat !== null
+        ? { seat: tells.seat, signal: tells.signal }
+        : null}
       onFace={(s, ms) => tells?.copy(s, ms)}
       onLook={(s) => game.setLook(s)}
     />
-    {#if lesson}<RocaTalk {lesson} onSkip={endLesson} />{/if}
+    {#if lesson}<RockTalk {lesson} onSkip={endLesson} />{/if}
   {/snippet}
 </TableShell>

@@ -9,7 +9,7 @@ from tests.samples import SAMPLES
 from tests.test_local import Browser
 
 HUMAN = {"kind": "human"}
-ESCOBA_BOT = {"kind": "bot", "level": "facil"}
+ESCOBA_BOT = {"kind": "bot", "level": "easy"}
 
 
 @pytest.fixture
@@ -61,7 +61,7 @@ def wait(client, clock, game, token, ms):
 # --- forfeit ----------------------------------------------------------------------------
 
 
-def test_a_forfeit_ends_the_partido_and_the_rival_wins(client):
+def test_a_forfeit_ends_the_match_and_the_rival_wins(client):
     game, _, (a, b) = table(client)
     shown = send(client, game, "forfeit", a).json()
     assert shown["ended"] == {"reason": "forfeit", "seat": 0, "winners": [1]}
@@ -71,8 +71,8 @@ def test_a_forfeit_ends_the_partido_and_the_rival_wins(client):
     assert rival["actions"] == [] and not rival["can_deal"]
 
 
-def test_a_forfeit_loses_the_partido_for_the_whole_team(client):
-    game, _, tokens = table(client, humans=4, format="parejas")
+def test_a_forfeit_loses_the_match_for_the_whole_team(client):
+    game, _, tokens = table(client, humans=4, format="pairs")
     ended = send(client, game, "forfeit", tokens[2]).json()["ended"]
     assert ended["winners"] == [1, 3]
 
@@ -176,7 +176,7 @@ def test_a_table_everyone_left_stays_as_it_was(client, clock):
 
 
 def test_nobody_waits_for_the_only_player_against_bots(client, clock):
-    bots = [HUMAN, {"kind": "bot", "bot_preset": "prolijo"}]
+    bots = [HUMAN, {"kind": "bot", "bot_preset": "tidy"}]
     game = client.post(
         "/api/games", json={"mode": "strict", "format": "pica_pica", "seats": bots}
     ).json()["id"]
@@ -210,7 +210,7 @@ def test_a_freed_seat_waits_for_someone_else_without_a_countdown(client, clock):
 
 
 def test_seats_sharing_a_device_are_all_here(client, clock):
-    game, _, tokens = table(client, humans=4, format="parejas")
+    game, _, tokens = table(client, humans=4, format="pairs")
     others = {"X-Other-Seats": ",".join([*tokens[1:], "not-a-token"])}
     for _ in range(20):
         clock[0] += 4000
@@ -220,7 +220,7 @@ def test_seats_sharing_a_device_are_all_here(client, clock):
 
 def test_an_eliminated_player_may_leave(client, clock):
     game, _, tokens = table(client, "/api/chinchon", humans=3)
-    registry.run(game, lambda g: (g.partida.out.add(2), g._touch()))
+    registry.run(game, lambda g: (g.match.out.add(2), g._touch()))
     send(client, game, "leave", tokens[2])
     for _ in range(20):
         clock[0] += 4000
@@ -256,7 +256,7 @@ def test_an_ended_game_no_longer_counts_as_open(client, monkeypatch):
 
 def test_offline_games_can_be_forfeited_and_ended():
     browser = Browser()
-    body = {"seats": [HUMAN, ESCOBA_BOT], "format": "mano_a_mano"}
+    body = {"seats": [HUMAN, ESCOBA_BOT], "format": "heads_up"}
     for what in ("forfeit", "end"):
         made = browser.post("/api/escoba", json_body=body).json()
         path = f"/api/games/{made['id']}"

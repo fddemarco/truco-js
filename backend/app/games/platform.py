@@ -27,7 +27,7 @@ from app.games.table_schemas import EndReason, EndView, EventView, GameKind, Gam
 log = structlog.get_logger("game")
 
 MAX_STEPS = 300  # a hand takes far fewer; older steps are dropped
-MAX_BOT_MOVES = 500  # bot moves in a row; a whole partido takes fewer
+MAX_BOT_MOVES = 500  # bot moves in a row; a whole match takes fewer
 ONLINE_MS = 20_000  # a human seat seen (a view or a move) this recently is online
 FORFEIT_MS = 30_000  # how long the table waits for a player who left before the game ends
 
@@ -103,7 +103,7 @@ class Step[V: TableView]:
 
     @property
     def deal(self) -> bool:
-        return any(e.kind == "reparto" for e in self.events)
+        return any(e.kind == "deal" for e in self.events)
 
 
 class TableGame[V: TableView]:
@@ -159,7 +159,7 @@ class TableGame[V: TableView]:
     def wake_at(self) -> int | None:
         """The table's next moment of its own (epoch ms): when a request must run it even if
         nobody moved. The deal, the lobby's deadline, or the end of the wait for a player
-        who left; a game with more (chancho's bots) adds them."""
+        who left; a game with more (pig's bots) adds them."""
         if self.ended is not None:
             return None
         times = [self.deal_at, None if self.started else self.lobby_until]
@@ -225,7 +225,7 @@ class TableGame[V: TableView]:
         raise NotImplementedError
 
     def _on_event(self, event: EventView) -> None:
-        """Every event, as it happens (truco keeps its end-of-partido facts from them)."""
+        """Every event, as it happens (truco keeps its end-of-match facts from them)."""
 
     # --- storage ----------------------------------------------------------------------
 
@@ -375,7 +375,7 @@ class TableGame[V: TableView]:
 
     def _check_running(self) -> None:
         """Refuse a move at a table that hasn't started or was `ended`. A game its rules
-        finished may still take some (truco's reclamos, 11.7), so it decides those itself."""
+        finished may still take some (truco's claims, 11.7), so it decides those itself."""
         if not self.started:
             raise GameError("waiting for players")
         if self.ended is not None:

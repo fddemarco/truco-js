@@ -8,16 +8,16 @@ paths:
   - "docs/api/generala.md"
   - "frontend/src/lib/generala/**"
   - "frontend/src/routes/generala/**"
-  - "docs/reglamento-generala.md"
+  - "docs/rulebook-generala.md"
   - "tools/generala/**"
   - "frontend/scripts/bake-throws.mjs"
 ---
 
 # Generala
 
-Rules: `docs/reglamento-generala.md` (G1-G7). There is no official reglamento: it writes down the common rules and cites its sources.
+Rules: `docs/rulebook-generala.md` (G1-G7). There is no official rulebook: it writes down the common rules and cites its sources.
 
-- 2 to 6 players, five dice in 3D (`stage.md`). Options: `doble` and `assisted`. Offline too. No browser bots or lab.
+- 2 to 6 players, five dice in 3D (`stage.md`). Options: `double` and `assisted`. Offline too. No browser bots or lab.
 
 ## Backend
 

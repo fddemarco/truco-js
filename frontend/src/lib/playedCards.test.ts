@@ -18,10 +18,10 @@ const duel: FeltRoom = {
   max: 162,
   fill: 0.83,
   rem,
-  mazo: 80,
+  deck: 80,
 };
-// Three against three on a computer: narrower columns, and the mazo's corner in the height.
-const redonda: FeltRoom = {
+// Three against three on a computer: narrower columns, and the deck's corner in the height.
+const fullTable: FeltRoom = {
   width: 967,
   height: 271,
   cols: 3,
@@ -29,9 +29,9 @@ const redonda: FeltRoom = {
   max: 162,
   fill: 0.83,
   rem,
-  mazo: 80,
+  deck: 80,
 };
-// Three against three on a phone: columns too narrow for two stacks side by side, no mazo.
+// Three against three on a phone: columns too narrow for two stacks side by side, no deck.
 const phone: FeltRoom = {
   width: 390,
   height: 278,
@@ -40,19 +40,19 @@ const phone: FeltRoom = {
   max: 65,
   fill: 0.71,
   rem,
-  mazo: 0,
+  deck: 0,
 };
 
 describe("played card size", () => {
   it("moves the stacks apart sideways when that makes room for bigger cards", () => {
     const { card, shift } = playedCardSize(duel, 1);
-    // 83% of what fits, one stack and the mazo in the height: (308 - 16 - 80 - 8) / 1.78
+    // 83% of what fits, one stack and the deck in the height: (308 - 16 - 80 - 8) / 1.78
     expect(card).toBeCloseTo((0.83 * 204) / 1.78);
     expect(shift).toBeCloseTo(0.72 * card);
   });
 
-  it("never grows past the felt: both stacks in a column's width, one and the mazo in its height", () => {
-    for (const room of [duel, redonda, { ...duel, width: 300 }]) {
+  it("never grows past the felt: both stacks in a column's width, one and the deck in its height", () => {
+    for (const room of [duel, fullTable, { ...duel, width: 300 }]) {
       const { card } = playedCardSize(room, 1);
       expect(card * 2.85).toBeLessThanOrEqual(room.width / room.cols + 1e-9);
       expect(card * 1.78).toBeLessThanOrEqual(room.height - 16 - 80 - 8 + 1e-9);
@@ -86,7 +86,7 @@ describe("played card size", () => {
 
   it("never goes under the smallest card, nor before the felt is measured", () => {
     expect(playedCardSize({ ...phone, height: 60 }, 1).card).toBe(32);
-    expect(playedCardSize({ ...redonda, width: 0, height: 0 }, 1)).toEqual({
+    expect(playedCardSize({ ...fullTable, width: 0, height: 0 }, 1)).toEqual({
       card: 36,
       shift: 0,
       margin: 0,

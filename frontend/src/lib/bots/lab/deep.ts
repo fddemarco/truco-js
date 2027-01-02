@@ -4,9 +4,9 @@
  * 1. `imitate`: the net learns a teacher's policy (an `rl` bot) by cross-entropy, with some of
  *    the moves played at random so it also sees positions the teacher avoids. Every shape
  *    starts from the same strength, so what training adds can be compared.
- * 2. `improve`: whole partidos against the pool. At a share of its decisions every legal move
- *    is played out on the same cards by both bots, and is worth the chance of the partido at
- *    the mano's end against that rival (ADR 0006). The policy moves toward the better moves:
+ * 2. `improve`: whole matches against the pool. At a share of its decisions every legal move
+ *    is played out on the same cards by both bots, and is worth the chance of the match at
+ *    the hand's end against that rival (ADR 0006). The policy moves toward the better moves:
  *    - `learn: "policy"`: up the expected worth over all moves at once, with an entropy bonus
  *      and a KL penalty toward the policy that played the batch (mirror descent), which lets a
  *      batch be used for several passes;
@@ -36,7 +36,7 @@ import { MACROS, RlBot } from "../bots/rl.ts";
 import { SmartBot } from "../bots/smart.ts";
 import { RANK } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { mix, Rng } from "../sim/rng.ts";
 
 export type DeepOptions = {
@@ -45,7 +45,7 @@ export type DeepOptions = {
   cards: boolean;
   learn: "policy" | "value";
   pool: BotSpec[];
-  /** Partidos per batch, over all threads. */
+  /** Matches per batch, over all threads. */
   batch: number;
   /** Passes over a batch, and gradient steps per pass. */
   epochs: number;
@@ -57,11 +57,11 @@ export type DeepOptions = {
   magnet: number;
   /** Share of decisions replayed with every move. */
   replayShare: number;
-  /** Share of partidos against itself. */
+  /** Share of matches against itself. */
   selfShare: number;
   /** Rivals are drawn by (1 - my win rate) to this power; 0: evenly. */
   pfsp: number;
-  /** Share of partidos from a random score. */
+  /** Share of matches from a random score. */
   randomStart: number;
   /** "value": chance of a random move while playing. */
   explore: number;
@@ -69,7 +69,7 @@ export type DeepOptions = {
 };
 
 /** A training stopped half way (`DeepTrainer.state`). */
-export type DeepState = Record<"t" | "epoch" | "manos" | "partidos", number> &
+export type DeepState = Record<"t" | "epoch" | "hands" | "matches", number> &
   Record<"wins" | "w" | "avg" | "m" | "v", number[]>;
 
 export const DEFAULTS: Omit<DeepOptions, "shape" | "pool"> = {
@@ -89,7 +89,7 @@ export const DEFAULTS: Omit<DeepOptions, "shape" | "pool"> = {
   seed: 1,
 };
 
-/** A decision to learn from: its inputs, how many manos came before, and either each move's
+/** A decision to learn from: its inputs, how many hands came before, and either each move's
  * worth above the policy's mean (`gain`, with the policy that played, `was`) or the policy to
  * imitate (`target`). */
 export type Step = {
@@ -187,7 +187,7 @@ export function episodeGradient(
       for (let a = 0; a < MOVES; a++) {
         if (!s.mask[a]) continue;
         dl[a] = net.logits[a] - s.gain![a] / scale;
-        // Rare huge gains (the partido itself) shouldn't own the step.
+        // Rare huge gains (the match itself) shouldn't own the step.
         dl[a] = Math.max(-3, Math.min(3, dl[a]));
         out.loss += 0.5 * dl[a] * dl[a];
       }
@@ -222,7 +222,7 @@ export function episodeGradient(
     net.backward(s.x, context, dl, g, learned ? dcontexts[s.seen] : null);
   }
   if (!learned) return;
-  // Back through the manos, last first.
+  // Back through the hands, last first.
   let carry = new Float32Array(CONTEXT) as Float32Array;
   for (let k = tape.length; k > 0; k--) {
     const by = net.shape.history === "set" ? k + 1 : 1;
@@ -235,19 +235,19 @@ type Shared = SharedArrayBuffer;
 export type DeepJob =
   | { do: "start"; o: DeepOptions; w: Shared; avg: Shared; g: Shared; hand: number }
   | { do: "rivals"; W: Float64Array; poolW: Float64Array[] }
-  | { do: "imitate"; teacher: BotSpec; partidos: number; noise: number }
-  | { do: "collect"; partidos: number; wins: number[] }
+  | { do: "imitate"; teacher: BotSpec; matches: number; noise: number }
+  | { do: "collect"; matches: number; wins: number[] }
   | { do: "gradient"; part: number; parts: number; scale: number; epoch: number };
 export type Collected = {
   steps: number;
   sum: number;
   squares: number;
-  manos: number;
+  hands: number;
   results: [number, number][];
 };
 
-export const chance = (W: Float64Array, me: number, them: number, mano: boolean) =>
-  W[(Math.min(30, me) * 31 + Math.min(30, them)) * 2 + (mano ? 0 : 1)];
+export const chance = (W: Float64Array, me: number, them: number, opener: boolean) =>
+  W[(Math.min(30, me) * 31 + Math.min(30, them)) * 2 + (opener ? 0 : 1)];
 
 /** The teacher's policy over the net's moves: its macros, the card being the one its rule
  * plays. */
@@ -311,16 +311,16 @@ export class DeepHand {
         this.poolW = job.poolW;
         return null;
       case "imitate":
-        return this.imitate(job.teacher, job.partidos, job.noise);
+        return this.imitate(job.teacher, job.matches, job.noise);
       case "collect":
-        return this.collect(job.partidos, job.wins);
+        return this.collect(job.matches, job.wins);
       case "gradient":
         return this.gradient(job.part, job.parts, job.scale, job.epoch);
     }
   }
 
-  private newPartido(): Partido {
-    const p = new Partido(30, this.rng.int(2));
+  private newMatch(): Match {
+    const p = new Match(30, this.rng.int(2));
     if (this.rng.next() < this.o.randomStart) {
       p.score[0] = this.rng.int(30);
       p.score[1] = this.rng.int(30);
@@ -328,22 +328,22 @@ export class DeepHand {
     return p;
   }
 
-  private imitate(spec: BotSpec, partidos: number, noise: number): Collected {
+  private imitate(spec: BotSpec, matches: number, noise: number): Collected {
     this.episodes = [];
     const teacher = build({ ...spec, name: undefined }) as RlBot;
     let steps = 0;
-    let manos = 0;
-    for (let i = 0; i < partidos; i++) {
+    let hands = 0;
+    for (let i = 0; i < matches; i++) {
       const me = i & 1;
       const rival = this.pool[this.rng.int(this.pool.length)];
       rival.reset?.();
       teacher.reset();
       this.me.reset();
-      const p = this.newPartido();
+      const p = this.newMatch();
       const e: Episode = { tokens: [], steps: [] };
       while (!p.finished) {
         const d = p.deal(this.rng);
-        manos++;
+        hands++;
         while (!d.finished) {
           const seat = d.toAct;
           const obs = observe(d, seat, this.obs);
@@ -372,7 +372,7 @@ export class DeepHand {
       steps += e.steps.length;
       this.episodes.push(e);
     }
-    return { steps, sum: 0, squares: 0, manos, results: [] };
+    return { steps, sum: 0, squares: 0, hands, results: [] };
   }
 
   private randomMove(mask: Uint8Array, n: number): number {
@@ -406,11 +406,11 @@ export class DeepHand {
     return wins.length - 1;
   }
 
-  private collect(partidos: number, wins: number[]): Collected {
+  private collect(matches: number, wins: number[]): Collected {
     this.episodes = [];
-    const out: Collected = { steps: 0, sum: 0, squares: 0, manos: 0, results: [] };
+    const out: Collected = { steps: 0, sum: 0, squares: 0, hands: 0, results: [] };
     const { o, me: bot } = this;
-    for (let i = 0; i < partidos; i++) {
+    for (let i = 0; i < matches; i++) {
       const me = i & 1;
       const mine = this.rng.next() < o.selfShare;
       const index = mine ? -1 : this.drawPool(wins);
@@ -418,11 +418,11 @@ export class DeepHand {
       const W = mine ? this.W : this.poolW[index];
       rival.reset?.();
       bot.reset();
-      const p = this.newPartido();
+      const p = this.newMatch();
       const e: Episode = { tokens: [], steps: [] };
       while (!p.finished) {
         const d = p.deal(this.rng);
-        out.manos++;
+        out.hands++;
         let rivalTurn = false;
         while (!d.finished) {
           const seat = d.toAct;
@@ -469,7 +469,7 @@ export class DeepHand {
     return out;
   }
 
-  /** What each legal move is worth above their mean: play it on the real cards, then the mano
+  /** What each legal move is worth above their mean: play it on the real cards, then the hand
    * out, me by my best move and the rival by its own policy, with the same randomness. */
   private replays(
     d: Duel,
@@ -498,14 +498,14 @@ export class DeepHand {
         W,
         d.scores[me] + e.points[me],
         d.scores[1 - me] + e.points[1 - me],
-        d.mano !== me,
+        d.opener !== me,
       );
       mean += out[a];
       n++;
     }
     mean /= n;
     for (let a = 0; a < MOVES; a++) if (s.mask[a]) out[a] -= mean;
-    // The memories last saw a replay: show them the real mano again.
+    // The memories last saw a replay: show them the real hand again.
     this.me.recall.see(obs);
     if (rivalTurn) rival.act(observe(this.rivalView, 1 - me, this.branchObs), this.branchRng);
     return out;
@@ -536,8 +536,8 @@ export class DeepTrainer {
   private readonly v: Float32Array;
   private t = 0;
   private epoch = 0;
-  manos = 0;
-  partidos = 0;
+  hands = 0;
+  matches = 0;
   readonly wins: number[];
   /** Moving average the policy is played with. */
   ema = 0.99;
@@ -591,7 +591,7 @@ export class DeepTrainer {
     );
   }
 
-  /** The chances of the partido against itself and against each pool bot. */
+  /** The chances of the match against itself and against each pool bot. */
   async rivals(W: Float64Array, poolW: Float64Array[]): Promise<void> {
     await this.all({ do: "rivals", W, poolW });
   }
@@ -645,18 +645,18 @@ export class DeepTrainer {
   }
 
   /** One batch of imitation; the loss is the cross-entropy on it. */
-  async imitate(teacher: BotSpec, partidos: number, noise: number, lr: number): Promise<LossStats> {
-    await this.all({ do: "imitate", teacher, partidos: Math.ceil(partidos / HANDS), noise });
+  async imitate(teacher: BotSpec, matches: number, noise: number, lr: number): Promise<LossStats> {
+    await this.all({ do: "imitate", teacher, matches: Math.ceil(matches / HANDS), noise });
     let s = await this.pass(1, lr);
     for (let e = 1; e < this.o.epochs; e++) s = await this.pass(1, lr);
     return s;
   }
 
-  /** One batch of partidos and the passes over it. */
+  /** One batch of matches and the passes over it. */
   async update(lr: number): Promise<LossStats & { won: number; scale: number }> {
-    const partidos = Math.ceil(this.o.batch / HANDS);
-    const got = await this.all<Collected>({ do: "collect", partidos, wins: this.wins });
-    this.partidos += partidos * HANDS;
+    const matches = Math.ceil(this.o.batch / HANDS);
+    const got = await this.all<Collected>({ do: "collect", matches, wins: this.wins });
+    this.matches += matches * HANDS;
     let n = 0;
     let squares = 0;
     let won = 0;
@@ -664,7 +664,7 @@ export class DeepTrainer {
     for (const c of got) {
       n += c.sum;
       squares += c.squares;
-      this.manos += c.manos;
+      this.hands += c.hands;
       for (const [i, share] of c.results) {
         this.wins[i] = 0.98 * this.wins[i] + 0.02 * share;
         won += share;
@@ -694,9 +694,9 @@ export class DeepTrainer {
   /** What a long run needs to go on after a stop, as JSON. The rivals' chances aren't in it:
    * measure them again. */
   state(): DeepState {
-    const { t, epoch, manos, partidos, wins } = this;
+    const { t, epoch, hands, matches, wins } = this;
     const [w, avg, m, v] = [this.net.w, this.avg.w, this.m, this.v].map((a) => Array.from(a));
-    return { t, epoch, manos, partidos, wins, w, avg, m, v };
+    return { t, epoch, hands, matches, wins, w, avg, m, v };
   }
 
   /** Goes on from a `state` of a trainer with the same options. */
@@ -710,8 +710,8 @@ export class DeepTrainer {
     this.wins.splice(0, this.wins.length, ...s.wins);
     this.t = s.t;
     this.epoch = s.epoch;
-    this.manos = s.manos;
-    this.partidos = s.partidos;
+    this.hands = s.hands;
+    this.matches = s.matches;
   }
 
   async close(): Promise<void> {

@@ -9,7 +9,7 @@ vi.mock("$lib/api/client", () => ({
 }));
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
-const { decideTeam, HostBots, rebuildMesa } = await import("./host");
+const { decideTeam, HostBots, rebuildTeamTable } = await import("./host");
 const { LEVELS } = await import("./levels");
 const { CHAMPION, ratedBot } = await import("./roster");
 const { Rng } = await import("./sim/rng");
@@ -18,7 +18,7 @@ const { championLevel, TEAM_CHAMPION, TEAM_NET_KEYS, teamChampion } = await impo
 const { TrucoSession } = await import("$lib/gameSession.svelte");
 const { saveHostedBots, saveToken } = await import("$lib/table/storage");
 
-/** A state no sim deal replays (no mano), so the bot leaves the move to the server. */
+/** A state no sim deal replays (no hand), so the bot leaves the move to the server. */
 const state = (seat: number, to_act: number | null, over: Partial<BotState> = {}) =>
   ({
     seat,
@@ -26,7 +26,7 @@ const state = (seat: number, to_act: number | null, over: Partial<BotState> = {}
     target: 30,
     to_act,
     finished: false,
-    mano: null,
+    opener: null,
     score: [0, 0],
     hand: [],
     moves: [],
@@ -68,20 +68,20 @@ describe("the bots the host's browser plays", () => {
     expect(sent(0).body.action).toBeNull(); // the server's bot plays it
   });
 
-  it("seat the champion of whatever the mano asks: partners in a redonda, a duelo alone", async () => {
+  it("seat the champion of whatever the hand asks: partners in a full table, a duel alone", async () => {
     // The same seat, at a 2 v 2 table with pica-pica. Seat 1 leads, against 2 across the table.
-    const redonda = { mano: 1, hand: [0, 1, 2], legal: [0, 1, 2, 40, 41, 42, 43, 48, 49] };
-    const duelo = { ...redonda, legal: [0, 1, 2, 40, 41, 42, 43, 48], duel: [2, 1], falta: 6 };
+    const fullTable = { opener: 1, hand: [0, 1, 2], legal: [0, 1, 2, 40, 41, 42, 43, 48, 49] };
+    const duel = { ...fullTable, legal: [0, 1, 2, 40, 41, 42, 43, 48], duel: [2, 1], falta: 6 };
     for (const name of [
       "deep-32-long",
       teamChampion(),
       "team:champion~50",
-      "team:faltero",
-      "team:faltero~50",
+      "team:falta-lover",
+      "team:falta-lover~50",
       "team:random@alone",
     ]) {
       const bots = new HostBots("g1", { 1: { token: "t1", name } });
-      for (const over of [redonda, duelo]) {
+      for (const over of [fullTable, duel]) {
         GET.mockResolvedValueOnce({ data: state(1, 1, { ...over, said: [-1, -1, -1, -1] }) });
         POST.mockResolvedValueOnce({ data: state(1, 2) });
         expect(await bots.play(1)).toBe(2);
@@ -90,7 +90,7 @@ describe("the bots the host's browser plays", () => {
     }
   });
 
-  it("play the net of the table's size, and in a duelo the 1 v 1 champion at the same level", () => {
+  it("play the net of the table's size, and in a duel the 1 v 1 champion at the same level", () => {
     const [four, six] = [4, 6].map((n) => championSpec("team:champion~10", n)!.params!);
     expect(four.weights).not.toBe(six.weights);
     expect(four).toMatchObject(LEVELS[10]);
@@ -110,22 +110,22 @@ describe("the bots the host's browser plays", () => {
     }
   });
 
-  it("play a 3 v 3 redonda with the champion, señas and all", async () => {
+  it("play a 3 v 3 full table with the champion, signals and all", async () => {
     const legal = [0, 1, 2, 40, 41, 42, 43, 48, 49];
-    const over = { players: 6, mano: 1, hand: [0, 1, 2], legal, said: Array(6).fill(-1) };
+    const over = { players: 6, opener: 1, hand: [0, 1, 2], legal, said: Array(6).fill(-1) };
     const s = state(1, 1, over);
     const net = buildChampion(teamChampion(), 6)!;
     expect(legal).toContain(decideTeam(net, s, new Rng(1)));
   });
 
-  it("play the champion that sees its team's cards while they come, else the one of the señas", async () => {
+  it("play the champion that sees its team's cards while they come, else the one of the signals", async () => {
     const legal = [0, 1, 2, 40, 41, 42, 43, 48, 49];
-    const over = { mano: 1, hand: [0, 1, 2], legal, said: [-1, -1, -1, -1] };
+    const over = { opener: 1, hand: [0, 1, 2], legal, said: [-1, -1, -1, -1] };
     const s = (mates: BotState["mates"]) => state(1, 1, { ...over, mates });
-    // Seat 3 holds the ancho de espadas; on the sim's table it is dealt that very hand.
+    // Seat 3 holds the ancho of swords; on the sim's table it is dealt that very hand.
     const mates = { 3: [10, 5, 36] };
-    const mesa = rebuildMesa(s(mates), new Rng(1))!;
-    expect(Array.from(mesa.hand.slice(9, 12))).toEqual(mates[3]);
+    const teamTable = rebuildTeamTable(s(mates), new Rng(1))!;
+    expect(Array.from(teamTable.hand.slice(9, 12))).toEqual(mates[3]);
 
     const plays = async (mates: BotState["mates"]) => {
       const bots = new HostBots("g1", { 1: { token: "t1", name: "team:shared" } });
@@ -141,7 +141,7 @@ describe("the bots the host's browser plays", () => {
 
   it("leave an unknown bot's seat to the server, so the table never stalls", async () => {
     const bots = new HostBots("g1", { 1: { token: "t1", name: "nobody" } });
-    GET.mockResolvedValueOnce({ data: state(1, 1, { mano: 1, hand: [0, 1, 2] }) });
+    GET.mockResolvedValueOnce({ data: state(1, 1, { opener: 1, hand: [0, 1, 2] }) });
     POST.mockResolvedValueOnce({ data: state(1, 2) });
     expect(await bots.play(1)).toBe(2);
     expect(sent(0).body.action).toBeNull();
@@ -174,7 +174,7 @@ describe("the host's table while its bots play", () => {
       step: 0,
       steps: [],
       base: null,
-      senas: [],
+      signals: [],
       looks: [],
       seats: [],
       actions: [],
@@ -201,7 +201,7 @@ describe("the host's table while its bots play", () => {
     const game = new TrucoSession("g1", () => {});
     // The person's move is still playing on the table.
     (game as unknown as { queue: { push(b: unknown[]): void } }).queue.push([
-      { id: 1, seat: 0, kind: "jugar", ms: 60_000, think: 0, view: view(1, 1) },
+      { id: 1, seat: 0, kind: "play", ms: 60_000, think: 0, view: view(1, 1) },
     ]);
     game.show(view(2, 1));
     await vi.waitFor(() => expect(views).toHaveLength(1), { timeout: 5000 });

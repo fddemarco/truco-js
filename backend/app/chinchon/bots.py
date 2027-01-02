@@ -1,27 +1,27 @@
 """Chinchón's server bots, at three levels, each a pure function of what one seat sees (its
-cards, the pozo's top card; never the mazo or another hand).
+cards, the pile's top card; never the stock or another hand).
 
-- `facil`: takes the pozo only when the card makes a juego at once, throws its highest loose
+- `easy`: takes the pile only when the card makes a meld at once, throws its highest loose
   card, cuts whenever it can.
-- `normal`: takes the pozo when it leaves fewer points than the hand has now, throws the
+- `normal`: takes the pile when it leaves fewer points than the hand has now, throws the
   card whose loss leaves the fewest points (the highest on a tie), cuts whenever it can.
-- `dificil`: as `normal`, and also keeps cards that are one away from a juego (a pair, two
-  of a suit close together), and holds a cut worth little for a menos diez while the mazo is
+- `hard`: as `normal`, and also keeps cards that are one away from a meld (a pair, two
+  of a suit close together), and holds a cut worth little for a minus ten while the stock is
   young.
 """
 
 import random
 from enum import StrEnum
 
-from app.chinchon.cards import Card, Comodin, Piece, points
+from app.chinchon.cards import Card, Joker, Piece, points
 from app.chinchon.game import Hand, Move, Phase
 from app.chinchon.melds import arrange
 
 
 class ChinchonLevel(StrEnum):
-    FACIL = "facil"
+    EASY = "easy"
     NORMAL = "normal"
-    DIFICIL = "dificil"
+    HARD = "hard"
 
 
 def _loose(cards: list[Piece], numbers: tuple[int, ...]) -> int:
@@ -29,7 +29,7 @@ def _loose(cards: list[Piece], numbers: tuple[int, ...]) -> int:
 
 
 def _potential(cards: list[Piece], numbers: tuple[int, ...]) -> float:
-    """How close the loose cards are to juegos: a pair counts, and so do two of a suit within
+    """How close the loose cards are to melds: a pair counts, and so do two of a suit within
     two steps of each other (C5)."""
     loose = [c for c in arrange(cards, numbers).loose if isinstance(c, Card)]
     found = 0.0
@@ -58,7 +58,7 @@ def _best_throw(hand: Hand, seat: int, level: ChinchonLevel) -> Piece:
     def cost(card: Piece) -> tuple[float, int]:
         rest = _after_throw(cards, card)
         score: float = _loose(rest, numbers)
-        if level == ChinchonLevel.DIFICIL:
+        if level == ChinchonLevel.HARD:
             score -= 2.5 * _potential(rest, numbers)
         return (score, -points(card))
 
@@ -73,34 +73,34 @@ def choose(hand: Hand, seat: int, level: ChinchonLevel, rng: random.Random) -> M
     numbers = hand.config.numbers
     cards = hand.hands[seat]
     if hand.phase == Phase.DRAW:
-        top = hand.pozo[-1]
+        top = hand.pile[-1]
         with_top = [*cards, top]
         # The hand at its best after taking the top card and throwing another one.
         after = min(
-            _loose(_after_throw(with_top, c), numbers) for c in cards if not isinstance(c, Comodin)
+            _loose(_after_throw(with_top, c), numbers) for c in cards if not isinstance(c, Joker)
         )
         now = _loose(cards, numbers)
-        if level == ChinchonLevel.FACIL:
+        if level == ChinchonLevel.EASY:
             take = top not in arrange(with_top, numbers).loose
         elif level == ChinchonLevel.NORMAL:
             take = after < now - points(top) // 2
         else:
             take = after < now - 1
-        return Move("robar", "pozo" if take else "mazo")
+        return Move("draw", "pile" if take else "stock")
 
-    cuts = [m for m in legal if m.kind == "cortar"]
+    cuts = [m for m in legal if m.kind == "cut"]
     if cuts:
         best = min(cuts, key=lambda m: _loose(_after_throw(cards, m.card), numbers))  # type: ignore[arg-type]
         left = _loose(_after_throw(cards, best.card), numbers)  # type: ignore[arg-type]
         young = len(hand.stock) > 20
-        hold = level == ChinchonLevel.DIFICIL and left > 0 and young and left <= 2
-        if level == ChinchonLevel.FACIL and rng.random() < 0.2:
+        hold = level == ChinchonLevel.HARD and left > 0 and young and left <= 2
+        if level == ChinchonLevel.EASY and rng.random() < 0.2:
             hold = True
         if not hold:
             return best
-    if level == ChinchonLevel.FACIL:
+    if level == ChinchonLevel.EASY:
         loose = [c for c in arrange(cards, numbers).loose if hand.can_throw(c)] or [
             c for c in cards if hand.can_throw(c)
         ]
-        return Move("tirar", card=max(loose, key=points))
-    return Move("tirar", card=_best_throw(hand, seat, level))
+        return Move("discard", card=max(loose, key=points))
+    return Move("discard", card=_best_throw(hand, seat, level))

@@ -1,5 +1,5 @@
 /**
- * When the app offers Ignitro completo by itself, as it opens: once a week, and never to
+ * When the app offers Ignitro full by itself, as it opens: once a week, and never to
  * someone who has just arrived
  * (docs/ui-decisions/2026-12-30-the-full-game-is-offered-as-the-app-opens.md).
  */

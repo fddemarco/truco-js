@@ -1,5 +1,5 @@
 /**
- * Batalla naval's 3D table: two wooden trays of varnished sea, side by side on the bar, with tin
+ * Naval battle's 3D table: two wooden trays of varnished sea, side by side on the bar, with tin
  * ships. The near player's is the left one. It shows what the server answered (`show.ts`): a
  * shot's peg goes in when its shell lands. The page's flat table keeps the same promises.
  */
@@ -144,7 +144,7 @@ export interface SeaOptions extends TableOptions {
   asks: SeaAsks;
   /** The factor on a volley's times. */
   pace: () => number;
-  /** The partida is beginning: look at the bar before the game. */
+  /** The match is beginning: look at the bar before the game. */
   first: boolean;
 }
 
@@ -553,7 +553,7 @@ class SeaScene extends Table3D implements SeaShow {
       for (const cell of sea.clear) put("clear", side, cell, 0.015);
       if (extra?.side === side) {
         const { cell, result } = extra.shot;
-        put(result === "agua" ? "water" : "hits", side, cell, deck(cell));
+        put(result === "miss" ? "water" : "hits", side, cell, deck(cell));
       }
     }
     for (const what of ["hits", "water", "clear"] as const) {
@@ -595,7 +595,7 @@ class SeaScene extends Table3D implements SeaShow {
     const { table } = this;
     if (!table) return;
     const sea = table.seas[side];
-    const wet = shot.result === "agua";
+    const wet = shot.result === "miss";
     // It stays: the next `set` comes with it too.
     const seas: [typeof sea, typeof sea] = [...table.seas];
     seas[side] = {

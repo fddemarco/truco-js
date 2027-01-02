@@ -15,9 +15,9 @@ export default {
     let points = 0;
     for (const e of events) {
       if (!ours(e.seat)) continue;
-      if (e.kind === "bajar") points += total(e.cards ?? []);
+      if (e.kind === "lay") points += total(e.cards ?? []);
       if (e.kind === "canasta") points += e.clean ? CLEAN : DIRTY;
-      if (e.kind === "cortar") points += e.hidden ? 2 * CUT : CUT;
+      if (e.kind === "cut") points += e.hidden ? 2 * CUT : CUT;
     }
     return byPercentile(points, table);
   },

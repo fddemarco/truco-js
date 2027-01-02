@@ -21,7 +21,7 @@ const NOTICES = {
   "Fonts, models and Android": "licenses/others.md",
   Python: "licenses/python.txt",
   "Music and sounds": "static/audio/LICENSES.md",
-  "Word lists": "../backend/app/palabras/words/LICENSES.md",
+  "Word lists": "../backend/app/wordboard/words/LICENSES.md",
 };
 /** Development packages that leave code or styles of theirs in what is built. */
 const BUILT_IN = [

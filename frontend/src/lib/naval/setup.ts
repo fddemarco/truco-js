@@ -1,30 +1,29 @@
-/** How a batalla naval table is set up ($lib/setup). */
+/** How a naval battle table is set up ($lib/setup). */
 import type { Schemas } from "$lib/api/client";
 import { t } from "$lib/i18n.svelte";
 import { cardGame, HINTS } from "$lib/setup/cards";
 import { levelGroups } from "$lib/table/roster";
-import type { Fleet, Tiros } from "./types";
+import type { Fleet, Firing } from "./types";
 
 export const NAVAL = cardGame<Schemas["NavalOptions"]>({
   id: "naval",
-  name: "batalla naval",
   path: "/api/naval",
   // Always two: what stays in sight is how the turns go.
   size: {
-    key: "tiros",
-    values: ["uno", "repite", "salva"],
-    start: "repite",
-    label: "naval.tiros",
-    name: (tiros) => t(`naval.tiros.${tiros as Tiros}`),
-    hint: (tiros) => t(`naval.tirosHint.${tiros as Tiros}`),
+    key: "firing",
+    values: ["one", "hit_again", "salvo"],
+    start: "hit_again",
+    label: "naval.firing",
+    name: (firing) => t(`naval.firing.${firing as Firing}`),
+    hint: (firing) => t(`naval.shotsHint.${firing as Firing}`),
   },
   places: () => 2,
-  title: ({ tiros }) => t(`naval.tiros.${tiros ?? "repite"}`),
+  title: ({ firing }) => t(`naval.firing.${firing ?? "hit_again"}`),
   options: [
     {
       key: "fleet",
-      values: ["clasica", "cuaderno"],
-      start: "clasica",
+      values: ["classic", "notebook"],
+      start: "classic",
       label: "naval.fleet",
       name: (fleet) => t(`naval.fleet.${fleet as Fleet}`),
       hint: (fleet) => t(`naval.fleetHint.${fleet as Fleet}`),

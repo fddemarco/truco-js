@@ -22,7 +22,7 @@ class EscobaEntry(GameEntry):
 
 ENTRY = EscobaEntry(
     id="escoba",
-    about=("Escoba de 15: create a partida and play a card."),
+    about=("Escoba de 15: create a match and play a card."),
     options=EscobaOptions,
     create=EscobaCreate,
     seat=EscobaSeatSetup,
@@ -32,6 +32,6 @@ ENTRY = EscobaEntry(
     config=config,
     seats=seats,
     places=lambda o: config(o).players,
-    teams=lambda o: o.format == EscobaFormat.PAREJAS,
+    teams=lambda o: o.format == EscobaFormat.PAIRS,
     client_bots=True,
 )

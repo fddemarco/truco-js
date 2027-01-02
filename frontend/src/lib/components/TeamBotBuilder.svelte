@@ -21,8 +21,8 @@
     type SavedTeamBot,
   } from "$lib/bots/teams";
 
-  // The bot builder for 2 v 2 and 3 v 3: a core (how a seat plays its cards and cantos) and a
-  // seña layer (what it tells its partners and how it reads them). Saved in this browser only,
+  // The bot builder for 2 v 2 and 3 v 3: a core (how a seat plays its cards and calls) and a
+  // signal layer (what it tells its partners and how it reads them). Saved in this browser only,
   // and forgotten 30 days after the last save.
   let { onChange }: { onChange?: () => void } = $props();
 
@@ -44,9 +44,9 @@
   /** A combination's Elo in 2 v 2 and 3 v 3. */
   function elos(core: string, layer: string): string {
     const key = teamKey(core, layer);
-    const p = shownElo(teamRating(key, "parejas")?.elo);
-    const r = shownElo(teamRating(key, "redonda")?.elo);
-    return p && r ? t("teamBots.elo", { parejas: p, redonda: r }) : "";
+    const p = shownElo(teamRating(key, "pairs")?.elo);
+    const r = shownElo(teamRating(key, "full_table")?.elo);
+    return p && r ? t("teamBots.elo", { pairs: p, fullTable: r }) : "";
   }
 
   function save(e: SubmitEvent) {

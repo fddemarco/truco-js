@@ -1,11 +1,11 @@
 /**
  * Team bots at a real table (2 v 2 and 3 v 3): the champion, a trained net
- * (`teamChampions.ts`), and a core strategy × a seña layer (`bots/team.ts`), with the bot builder's saved combinations, kept in this browser.
+ * (`teamChampions.ts`), and a core strategy × a signal layer (`bots/team.ts`), with the bot builder's saved combinations, kept in this browser.
  *
- * Only fair bots are offered: a seat sees its own cards and the señas it noticed, and makes
- * señas at their official meanings (14.4, Anexo C). The champion against a player who sees a
+ * Only fair bots are offered: a seat sees its own cards and the signals it noticed, and makes
+ * signals at their official meanings (14.4, Annex C). The champion against a player who sees a
  * whole team's cards sees its own team's too (`team:shared`, `teamCatalog.ts`). The lab's oracle and planner see partners'
- * cards, and the coded and clique layers use agreed codes the reglamento forbids (14.3, C.1):
+ * cards, and the coded and clique layers use agreed codes the rulebook forbids (14.3, C.1):
  * they stay in the lab.
  *
  * A seat's bot travels as `team:champion`, `team:<net>` (`TEAM_NETS`) or `team:<core>@<layer>` (the server's `client_bot`), so a game keeps
@@ -17,7 +17,7 @@ import type { BotSpec } from "./bots/bot.ts";
 import { buildTeam, type TeamBot, type TeamSpec } from "./bots/team.ts";
 import type { Marker } from "$lib/api/client";
 import { isMarker } from "$lib/markers";
-import type { Tier } from "@juegos/lab/elo";
+import type { Tier } from "@games/lab/elo";
 import teamRoster from "./teamRoster.json" with { type: "json" };
 
 import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, TEAM_NET_KEYS, teamKey } from "./teamCatalog.ts";
@@ -45,7 +45,7 @@ export function buildTeamBot(key: string): TeamBot | null {
   return spec ? buildTeam(spec) : null;
 }
 
-/** A team bot's own style one against one, for the duelos of a pica-pica mano (15.2). */
+/** A team bot's own style one against one, for the duels of a pica-pica hand (15.2). */
 export function soloSpec(key: string): BotSpec | null {
   const core = teamSpec(key) && /^team:([a-z-]+)@/.exec(key)?.[1];
   if (!core) return null;
@@ -60,8 +60,8 @@ export function teamChampion(): string {
 }
 
 /** The ratings that apply to a table of `players`: 2 v 2 or 3 v 3, with pica-pica or not. */
-export function teamFormat(players: number): "parejas" | "redonda" {
-  return players === 4 ? "parejas" : "redonda";
+export function teamFormat(players: number): "pairs" | "full_table" {
+  return players === 4 ? "pairs" : "full_table";
 }
 
 // --- the bot builder's saved combinations, in this browser ---------------------------------
@@ -147,16 +147,16 @@ export function daysLeft(bot: SavedTeamBot, now = Date.now()): number {
 // --- Elo: every combination rated in 2 v 2 and 3 v 3 (`pnpm lab team roster`) --------------
 
 type Rated = { elo: number; error: number; tier: Tier };
-const RATINGS = teamRoster as unknown as Record<"parejas" | "redonda", Record<string, Rated>>;
+const RATINGS = teamRoster as unknown as Record<"pairs" | "full_table", Record<string, Rated>>;
 
 /** A combination's Elo and tier in a team format (anchored on random cards = 1000), if rated. */
-export function teamRating(key: string, format: "parejas" | "redonda"): Rated | null {
+export function teamRating(key: string, format: "pairs" | "full_table"): Rated | null {
   return RATINGS[format]?.[key] ?? null;
 }
 
-/** The team bots a table offers in its grid: the champion's levels, the other nets and, per style, its strongest seña layer and playing
+/** The team bots a table offers in its grid: the champion's levels, the other nets and, per style, its strongest signal layer and playing
  * alone; strongest first. */
-export function teamPicks(format: "parejas" | "redonda"): { key: string; rated: Rated }[] {
+export function teamPicks(format: "pairs" | "full_table"): { key: string; rated: Rated }[] {
   const picks = TEAM_CORES.flatMap((c) => {
     const layers = TEAM_LAYERS.map((l) => teamKey(c.key, l.key))
       .map((key) => ({ key, rated: teamRating(key, format) }))

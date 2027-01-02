@@ -8,7 +8,7 @@ describe("SpeedSettings", () => {
   beforeEach(() => updateProfile({ timing: { ...DEFAULT_TIMING } }));
 
   it("has a named section with its own slider for each speed it is given", () => {
-    render(SpeedSettings, { of: ["animations", "cantoMs", "senaMs"] });
+    render(SpeedSettings, { of: ["animations", "callMs", "signalMs"] });
     for (const name of ["Animaciones", "Cantos", "Señas"]) {
       expect(screen.getByRole("region", { name })).toBeTruthy();
       expect(screen.getByRole("slider", { name })).toBeTruthy();
@@ -19,16 +19,16 @@ describe("SpeedSettings", () => {
   });
 
   it("moves each slider alone, and shows only its own", async () => {
-    render(SpeedSettings, { of: ["cantoMs", "senaMs"] });
+    render(SpeedSettings, { of: ["callMs", "signalMs"] });
     expect(screen.queryByRole("slider", { name: "Animaciones" })).toBeNull();
     await fireEvent.input(screen.getByRole("slider", { name: "Cantos" }), {
       target: { value: "1200" },
     });
-    expect(profile.timing).toEqual({ ...DEFAULT_TIMING, cantoMs: 1200 });
+    expect(profile.timing).toEqual({ ...DEFAULT_TIMING, callMs: 1200 });
     expect(screen.getByText("2,18×")).toBeTruthy();
     await fireEvent.input(screen.getByRole("slider", { name: "Señas" }), {
       target: { value: "300" },
     });
-    expect(profile.timing).toEqual({ ...DEFAULT_TIMING, cantoMs: 1200, senaMs: 300 });
+    expect(profile.timing).toEqual({ ...DEFAULT_TIMING, callMs: 1200, signalMs: 300 });
   });
 });

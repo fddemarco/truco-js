@@ -18,21 +18,21 @@ const published: Published = {
   features: { shop: { site: false, app: true }, online: { site: true, app: false } },
   games: { escoba: "soon", truco: "ready" },
   times: { truco: { envido: 700, truco: 900 } },
-  voices: { roca: ["patience"], tiburon: ["tasty"] },
+  voices: { rock: ["patience"], shark: ["tasty"] },
 };
 
 describe("a draft over what is published", () => {
   const next: Published = {
     features: { shop: { site: true, app: true }, online: { site: true, app: false } },
     games: { chinchon: "soon", truco: "ready" },
-    times: { damas: { leg: 400 }, truco: { truco: 1000 } },
-    voices: { roca: ["finished", "patience"] },
+    times: { checkers: { leg: 400 }, truco: { truco: 1000 } },
+    voices: { rock: ["finished", "patience"] },
   };
   const draft = {
     features: { shop: { site: true } },
     games: { chinchon: "soon", escoba: "off" },
-    times: { damas: { leg: 400 }, truco: { envido: null, truco: 1000 } },
-    voices: { roca: ["finished", "patience"], tiburon: [] },
+    times: { checkers: { leg: 400 }, truco: { envido: null, truco: 1000 } },
+    voices: { rock: ["finished", "patience"], shark: [] },
   };
 
   it("holds only what is different, and gives it back", () => {
@@ -57,9 +57,9 @@ describe("a draft over what is published", () => {
       { name: "chinchon", of: "game", from: "off", to: "soon" },
       { name: "truco", of: "time", time: "envido", from: "700 ms", to: "its own" },
       { name: "truco", of: "time", time: "truco", from: "900 ms", to: "1000 ms" },
-      { name: "damas", of: "time", time: "leg", from: "its own", to: "400 ms" },
-      { name: "roca", of: "voices", from: "patience", to: "finished, patience" },
-      { name: "tiburon", of: "voices", from: "tasty", to: "none" },
+      { name: "checkers", of: "time", time: "leg", from: "its own", to: "400 ms" },
+      { name: "rock", of: "voices", from: "patience", to: "finished, patience" },
+      { name: "shark", of: "voices", from: "tasty", to: "none" },
     ]);
   });
 
@@ -80,7 +80,7 @@ describe("a draft over what is published", () => {
         features: { shop: { site: "yes" } },
         games: { truco: 1 },
         times: { truco: { envido: "1" } },
-        voices: { roca: "patience", tiburon: [1] },
+        voices: { rock: "patience", shark: [1] },
       }),
     ).toEqual(emptyDraft());
     expect(readDraft(null)).toEqual(emptyDraft());

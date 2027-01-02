@@ -1,5 +1,5 @@
 /**
- * A backgammon partido in this browser: the table kit's session (`$lib/table`) plus its moves
+ * A backgammon match in this browser: the table kit's session (`$lib/table`) plus its moves
  * (roll, a turn's moves, the cube) and its beats: a roll takes as long as the dice need to land,
  * and the rival's turn, the time to follow each checker.
  */
@@ -31,16 +31,16 @@ export function stepBeat(
   shaken: number | null = null,
 ): BackgammonBeat {
   const at = timesOf("backgammon", TIMES);
-  const kind = step.events[0]?.kind ?? "reparto";
+  const kind = step.events[0]?.kind ?? "deal";
   const mine = step.seat === me;
-  const think = mine || kind === "reparto" ? 0 : at.think;
+  const think = mine || kind === "deal" ? 0 : at.think;
   const toss = 1000 * pace() * tossLeft(mine ? shaken : null);
   const over = step.events.some((e) => e.kind === "fin");
   let ms = at.say;
   if (!step.events.length) ms = 0;
-  else if (kind === "reparto") ms = toss + at.startLook;
-  else if (kind === "tirar") ms = toss + (mine ? 0 : at.look);
-  else if (kind === "mover") {
+  else if (kind === "deal") ms = toss + at.startLook;
+  else if (kind === "roll") ms = toss + (mine ? 0 : at.look);
+  else if (kind === "move") {
     const moves = step.events[0].moves?.length ?? 0;
     ms = (mine ? 0 : 1000 * pace() * MOVE_S * moves + at.settle) + (over ? at.end : 0);
   }
@@ -87,12 +87,12 @@ export class BackgammonSession extends TableSession<BackgammonView, BackgammonBe
 
   async roll(): Promise<void> {
     this.shaking = performance.now();
-    await this.play("tirar");
+    await this.play("roll");
     this.shaking = null;
   }
 
   move(moves: readonly Move[]): Promise<void> {
-    return this.play("mover", moves);
+    return this.play("move", moves);
   }
 
   async play(kind: BackgammonPlay["kind"], moves: readonly Move[] = []): Promise<void> {

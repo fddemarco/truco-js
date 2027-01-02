@@ -11,7 +11,7 @@ const candombe = (rest: Drums["steps"] = {}) =>
     ...rest,
   });
 
-const cubilete: Song = {
+const diceShaker: Song = {
   tempo: 108,
   bar: 4,
   loose: true,
@@ -35,7 +35,7 @@ const cubilete: Song = {
   const shout =
     "b5/4. a5/8 f#5/4 d5 | a#4/8 c#5 e5 f#5 r g5 f#5/4 | d5/8 f#5 a5 f#5 r d5 b4/4 | g#4/8 b4 d5 e5 r/2 | b5/8 a5/16 b5 r/8 f#5 g5 f#5 d5 b4 | c#5/8 e5 f#5 a#5 r g5 f#5 e5 | d5/4. c#5/8 b4/4 f#4 | a4/8 b4 d#5 f#5 a5/4 r";
   const rhythm = { piano: chop, bass: low, tambores: candombe() };
-  cubilete.form = [
+  diceShaker.form = [
     { chords: "Em7 | A7", parts: { tambores: drums({ claves: "x..x..x...x.x..." }) } },
     { chords: "Em7 | A7 | Em7 | A7", parts: { bass: low, tambores: candombe() } },
     { chords: a, parts: { sax: roll, ...rhythm } },
@@ -52,7 +52,7 @@ const cubilete: Song = {
   ];
 }
 
-const generalaServida: Song = {
+const generalaServed: Song = {
   tempo: 120,
   bar: 4,
   band: {
@@ -87,7 +87,7 @@ const generalaServida: Song = {
   const tease =
     "r/2 r/8 b4 e5 g5 | r/1 | r/2 r/8 b4 e5 g5 | r/1 | r/2 r/8 a4 c5 e5 | r/1 | r/2 r/8 a#4 c#5 e5 | d#5'/4 f#5' b5/2";
   const rhythm = { guitar: strum, tuba: low, kit: murga };
-  generalaServida.form = [
+  generalaServed.form = [
     { chords: "G | E7 | Am D7 | G", parts: { kit: murga, guitar: strum } },
     { chords: a, parts: { trumpet: salute, ...rhythm } },
     {
@@ -126,7 +126,7 @@ const generalaServida: Song = {
   ];
 }
 
-const tercerTiro: Song = {
+const thirdRoll: Song = {
   tempo: 92,
   bar: 4,
   loose: true,
@@ -156,7 +156,7 @@ const tercerTiro: Song = {
   const hope =
     "g5/4 e5/8 g5 b5/4. g5/8 | f#5/4 d5/8 f#5 a5/2 | e5/4 c5/8 e5 g5/4. e5/8 | d5/4 b4/8 d5 f#5/2 | g5/8 b5 e5 g5 c5 e5 g5/4 | f#5/8 a5 d5 f#5 b4 d5 f#5/4 | e5/8 g5 c5 e5 a4 c5 e5/4 | d#5/4 f#5 a5 r";
   const rhythm = { keys: pad, bass: low, tambores: soft };
-  tercerTiro.form = [
+  thirdRoll.form = [
     { chords: "Am7 | B7", parts: { keys: pad, tambores: soft } },
     { chords: a, parts: { guitar: shake, ...rhythm } },
     { chords: b, parts: { vibes: hope, ...rhythm } },
@@ -176,7 +176,7 @@ const tercerTiro: Song = {
 }
 
 export default {
-  cubilete,
-  "generala-servida": generalaServida,
-  "tercer-tiro": tercerTiro,
+  "dice-shaker": diceShaker,
+  "generala-served": generalaServed,
+  "third-roll": thirdRoll,
 } satisfies Record<string, Song>;

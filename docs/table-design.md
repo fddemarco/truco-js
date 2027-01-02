@@ -16,13 +16,13 @@ request and add a file to the UI decision log ([ui-decisions/](ui-decisions/READ
 2. **Nothing moves under your hand.** Every control has a fixed place. When it can't be
    used, it greys out and stays where it is. It never disappears and never shifts other
    controls.
-3. **No move looks recommended.** Every canto has the same visual weight. Colour says which
+3. **No move looks recommended.** Every call has the same visual weight. Colour says which
    family a move belongs to, never whether it is a good idea.
-4. **One rule on every device.** A card, a canto or a seña works the same way by mouse,
+4. **One rule on every device.** A card, a call or a signal works the same way by mouse,
    finger or key. Phones and computers get different layouts, not different rules.
 5. **Learn the keys, then hide them.** Key hints help you learn. Tab hides them, along with
    everything that is only there to teach the keys.
-6. **Game terms stay in Spanish.** Mano, envido, truco, quiero, señas, pica-pica... stay in
+6. **Game terms stay in Spanish.** Hand, envido, truco, quiero, signals, pica-pica... stay in
    Spanish in every language, in buttons and help text too.
 7. **A wide window shows a room, not more felt.** The felt is as big as what is on it.
    Whatever room is left over is scenery (a floor that fades into a void), never empty
@@ -36,8 +36,8 @@ one above it.
 
 | Layer                   | What is in it                                                                                                                                                                                 | z-index                           |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                | `--z-board` (0)                   |
-| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, the señas bubble, voice and camera | `--z-hud` (10)                    |
+| Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the deck, cards in flight, banners and the deal countdown                                                                                | `--z-board` (0)                   |
+| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, prompt) and the dock (TableInputs, the signals bar, the hand, the action panel). Phone: the top bar, the hand strip, the dock, the signals bubble, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                                                            | higher, inside the controls layer |
 | Takeovers               | EndScreen, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings and how to play (`PanelDialog`; fixed, above the scene)    | 50 and up                         |
 | Unlocked achievements   | a notice at the top of the window, over any page, that leaves by itself (`Unlocked.svelte`, in the root layout)                                                                               | 68                                |
@@ -49,9 +49,9 @@ Rules:
   What goes on the floor and what goes on the felt is in [Scenery](#scenery).
 - **The play area fills the room, and everything in it grows with it.** On a computer the
   players and their cards sit in one play area that takes the room the controls leave, in
-  sane proportions (no wider than 1.8 times its height, no taller than its width over 1.2),
+  sane proportions (no wider than 1.8 times its height, no workshop than its width over 1.2),
   less the 1.5rem a side the camera pans.
-  The avatars, hand backs, the mazo and the played cards are sized from it (container
+  The avatars, hand backs, the deck and the played cards are sized from it (container
   units, `cqh`; `playedCardSize`), so a big window gets a big table. The
   rule is the same for every format: 1 v 1 and 2 v 2 get narrower columns inside it
   (`--side`), not a size of their own.
@@ -76,7 +76,7 @@ What the board looks like around the game. The rules, by device:
 Rules:
 
 - **The felt holds the game, and only the game.** Players, their hand backs, the played
-  cards, the mazo and cards in flight go on the felt. The viewer's hand, the controls, the
+  cards, the deck and cards in flight go on the felt. The viewer's hand, the controls, the
   rail and the dock sit on the floor (computer) or float over the felt's edge (phone).
 - **The felt's size comes from the players, never from the window.** It wraps the play area
   (`.camera`), which grows with the window in the proportions under
@@ -100,7 +100,7 @@ Rules:
   texture to the floor that compete with the cards. Any new scenery (walls, a lamp, a room)
   goes on `.scene.desk` under the void, in the board layer, and must pass the same test.
 - **The one exception is the mascots' visits** (every game, on a computer, `lib/mascots/`): Nocturna,
-  the black cat, by night, and Pochoclo, the small white dog, by day.
+  the black cat, by night, and Popcorn, the small white dog, by day.
   - One comes 12 to 30 seconds after the table opens, so every game has a visit, and again every
     4 to 7 minutes. Never both at once: when the time of day changes, one leaves and then the
     other comes.
@@ -139,9 +139,9 @@ Rules:
 - **Size from the room there is.** Use `clamp()` over `dvh` and `dvw`, grid
   `minmax(0, 1fr)` or a parent's `%`, never fixed pixels. The table's sizes live as CSS
   variables in `.scene.desk` and `.scene.phone` (`--seat-*`, `--hand`, `--back-*`,
-  `--mazo`), and `data-cols` narrows the felt when fewer players sit at a side.
+  `--deck`), and `data-cols` narrows the felt when fewer players sit at a side.
 - **Spectators take no room.** A spectator has no hand and no moves, so the table keeps no
-  room for them; the server sends them no card information (no hand, no tanto, no señas).
+  room for them; the server sends them no card information (no hand, no tally, no signals).
 - **One layout per device.** A phone (`MOBILE_QUERY`) gets the vertical touch table, and a
   computer gets the wide one. There is no second layout for a state.
 - **Parts stay in the page.** A state (open, answering, spectator) switches a part off with
@@ -149,19 +149,19 @@ Rules:
   remove a part on demand. Only the dialogs (`PanelDialog`) and GameOver mount when they open.
 - **Played cards follow the felt's room.** `playedCardSize` gives them most of what fits in
   every format (83% on a computer, up to 10.1rem wide; 71% on a phone, up to 4.05rem), times the player's card
-  size (Ajustes > Aspecto: 100% is the biggest, down to 50%). The rest is margin, the same
+  size (Settings > Look: 100% is the biggest, down to 50%). The rest is margin, the same
   over, between and under the two stacks. When two stacks don't fit one above the other with
-  that air, they move apart sideways. No stack covers another or the mazo.
+  that air, they move apart sideways. No stack covers another or the deck.
 - **The faces stay small.** They and the hand share the height with the played cards. Before
   you make one of them bigger, check what it costs the cards in 3 v 3 on a phone, the
   tightest table.
 - **On a phone nothing sits between a face and the played cards.** The rivals' hands aren't
-  drawn (the cards played say how many are left), and the mazo is beside the dealer's face,
-  toward the middle. On a computer a hand sits by its face and the mazo on the felt.
-- **The solitario's cards are the plain cards.** Nothing is drawn over them, covered or not: no
+  drawn (the cards played say how many are left), and the deck is beside the dealer's face,
+  toward the middle. On a computer a hand sits by its face and the deck on the felt.
+- **The solitaire's cards are the plain cards.** Nothing is drawn over them, covered or not: no
   band, bigger number or mark. To make them easier to read, make them bigger. On a phone held
   upright the seven columns lie on their side, one under another and growing to the right, with
-  the mazo, the pozo and the pilas down the right edge, so the cards fill the table and a covered
+  the deck, the pile and the piles down the right edge, so the cards fill the table and a covered
   one shows its printed number. A long column draws its cards closer together; it never goes past
   the felt or scrolls.
 - **Cards stay on the felt,** at least 5px inside its rim, at rest and when a stack spreads
@@ -181,22 +181,22 @@ The games of dice, cups, tokens and ships are drawn in 3D (`frontend/src/lib/sta
 - **Everything stands on something.** A thing on the table has a painted shadow under it (`contact`, or `stands` for a slab), longer on the side away from the lamp, which fades as the thing goes up. Nothing casts a real one.
 - **Nothing jumps.** A thing moves only from where it is, from one round to the next too. If the game has to go back, it rewinds.
 - **Scenery is allowed here, off the felt.** It stands beside the game or behind it, it never moves by itself, and a tap may make it do something small. It can't touch the game, cover it or say anything about it. Two or three things at most in a tall window. What a tap makes them do happens in sight: a nut or the glass comes to the middle of the picture, where the player's mouth is, and the siphon stands where its jet can be seen.
-- **Modo Fiesta is the one thing that falls on the felt.** In the cup game a surprise is part of the round, given by the rules, not scenery: it happens while the cups stand still, covers none of them once it is over, and says its name at the top.
+- **Party mode is the one thing that falls on the felt.** In the cup game a surprise is part of the round, given by the rules, not scenery: it happens while the cups stand still, covers none of them once it is over, and says its name at the top.
 - **Nothing is drawn while nothing moves,** and a slow device gets fewer pixels before it gets fewer frames.
 - **Reduced motion** cuts camera moves and flourishes. A movement that is the game (a shuffle) stays.
 - **The picture never tells the result late or early.** Dice land on the server's numbers ([ADR 0017](adr/0017-dice-results-from-the-server.md)), and until they lie still no word, number or sheet on the page gives them away.
-- **What can't be undone takes two taps.** A box of generala's sheet is chosen first and written with a button that says what it is worth, or that it will be crossed out. What can be undone (setting a die aside) takes one, on the thing itself. A shot of batalla naval is aimed with a tap and fired with the button, or with a second tap on the same cell.
+- **What can't be undone takes two taps.** A box of generala's sheet is chosen first and written with a button that says what it is worth, or that it will be crossed out. What can be undone (setting a die aside) takes one, on the thing itself. A shot of naval battle is aimed with a tap and fired with the button, or with a second tap on the same cell.
 - **What can be moved is dragged by itself.** A drag that starts on a movable thing (a ship being placed) carries it and the camera stays still; anywhere else it turns the head. The place it would take is lit while it is held, in red when it can't stay, and letting go there takes it to the nearest place it can.
 - **A thing on a grid stays low.** Seen from a little to the side, a tall one seems to lie on the next cell. Keep the camera steep (about 75°) and squash what stands on a cell.
 - **There is always a flat table** with the same rules, for a browser without WebGL, and everything can be played from the keyboard.
 
 ## Looks
 
-The look is chosen in Ajustes > Aspecto or at any table: classic (wood and felt, the default, everything else in this guide), a theme (every game) or arcade (the card games only). A look changes how things look, never where they are or what they do.
+The look is chosen in Settings > Look or at any table: classic (wood and felt, the default, everything else in this guide), a theme (every game) or arcade (the card games only). A look changes how things look, never where they are or what they do.
 
 ### Themes
 
-Bodegón (a checked tablecloth, wine and brass), Cancha (mown grass with its lines, night-blue stands), Pizarra (a blackboard in its wooden frame, white and yellow chalk) and Neón (dark violet with lit lines).
+Tavern (a checked tablecloth, wine and brass), Pitch (mown grass with its lines, night-blue stands), Chalkboard (a blackboard in its wooden frame, white and yellow chalk) and Neon (dark violet with lit lines).
 
 - **A theme is only values.** Everything a table is made of (floor, felt, rim, panels, plates, buttons, ink) is a variable with its classic value in `frontend/src/lib/look/table.css`, and a theme gives each of them another one (`themes.css`). It has no rule of its own, and names no game or component (`themes.test.ts`). If a theme needs something the variables can't say, add the variable for all of them.
 - **Never write a table's colour by hand.** Wood, felt, brass or cream in a game's own style is a `var(--table-...)`; a new table that uses the shared classes (`.table-panel`, `.felt-inset`, `.theme-table`) and variables has every theme from its first day.
@@ -213,18 +213,18 @@ Moving paint, slate panels, chunky buttons, sturdy lettering.
 - **It dresses the card games only:** their homes, setup, lessons, rules, rooms and tables. The other games stay classic under it. Each has its own three-colour paint, dark enough for white text on all of it (`paint.test.ts`).
 - **The paint moves, on purpose.** It breaks the rule that the floor is static and quiet, because a living table is what this look is for. In exchange it is slow, in large pixels and few flat tones, darker where the cards go, drawn small at 12 frames a second, stopped while the page is hidden, and still with reduced motion.
 - **A card's picture moves, its button doesn't.** Cards in the hand float, wobble under the pointer and land with a bounce, inside a button that stays where it is.
-- **The colours keep their meaning:** teams, envido, truco, quiero and no quiero are the same families as below, as flat inks. Long reading (the reglamentos) keeps a plain letter.
+- **The colours keep their meaning:** teams, envido, truco, quiero and no quiero are the same families as below, as flat inks. Long reading (the rulebooks) keeps a plain letter.
 - **Its letter is read at a glance.** Rubik: sturdy, with soft corners, and every number clear when small. No pixel fonts: the first one (Jersey 10) was hard to read.
 
 ### Lessons
 
 - **A lesson is a blackboard in every look,** and so is the machete: writing and formulas read better on a plain dark board than on wood grain.
-- **The board is the theme Pizarra on that panel only** (`data-look="pizarra"`), never a second set of colours. What goes in a lesson takes its colours from the variables, like a table.
+- **The board is the theme Chalkboard on that panel only** (`data-look="chalkboard"`), never a second set of colours. What goes in a lesson takes its colours from the variables, like a table.
 - The learning path and the rest of the page keep the player's look.
 
 ## Day and night
 
-Night follows the device until the player chooses in Ajustes > Aspecto; the choice is kept in the browser. No header has a button for it, nor for the language, which follows the device too until it is chosen in the settings.
+Night follows the device until the player chooses in Settings > Look; the choice is kept in the browser. No header has a button for it, nor for the language, which follows the device too until it is chosen in the settings.
 
 - **Night is the bar with its lights off,** not a grey page: the dark walnut and amber of `.theme-table`, over the same painted pattern almost out of sight.
 - **Tables don't change.** They are dark at any hour, and so are the themes and the arcade look.
@@ -248,9 +248,9 @@ Night follows the device until the player chooses in Ajustes > Aspecto; the choi
   - **A pet is an animal,** with its own way of moving, a trick that only it does and at most one funny thing on. Nothing that players read pairs one with a character.
 - **A game that isn't there yet is shut, dimmed and says Próximamente,** with its line of text still readable.
 - **The app's icon is its name in lit matches, with Nocturna's green eyes in the dark behind** (`appIcon` in `scripts/generate-cards.mjs`): the browser's tab, the phone's home screen and the installed app.
-- **A home scrolls the whole window.** On the hub the header is only its buttons (the fósforos or the profile, and the settings), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
+- **A home scrolls the whole window.** On the hub the header is only its buttons (the matchsticks or the profile, and the settings), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
 - **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
-- **Truco's home is the same table,** with its matchbook just picked up as the only title: matches spell the app's name, on the hub and small in the logo, and nothing else. Its matches are the only ones there: the two ways to play are plain signs in its yellow and ink, and learning and the reglamento are the four (the worst card) and the ancho de espadas (the one that ends arguments). No panels or lists of icons.
+- **Truco's home is the same table,** with its matchbook just picked up as the only title: matches spell the app's name, on the hub and small in the logo, and nothing else. Its matches are the only ones there: the two ways to play are plain signs in its yellow and ink, and learning and the rulebook are the four (the worst card) and the ancho of swords (the one that ends arguments). No panels or lists of icons.
 - **Nothing moves by itself** but the title's flames, a few drawings a second and still with reduced motion.
 - **No game's box moves,** by itself or when it is pointed at: only the drawn ones could, so some games looked alive and the painted ones dead. A box is a still picture for every game or for none. The one exception is a pet getting in or out, which shakes its box for half a second.
 
@@ -258,16 +258,16 @@ Night follows the device until the player chooses in Ajustes > Aspecto; the choi
 
 | Use            | Colours                                                                                                              | Never                                     |
 | -------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Teams          | indigo (team 0), rose (team 1): seat rings, score dots, ronda pips                                                   | on moves or anything else                 |
+| Teams          | indigo (team 0), rose (team 1): seat rings, score dots, round pips                                                   | on moves or anything else                 |
 | Envido family  | sky                                                                                                                  |                                           |
 | Truco ladder   | amber                                                                                                                |                                           |
 | Quiero         | violet                                                                                                               | green ("go")                              |
 | No quiero      | teal                                                                                                                 | red ("stop")                              |
-| The mazo       | slate, as an icon                                                                                                    | a darker "give up" shade                  |
-| Mano kind icon | Redonda (arrows going round) neutral, Pica-pica (two arrows meeting) amber, so a duelo stands out; the name on hover |                                           |
+| The deck       | slate, as an icon                                                                                                    | a darker "give up" shade                  |
+| Hand kind icon | Full table (arrows going round) neutral, Pica-pica (two arrows meeting) amber, so a duel stands out; the name on hover |                                           |
 | Floor          | dark walnut (`wood-grain.webp`, darkened by half) fading to near black (`rgb(6 3 1)`) at the edges                   | green, or anything brighter than the felt |
 | Prompt         | emerald (your move), amber (answer), slate (wait), indigo (result)                                                   |                                           |
-| Ronda results  | win blue check, loss red cross, parda grey equals (tutorial)                                                         |                                           |
+| Round results  | win blue check, loss red cross, tie grey equals (tutorial)                                                         |                                           |
 
 Every move button has the same weight: a 500→600 gradient, an 800 edge and white text. Amber
 gets its own darkest text, at the same contrast. A disabled move loses its colour (greyscale,
@@ -280,7 +280,7 @@ animated felt held the page at about 15 fps.
 
 ## Controls
 
-### Cantos: the action panel
+### Calls: the action panel
 
 Laid out like a poker client's action panel (`ActionPanel`, slots from `panelSlots`), at
 the bottom right on a computer and along the bottom on a phone:
@@ -289,20 +289,20 @@ the bottom right on a computer and along the bottom on a phone:
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Envido (the bet sizes)     | Envido · Real envido · Falta envido (the all-in)                                                                                                                                                  |
 | Envido, during a flor      | Flor · Contraflor · Contraflor al resto, with the envido's keys: a flor closes the envido, so the two are never both possible                                                                     |
-| Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero, Aceptar perdón or your tanto · Truco, then Retruco / Vale cuatro                                                                                      |
-| Extras                     | the mazo when No quiero has its slot, other numbers to declare; in interactive mode, the arrow, Reclamar and Objetar. The row stays even when empty |
+| Main (fold / call / raise) | No quiero, Son buenas or the deck · Quiero, Accept apology or your tally · Truco, then Retruco / Vale cuatro                                                                                      |
+| Extras                     | the deck when No quiero has its slot, other numbers to declare; in interactive mode, the arrow, Claim and Challenge. The row stays even when empty |
 
 - **A slot never moves and never disappears.** With nothing legal, it shows the move it
-  usually holds (the mazo, Quiero, the next truco level), greyed out and disabled, with no
+  usually holds (the deck, Quiero, the next truco level), greyed out and disabled, with no
   key badge. Invisible slots looked like a bug.
-- **The rarer moves are behind an arrow** (interactive mode only): showing the cards, tapar, the
-  team's mazo, a pardon, truco levels past the next one (12.3). It opens them in a layer on top of
+- **The rarer moves are behind an arrow** (interactive mode only): showing the cards, cover, the
+  team's deck, a pardon, truco levels past the next one (12.3). It opens them in a layer on top of
   the cards, with the style and size of the other buttons, so nothing under it moves. A move, a
-  touch outside or Escape closes it. Reclamar and Objetar stay out of it: their time passes.
+  touch outside or Escape closes it. Claim and Challenge stay out of it: their time passes.
 - **Moves act at once:** a click, a tap or their key. There is no hold to confirm and no
   confirmation dialog. Only giving the game up (Rendirse) and, for the host, ending it ask
   first: they end it for everyone.
-- **Irse al mazo is an icon** (a card going onto the deck, plus people for the whole team),
+- **Folding is an icon** (a card going onto the deck, plus people for the whole team),
   with its name as its label and tooltip.
 
 ### Cards
@@ -310,22 +310,22 @@ the bottom right on a computer and along the bottom on a phone:
 - **One hand component** (`MyHand`) on both layouts. A click or a tap plays a card, and so
   does dragging it up onto the felt.
 - **Playing the whole team, the hand is yours to choose.** Whoever plays for their partners too
-  (Personalizar > Jugar por todo el equipo) goes round their hands with a small, dim arrow at
+  (Customize > Play the whole team) goes round their hands with a small, dim arrow at
   each side of the cards. While the hand in front is the one that plays, it goes with the turn to
-  the next of the team; whoever looks at another hand stays on it until its turn comes. A canto
-  to answer never changes the hand: the cantos of whoever is due are sung and
+  the next of the team; whoever looks at another hand stays on it until its turn comes. A call
+  to answer never changes the hand: the calls of whoever is due are sung and
   answered from any hand, in their name. In a
-  pica-pica mano the hand is always that of whoever is in the duelo, and the arrows are gone (their
+  pica-pica hand the cards are always those of whoever is in the duel, and the arrows are gone (their
   room stays). A deal is only ever seen from the hand it is for, never from one that is then
   changed. A hand is bright only
   while it is the one due to play and dark (`brightness-50`) otherwise, and an arrow turns amber
-  while it leads to the one due. The arrows keep their place as the cards are played. There is no curtain between them, and no señas
+  while it leads to the one due. The arrows keep their place as the cards are played. There is no curtain between them, and no signals
   bar: they already see every hand. The table itself stays still for the whole game: the same
   places, no camera pan, no face growing across. Only the hand and the face that stands out change.
 - **Everyone goes by their name,** the viewer too, never "Vos". Whoever plays the whole team
   gives all of it their name; where only names tell players apart, the face goes beside them.
-- **In a pica-pica mano only the duelo is lit.** Whoever isn't in it is grey at 40%, as after going
-  to the mazo: face, name, card backs and played cards (`data-duel`). The duelo's two are at full
+- **In a pica-pica hand only the duel is lit.** Whoever isn't in it is grey at 40%, as after
+  folding: face, name, card backs and played cards (`data-duel`). The duel's two are at full
   strength wherever the camera is, and nothing moves or changes size.
 - **Cards carry no coloured outline.** Your hand is bright when you can play and dimmed when you
   can't, so "your turn" needs no words and the prompt hides on your move. The gold outline while
@@ -333,12 +333,12 @@ the bottom right on a computer and along the bottom on a phone:
 - **A face doesn't light up when its player moves.** The dots, the words over the face and the card
   flying from it already say who it was. Its one light is amber: the table is waiting for them
   ([why](ui-decisions/2026-12-29-a-face-does-not-light-up-on-a-move.md)).
-- **The table doesn't say who is ahead.** No mark on the best card while a ronda is open: players
-  read the cards. The card that won flashes once when the ronda closes.
+- **The table doesn't say who is ahead.** No mark on the best card while a round is open: players
+  read the cards. The card that won flashes once when the round closes.
 - **The prompt is short and direct:** what happened and what you decide, in a few words
-  ("Fanfarrón: Envido. ¿Querés?"), never instructions on which button to press: the buttons
+  ("Braggart: Envido. Do you accept?"), never instructions on which button to press: the buttons
   are right there.
-- **A card keeps its key for the whole mano** (`keptSlots`). With S D F on cards 1 2 3,
+- **A card keeps its key for the whole hand** (`keptSlots`). With S D F on cards 1 2 3,
   playing the second leaves S and F on the other two.
 
 ### Card games on the kit's table
@@ -346,55 +346,55 @@ the bottom right on a computer and along the bottom on a phone:
 Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-card-table-of-the-kit.md)), and so is every card game that comes after them.
 
 - **The rows depend only on the screen:** score, players, felt, one line of prompt, one row of actions, hand. What a game has to say goes in one of them, never in a new one.
-- **A tap picks and a button plays.** A second tap plays only where the move is already whole (escoba). What can't be undone takes two taps on its button (Cortar).
+- **A tap picks and a button plays.** A second tap plays only where the move is already whole (escoba). What can't be undone takes two taps on its button (Cut).
 - **What can be touched is the card itself,** on the felt too, never its name on a button.
 - **A card goes from where it was to where it is,** through what it takes. Nobody sees a card that only one player knows.
 - **No hints outside the lessons** ([why](ui-decisions/2027-01-01-hints-are-for-the-lessons.md)).
 
-### Señas
+### Signals
 
-- **The one held input.** A seña starts once held 0.2 s (`SENA_PRESS_MS`, the camera's too),
-  lasts as long as it is held, and is sent on release. How long you hold it is the seña.
-- **On a computer: an ability bar** (`SenaBar`), 2 × 4 slots in key order (1–4 on top, 5–8
-  below), your own face making each seña. In strict mode only the turn's legal señas are
+- **The one held input.** A signal starts once held 0.2 s (`SIGNAL_PRESS_MS`, the camera's too),
+  lasts as long as it is held, and is sent on release. How long you hold it is the signal.
+- **On a computer: an ability bar** (`SignalBar`), 2 × 4 slots in key order (1–4 on top, 5–8
+  below), your own face making each signal. In strict mode only the turn's legal signals are
   enabled; the others are dimmed in place.
-- **On a phone: a tray of faces** (`SenaTray`), the same eight in the same order with what each
+- **On a phone: a tray of faces** (`SignalTray`), the same eight in the same order with what each
   means, opened from a bubble with your winking face or from your face at the table. The bubble is on the
   middle left, across from the camera and the microphone, and is never greyed out.
   Every mode has it, the whole team too. It covers the hand and the
-  buttons, never the players. A tap makes a seña of 0.8 s (`SENA_TAP_MS`), holding makes it
+  buttons, never the players. A tap makes a signal of 0.8 s (`SIGNAL_TAP_MS`), holding makes it
   longer, and it closes once one is made.
-- **In 1 v 1 a seña is only a face** (`onlyFaces`), on the phone and on the computer: made at any
+- **In 1 v 1 a signal is only a face** (`onlyFaces`), on the phone and on the computer: made at any
   time and never sent. In the story mode the rivals' slip too ([its tells](story-mode.md#the-tells)).
 - **The bar is part of the key hints.** Tab hides it with the keys. Keys 1–8 still make
-  señas while it is hidden.
-- **Señas are seen face to face:** only the player across in focus (14.4). The table shows
+  signals while it is hidden.
+- **Signals are seen face to face:** only the player across in focus (14.4). The table shows
   who is looking at whom (the gaze marker).
-- **The table starts out looking at your partner across,** so their señas are seen with nothing
+- **The table starts out looking at your partner across,** so their signals are seen with nothing
   to tap.
-- **A bot's seña waits for you to look** (`lib/senas/waiting.ts`), then lasts 0.3 s. The table
+- **A bot's signal waits for you to look** (`lib/signals/waiting.ts`), then lasts 0.3 s. The table
   never waits for it, and nothing announces it.
 
 ### Keys
 
 - **Preset "qwerty", by frequency and ergonomics:** the left hand on the keys and the right on
   the mouse. Cards S D F; Quiero E, No quiero W, Truco R; Envido T, Real G, Falta B; the
-  mazo Q, the team's mazo Z; señas 1–8. Custom keys go over it, never two commands on one
+  deck Q, the team's deck Z; signals 1–8. Custom keys go over it, never two commands on one
   key.
 - **Tab toggles the key hints** (the profile's `keyHints`, kept between games): the keys on
-  cards and cantos, and the señas bar. A touch screen shows no keys, and always the bar where it
+  cards and calls, and the signals bar. A touch screen shows no keys, and always the bar where it
   gets the wide table (a tablet). Hidden hints change nothing about what the keys do.
 - **Turning to another player:** click them, or use the arrow keys. There are no turn
   buttons.
 
 ## Motion and timing
 
-- The player sets three speeds in Ajustes > Juego (`Timing`): the animations (a
-  multiplier, 2× by default; CSS animations read it as `--pace`), how long a canto stays
-  said (`cantoMs`, 0.55 s by default: it scales each canto's own time in `lib/truco/times.ts`), and the least time a seña seen stays up (`senaMs`, 0.1 s). New
+- The player sets three speeds in Settings > Game (`Timing`): the animations (a
+  multiplier, 2× by default; CSS animations read it as `--pace`), how long a call stays
+  said (`callMs`, 0.55 s by default: it scales each call's own time in `lib/truco/times.ts`), and the least time a signal seen stays up (`signalMs`, 0.1 s). New
   animations must follow `--pace`.
 - Bots think 0.45–1.35 s before a move, and the table shows thinking dots meanwhile. Envido
-  numbers come up 0.3 s apart (`numeros` in `lib/truco/times.ts`), the best so far in gold.
+  numbers come up 0.3 s apart (`numbers` in `lib/truco/times.ts`), the best so far in gold.
 - After a great play a word bursts over the middle of the table (`lib/cheers/`): the only thing
   allowed to cover it, because it is rare, over in about four seconds and takes no clicks. Each
   game scores its moves and keeps it rare: about one play in ten at most. The player can
@@ -406,15 +406,15 @@ Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-ca
 
 ## Screens and chrome
 
-- **Where there is a shop, a bar at the bottom has the app's three places** (`TabBar.svelte`): Tienda, Juegos and Vos, under the thumb and always in sight.
+- **Where there is a shop, a bar at the bottom has the app's three places** (`TabBar.svelte`): Shop, Games and Vos, under the thumb and always in sight.
   They are icons alone, with their names for screen readers, and the shop is the golden one, with its icon in black.
   It is on the homes, the shop, the stickers and the settings, and never where the player is in the middle of something (setting up, a lesson, the story, a table).
   It is solid and a row of its own, so what scrolls goes behind it.
-- **Fósforos are drawn as three matches, one on fire,** always through `Fosforos.svelte` or its picture, and never as a single match, which is a point of the tally ([why](ui-decisions/2026-12-29-fosforos-are-three-matches-one-on-fire.md)).
-- **What there is to spend is in the header,** top right, and opens the shop. It has no "+": fósforos are earned, and can't be bought.
-- **What is sold for money is offered in the shop, and in one window over the home,** which opens by itself once a week, from the small icon at the top left of the hub ([why](ui-decisions/2026-12-30-the-full-game-is-offered-as-the-app-opens.md)), and on a tap on something there are too few fósforos for ([why](ui-decisions/2027-01-02-too-few-fosforos-open-the-full-games-offer.md)). No other screen names it, nor says what the player could buy.
-- **A button to buy with fósforos has its price alone, with no "Comprar" and nothing under it:** with too few there is no line on what is missing nor on Ignitro completo ([why](ui-decisions/2026-12-29-nothing-is-explained-under-a-price.md)), and a tap opens that offer, or the button is dimmed where it can't be offered (`lib/shop/short.ts`). The button that skips a wait in the story says what it does too ([why](ui-decisions/2026-12-30-a-wait-only-has-its-button.md)).
-- **A red mark with a "!" on a button** (`Waiting.svelte`) says that something waits behind it: today, fósforos to collect in a game's achievements ([why](ui-decisions/2027-01-02-achievements-to-collect-have-a-mark.md)). It goes when nothing waits, never by looking, and nothing sold has one.
+- **Matchsticks are drawn as three matches, one on fire,** always through `Matchsticks.svelte` or its picture, and never as a single match, which is a point of the tally ([why](ui-decisions/2026-12-29-matchsticks-are-three-matches-one-on-fire.md)).
+- **What there is to spend is in the header,** top right, and opens the shop. It has no "+": matchsticks are earned, and can't be bought.
+- **What is sold for money is offered in the shop, and in one window over the home,** which opens by itself once a week, from the small icon at the top left of the hub ([why](ui-decisions/2026-12-30-the-full-game-is-offered-as-the-app-opens.md)), and on a tap on something there are too few matchsticks for ([why](ui-decisions/2027-01-02-too-few-matchsticks-open-the-full-games-offer.md)). No other screen names it, nor says what the player could buy.
+- **A button to buy with matchsticks has its price alone, with no "Comprar" and nothing under it:** with too few there is no line on what is missing nor on Ignitro full ([why](ui-decisions/2026-12-29-nothing-is-explained-under-a-price.md)), and a tap opens that offer, or the button is dimmed where it can't be offered (`lib/shop/short.ts`). The button that skips a wait in the story says what it does too ([why](ui-decisions/2026-12-30-a-wait-only-has-its-button.md)).
+- **A red mark with a "!" on a button** (`Waiting.svelte`) says that something waits behind it: today, matchsticks to collect in a game's achievements ([why](ui-decisions/2027-01-02-achievements-to-collect-have-a-mark.md)). It goes when nothing waits, never by looking, and nothing sold has one.
 - **Where there are accounts, signing in comes first,** on a page of its own before the username (`lib/account/SignIn.svelte`), and never over a game.
   Signing out is in the settings, and why the account couldn't pay is said under the button that was pressed ([why](ui-decisions/2026-12-28-everyone-signs-in-before-the-first-game.md)).
 - **The settings are the last button of every header,** top right, never at the end of a page.
@@ -451,7 +451,7 @@ Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-ca
   - A face to choose is a `FaceTile` everywhere, with no flag on it.
   - Nothing moves from one avatar to the next.
 - **How to play reads top down:** the controls first, then the examples, then the whole
-  reglamento, the same in the table's menu and on the game's rules page. An example is one idea:
+  rulebook, the same in the table's menu and on the game's rules page. An example is one idea:
   a line or two, a picture with the game's own cards or pieces, and the result in words (never
   only a colour). What the picture claims is worked out by the game's rules, not typed. Keys
   are listed only where there is a keyboard (`appScreen.keys`), and so are they in the settings:
@@ -477,8 +477,8 @@ Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-ca
   tallest summary, so changing tabs moves nothing; each summary scrolls by itself under the
   result and the tabs.
 - **A medallion has the same name in every summary:** the general one says who leads it, a
-  player's or a team's how much of it they have. The best mano and the best tanto are their
-  cards, stacked as in a hand, only the ones that make the tanto, without a number. Luck is the difference with the
+  player's or a team's how much of it they have. The best hand and the best tally are their
+  cards, stacked as in a hand, only the ones that make the tally, without a number. Luck is the difference with the
   table's (+0.9, −0.9), under a horseshoe or a rain cloud,
   or a level scale ("Ni fu ni fa") up to 0.3 away, when the general one names nobody.
 - **The general summary's medallions say who with a face,** without the name: it is in the
@@ -507,9 +507,9 @@ Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-ca
 
 From the controls redesign (PR #52):
 
-- **Cantos ← poker clients.** Fold, call and raise always sit in the same three places,
+- **Calls ← poker clients.** Fold, call and raise always sit in the same three places,
   with the bet sizes (½ pot, pot, all-in) above raise. Truco maps onto it cleanly: No
-  quiero or the mazo is fold, Quiero is call, the truco ladder is raise, and the envido
+  quiero or the deck is fold, Quiero is call, the truco ladder is raise, and the envido
   family is the sizing row.
   ([online interface basics](https://betterpoker.vercel.app/learn/absolute-beginner/positions-and-table-mechanics/online-interface-basics))
 - **Cards ← digital card games.** Players drag cards from the hand onto the board, and the
@@ -518,7 +518,7 @@ From the controls redesign (PR #52):
   [players prefer drag and drop](https://community.pokemon.com/en-us/discussion/1484/drag-and-drop-of-cards)).
   MTG Arena keeps its main button in a fixed corner
   ([hotkeys guide](https://mtgazone.com/arena-hot-keys-and-interface-guide-simplify-your-game-with-these-easy-tricks/)).
-- **Señas ← ability bars and ping wheels.** Señas are quick team signals, which is what
+- **Signals ← ability bars and ping wheels.** Signals are quick team signals, which is what
   ping and communication wheels are for: hold, pick, release
   ([Apex's radial menu](https://uxdesign.cc/the-power-of-the-radial-menu-a-love-letter-to-apex-legends-from-a-ux-designer-and-perpetual-noob-1bec9b05e805),
   [Overwatch's wheel](https://overwatch.fandom.com/wiki/Communication_wheel)). On a phone the

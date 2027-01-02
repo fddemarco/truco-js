@@ -10,29 +10,29 @@
     "sharing": { "site": false, "app": false },
     "achievements": { "site": false, "app": true },
     "story": { "site": false, "app": true },
-    "novataStory": { "site": false, "app": false },
+    "noviceStory": { "site": false, "app": false },
     "stickers": { "site": false, "app": true },
     "petsAtHome": { "site": false, "app": true },
     "party": { "site": false, "app": false },
     "victories": { "site": false, "app": false }
   },
   "games": {
-    "casita": "soon",
-    "chancho": "soon",
+    "house": "soon",
+    "pig": "soon",
     "conga": "soon",
     "truco": "ready"
   },
   "times": {},
   "voices": {
-    "cabulera": ["lucky"],
-    "calculadora": ["as-always"],
-    "cazadora": ["exterminated"],
-    "fanfarron": ["why-always-me"],
-    "maniaca": ["boom"],
-    "novato": ["no-way"],
-    "roca": ["patience"],
-    "sombra": ["boo"],
-    "tiburon": ["delicious"],
-    "voltio": ["gg"]
+    "mystic": ["lucky"],
+    "calculator": ["as-always"],
+    "huntress": ["exterminated"],
+    "braggart": ["why-always-me"],
+    "maniac": ["boom"],
+    "rookie": ["no-way"],
+    "rock": ["patience"],
+    "shadow": ["boo"],
+    "shark": ["delicious"],
+    "volt": ["gg"]
   }
 }

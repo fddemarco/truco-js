@@ -4,8 +4,20 @@ import type { GameMusic } from "$lib/songs";
 export default {
   playlist: "world",
   songs: [
-    { title: "Ska saltarín", category: "world", file: "/audio/ludo/te-comi.ogg" },
-    { title: "Monzón de colores", category: "world", file: "/audio/ludo/pachisi.ogg" },
-    { title: "Sol de Accra", category: "world", file: "/audio/ludo/cuatro-colores.ogg" },
+    {
+      title: { es: "Ska saltarín", en: "Bouncy Ska" },
+      category: "world",
+      file: "/audio/ludo/got-you.ogg",
+    },
+    {
+      title: { es: "Monzón de colores", en: "Monsoon of Colours" },
+      category: "world",
+      file: "/audio/ludo/pachisi.ogg",
+    },
+    {
+      title: { es: "Sol de Accra", en: "Accra Sun" },
+      category: "world",
+      file: "/audio/ludo/four-colours.ogg",
+    },
   ],
 } satisfies GameMusic;

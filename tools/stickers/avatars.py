@@ -2,9 +2,9 @@
 # requires-python = ">=3.12"
 # dependencies = ["svgelements>=1.9"]
 # ///
-"""Draw avatars making a seña with nothing in their hands, for the chat stickers.
+"""Draw avatars making a signal with nothing in their hands, for the chat stickers.
 
-    uv run tools/stickers/avatars.py <folder> <avatar>-<seña>...    # tiburon-02 maniaca-06
+    uv run tools/stickers/avatars.py <folder> <avatar>-<signal>...    # shark-02 maniac-06
 
 `pnpm gen-stickers` runs it. They are the figures of the MVP's scenes (`tools/art/victories/`):
 the portrait without the cards and the hands, cut above where they were, with the face of
@@ -23,13 +23,13 @@ from pathlib import Path
 ART = Path(__file__).resolve().parents[1] / "art"
 sys.path.insert(0, str(ART))
 
-import tiburon  # noqa: E402
+import null  # noqa: E402
 from cast.kit import Avatar  # noqa: E402
 from draw_cast import draw  # noqa: E402
 from victories.figure import Figure, without_cards  # noqa: E402
 from victories.figures import ALL  # noqa: E402
 from victories.kit import flat  # noqa: E402
-from victories.tiburon import tiburon as shark  # noqa: E402
+from victories.null import null as shark  # noqa: E402
 
 SVG = "http://www.w3.org/2000/svg"
 # How far under the chin it is cut, for each unit of the head's size.
@@ -37,7 +37,7 @@ SHOULDERS = 0.75
 
 
 def without_the_hats_card(body: str) -> str:
-    """Sombra has a card in the hat's band: the crown goes on where it was, in the base's inks."""
+    """Shadow has a card in the hat's band: the crown goes on where it was, in the base's inks."""
     ink, felt, dark = "#252727", "#4d504f", "#3c3e3d"
     side = "M696.4 182C706 205 712 238 723.5 268"  # of the crown, from over the card to the band
     patch = "".join(
@@ -56,14 +56,14 @@ def without_the_hats_card(body: str) -> str:
 def with_empty_hands(figure: Figure) -> str:
     """Its body, as `victories.figure.portrait` leaves it, and no card anywhere."""
     tag, body, area = without_cards(figure)
-    if figure.id == "sombra":
+    if figure.id == "shadow":
         body = without_the_hats_card(body)
     return f"{tag}{area[0]}{body}</svg>"
 
 
-def drawing(name: str, sena: str) -> tuple[str, Figure]:
-    if name == "tiburon":
-        whole = ET.fromstring(tiburon.svg(sena, full=True))  # noqa: S314 (our own drawing)
+def drawing(name: str, signal: str) -> tuple[str, Figure]:
+    if name == "shark":
+        whole = ET.fromstring(null.svg(signal, full=True))  # noqa: S314 (our own drawing)
         for parent in list(whole.iter()):
             for el in list(parent):
                 if el.get("id") in ("arms", "hands", "cards"):
@@ -72,15 +72,15 @@ def drawing(name: str, sena: str) -> tuple[str, Figure]:
         return ET.tostring(whole, encoding="unicode"), shark()[0]
     figure = ALL[name]
     avatar: Avatar = importlib.import_module(f"cast.{name}").AVATAR
-    return draw(replace(avatar, body=with_empty_hands(figure)), sena, full=True), figure
+    return draw(replace(avatar, body=with_empty_hands(figure)), signal, full=True), figure
 
 
 def main() -> None:
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     for which in sys.argv[2:]:
-        name, sena = which.split("-")
-        svg, figure = drawing(name, sena)
+        name, signal = which.split("-")
+        svg, figure = drawing(name, signal)
         head = re.search(r"<svg[^>]*>", svg)
         assert head
         # A square from the shoulders up, with room for the widest hat: what is empty is cut away

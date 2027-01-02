@@ -1,5 +1,5 @@
 /**
- * The advanced tier: Bayes on a canto, the score, and the bluff's equilibrium, each formula
+ * The advanced tier: Bayes on a call, the score, and the bluff's equilibrium, each formula
  * beside what it decides. Every number a question asks for is recomputed from `./truco` in
  * `advanced.test.ts`.
  */
@@ -14,11 +14,11 @@ const practice = { format: "pica_pica", mode: "strict" } as const;
 
 export const ADVANCED: Level[] = [
   {
-    id: "probabilidad",
+    id: "probability",
     tier: "advanced",
     card: "3o",
-    title: l("Leer un canto", "Reading a canto"),
-    summary: l("Qué tanto tiene el que te canta.", "What tanto the one singing has."),
+    title: l("Leer un canto", "Reading a call"),
+    summary: l("Qué tanto tiene el que te canta.", "What tally the one singing has."),
     practice,
     steps: [
       {
@@ -37,28 +37,28 @@ export const ADVANCED: Level[] = [
           "With which hand is the rival least likely to hold 33?",
         ),
         options: [
-          l("7 y 6 de espadas, 4 de oros", "7 and 6 de espadas, 4 de oros"),
-          l("7 de espadas, 7 de oros, 7 de copas", "7 de espadas, 7 de oros, 7 de copas"),
-          l("12, 11 y 10 de espadas", "12, 11 and 10 de espadas"),
+          l("7 y 6 de espadas, 4 de oros", "7 and 6 of swords, 4 of coins"),
+          l("7 de espadas, 7 de oros, 7 de copas", "7 of swords, 7 of coins, 7 of cups"),
+          l("12, 11 y 10 de espadas", "12, 11 and 10 of swords"),
         ],
         answer: 1,
         explain: l(
           "Con tres sietes queda un solo palo para el 33. Con la primera mano quedan tres, y con las figuras, los cuatro.",
-          "Three 7s leave a single suit for 33. The first hand leaves three, and the figuras leave all four.",
+          "Three 7s leave a single suit for 33. The first hand leaves three, and the face cards leave all four.",
         ),
       },
       {
         kind: "choice",
         prompt: l(
           "Tenés 33 y sos pie. ¿Qué chance hay de que ganes el envido contra una mano cualquiera?",
-          "You hold 33 and you are pie. What is your chance of winning the envido against any hand?",
+          "You hold 33 and you play last. What is your chance of winning the envido against any hand?",
         ),
         hand: "7e 6e 4o",
         options: [pct("100"), pct("98,6"), pct("95,1")],
         answer: 1,
         explain: l(
           "Solo perdés contra otro 33, que puede salir en los tres palos que quedan. Siendo mano ganarías siempre.",
-          "You only lose to another 33, which can come in the three suits left. As mano you would always win.",
+          "You only lose to another 33, which can come in the three suits left. Leading you would always win.",
         ),
       },
       {
@@ -66,15 +66,15 @@ export const ADVANCED: Level[] = [
         title: l("El que canta, algo tiene", "Whoever sings has something"),
         body: l(
           tex`Después de un canto, el rival ya no tiene una mano cualquiera. La **regla de Bayes** corrige la chance de cada tanto $t$ después del canto $c$: $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}.$$`,
-          tex`After a canto, the rival no longer holds just any hand. **Bayes' rule** corrects the chance of each tanto $t$ after the canto $c$: $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}.$$`,
+          tex`After a call, the rival no longer holds just any hand. **Bayes' rule** corrects the chance of each tally $t$ after the call $c$: $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}.$$`,
         ),
       },
       {
         kind: "info",
-        title: l("Lo que cuesta un canto", "What a canto costs you"),
+        title: l("Lo que cuesta un canto", "What a call costs you"),
         body: l(
           "La distancia entre las dos curvas es lo que perdés de chance cuando te cantan. Subí los faroles del rival: cuanto más miente, más vale tu tanto.",
-          "The gap between the curves is the chance you lose when they sing. Raise the rival's bluffs: the more they lie, the more your tanto is worth.",
+          "The gap between the curves is the chance you lose when they sing. Raise the rival's bluffs: the more they lie, the more your tally is worth.",
         ),
         stat: "envidoOdds",
       },
@@ -82,34 +82,34 @@ export const ADVANCED: Level[] = [
         kind: "choice",
         prompt: l(
           "Este rival solo canta envido con 30 o más, y te canta. Sos mano. ¿Qué chance tenés?",
-          "This rival only sings envido with 30 or more, and sings it. You are mano. What is your chance?",
+          "This rival only sings envido with 30 or more, and sings it. You lead. What is your chance?",
         ),
         hand: "7o 2o 1c",
         options: [pct("0"), pct("45"), pct("64")],
         answer: 0,
         explain: l(
           "Tenés 29. Contra una mano cualquiera ganarías el 91 % de las veces; contra este canto, nunca.",
-          "You have 29. Against any hand you would win 91% of the time; against this canto, never.",
+          "You have 29. Against any hand you would win 91% of the time; against this call, never.",
         ),
       },
       {
         kind: "choice",
         prompt: l(
           "El rival ganó el envido con 33. ¿Qué chance hay de que tenga el 7 de oros?",
-          "The rival won the envido with 33. What is the chance they hold the 7 de oros?",
+          "The rival won the envido with 33. What is the chance they hold the 7 of coins?",
         ),
         hand: "7e 4b 12c",
         options: [pct("10"), pct("35"), pct("50")],
         answer: 1,
         explain: l(
           tex`Las espadas las bloqueás vos. Quedan $105$ manos con 33, y el 7 de oros está en $37$: $\frac{37}{105}$. Un tanto cantado también te dice qué cartas vienen.`,
-          tex`You block espadas. That leaves $105$ hands with 33, and the 7 de oros is in $37$ of them: $\frac{37}{105}$. A declared tanto also tells you which cards are coming.`,
+          tex`You block swords. That leaves $105$ hands with 33, and the 7 of coins is in $37$ of them: $\frac{37}{105}$. A declared tally also tells you which cards are coming.`,
         ),
       },
     ],
   },
   {
-    id: "valor",
+    id: "value",
     tier: "advanced",
     card: "3e",
     title: l("El tanteador", "The score"),
@@ -118,10 +118,10 @@ export const ADVANCED: Level[] = [
     steps: [
       {
         kind: "info",
-        title: l("Puntos no son partidos", "Points aren't partidos"),
+        title: l("Puntos no son partidos", "Points aren't matches"),
         body: l(
           "Al final lo que cuenta es ganar el partido. Cerca de 30, un punto regalado puede ser el último. Movete por el gráfico y mirá cómo cambia lo que hace falta para querer.",
-          "In the end, what counts is winning the partido. Near 30, a point given away can be the last one. Move along the chart and watch what you need to accept.",
+          "In the end, what counts is winning the match. Near 30, a point given away can be the last one. Move along the chart and watch what you need to accept.",
         ),
         stat: "score",
       },
@@ -130,14 +130,14 @@ export const ADVANCED: Level[] = [
         title: l("La cuenta", "The sum"),
         body: l(
           tex`Sea $W$ tu chance de ganar el partido: $W_+$ si ganás el canto, $W_-$ si lo perdés y $W_{nq}$ si no querés. Querer conviene desde $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}.$$`,
-          tex`Let $W$ be your chance of winning the partido: $W_+$ if you win the canto, $W_-$ if you lose it and $W_{nq}$ if you refuse. Accepting pays from $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}.$$`,
+          tex`Let $W$ be your chance of winning the match: $W_+$ if you win the call, $W_-$ if you lose it and $W_{nq}$ if you refuse. Accepting pays from $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}.$$`,
         ),
       },
       {
         kind: "choice",
         prompt: l(
           "Vas 20 a 29 y te cantan truco. ¿Desde qué chance de ganar la mano conviene querer?",
-          "You trail 20 to 29 and are sung truco. From what chance of winning the mano does accepting pay?",
+          "You trail 20 to 29 and are sung truco. From what chance of winning the hand does accepting pay?",
         ),
         options: [pct("0"), pct("25"), pct("50")],
         answer: 0,
@@ -149,23 +149,23 @@ export const ADVANCED: Level[] = [
       {
         // 11.9
         kind: "info",
-        title: l("La falta, con los dos en malas", "The falta, both in malas"),
+        title: l("La falta, con los dos en malas", "The falta, both in the lower half"),
         body: l(
           tex`Querida, define el partido: $W_+ = 1$ y $W_- = 0$. Queda $p^* = W_{nq}$: querela si tu chance en el envido es mayor que la de ganar el partido después de achicarte.`,
-          tex`Accepted, it decides the partido: $W_+ = 1$ and $W_- = 0$. That leaves $p^* = W_{nq}$: accept if your chance in the envido is greater than that of winning the partido after backing down.`,
+          tex`Accepted, it decides the match: $W_+ = 1$ and $W_- = 0$. That leaves $p^* = W_{nq}$: accept if your chance in the envido is greater than that of winning the match after backing down.`,
         ),
       },
       {
         kind: "choice",
         prompt: l(
           "Vas 5 a 14. Cantaste envido y te contestan falta envido. Si no querés quedan 5 a 16, y ahí ganarías el 8 % de los partidos. ¿Desde qué chance de ganar el envido conviene querer?",
-          "You trail 5 to 14. You sang envido and are answered falta envido. Refusing makes it 5 to 16, from where you would win 8% of partidos. From what chance of winning the envido does accepting pay?",
+          "You trail 5 to 14. You sang envido and are answered falta envido. Refusing makes it 5 to 16, from where you would win 8% of matches. From what chance of winning the envido does accepting pay?",
         ),
         options: [pct("8"), pct("46"), pct("50")],
         answer: 0,
         explain: l(
           "Querer te da el partido con la misma chance que tengas en el envido. Alcanza con que supere ese 8 %.",
-          "Accepting wins you the partido with whatever chance you have in the envido. It only has to beat that 8%.",
+          "Accepting wins you the match with whatever chance you have in the envido. It only has to beat that 8%.",
         ),
       },
       {
@@ -173,7 +173,7 @@ export const ADVANCED: Level[] = [
         title: l("Adelante, cuidá; atrás, arriesgá", "Ahead, be careful; behind, take risks"),
         body: l(
           "Si vas ganando por mucho, te sirven las manos chicas. Si vas perdiendo por mucho, te sirven las apuestas grandes: necesitás que la suerte pese más.",
-          "Far ahead, small manos suit you. Far behind, big bets do: you need luck to weigh more.",
+          "Far ahead, small hands suit you. Far behind, big bets do: you need luck to weigh more.",
         ),
       },
       {
@@ -193,7 +193,7 @@ export const ADVANCED: Level[] = [
         ),
         options: [
           l("Porque te quedás con el retruco", "Because you keep the retruco"),
-          l("Porque el mano gana las pardas", "Because the mano wins pardas"),
+          l("Porque el mano gana las pardas", "Because the opener wins ties"),
           l("Porque no querer es gratis", "Because refusing is free"),
         ],
         answer: 0,
@@ -205,7 +205,7 @@ export const ADVANCED: Level[] = [
     ],
   },
   {
-    id: "equilibrio",
+    id: "the-equilibrium",
     tier: "advanced",
     card: "7o",
     title: l("El equilibrio", "The equilibrium"),
@@ -234,33 +234,33 @@ export const ADVANCED: Level[] = [
         title: l("Las dos cuentas", "The two sums"),
         body: l(
           tex`De tus cantos, los faroles deben ser $$\frac{Q - N}{2Q}.$$ Y el rival tiene que querer al menos $$\frac{N + B}{Q + N}$$ de las veces, donde $B$ es lo que ya valía la mano.`,
-          tex`Of your cantos, bluffs should be $$\frac{Q - N}{2Q}.$$ And the rival has to accept at least $$\frac{N + B}{Q + N}$$ of the time, where $B$ is what the mano was already worth.`,
+          tex`Of your calls, bluffs should be $$\frac{Q - N}{2Q}.$$ And the rival has to accept at least $$\frac{N + B}{Q + N}$$ of the time, where $B$ is what the hand was already worth.`,
         ),
       },
       {
         kind: "choice",
         prompt: l(
           "Cantás truco: querido 2, no querido 1. En equilibrio, ¿cuántos faroles van con los trucos de verdad?",
-          "You sing truco: querido 2, no querido 1. In equilibrium, how many bluffs go with the real trucos?",
+          "You sing truco: accepted 2, not accepted 1. In equilibrium, how many bluffs go with the real trucos?",
         ),
         options: [l("1 cada 1", "1 for 1"), l("1 cada 3", "1 for 3"), l("1 cada 7", "1 for 7")],
         answer: 1,
         explain: l(
           tex`Un cuarto de los cantos, $\frac{2 - 1}{2 \cdot 2}$, son faroles: uno cada tres de verdad.`,
-          tex`A quarter of the cantos, $\frac{2 - 1}{2 \cdot 2}$, are bluffs: one for every three real ones.`,
+          tex`A quarter of the calls, $\frac{2 - 1}{2 \cdot 2}$, are bluffs: one for every three real ones.`,
         ),
       },
       {
         kind: "choice",
         prompt: l(
           "Te cantan retruco: querido 3, no querido 2, y la mano ya valía 2. ¿Cuántas veces tenés que querer, como mínimo, para que farolearte no convenga?",
-          "You are sung retruco: querido 3, no querido 2, and the mano was already worth 2. How often must you accept, at least, so that bluffing you doesn't pay?",
+          "You are sung retruco: accepted 3, not accepted 2, and the hand was already worth 2. How often must you accept, at least, so that bluffing you doesn't pay?",
         ),
         options: [pct("50"), pct("67"), pct("80")],
         answer: 2,
         explain: l(
           tex`$\frac{2 + 2}{3 + 2} = \frac{4}{5}$. Cuanto más alto el canto, más seguido hay que querer.`,
-          tex`$\frac{2 + 2}{3 + 2} = \frac{4}{5}$. The higher the canto, the more often you have to accept.`,
+          tex`$\frac{2 + 2}{3 + 2} = \frac{4}{5}$. The higher the call, the more often you have to accept.`,
         ),
       },
       {
@@ -295,7 +295,7 @@ export const ADVANCED: Level[] = [
           "What does playing the equilibrium guarantee, one against one?",
         ),
         options: [
-          l("Ganar todos los partidos", "Winning every partido"),
+          l("Ganar todos los partidos", "Winning every match"),
           l("No perder a la larga contra nadie", "Not losing to anyone in the long run"),
           l("Sacarle el máximo a cada rival", "Getting the most out of every rival"),
         ],

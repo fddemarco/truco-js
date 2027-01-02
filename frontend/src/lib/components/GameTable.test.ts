@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import type { Beat } from "$lib/animation";
 import { avatarSrc, CHARACTERS, characterFor } from "$lib/avatar/avatar";
-import { SENA_PRESS_MS, SENA_TAP_MS } from "$lib/controls";
+import { SIGNAL_PRESS_MS, SIGNAL_TAP_MS } from "$lib/controls";
 import { updateProfile } from "$lib/profile.svelte";
 import { appScreen } from "$lib/screen.svelte";
 import GameTable from "./GameTable.svelte";
@@ -20,7 +20,7 @@ const action = (kind: GameAction["kind"], extra: Partial<GameAction> = {}): Game
   kind,
   card: null,
   number: null,
-  sena: null,
+  signal: null,
   ...extra,
 });
 
@@ -29,7 +29,7 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
     id: "g",
     game: "truco",
     mode: "strict",
-    format: "reglamento",
+    format: "rulebook",
     version: 1,
     server_ms: Date.now(),
     started: true,
@@ -39,7 +39,7 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
       number: 1,
       name: `P${i}`,
       character: CHARACTERS[i],
-      marker: i === 1 ? ("ancla" as const) : null,
+      marker: i === 1 ? ("anchor" as const) : null,
       kind: i === 0 ? "human" : "bot",
       joined: true,
       online: true,
@@ -53,12 +53,12 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
     team_names: ["Los Pumas", "Los Teros"],
     score: [3, 7],
     target: 30,
-    malas_max: 15,
+    lower_half_max: 15,
     hand_number: 2,
-    hand_kind: "redonda",
+    hand_kind: "full_table",
     dealer: 5,
-    mano: 0,
-    pie: 5,
+    opener: 0,
+    last: 5,
     phase: "playing",
     to_act: 0,
     duel: null,
@@ -70,12 +70,12 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
     truco_accepted: 0,
     envido: null,
     flor: null,
-    rules: { flor: false, falta: "reglamento", early_mazo: 1, pica_pica: "suma", own_points: [] },
+    rules: { flor: false, falta: "rulebook", early_fold: 1, pica_pica: "sum", own_points: [] },
     declarations: {},
     ended: null,
     deal_at: null,
     lobby_until: null,
-    pies: [null, null],
+    last_seats: [null, null],
     stats: [],
     player_stats: [],
     can_deal: false,
@@ -90,7 +90,7 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
         points: null,
         upheld: null,
         stakes: null,
-        tantos: null,
+        tallies: null,
         source: null,
         hand_kind: null,
         target: null,
@@ -98,20 +98,20 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
         words: null,
       },
     ],
-    senas: [],
+    signals: [],
     looks: [],
     me: 0,
-    my_tanto: null,
+    my_tally: null,
     my_cards: [
-      { number: 1, suit: "espada" },
-      { number: 4, suit: "oro" },
+      { number: 1, suit: "sword" },
+      { number: 4, suit: "coin" },
     ],
     actions: [
-      action("jugar", { card: { number: 1, suit: "espada" } }),
+      action("play", { card: { number: 1, suit: "sword" } }),
       action("quiero"),
       action("no_quiero"),
     ],
-    senas_seen: [],
+    signals_seen: [],
     step: 0,
     steps: [],
     base: null,
@@ -121,9 +121,9 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
 
 function setup(view: GameView, extra = {}) {
   const onAct = vi.fn();
-  const onSena = vi.fn();
-  const { rerender } = render(GameTable, { view, viewer: 0, onAct, onSena, ...extra });
-  return { onAct, onSena, rerender };
+  const onSignal = vi.fn();
+  const { rerender } = render(GameTable, { view, viewer: 0, onAct, onSignal, ...extra });
+  return { onAct, onSignal, rerender };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -142,7 +142,7 @@ describe("GameTable", () => {
   });
 
   it.each(["desktop", "mobile"] as const)(
-    "dims whoever isn't in the duelo de pica-pica, and nobody in a redonda (%s)",
+    "dims whoever isn't in the duel de pica-pica, and nobody in a full table (%s)",
     async (layout) => {
       const { rerender } = setup(makeView({ hand_kind: "pica_pica", duel: [1, 4] }), { layout });
       const sides = (part: string) =>
@@ -160,7 +160,7 @@ describe("GameTable", () => {
   it("shows a bot's marker on top of its picture, and none on the others", () => {
     setup(makeView());
     const markers = screen.getAllByTestId("marker");
-    expect(markers.map((m) => m.dataset.marker)).toEqual(["ancla"]);
+    expect(markers.map((m) => m.dataset.marker)).toEqual(["anchor"]);
     expect(markers[0].getAttribute("alt")).toBe("Ancla");
   });
 
@@ -188,7 +188,7 @@ describe("GameTable", () => {
     },
   );
 
-  it("has no arrows in a duelo, and keeps their room", async () => {
+  it("has no arrows in a duel, and keeps their room", async () => {
     const { rerender } = setup(makeView({ duel: [0, 3] }), { mates: [0, 2, 4] });
     const hidden = () =>
       ["previous", "next"].map((side) =>
@@ -232,7 +232,7 @@ describe("GameTable", () => {
         await rerender({ view: makeView({ me, to_act: me }), viewer: me });
         expect(table()).toEqual(before);
         expect(screen.getByTestId(`badge-${me}`).dataset.look).toBe("focus");
-        expect(onLook).toHaveBeenLastCalledWith(5 - me); // still face to face, for the señas
+        expect(onLook).toHaveBeenLastCalledWith(5 - me); // still face to face, for the signals
       }
       expect(screen.getByTestId("badge-0").dataset.look).toBe("dim");
       // The mate across faces the near row: turning goes along it, with the table still.
@@ -256,13 +256,13 @@ describe("GameTable", () => {
   it("plays a card that is legal and disables the others", async () => {
     const { onAct } = setup(makeView());
     const ancho = screen.getByRole("button", { name: "1 de espadas" }) as HTMLButtonElement;
-    const cuatro = screen.getByRole("button", { name: "4 de oros" }) as HTMLButtonElement;
-    expect(cuatro.disabled).toBe(true);
+    const four = screen.getByRole("button", { name: "4 de oros" }) as HTMLButtonElement;
+    expect(four.disabled).toBe(true);
     await fireEvent.click(ancho);
-    expect(onAct).toHaveBeenCalledWith(action("jugar", { card: { number: 1, suit: "espada" } }));
+    expect(onAct).toHaveBeenCalledWith(action("play", { card: { number: 1, suit: "sword" } }));
   });
 
-  it("answers with the canto buttons", async () => {
+  it("answers with the call buttons", async () => {
     const { onAct } = setup(makeView());
     await fireEvent.click(screen.getByRole("button", { name: "No quiero" }));
     expect(onAct).toHaveBeenCalledWith(action("no_quiero"));
@@ -281,7 +281,7 @@ describe("GameTable", () => {
     expect(screen.getByTestId("slot-fold").textContent).toContain("No quiero");
     const raise = screen.getByTestId("slot-raise") as HTMLButtonElement;
     expect(raise.disabled).toBe(true);
-    // Still there and named (the next truco), not hidden: a canto not allowed now.
+    // Still there and named (the next truco), not hidden: a call not allowed now.
     expect(raise.className).not.toContain("invisible");
     expect(raise.getAttribute("aria-hidden")).toBeNull();
     expect(raise.textContent?.trim()).toBe("Retruco"); // "Quiero retruco" doesn't fit
@@ -300,7 +300,7 @@ describe("GameTable", () => {
       expect(slot.disabled).toBe(true);
       expect(slot.textContent?.trim()).not.toBe("");
     }
-    // The fold slot holds the mazo, the raise slot the truco.
+    // The fold slot holds the deck, the raise slot the truco.
     expect((screen.getByTestId("slot-fold") as HTMLButtonElement).title).toBe("Me voy al mazo");
     expect(screen.getByTestId("slot-raise").textContent).toContain("Truco");
   });
@@ -308,7 +308,7 @@ describe("GameTable", () => {
   it("plays a card at the first press, or dragged onto the felt", async () => {
     const { onAct } = setup(makeView());
     const ancho = screen.getByRole("button", { name: "1 de espadas" });
-    const played = action("jugar", { card: { number: 1, suit: "espada" } });
+    const played = action("play", { card: { number: 1, suit: "sword" } });
     await fireEvent.pointerDown(ancho, { pointerId: 1, clientX: 100, clientY: 500 });
     await fireEvent.pointerUp(ancho, { pointerId: 1, clientX: 100, clientY: 500 });
     expect(onAct).toHaveBeenCalledWith(played);
@@ -324,163 +324,163 @@ describe("GameTable", () => {
     expect(onAct).toHaveBeenCalledTimes(2);
   });
 
-  it("declares the real tanto in one click, other numbers behind a toggle", async () => {
-    const declarations = [27, 31].map((n) => action("declarar", { number: n }));
-    const view = makeView({ my_tanto: 27, actions: [...declarations, action("son_buenas")] });
+  it("declares the real tally in one click, other numbers behind a toggle", async () => {
+    const declarations = [27, 31].map((n) => action("declare", { number: n }));
+    const view = makeView({ my_tally: 27, actions: [...declarations, action("son_buenas")] });
     const { onAct } = setup(view);
     expect(screen.getByRole("button", { name: "Son buenas" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "31" })).toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: "Otro número" }));
     await fireEvent.click(screen.getByRole("button", { name: "31" }));
-    expect(onAct).toHaveBeenCalledWith(action("declarar", { number: 31 }));
+    expect(onAct).toHaveBeenCalledWith(action("declare", { number: 31 }));
     await fireEvent.click(screen.getByRole("button", { name: "Declarar 27" }));
-    expect(onAct).toHaveBeenLastCalledWith(action("declarar", { number: 27 }));
+    expect(onAct).toHaveBeenLastCalledWith(action("declare", { number: 27 }));
   });
 
-  it("shows every number when the tanto is unknown", async () => {
-    const view = makeView({ actions: [action("declarar", { number: 31 })] });
+  it("shows every number when the tally is unknown", async () => {
+    const view = makeView({ actions: [action("declare", { number: 31 })] });
     const { onAct } = setup(view);
     await fireEvent.click(screen.getByRole("button", { name: "31" }));
-    expect(onAct).toHaveBeenCalledWith(action("declarar", { number: 31 }));
+    expect(onAct).toHaveBeenCalledWith(action("declare", { number: 31 }));
   });
 
-  it("shuffles and counts down to the next mano, with nothing to cut", () => {
+  it("shuffles and counts down to the next hand, with nothing to cut", () => {
     const view = makeView({ can_deal: true, actions: [], to_act: null });
     setup(view, { nextDeal: { endsAt: Date.now() + 2500 } });
-    expect(screen.getByTestId("mazo-deck").dataset.state).toBe("shuffling");
+    expect(screen.getByTestId("deck-deck").dataset.state).toBe("shuffling");
     expect(screen.getByTestId("next-deal").textContent).toMatch(/3 s/);
     expect(screen.queryByRole("button", { name: /Cortar/ })).toBeNull();
   });
 
   it("shows the score and the result", () => {
-    setup(makeView({ result: { kind: "deportivo", winner: 1 }, score: [22, 30] }));
+    setup(makeView({ result: { kind: "on_points", winner: 1 }, score: [22, 30] }));
     expect(screen.getByTestId("score-1").textContent).toBe("30");
     expect(screen.getByRole("status").textContent).toContain("Ganaron Los Teros");
   });
 
-  it("sends a seña held on the keyboard in interactive mode", async () => {
+  it("sends a signal held on the keyboard in interactive mode", async () => {
     vi.useFakeTimers();
-    const { onSena } = setup(makeView({ mode: "interactive" }));
+    const { onSignal } = setup(makeView({ mode: "interactive" }));
     await fireEvent.keyDown(window, { code: "Digit8" });
-    vi.advanceTimersByTime(SENA_PRESS_MS + 700);
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS + 700);
     await fireEvent.keyUp(window, { code: "Digit8" });
     // Timed from when it started, once held for its press.
-    expect(onSena).toHaveBeenCalledWith("sena_12", "nariz", 700);
+    expect(onSignal).toHaveBeenCalledWith("signal_12", "nose", 700);
   });
 
-  it("makes no timed seña between manos, nor once out of the mano (8.1)", async () => {
+  it("makes no timed signal between hands, nor once out of the hand (8.1)", async () => {
     vi.useFakeTimers();
     const out = makeView().seats.map((s) => ({ ...s, active: s.seat !== 0 }));
     for (const over of [{ phase: null }, { seats: out }]) {
-      const { onSena } = setup(makeView({ mode: "interactive", ...over }));
+      const { onSignal } = setup(makeView({ mode: "interactive", ...over }));
       await fireEvent.keyDown(window, { code: "Digit8" });
-      vi.advanceTimersByTime(SENA_PRESS_MS + 700);
+      vi.advanceTimersByTime(SIGNAL_PRESS_MS + 700);
       await fireEvent.keyUp(window, { code: "Digit8" });
-      expect(onSena).not.toHaveBeenCalled();
+      expect(onSignal).not.toHaveBeenCalled();
       cleanup();
     }
   });
 
-  it("makes no seña from a key brushed for less than its press", async () => {
+  it("makes no signal from a key brushed for less than its press", async () => {
     vi.useFakeTimers();
-    const { onSena } = setup(makeView({ mode: "interactive" }));
+    const { onSignal } = setup(makeView({ mode: "interactive" }));
     await fireEvent.keyDown(window, { code: "Digit8" });
-    vi.advanceTimersByTime(SENA_PRESS_MS - 50);
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS - 50);
     await fireEvent.keyUp(window, { code: "Digit8" });
     vi.advanceTimersByTime(1000);
-    expect(onSena).not.toHaveBeenCalled();
+    expect(onSignal).not.toHaveBeenCalled();
   });
 
-  it("makes a seña from the bar of faces, held like its key", async () => {
+  it("makes a signal from the bar of faces, held like its key", async () => {
     vi.useFakeTimers();
-    const { onSena } = setup(makeView({ mode: "interactive" }));
-    const slot = screen.getByTestId("sena-slot-sena_01");
+    const { onSignal } = setup(makeView({ mode: "interactive" }));
+    const slot = screen.getByTestId("signal-slot-signal_01");
     await fireEvent.pointerDown(slot, { pointerId: 1 });
-    vi.advanceTimersByTime(SENA_PRESS_MS);
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS);
     await tick();
     expect(slot.dataset.state).toBe("live");
     vi.advanceTimersByTime(400);
     await fireEvent.pointerUp(slot, { pointerId: 1 });
-    expect(onSena).toHaveBeenCalledWith("sena_01", "cejas", 400);
+    expect(onSignal).toHaveBeenCalledWith("signal_01", "eyebrows", 400);
   });
 
-  it("makes a strict-mode seña of the turn as a move, from its key", async () => {
+  it("makes a strict-mode signal of the turn as a move, from its key", async () => {
     vi.useFakeTimers();
-    const sena = action("sena", { sena: "sena_01" });
-    const { onAct, onSena } = setup(makeView({ actions: [...makeView().actions, sena] }));
-    expect((screen.getByTestId("sena-slot-sena_02") as HTMLButtonElement).disabled).toBe(true);
+    const signal = action("signal", { signal: "signal_01" });
+    const { onAct, onSignal } = setup(makeView({ actions: [...makeView().actions, signal] }));
+    expect((screen.getByTestId("signal-slot-signal_02") as HTMLButtonElement).disabled).toBe(true);
     await fireEvent.keyDown(window, { code: "Digit1" });
-    vi.advanceTimersByTime(SENA_PRESS_MS + 300);
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS + 300);
     await fireEvent.keyUp(window, { code: "Digit1" });
-    expect(onAct).toHaveBeenCalledWith(sena);
-    expect(onSena).not.toHaveBeenCalled();
+    expect(onAct).toHaveBeenCalledWith(signal);
+    expect(onSignal).not.toHaveBeenCalled();
   });
 
-  it("ignores seña keys in strict mode", async () => {
-    const { onSena } = setup(makeView());
+  it("ignores signal keys in strict mode", async () => {
+    const { onSignal } = setup(makeView());
     await fireEvent.keyDown(window, { code: "Digit1" });
     await fireEvent.keyUp(window, { code: "Digit1" });
-    expect(onSena).not.toHaveBeenCalled();
+    expect(onSignal).not.toHaveBeenCalled();
   });
 
-  it("shows the viewer's seña on their face while its key is held, not the server's copy", async () => {
+  it("shows the viewer's signal on their face while its key is held, not the server's copy", async () => {
     vi.useFakeTimers();
     const now = Date.now();
-    const sena = (seat: number) => ({
+    const signal = (seat: number) => ({
       seat,
-      sena: "sena_12" as const,
-      spot: "nariz" as const,
+      signal: "signal_12" as const,
+      spot: "nose" as const,
       target: null,
       start_ms: now - 100,
       duration_ms: 5000,
     });
-    const { onSena } = setup(
-      makeView({ mode: "interactive", server_ms: now, senas: [sena(0), sena(2)] }),
+    const { onSignal } = setup(
+      makeView({ mode: "interactive", server_ms: now, signals: [signal(0), signal(2)] }),
     );
     const avatar = (seat: number) =>
       screen.getByTestId(`seat-${seat}`).querySelector("img[data-variant]")?.getAttribute("src");
-    // The server's copy of the viewer's own seña is not replayed; a teammate beside is unseen.
+    // The server's copy of the viewer's own signal is not replayed; a teammate beside is unseen.
     expect(avatar(0)).toBe(avatarSrc(characterFor(0)));
     expect(avatar(2)).toBe(avatarSrc(characterFor(2)));
 
     await fireEvent.keyDown(window, { code: "Digit8" });
-    vi.advanceTimersByTime(SENA_PRESS_MS);
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS);
     await tick();
-    expect(avatar(0)).toBe(avatarSrc(characterFor(0), "sena_12"));
-    expect(onSena).not.toHaveBeenCalled();
+    expect(avatar(0)).toBe(avatarSrc(characterFor(0), "signal_12"));
+    expect(onSignal).not.toHaveBeenCalled();
     await fireEvent.keyUp(window, { code: "Digit8" });
     expect(avatar(0)).toBe(avatarSrc(characterFor(0)));
-    expect(onSena).toHaveBeenCalledOnce();
+    expect(onSignal).toHaveBeenCalledOnce();
   });
 
-  it("drops a held seña when the window loses focus, without sending it", async () => {
+  it("drops a held signal when the window loses focus, without sending it", async () => {
     vi.useFakeTimers();
-    const { onSena } = setup(makeView({ mode: "interactive" }));
+    const { onSignal } = setup(makeView({ mode: "interactive" }));
     const avatar = () =>
       screen.getByTestId("seat-0").querySelector("img[data-variant]")?.getAttribute("src");
     await fireEvent.keyDown(window, { code: "Digit8" });
-    vi.advanceTimersByTime(SENA_PRESS_MS);
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS);
     await tick();
-    expect(avatar()).toBe(avatarSrc(characterFor(0), "sena_12"));
+    expect(avatar()).toBe(avatarSrc(characterFor(0), "signal_12"));
     await fireEvent.blur(window);
     expect(avatar()).toBe(avatarSrc(characterFor(0)));
     await fireEvent.keyUp(window, { code: "Digit8" });
-    expect(onSena).not.toHaveBeenCalled();
+    expect(onSignal).not.toHaveBeenCalled();
   });
 
-  it("only shows the seña of the player across in focus, and pans with the arrows", async () => {
+  it("only shows the signal of the player across in focus, and pans with the arrows", async () => {
     const now = Date.now();
-    const sena = (seat: number) => ({
+    const signal = (seat: number) => ({
       seat,
-      sena: "sena_02" as const,
-      spot: "ojo_derecho" as const,
+      signal: "signal_02" as const,
+      spot: "right_eye" as const,
       target: null,
       start_ms: now - 100,
       duration_ms: 5000,
     });
     // The viewer (seat 0) sits on side 0; across, from left to right: 5, 4, 3.
     const onLook = vi.fn();
-    setup(makeView({ mode: "interactive", server_ms: now, senas: [sena(3), sena(5)] }), {
+    setup(makeView({ mode: "interactive", server_ms: now, signals: [signal(3), signal(5)] }), {
       onLook,
     });
     const avatar = (seat: number) =>
@@ -488,13 +488,13 @@ describe("GameTable", () => {
     expect(onLook).toHaveBeenLastCalledWith(4); // the partner across first
     await fireEvent.keyDown(window, { key: "ArrowLeft", code: "ArrowLeft" });
     expect(onLook).toHaveBeenLastCalledWith(5);
-    expect(avatar(5)).toBe(avatarSrc(characterFor(5), "sena_02"));
+    expect(avatar(5)).toBe(avatarSrc(characterFor(5), "signal_02"));
     expect(avatar(3)).toBe(avatarSrc(characterFor(3))); // not looking at 3 yet
 
     await fireEvent.keyDown(window, { key: "ArrowRight", code: "ArrowRight" });
     await fireEvent.keyDown(window, { key: "ArrowRight", code: "ArrowRight" });
     expect(onLook).toHaveBeenLastCalledWith(3);
-    expect(avatar(3)).toBe(avatarSrc(characterFor(3), "sena_02"));
+    expect(avatar(3)).toBe(avatarSrc(characterFor(3), "signal_02"));
     expect(avatar(5)).toBe(avatarSrc(characterFor(5)));
     // Everyone but the player in focus and the viewer is dimmed alike, on either side.
     expect(screen.getByTestId("badge-1").dataset.look).toBe("dim");
@@ -538,8 +538,8 @@ describe("GameTable", () => {
         ? {
             ...s,
             played: [
-              { number: 7, suit: "oro" },
-              { number: 3, suit: "copa" },
+              { number: 7, suit: "coin" },
+              { number: 3, suit: "cup" },
             ],
           }
         : s,
@@ -553,14 +553,14 @@ describe("GameTable", () => {
   });
 
   it("stacks cards whose position plus number would collide (3 then 2 of a suit)", () => {
-    // The crash of 2026-11-08: keys built as i + number + suit made both "3basto".
+    // The crash of 2026-11-08: keys built as i + number + suit made both "3club".
     const seats = makeView().seats.map((s) =>
       s.seat === 4
         ? {
             ...s,
             played: [
-              { number: 3, suit: "basto" },
-              { number: 2, suit: "basto" },
+              { number: 3, suit: "club" },
+              { number: 2, suit: "club" },
             ],
           }
         : s,
@@ -581,7 +581,7 @@ describe("GameTable", () => {
     expect(screen.getByTestId("prompt").textContent).toContain("Juega P3");
   });
 
-  it("says a canto out loud and blocks moves while beats play", () => {
+  it("says a call out loud and blocks moves while beats play", () => {
     setup(makeView(), {
       busy: true,
       beat: { id: 1, seat: 3, kind: "truco", ms: 1500, think: 850 },
@@ -590,7 +590,7 @@ describe("GameTable", () => {
     expect(shownText("¡Truco!")).toHaveLength(1);
     expect(screen.queryByLabelText("pensando")).toBeNull(); // done thinking
     expect(screen.getByTestId("prompt").textContent).toContain("Juega P3");
-    // Every canto stays in its place, greyed out, until the table catches up.
+    // Every call stays in its place, greyed out, until the table catches up.
     expect(screen.getByRole("button", { name: "Quiero" }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("button", { name: "1 de espadas" }).hasAttribute("disabled")).toBe(
       true,
@@ -607,10 +607,10 @@ describe("GameTable", () => {
         team: 1,
         points: 2,
         winner_seat: 3,
-        tantos: { 0: 25, 1: null, 2: null, 3: 30 },
+        tallies: { 0: 25, 1: null, 2: null, 3: 30 },
       },
     });
-    const beat = { id: 9, seat: 3, kind: "envido_resuelto", ms: 2800, think: 0 } as Beat;
+    const beat = { id: 9, seat: 3, kind: "envido_resolved", ms: 2800, think: 0 } as Beat;
     const { rerender } = render(GameTable, { view, viewer: 0, busy: true, beat, onAct: vi.fn() });
     const el = (seat: number) => screen.getByTestId(`envido-said-${seat}`);
     const said = (seat: number) => (shown(el(seat)) ? el(seat) : null);
@@ -650,10 +650,10 @@ describe("GameTable", () => {
         format: "pica_pica",
         seats: full.seats.slice(0, 2),
         mode: "interactive",
-        mano: 0,
+        opener: 0,
         dealer: 1,
-        pie: 1,
-        pies: [0, 1],
+        last: 1,
+        last_seats: [0, 1],
       }),
     );
     expect(screen.getByTestId("seat-0")).toBeTruthy();
@@ -664,25 +664,25 @@ describe("GameTable", () => {
     expect(screen.queryByRole("button", { name: /Mirar a la/ })).toBeNull();
   });
 
-  it("sweeps the last mano's cards back to the mazo as a new mano is dealt", () => {
+  it("sweeps the last hand's cards back to the deck as a new hand is dealt", () => {
     setup(makeView(), {
       busy: true,
       swept: [2, 4],
-      beat: { id: 8, seat: null, kind: "reparto", number: 2, ms: 2400, think: 0 },
+      beat: { id: 8, seat: null, kind: "deal", number: 2, ms: 2400, think: 0 },
     });
     expect(screen.getAllByTestId("sweep")).toHaveLength(2);
   });
 
   it("flies the card being played onto its stack", () => {
     const seats = makeView().seats.map((s) =>
-      s.seat === 2 ? { ...s, played: [{ number: 12, suit: "basto" }] } : s,
+      s.seat === 2 ? { ...s, played: [{ number: 12, suit: "club" }] } : s,
     );
     setup(makeView({ seats }), {
       beat: {
         id: 2,
         seat: 2,
-        kind: "jugar",
-        card: { number: 12, suit: "basto" },
+        kind: "play",
+        card: { number: 12, suit: "club" },
         ms: 700,
         think: 0,
       },
@@ -691,7 +691,7 @@ describe("GameTable", () => {
     expect(screen.getByTestId("stack-4").querySelector(".fly")).toBeNull();
   });
 
-  it("tells the player what to do and how the mano stands", () => {
+  it("tells the player what to do and how the hand stands", () => {
     setup(
       makeView({
         pending: [{ family: "truco", chanter: 1, in_turn: true, irregular: false }],
@@ -703,32 +703,32 @@ describe("GameTable", () => {
     const hint = screen.getByTestId("prompt");
     expect(hint.dataset.tone).toBe("answer");
     expect(hint.textContent).toContain("P1: Truco. ¿Querés?"); // short and direct
-    // The scoreboard marks how the truco and the envido stand, and the rondas won.
+    // The scoreboard marks how the truco and the envido stand, and the rounds won.
     expect(screen.getByTestId("marker-truco").dataset.state).toBe("sung");
     expect(screen.getByTestId("marker-envido").dataset.state).toBe("sung");
     const teros = screen.getByRole("group", { name: "Los Teros" });
-    expect(teros.querySelectorAll('[data-ronda="won"]')).toHaveLength(1);
+    expect(teros.querySelectorAll('[data-round="won"]')).toHaveLength(1);
     // the answers in their slots: no quiero as the fold, quiero as the call
     expect(screen.getByTestId("slot-fold").textContent).toContain("No quiero");
     expect(screen.getByTestId("slot-call").textContent).toContain("Quiero");
   });
 
-  it("sends the cards of a player who goes to the mazo onto it", () => {
+  it("sends the cards of a player who folds onto it", () => {
     setup(makeView(), {
       busy: true,
-      beat: { id: 3, seat: 4, kind: "me_voy_al_mazo", ms: 1500, think: 850 },
+      beat: { id: 3, seat: 4, kind: "fold", ms: 1500, think: 850 },
     });
-    expect(screen.getAllByTestId("to-mazo")).toHaveLength(3);
+    expect(screen.getAllByTestId("to-deck")).toHaveLength(3);
     expect(screen.getAllByText("Me voy al mazo").length).toBeGreaterThan(0);
   });
 
-  it("lights up the card that won the ronda, with no banner", () => {
+  it("lights up the card that won the round, with no banner", () => {
     const seats = makeView().seats.map((s) =>
-      s.seat === 5 ? { ...s, played: [{ number: 1, suit: "espada" }] } : s,
+      s.seat === 5 ? { ...s, played: [{ number: 1, suit: "sword" }] } : s,
     );
     setup(makeView({ seats }), {
       busy: true,
-      beat: { id: 4, seat: 5, kind: "ronda", number: 1, ms: 1600, think: 0 },
+      beat: { id: 4, seat: 5, kind: "round", number: 1, ms: 1600, think: 0 },
     });
     expect(screen.queryByText("Ronda 1: gana P5")).toBeNull();
     expect(screen.getByTestId("stack-5").querySelector(".winner")).not.toBeNull();
@@ -736,7 +736,7 @@ describe("GameTable", () => {
 });
 
 describe("GameTable, more", () => {
-  it("marks no played card while the ronda is open: reading who is ahead is the player's job", () => {
+  it("marks no played card while the round is open: reading who is ahead is the player's job", () => {
     const played = (seat: number, number: number, suit: string) => ({
       seat,
       card: { number, suit },
@@ -749,13 +749,13 @@ describe("GameTable, more", () => {
           return p ? { ...s, played: [p.card] } : s;
         }),
       });
-    setup(withCards([played(0, 4, "copa"), played(1, 7, "oro"), played(2, 3, "basto")]));
+    setup(withCards([played(0, 4, "cup"), played(1, 7, "coin"), played(2, 3, "club")]));
     const marks = (seat: number) => {
       const card = screen.getByTestId(`stack-${seat}`).querySelector(".played");
       return [card?.className, card?.textContent];
     };
     expect(marks(0)[0]).toContain("played");
-    expect(marks(1)).toEqual(marks(0)); // the 7 de oros is ahead, and looks like the others
+    expect(marks(1)).toEqual(marks(0)); // the 7 of coins is ahead, and looks like the others
     expect(marks(2)).toEqual(marks(0));
   });
 
@@ -764,30 +764,30 @@ describe("GameTable, more", () => {
     const { rerender } = render(GameTable, { view, viewer: 0, busy: true, onAct: vi.fn() });
     const ring = () => screen.getByTestId("badge-1").querySelector("button")!.className;
     const still = ring();
-    const beat = { id: 5, seat: 1, kind: "jugar", ms: 900, think: 0 } as Beat;
+    const beat = { id: 5, seat: 1, kind: "play", ms: 900, think: 0 } as Beat;
     await rerender({ view, viewer: 0, busy: true, beat, onAct: vi.fn() });
     expect(ring()).toBe(still);
     await rerender({ view, viewer: 0, busy: false, beat: null, onAct: vi.fn() });
     expect(ring()).toContain("turn");
   });
 
-  it("marks mano and a pie per team, the viewer's lighter", () => {
-    setup(makeView({ mano: 0, pie: 5, pies: [4, 5] }));
-    expect(within(screen.getByTestId("badge-0")).getByTestId("role-mano")).toBeTruthy();
-    const pie = (seat: number) =>
-      within(screen.getByTestId(`badge-${seat}`)).getByTestId("role-pie");
-    expect(pie(4).dataset.own).toBe("true"); // the viewer (seat 0) is on team 0
-    expect(pie(5).dataset.own).toBe("false");
+  it("marks hand and a pie per team, the viewer's lighter", () => {
+    setup(makeView({ opener: 0, last: 5, last_seats: [4, 5] }));
+    expect(within(screen.getByTestId("badge-0")).getByTestId("role-opener")).toBeTruthy();
+    const last = (seat: number) =>
+      within(screen.getByTestId(`badge-${seat}`)).getByTestId("role-last");
+    expect(last(4).dataset.own).toBe("true"); // the viewer (seat 0) is on team 0
+    expect(last(5).dataset.own).toBe("false");
   });
 
   it("plays and sings from the keyboard, at once", async () => {
     const { onAct } = setup(
       makeView({
-        actions: [action("jugar", { card: { number: 4, suit: "oro" } }), action("truco")],
+        actions: [action("play", { card: { number: 4, suit: "coin" } }), action("truco")],
       }),
     );
     await fireEvent.keyDown(window, { code: "KeyD" }); // the second card in hand
-    expect(onAct).toHaveBeenLastCalledWith(action("jugar", { card: { number: 4, suit: "oro" } }));
+    expect(onAct).toHaveBeenLastCalledWith(action("play", { card: { number: 4, suit: "coin" } }));
     await fireEvent.keyUp(window, { code: "KeyD" });
     await fireEvent.keyDown(window, { code: "KeyR" });
     expect(onAct).toHaveBeenLastCalledWith(action("truco"));
@@ -796,18 +796,18 @@ describe("GameTable, more", () => {
 
   it("keeps each card on its key after another one is played", async () => {
     const hand = [
-      { number: 1, suit: "espada" },
-      { number: 4, suit: "oro" },
-      { number: 7, suit: "copa" },
+      { number: 1, suit: "sword" },
+      { number: 4, suit: "coin" },
+      { number: 7, suit: "cup" },
     ];
-    const play = (c: { number: number; suit: string }) => action("jugar", { card: c });
+    const play = (c: { number: number; suit: string }) => action("play", { card: c });
     const view = makeView({ phase: "playing", my_cards: hand, actions: hand.map(play) });
     const { onAct, rerender } = setup(view);
-    const props = (v: GameView) => ({ view: v, viewer: 0, onAct, onSena: vi.fn() });
+    const props = (v: GameView) => ({ view: v, viewer: 0, onAct, onSignal: vi.fn() });
     const keyOn = (name: string) =>
       screen.getByRole("button", { name }).getAttribute("aria-keyshortcuts");
     expect(keyOn("7 de copas")).toBe("F");
-    // The 4 de oros (D) is played: the 7 de copas stays on F, nothing moves onto D.
+    // The 4 of coins (D) is played: the 7 of cups stays on F, nothing moves onto D.
     const left = [hand[0], hand[2]];
     await rerender(props({ ...view, my_cards: left, actions: left.map(play) }));
     expect(keyOn("1 de espadas")).toBe("S");
@@ -831,22 +831,20 @@ describe("GameTable, keys and help", () => {
     await fireEvent.keyDown(window, { code: "KeyJ" });
     expect(onAct).toHaveBeenLastCalledWith(action("quiero"));
     await fireEvent.keyDown(window, { code: "KeyK" }); // the first card
-    expect(onAct).toHaveBeenLastCalledWith(
-      action("jugar", { card: { number: 1, suit: "espada" } }),
-    );
+    expect(onAct).toHaveBeenLastCalledWith(action("play", { card: { number: 1, suit: "sword" } }));
     expect(screen.getByRole("button", { name: "Quiero" }).getAttribute("aria-keyshortcuts")).toBe(
       "J",
     );
   });
 
-  it("says the table's variants in how to play, and nothing at the reglamento's", async () => {
+  it("says the table's variants in how to play, and nothing at the rulebook's", async () => {
     setup(
       makeView({
         rules: {
           flor: true,
-          falta: "puntero",
-          early_mazo: 1,
-          pica_pica: "diferencia",
+          falta: "leader",
+          early_fold: 1,
+          pica_pica: "difference",
           own_points: [],
         },
       }),
@@ -865,9 +863,9 @@ describe("GameTable, keys and help", () => {
     setup(makeView());
     await fireEvent.click(screen.getByRole("button", { name: "Cómo jugar" }));
     const howto = screen.getByRole("dialog", { name: "Cómo jugar" });
-    const senas = within(howto).getByTestId("howto-senas");
-    expect(within(senas).getByText("Ancho de espadas")).toBeTruthy();
-    expect(within(senas).getByText("Fruncir la nariz")).toBeTruthy();
+    const signals = within(howto).getByTestId("howto-signals");
+    expect(within(signals).getByText("Ancho de espadas")).toBeTruthy();
+    expect(within(signals).getByText("Fruncir la nariz")).toBeTruthy();
     expect(within(howto).queryByRole("tab")).toBeNull();
     await fireEvent.keyDown(window, { code: "Escape" });
     await fireEvent.click(screen.getByRole("button", { name: "Ajustes" }));
@@ -883,7 +881,7 @@ describe("GameTable, keys and help", () => {
     expect(screen.queryByRole("button", { name: /pantalla completa/i })).toBeNull();
   });
 
-  it("shows or hides the keys on the cards, cantos and señas with Tab", async () => {
+  it("shows or hides the keys on the cards, calls and signals with Tab", async () => {
     updateProfile({ keys: "custom", customKeys: { quiero: "KeyJ" } });
     setup(makeView());
     const quiero = () => screen.getByTestId("slot-call");
@@ -900,18 +898,18 @@ describe("GameTable, keys and help", () => {
     expect(quiero().querySelector("kbd")?.textContent).toBe("J");
   });
 
-  it("hides the bar of señas with the key hints, its keys still making them", async () => {
+  it("hides the bar of signals with the key hints, its keys still making them", async () => {
     vi.useFakeTimers();
-    const { onSena } = setup(makeView({ mode: "interactive" }));
-    const bar = () => screen.getByTestId("sena-bar-slot");
+    const { onSignal } = setup(makeView({ mode: "interactive" }));
+    const bar = () => screen.getByTestId("signal-bar-slot");
     expect(bar().hasAttribute("data-off")).toBe(false);
     await fireEvent.keyDown(window, { code: "Tab" });
     expect(bar().hasAttribute("data-off")).toBe(true);
     expect(bar().hasAttribute("inert")).toBe(true);
     await fireEvent.keyDown(window, { code: "Digit1" });
-    vi.advanceTimersByTime(SENA_PRESS_MS + 300);
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS + 300);
     await fireEvent.keyUp(window, { code: "Digit1" });
-    expect(onSena).toHaveBeenCalledWith("sena_01", "cejas", 300);
+    expect(onSignal).toHaveBeenCalledWith("signal_01", "eyebrows", 300);
     await fireEvent.keyDown(window, { code: "Tab" });
     expect(bar().hasAttribute("data-off")).toBe(false);
   });
@@ -963,10 +961,10 @@ describe("GameTable, keys and help", () => {
     expect(screen.getByRole("button", { name: "1 de espadas" }).className).toContain("playable");
   });
 
-  it("shows no end-of-mano banner: the points go on the scoreboard", () => {
+  it("shows no end-of-hand banner: the points go on the scoreboard", () => {
     setup(makeView(), {
       busy: true,
-      beat: { id: 6, seat: null, kind: "fin_mano", points: [0, 3], ms: 1600, think: 0 },
+      beat: { id: 6, seat: null, kind: "hand_end", points: [0, 3], ms: 1600, think: 0 },
     });
     expect(screen.queryByText(/Fin de la mano/)).toBeNull();
   });
@@ -983,7 +981,7 @@ describe("GameTable's camera", () => {
 
 describe("GameTable on a phone", () => {
   const mobile = { layout: "mobile" };
-  const cantos = [action("truco"), action("envido"), action("me_voy_al_mazo")];
+  const calls = [action("truco"), action("envido"), action("fold")];
 
   it("lays the table out vertically, with the hand and the same panel of moves", () => {
     setup(makeView(), mobile);
@@ -1012,25 +1010,25 @@ describe("GameTable on a phone", () => {
 
   it("plays a card at a tap, and sings from the panel the same way", async () => {
     const { onAct } = setup(
-      makeView({ actions: [action("jugar", { card: { number: 1, suit: "espada" } }), ...cantos] }),
+      makeView({ actions: [action("play", { card: { number: 1, suit: "sword" } }), ...calls] }),
       mobile,
     );
     const ancho = screen.getByRole("button", { name: "1 de espadas" });
     await fireEvent.pointerDown(ancho, { pointerId: 1, clientX: 100, clientY: 600 });
     await fireEvent.pointerUp(ancho, { pointerId: 1, clientX: 100, clientY: 600 });
-    expect(onAct).toHaveBeenCalledWith(action("jugar", { card: { number: 1, suit: "espada" } }));
+    expect(onAct).toHaveBeenCalledWith(action("play", { card: { number: 1, suit: "sword" } }));
     const truco = screen.getByTestId("slot-raise");
     expect(truco.textContent).toContain("Truco");
     await fireEvent.click(truco);
     expect(onAct).toHaveBeenLastCalledWith(action("truco"));
-    // The mazo is poker's fold, in the fold slot while nobody asks: an icon, named for readers.
+    // The deck is poker's fold, in the fold slot while nobody asks: an icon, named for readers.
     const fold = screen.getByTestId("slot-fold");
     expect(fold.getAttribute("aria-label")).toBe("Me voy al mazo");
     expect(fold.textContent?.trim()).toBe("");
   });
 
   it("keeps every part in place: hints and panels switch off instead of coming and going", async () => {
-    setup(makeView({ phase: "playing", actions: [action("jugar")] }), mobile);
+    setup(makeView({ phase: "playing", actions: [action("play")] }), mobile);
     // The prompt hides on the viewer's move, and the menu waits closed.
     expect(shown(screen.getByTestId("prompt"))).toBe(false);
     const menu = screen.getByRole("menu", { hidden: true });
@@ -1115,36 +1113,36 @@ describe("GameTable on a phone", () => {
     expect(table.dataset.focus).not.toBe(before);
   });
 
-  it("has the señas in a bubble apart from the moves, for whoever plays the whole team too", () => {
+  it("has the signals in a bubble apart from the moves, for whoever plays the whole team too", () => {
     const button = () => screen.queryByRole("button", { name: "Señas" });
     setup(makeView(), mobile);
     expect(button()).toBeTruthy();
     cleanup();
     setup(makeView(), { ...mobile, mates: [0, 2, 4] });
     expect(button()).toBeTruthy();
-    expect(within(screen.getByTestId("actions")).queryByTestId("sena-button")).toBeNull();
+    expect(within(screen.getByTestId("actions")).queryByTestId("signal-button")).toBeNull();
   });
 
-  it("makes the face of a seña one against one, at any time, and sends nothing", async () => {
+  it("makes the face of a signal one against one, at any time, and sends nothing", async () => {
     vi.useFakeTimers();
     for (const mode of ["strict", "interactive"] as const) {
       const view = makeView({ mode, actions: [], to_act: 1 });
       const onFace = vi.fn();
-      const { onAct, onSena } = setup(
+      const { onAct, onSignal } = setup(
         { ...view, seats: view.seats.slice(0, 2) },
         { ...mobile, onFace },
       );
-      const face = () => screen.getByTestId("sena-trigger").querySelector("img")!.src;
+      const face = () => screen.getByTestId("signal-trigger").querySelector("img")!.src;
       const rest = face();
-      await fireEvent.click(screen.getByTestId("sena-button"));
-      const wink = screen.getByTestId<HTMLButtonElement>("sena-slot-sena_02");
+      await fireEvent.click(screen.getByTestId("signal-button"));
+      const wink = screen.getByTestId<HTMLButtonElement>("signal-slot-signal_02");
       expect(wink.disabled).toBe(false);
       await fireEvent.pointerDown(wink, { pointerId: 1 });
       await fireEvent.pointerUp(wink, { pointerId: 1 });
       expect(face()).not.toBe(rest);
-      expect(onFace).toHaveBeenCalledExactlyOnceWith("sena_02", SENA_TAP_MS);
+      expect(onFace).toHaveBeenCalledExactlyOnceWith("signal_02", SIGNAL_TAP_MS);
       expect(onAct).not.toHaveBeenCalled();
-      expect(onSena).not.toHaveBeenCalled();
+      expect(onSignal).not.toHaveBeenCalled();
       cleanup();
     }
   });
@@ -1153,82 +1151,82 @@ describe("GameTable on a phone", () => {
     vi.useFakeTimers();
     const { seats, ...rest } = makeView({ actions: [], to_act: 1 });
     const onFace = vi.fn();
-    const { onAct, onSena } = setup(
+    const { onAct, onSignal } = setup(
       { ...rest, seats: seats.slice(0, 2) },
-      { layout: "desktop", onFace, face: { seat: 1, sena: "sena_01" } },
+      { layout: "desktop", onFace, face: { seat: 1, signal: "signal_01" } },
     );
-    expect(shown(screen.getByTestId("sena-bar"))).toBe(true);
+    expect(shown(screen.getByTestId("signal-bar"))).toBe(true);
     const src = (seat: number) =>
       screen.getByTestId(`seat-${seat}`).querySelector("img[data-variant]")?.getAttribute("src");
-    expect(src(1)).toBe(avatarSrc(characterFor(1), "sena_01"));
+    expect(src(1)).toBe(avatarSrc(characterFor(1), "signal_01"));
     await fireEvent.keyDown(window, { code: "Digit8" });
-    vi.advanceTimersByTime(SENA_PRESS_MS + 700);
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS + 700);
     await tick();
-    expect(src(0)).toBe(avatarSrc(characterFor(0), "sena_12"));
+    expect(src(0)).toBe(avatarSrc(characterFor(0), "signal_12"));
     await fireEvent.keyUp(window, { code: "Digit8" });
-    expect(onFace).toHaveBeenCalledExactlyOnceWith("sena_12", 700);
+    expect(onFace).toHaveBeenCalledExactlyOnceWith("signal_12", 700);
     expect(onAct).not.toHaveBeenCalled();
-    expect(onSena).not.toHaveBeenCalled();
+    expect(onSignal).not.toHaveBeenCalled();
   });
 
-  it("makes a seña from the tray, short with a tap and longer held", async () => {
+  it("makes a signal from the tray, short with a tap and longer held", async () => {
     vi.useFakeTimers();
-    const { onSena } = setup(makeView({ mode: "interactive" }), mobile);
-    const sheet = screen.getByTestId("sena-sheet");
+    const { onSignal } = setup(makeView({ mode: "interactive" }), mobile);
+    const sheet = screen.getByTestId("signal-sheet");
     expect(sheet.dataset.open).toBe("false");
-    await fireEvent.click(screen.getByTestId("sena-button"));
+    await fireEvent.click(screen.getByTestId("signal-button"));
     expect(sheet.dataset.open).toBe("true");
     const nose = screen
-      .getByTestId("sena-tray")
-      .querySelector('[data-testid="sena-slot-sena_12"]')!;
+      .getByTestId("signal-tray")
+      .querySelector('[data-testid="signal-slot-signal_12"]')!;
     await fireEvent.pointerDown(nose, { pointerId: 1 });
     await fireEvent.pointerUp(nose, { pointerId: 1 });
-    expect(onSena).toHaveBeenLastCalledWith("sena_12", "nariz", SENA_TAP_MS);
+    expect(onSignal).toHaveBeenLastCalledWith("signal_12", "nose", SIGNAL_TAP_MS);
     expect(sheet.dataset.open).toBe("false"); // made: the table is back in view
     // The viewer's own face opens it too.
-    await fireEvent.click(screen.getByTestId("sena-trigger"));
+    await fireEvent.click(screen.getByTestId("signal-trigger"));
     expect(sheet.dataset.open).toBe("true");
     await fireEvent.pointerDown(nose, { pointerId: 1 });
-    vi.advanceTimersByTime(SENA_PRESS_MS + 1500);
+    vi.advanceTimersByTime(SIGNAL_PRESS_MS + 1500);
     await fireEvent.pointerUp(nose, { pointerId: 1 });
-    expect(onSena).toHaveBeenLastCalledWith("sena_12", "nariz", 1500);
+    expect(onSignal).toHaveBeenLastCalledWith("signal_12", "nose", 1500);
     // Sliding off before letting go makes none, and leaves the tray open.
-    await fireEvent.click(screen.getByTestId("sena-button"));
+    await fireEvent.click(screen.getByTestId("signal-button"));
     await fireEvent.pointerDown(nose, { pointerId: 1 });
     await fireEvent.pointerUp(nose, { pointerId: 1, clientX: 300, clientY: 300 });
-    expect(onSena).toHaveBeenCalledTimes(2);
+    expect(onSignal).toHaveBeenCalledTimes(2);
     expect(sheet.dataset.open).toBe("true");
   });
 
-  it("offers in the tray only the turn's señas in strict mode, and says when there are none", async () => {
-    const legal = action("sena", { sena: "sena_05" });
+  it("offers in the tray only the turn's signals in strict mode, and says when there are none", async () => {
+    const legal = action("signal", { signal: "signal_05" });
     const { onAct } = setup(makeView({ actions: [legal] }), mobile);
-    const tray = within(screen.getByTestId("sena-tray"));
-    expect(tray.getByTestId<HTMLButtonElement>("sena-slot-sena_01").disabled).toBe(true);
-    const tres = tray.getByTestId<HTMLButtonElement>("sena-slot-sena_05");
-    await fireEvent.pointerDown(tres, { pointerId: 1 });
-    await fireEvent.pointerUp(tres, { pointerId: 1 });
+    const tray = within(screen.getByTestId("signal-tray"));
+    expect(tray.getByTestId<HTMLButtonElement>("signal-slot-signal_01").disabled).toBe(true);
+    const three = tray.getByTestId<HTMLButtonElement>("signal-slot-signal_05");
+    await fireEvent.pointerDown(three, { pointerId: 1 });
+    await fireEvent.pointerUp(three, { pointerId: 1 });
     expect(onAct).toHaveBeenCalledWith(legal);
     cleanup();
     setup(makeView({ actions: [], to_act: 1 }), mobile);
-    expect(screen.getByTestId("sena-note").textContent).toContain("en tu turno");
+    expect(screen.getByTestId("signal-note").textContent).toContain("en tu turno");
   });
 });
 
-describe("a bot's seña", () => {
+describe("a bot's signal", () => {
   const face = (seat: number) =>
     screen.getByTestId(`badge-${seat}`).querySelector("img")!.getAttribute("src");
 
   it("is seen from a partner with nothing to tap: the table starts looking at them", () => {
-    setup(makeView({ senas_seen: [{ seat: 4, sena: "sena_05", ronda: 0 }] }));
+    setup(makeView({ signals_seen: [{ seat: 4, signal: "signal_05", round: 0 }] }));
     expect(screen.getByTestId("play-area").dataset.focus).toBe("4");
-    expect(face(4)).toContain("sena_05");
+    expect(face(4)).toContain("signal_05");
   });
 
   it("of a rival waits, unannounced, until the viewer happens to look", async () => {
-    setup(makeView({ senas_seen: [{ seat: 3, sena: "sena_05", ronda: 0 }] }));
-    expect(face(3)).not.toContain("sena_05");
+    setup(makeView({ signals_seen: [{ seat: 3, signal: "signal_05", round: 0 }] }));
+    expect(face(3)).not.toContain("signal_05");
     await fireEvent.click(screen.getByTestId("badge-3").querySelector("button")!);
-    expect(face(3)).toContain("sena_05");
+    expect(face(3)).toContain("signal_05");
   });
 });

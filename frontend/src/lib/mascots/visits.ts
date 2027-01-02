@@ -1,5 +1,5 @@
 /**
- * The mascots' visits: Nocturna, the black cat, by night, and Pochoclo, the small white dog, by
+ * The mascots' visits: Nocturna, the black cat, by night, and Popcorn, the small white dog, by
  * day. Pure: what each does when it comes, and how it takes a tap. Visit (visit.svelte.ts) plays
  * the steps, and MascotFloor.svelte walks them over the floor beside a table.
  */

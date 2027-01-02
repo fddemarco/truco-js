@@ -56,7 +56,7 @@ describe("MascotFloor", () => {
     expect(container.querySelector("[data-box]")).toBeNull(); // it is on the floor
   });
 
-  it("brings Pochoclo by day, who takes a tap and leaves popcorn", async () => {
+  it("brings Popcorn by day, who takes a tap and leaves popcorn", async () => {
     setTheme("day");
     const { container } = render(MascotFloor, { props: props() });
     await pass(FIRST_MS[1]);

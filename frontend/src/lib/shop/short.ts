@@ -1,7 +1,7 @@
 /**
- * What a tap on a price does when there are too few fósforos: it opens the offer of Ignitro completo
+ * What a tap on a price does when there are too few matchsticks: it opens the offer of Ignitro full
  * (FullOffer), where it is sold and the player hasn't got it. Elsewhere that button stays dimmed
- * (docs/ui-decisions/2027-01-02-too-few-fosforos-open-the-full-games-offer.md).
+ * (docs/ui-decisions/2027-01-02-too-few-matchsticks-open-the-full-games-offer.md).
  */
 import { flags } from "$lib/flags";
 import { openSheet } from "$lib/setup/sheets";
@@ -18,7 +18,7 @@ export function openOffer(): void {
   openSheet(OFFER);
 }
 
-export const isShort = (price: number): boolean => price > purse.fosforos;
+export const isShort = (price: number): boolean => price > purse.matchsticks;
 
 /** Whether the button with this price is dimmed: it can neither be paid nor open the offer. */
 export const isDimmed = (price: number): boolean => isShort(price) && !canOffer();

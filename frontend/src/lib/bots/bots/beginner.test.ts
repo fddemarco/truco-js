@@ -5,7 +5,7 @@ import { CHAMPION } from "../roster.ts";
 import * as A from "../sim/actions.ts";
 import { RANK, cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { Rng } from "../sim/rng.ts";
 import { register, type BotSpec, type Params } from "./bot.ts";
 import { forget, read, Sparse, INPUTS, MOVES, SLOTS, type Forgets } from "./deep.ts";
@@ -17,25 +17,25 @@ const beginner = (base: BotSpec, params: Params): BotSpec => ({
   params: { base: JSON.stringify(base), ...params },
 });
 
-/** What the bot under a beginner sees: its cards, its tanto. It plays the first legal move. */
-const seen: { cards: number[]; tanto: number; mano: number }[] = [];
+/** What the bot under a beginner sees: its cards, its tally. It plays the first legal move. */
+const seen: { cards: number[]; tally: number; handId: number }[] = [];
 register("spy", () => ({
   name: "spy",
   act(obs) {
     const cards: number[] = [];
     obs.myCards(cards);
-    seen.push({ cards, tanto: obs.myTanto(), mano: obs.d.scores[0] * 100 + obs.d.scores[1] });
+    seen.push({ cards, tally: obs.myTally(), handId: obs.d.scores[0] * 100 + obs.d.scores[1] });
     return obs.legal[0];
   },
 }));
 
-/** Plays partidos against the scorekeeper; `on` sees each of the bot's turns. */
-function play(spec: BotSpec, partidos: number, on: (d: Duel, action: number) => void = () => {}) {
+/** Plays matches against the scorekeeper; `on` sees each of the bot's turns. */
+function play(spec: BotSpec, matches: number, on: (d: Duel, action: number) => void = () => {}) {
   const [me, rival] = [build(spec), build({ family: "scorekeeper" })];
   const rng = new Rng(3);
   const obs = new Observation();
-  for (let g = 0; g < partidos; g++) {
-    const p = new Partido(30, g & 1);
+  for (let g = 0; g < matches; g++) {
+    const p = new Match(30, g & 1);
     me.reset?.();
     while (!p.finished) {
       const d = p.deal(rng);
@@ -52,21 +52,21 @@ function play(spec: BotSpec, partidos: number, on: (d: Duel, action: number) => 
 }
 
 describe("a beginner", () => {
-  it.each(Object.keys(LEVELS))("plays whole partidos with legal moves (level %s)", (level) => {
+  it.each(Object.keys(LEVELS))("plays whole matches with legal moves (level %s)", (level) => {
     let turns = 0;
     play(beginner(CHAMPION.spec, LEVELS[level]), 5, () => turns++);
     expect(turns).toBeGreaterThan(100);
   });
 
-  it("takes its cards for others near them, the same ones all the mano", () => {
+  it("takes its cards for others near them, the same ones all the hand", () => {
     seen.length = 0;
     let wrong = 0;
     const believed = new Map<number, number>();
-    let mano = -1;
+    let handId = -1;
     play(beginner({ family: "spy" }, { misjudge: 1 }), 5, (d) => {
-      const { cards, mano: now } = seen.at(-1)!;
-      if (now !== mano) believed.clear();
-      mano = now;
+      const { cards, handId: now } = seen.at(-1)!;
+      if (now !== handId) believed.clear();
+      handId = now;
       const real = [...d.hand.subarray(0, 3)].filter((x) => x >= 0);
       expect(cards).toHaveLength(real.length);
       for (const [i, card] of real.entries()) {
@@ -82,13 +82,13 @@ describe("a beginner", () => {
     expect(wrong).toBeGreaterThan(100);
   });
 
-  it("counts its envido a few steps off, and never as a tanto that doesn't exist", () => {
+  it("counts its envido a few steps off, and never as a tally that doesn't exist", () => {
     seen.length = 0;
     const off = new Set<number>();
     play(beginner({ family: "spy" }, { miscount: 3 }), 10, (d) => {
-      const { tanto } = seen.at(-1)!;
-      expect(tanto <= 7 || (tanto >= 20 && tanto <= 33)).toBe(true);
-      if (tanto >= 24 && tanto <= 29) off.add(tanto - d.tantoOf(0));
+      const { tally } = seen.at(-1)!;
+      expect(tally <= 7 || (tally >= 20 && tally <= 33)).toBe(true);
+      if (tally >= 24 && tally <= 29) off.add(tally - d.tallyOf(0));
     });
     expect(Math.max(...off)).toBeLessThanOrEqual(3);
     expect(off.size).toBeGreaterThan(3);
@@ -117,9 +117,9 @@ describe("what a net forgets", () => {
     forget(x, d, what);
     return Array.from({ length: x.n }, (_, k) => x.at[k] * 1000 + x.value[k]);
   }
-  const mine = [c(3, "oro"), c(4, "copa"), c(5, "basto")];
+  const mine = [c(3, "coin"), c(4, "cup"), c(5, "club")];
   const played = (score: number, ...moves: number[]) => {
-    const d = new Duel().deal([...mine, c(6, "oro"), c(12, "copa"), c(7, "basto")], 0, 10, score);
+    const d = new Duel().deal([...mine, c(6, "coin"), c(12, "cup"), c(7, "club")], 0, 10, score);
     for (const move of moves) d.apply(move);
     return d;
   };
@@ -130,17 +130,17 @@ describe("what a net forgets", () => {
     expect(inputs(a, ["score"])).toEqual(inputs(b, ["score"]));
   });
 
-  it("is what was sung and said in the mano", () => {
+  it("is what was sung and said in the hand", () => {
     const truco = played(10, A.TRUCO, A.QUIERO);
     const envido = played(10, A.ENVIDO, A.QUIERO);
     for (const d of [truco, envido])
       expect(inputs(d, ["said"]).length).toBeLessThan(inputs(d, []).length);
   });
 
-  it("is the cards of the rondas closed, not the ones on the table", () => {
-    const d = played(10, mine[0], c(6, "oro"));
+  it("is the cards of the rounds closed, not the ones on the table", () => {
+    const d = played(10, mine[0], c(6, "coin"));
     expect(inputs(d, ["played"])).toHaveLength(inputs(d, []).length - 2);
-    const table = played(10, mine[0], c(6, "oro"), mine[1], c(12, "copa"));
+    const table = played(10, mine[0], c(6, "coin"), mine[1], c(12, "cup"));
     expect(inputs(table, ["played"])).toHaveLength(inputs(table, []).length - 4);
   });
 });

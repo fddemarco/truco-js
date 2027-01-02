@@ -25,7 +25,7 @@ export function courseProblems(course: Course): string[] {
       if (!texts.every(filled)) out.push(`${where}: missing text`);
       for (const row of step.rows ?? [])
         for (const c of row.cards)
-          if (c.suit === "comodin" ? c.number > 2 : c.number < 1 || c.number > 12)
+          if (c.suit === "joker" ? c.number > 2 : c.number < 1 || c.number > 12)
             out.push(`${where}: bad card`);
       if (step.kind === "choice") {
         if (step.options.length < 2) out.push(`${where}: fewer than two options`);

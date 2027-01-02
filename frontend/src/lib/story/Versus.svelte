@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { nameOf, CHARACTER_NAMES } from "$lib/avatar/names";
   import { avatarSrc, countryOf, type Character } from "$lib/avatar/avatar";
   import Flag from "$lib/avatar/Flag.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
   import type { Rival } from "./tiers";
 
-  // The player and a rival face to face, and how many partidos each has when they play several.
+  // The player and a rival face to face, and how many matches each has when they play several.
   let {
     me,
     rival,
@@ -33,7 +34,7 @@
         <p
           class="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 text-lg font-bold text-amber-50"
         >
-          <span class="max-w-full truncate">{who.name}</span>{#if flags}<Flag
+          <span class="max-w-full truncate">{nameOf(who)}</span>{#if flags}<Flag
               country={who === rival ? countryOf(rival.character) : "ar"}
             />{/if}
         </p>
@@ -48,7 +49,7 @@
           >{t("truco.story.score", {
             name: me.name,
             mine: won[0],
-            rival: rival.name,
+            rival: CHARACTER_NAMES[rival.character],
             theirs: won[1],
           })}</span
         >

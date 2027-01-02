@@ -1,8 +1,8 @@
 /**
  * What the story gives: a league won, its rivals and what the two pupils wear from then on, and
- * the series against its champion, where there is one, the champion. In the Mundial, where the cast is everybody's
+ * the series against its champion, where there is one, the champion. In the World, where the cast is everybody's
  * already, it is their clothes. They can be worn in every game.
- * Beating Roca at the end gives him as he was, and nothing says so before (`SECRET`).
+ * Beating Rock at the end gives him as he was, and nothing says so before (`SECRET`).
  */
 import type { Character } from "$lib/avatar/avatar";
 import { championOf, TIER_IDS, TIERS, type TierId } from "./tiers";
@@ -12,15 +12,15 @@ export function leaguePrizes(id: TierId): Character[] {
   const champion = championOf(TIERS[id]);
   const rivals = TIERS[id].rivals.filter((rival) => rival.id !== "pupil" && rival !== champion);
   return [
-    ...(id === TIER_IDS[0] ? (["novata"] as const) : []),
+    ...(id === TIER_IDS[0] ? (["novice"] as const) : []),
     ...rivals.map((rival) => rival.character),
-    `novato_${id}`,
-    `novata_${id}`,
+    `rookie_${id}`,
+    `novice_${id}`,
   ];
 }
 
 /** What only the end of the story gives. */
-export const SECRET: Character = "roca_campeon";
+export const SECRET: Character = "rock_champion";
 
 export interface Prize {
   tier: TierId;

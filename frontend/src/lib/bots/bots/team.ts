@@ -1,79 +1,87 @@
 /**
- * Team bots: one seat of a strict mano redonda with partners (`sim/mesa.ts`, 2 v 2 or 3 v 3).
+ * Team bots: one seat of a strict full table hand with partners (`sim/teamTable.ts`, 2 v 2 or 3 v 3).
  *
  * A `TeamObservation` is what that seat may know: its own cards, every card played, every
- * canto, the tantos said, and only the señas it noticed itself (a partner's or a rival's).
+ * call, the tallies said, and only the signals it noticed itself (a partner's or a rival's).
  * Everyone else's unplayed cards are hidden (-1), so a team bot can't cheat; what it knows of
- * its partners' hands comes from señas, and its rivals may have seen the same señas (14.4).
+ * its partners' hands comes from signals, and its rivals may have seen the same signals (14.4).
  *
  * A team bot is two decoupled parts (`compose`):
  * - a **core** strategy (`TeamCore`): how it sings, answers and picks a card from a strength.
  *   `team-random` (any legal move) and `team-local` (the server's local strategy,
  *   `backend/app/bots/strategy.py`, with the threshold settings of `threshold.ts`).
- * - a **seña layer** (`SenaLayer`): what it signals (honest, mute, or lying), how it folds the
- *   señas it noticed into the strength the core plays on (partners' cards and tantos, rivals'
+ * - a **signal layer** (`SignalLayer`): what it signals (honest, mute, or lying), how it folds the
+ *   signals it noticed into the strength the core plays on (partners' cards and tallies, rivals'
  *   leaks), and when it overrides the core's card for the team (cover, lean on a partner).
- * Any core takes any layer, so every strategy can answer señas the same way, and a seña
+ * Any core takes any layer, so every strategy can answer signals the same way, and a signal
  * policy is measured on its own: `TEAM_BOTS` names them `<core>@<layer>`.
  *
  * A team may speak a private code (`CODES`): partners decode the faces they see, rivals who
- * spy read them at the official meanings, so a code can hide señas or mislead the spies.
+ * spy read them at the official meanings, so a code can hide signals or mislead the spies.
  *
  * Families: `team-random` and `team-local` (core alone, the `alone` layer), and `composed`
- * (`params.core`, `params.layer` and the params of both). `socio` is `team-local` thresholds
- * with the `socio` layer.
+ * (`params.core`, `params.layer` and the params of both). `partner` is `team-local` thresholds
+ * with the `partner` layer.
  */
 
 import * as A from "../sim/actions.ts";
 import { RANK } from "../sim/cards.ts";
-import { ANSWERING, Mesa, MESA_MAX_LEGAL, NOBODY, NOS_VAMOS, SENA, isSena } from "../sim/mesa.ts";
+import {
+  ANSWERING,
+  TeamTable,
+  TEAM_TABLE_MAX_LEGAL,
+  NOBODY,
+  TEAM_FOLD,
+  SIGNAL,
+  isSignal,
+} from "../sim/teamTable.ts";
 import type { Rng } from "../sim/rng.ts";
-import { highestTanto, lost, sure } from "./decided.ts";
+import { highestTally, lost, sure } from "./decided.ts";
 import { DEFAULTS, type Settings } from "./threshold.ts";
 import type { Params } from "./bot.ts";
 
-/** The señas of Anexo C.2 in code order (`SENA + i`), with the rank each one shows. */
-export const SENA_RANK = [14, 13, 12, 11, 10, 9, 8, 0]; // ..., ancho falso; buen envido
-export const BUEN_ENVIDO = 7;
+/** The signals of Annex C.2 in code order (`SIGNAL + i`), with the rank each one shows. */
+export const SIGNAL_RANK = [14, 13, 12, 11, 10, 9, 8, 0]; // ..., false ancho; good envido
+export const GOOD_ENVIDO = 7;
 
-/** A team's private seña code: meaning `i` (the official seña order, `SENA + i`) is shown
+/** A team's private signal code: meaning `i` (the official signal order, `SIGNAL + i`) is shown
  * with face `encode[i]`; a partner decodes the face back. Rivals who spy read faces at their
  * official meaning, so they read the code wrong. `rank[i]` is the card rank meaning i shows. */
-export type SenaCode = { encode: number[]; decode: number[]; rank: number[]; weak: number };
+export type SignalCode = { encode: number[]; decode: number[]; rank: number[]; weak: number };
 
-function makeCode(encode: number[], rank: number[], weak = -1): SenaCode {
+function makeCode(encode: number[], rank: number[], weak = -1): SignalCode {
   const decode = new Array(8);
   encode.forEach((face, meaning) => (decode[face] = meaning));
   return { encode, decode, rank, weak };
 }
 
-/** The codes (`code` param of the seña layer): 1 scrambles the faces (privacy only); 2 is
- * deceptive: the card señas reversed, so the ancho de espadas is shown with the ancho falso's
- * face and a hand with no truco card (meaning 6, "nothing", in place of the ancho falso) with
- * the ancho de espadas' face. A spying rival reads our bravas as weak and our weak hands as
- * bravas. */
-export const CODES: (SenaCode | null)[] = [
+/** The codes (`code` param of the signal layer): 1 scrambles the faces (privacy only); 2 is
+ * deceptive: the card signals reversed, so the ancho of swords is shown with the false ancho's
+ * face and a hand with no truco card (meaning 6, "nothing", in place of the false ancho) with
+ * the ancho of swords' face. A spying rival reads our top cards as weak and our weak hands as
+ * top cards. */
+export const CODES: (SignalCode | null)[] = [
   null,
-  makeCode([5, 2, 7, 0, 6, 3, 1, 4], SENA_RANK),
+  makeCode([5, 2, 7, 0, 6, 3, 1, 4], SIGNAL_RANK),
   makeCode([6, 5, 4, 3, 2, 1, 0, 7], [14, 13, 12, 11, 10, 9, 0, 0], 6),
 ];
 
 export class TeamObservation {
-  readonly m = new Mesa();
+  readonly m = new TeamTable();
   seat = 0;
-  readonly legal = new Int8Array(MESA_MAX_LEGAL);
+  readonly legal = new Int8Array(TEAM_TABLE_MAX_LEGAL);
   nLegal = 0;
-  /** The señas this seat noticed: seat, seña (0-7) and ronda of each. */
+  /** The signals this seat noticed: seat, signal (0-7) and round of each. */
   readonly seenSeat = new Int8Array(1024);
-  readonly seenSena = new Int8Array(1024);
-  readonly seenRonda = new Int8Array(1024);
+  readonly seenSignal = new Int8Array(1024);
+  readonly seenRound = new Int8Array(1024);
   nSeen = 0;
-  /** My partners' unplayed cards (by seat, -1 elsewhere) and their tantos: for the net that
+  /** My partners' unplayed cards (by seat, -1 elsewhere) and their tallies: for the net that
    * plays a whole team in sight of all its cards (`share`, `teamdeep.ts`), and the lab's clique
-   * oracle (`oracleLayer`, the bound on what señas can share) and planner. No other bot reads
+   * oracle (`oracleLayer`, the bound on what signals can share) and planner. No other bot reads
    * these. */
   readonly mateHand = new Int8Array(18);
-  readonly mateTanto = new Int8Array(6);
+  readonly mateTally = new Int8Array(6);
 
   get team(): number {
     return this.seat & 1;
@@ -83,8 +91,8 @@ export class TeamObservation {
     return this.m.cardsOf(this.seat, out);
   }
 
-  myTanto(): number {
-    return this.m.tantoOf(this.seat);
+  myTally(): number {
+    return this.m.tallyOf(this.seat);
   }
 
   isLegal(action: number): boolean {
@@ -92,28 +100,30 @@ export class TeamObservation {
     return false;
   }
 
-  /** The best rank `seat` showed by seña (0 if none noticed). `code` reads the señas in a
+  /** The best rank `seat` showed by signal (0 if none noticed). `code` reads the signals in a
    * team's private code (`CODES`): the face seen is decoded to its meaning first. */
-  shownRank(seat: number, code: SenaCode | null = null): number {
+  shownRank(seat: number, code: SignalCode | null = null): number {
     let best = 0;
     for (let k = 0; k < this.nSeen; k++) {
       if (this.seenSeat[k] !== seat) continue;
-      const rank = code ? code.rank[code.decode[this.seenSena[k]]] : SENA_RANK[this.seenSena[k]];
+      const rank = code
+        ? code.rank[code.decode[this.seenSignal[k]]]
+        : SIGNAL_RANK[this.seenSignal[k]];
       if (rank > best) best = rank;
     }
     return best;
   }
 
-  /** Whether `seat` was seen signalling "buen envido" (in `code`, if given). */
-  shownEnvido(seat: number, code: SenaCode | null = null): boolean {
+  /** Whether `seat` was seen signalling "good envido" (in `code`, if given). */
+  shownEnvido(seat: number, code: SignalCode | null = null): boolean {
     for (let k = 0; k < this.nSeen; k++) {
-      const meaning = code ? code.decode[this.seenSena[k]] : this.seenSena[k];
-      if (this.seenSeat[k] === seat && meaning === BUEN_ENVIDO) return true;
+      const meaning = code ? code.decode[this.seenSignal[k]] : this.seenSignal[k];
+      if (this.seenSeat[k] === seat && meaning === GOOD_ENVIDO) return true;
     }
     return false;
   }
 
-  /** Whether `seat` already played a card of that rank this mano. */
+  /** Whether `seat` already played a card of that rank this hand. */
   playedRank(seat: number, rank: number): boolean {
     const m = this.m;
     for (let i = 0; i < m.nPlayed; i++) {
@@ -125,15 +135,19 @@ export class TeamObservation {
 
 const placed = new Int8Array(6);
 
-/** Fills `obs` with what `seat` knows of `mesa` (the seat to act). */
-export function observeTeam(mesa: Mesa, seat: number, obs: TeamObservation): TeamObservation {
-  const m = obs.m.copyFrom(mesa);
+/** Fills `obs` with what `seat` knows of `teamTable` (the seat to act). */
+export function observeTeam(
+  teamTable: TeamTable,
+  seat: number,
+  obs: TeamObservation,
+): TeamObservation {
+  const m = obs.m.copyFrom(teamTable);
   obs.seat = seat;
   obs.mateHand.fill(-1);
-  for (let s = seat & 1; s < mesa.players; s += 2) {
+  for (let s = seat & 1; s < teamTable.players; s += 2) {
     if (s === seat) continue;
-    for (let i = s * 3; i < s * 3 + 3; i++) obs.mateHand[i] = mesa.hand[i];
-    obs.mateTanto[s] = mesa.tantoOf(s);
+    for (let i = s * 3; i < s * 3 + 3; i++) obs.mateHand[i] = teamTable.hand[i];
+    obs.mateTally[s] = teamTable.tallyOf(s);
   }
   for (let s = 0; s < m.players; s++) {
     if (s === seat) continue;
@@ -149,21 +163,22 @@ export function observeTeam(mesa: Mesa, seat: number, obs: TeamObservation): Tea
     if (s !== seat) m.dealt[s * 3 + next[s]++] = m.played[i];
   }
   obs.nSeen = 0;
-  for (let k = 0; k < mesa.nSeen; k++) {
-    if (mesa.seenBy[k] !== seat) continue;
-    obs.seenSeat[obs.nSeen] = mesa.seenSeat[k];
-    obs.seenSena[obs.nSeen] = mesa.seenSena[k];
-    obs.seenRonda[obs.nSeen++] = mesa.seenRonda[k];
+  for (let k = 0; k < teamTable.nSeen; k++) {
+    if (teamTable.seenBy[k] !== seat) continue;
+    obs.seenSeat[obs.nSeen] = teamTable.seenSeat[k];
+    obs.seenSignal[obs.nSeen] = teamTable.seenSignal[k];
+    obs.seenRound[obs.nSeen++] = teamTable.seenRound[k];
   }
   // Nobody else's notice is known: the copy keeps none.
   m.nSeen = 0;
   m.rng = null;
-  if (seat === mesa.toAct) {
-    obs.nLegal = mesa.legal(obs.legal);
+  if (seat === teamTable.toAct) {
+    obs.nLegal = teamTable.legal(obs.legal);
     dropNonsense(obs);
   } else {
-    obs.nLegal = 0; // off turn: only señas, if the table allows them
-    if (mesa.canSignalOffTurn(seat)) for (let s = 0; s < 8; s++) obs.legal[obs.nLegal++] = SENA + s;
+    obs.nLegal = 0; // off turn: only signals, if the table allows them
+    if (teamTable.canSignalOffTurn(seat))
+      for (let s = 0; s < 8; s++) obs.legal[obs.nLegal++] = SIGNAL + s;
   }
   return obs;
 }
@@ -174,8 +189,8 @@ const known = new Uint8Array(RANK.length);
 const STRONGEST = Uint8Array.from(RANK.keys()).sort((a, b) => RANK[b] - RANK[a]);
 
 /** The `count` highest ranks not played yet, strongest first, but for `mine` (cards I know the
- * rivals don't hold). A mano has no room for more than three. */
-function highest(m: Mesa, count: number, mine: readonly number[] = []): number[] {
+ * rivals don't hold). A hand has no room for more than three. */
+function highest(m: TeamTable, count: number, mine: readonly number[] = []): number[] {
   known.fill(0);
   for (let i = 0; i < m.nPlayed; i++) known[m.played[i]] = 1;
   for (let i = 0; i < mine.length; i++) known[mine[i]] = 1;
@@ -184,35 +199,35 @@ function highest(m: Mesa, count: number, mine: readonly number[] = []): number[]
   return best;
 }
 
-/** `team`'s best rank on the table this ronda. */
-function topOf(m: Mesa, team: number): number {
+/** `team`'s best rank on the table this round. */
+function topOf(m: TeamTable, team: number): number {
   let top = 0;
-  for (let i = m.rondaStart[m.rondas]; i < m.nPlayed; i++)
+  for (let i = m.roundStart[m.rounds]; i < m.nPlayed; i++)
     if ((m.playedBy[i] & 1) === team && RANK[m.played[i]] > top) top = RANK[m.played[i]];
   return top;
 }
 
-/** Whether `team` has anyone left to play this ronda. */
-function hasLeft(m: Mesa, team: number): boolean {
+/** Whether `team` has anyone left to play this round. */
+function hasLeft(m: TeamTable, team: number): boolean {
   for (let s = team; s < m.players; s += 2)
-    if (m.isActive(s) && (m.rondaMask & (1 << s)) === 0) return true;
+    if (m.isActive(s) && (m.roundMask & (1 << s)) === 0) return true;
   return false;
 }
 
-/** Whether everybody at the table can see that my team has lost the mano (`decided.ts`). */
+/** Whether everybody at the table can see that my team has lost the hand (`decided.ts`). */
 function publiclyLost(obs: TeamObservation): boolean {
   const m = obs.m;
   const us = obs.team;
-  // One ronda decides nothing, nor does one where they have played nothing.
-  if (m.rondas === 0) return false;
+  // One round decides nothing, nor does one where they have played nothing.
+  if (m.rounds === 0) return false;
   const theirs = topOf(m, 1 - us);
   if (!theirs) return false;
   const top = topOf(m, us);
   const ours = hasLeft(m, us) ? Math.max(top, highest(m, 1)[0]) : top;
-  return lost(m.results, m.rondas, us, m.mano & 1, ours, theirs);
+  return lost(m.results, m.rounds, us, m.opener & 1, ours, theirs);
 }
 
-/** Whether the cards I know of win the mano against anything the rivals may hold: mine, and with
+/** Whether the cards I know of win the hand against anything the rivals may hold: mine, and with
  * `share` my partners' too. */
 export function surelyWon(obs: TeamObservation, share = false): boolean {
   const m = obs.m;
@@ -226,16 +241,16 @@ export function surelyWon(obs: TeamObservation, share = false): boolean {
     for (let i = s * 3; i < s * 3 + 3; i++) {
       if (hand[i] < 0) continue;
       mine.push(hand[i]);
-      if (m.isActive(s)) (m.rondaMask & (1 << s) ? later : now).push(RANK[hand[i]]);
+      if (m.isActive(s)) (m.roundMask & (1 << s) ? later : now).push(RANK[hand[i]]);
     }
   }
   const left = hasLeft(m, 1 - us);
   const unseen = highest(m, 3, mine);
   return sure(
     m.results,
-    m.rondas,
+    m.rounds,
     us,
-    m.mano & 1,
+    m.opener & 1,
     now,
     later,
     topOf(m, us),
@@ -245,30 +260,30 @@ export function surelyWon(obs: TeamObservation, share = false): boolean {
   );
 }
 
-/** The same for the envido: the best tanto I know of on my side beats any the rivals may have. A
- * tie goes to whoever is closer to the mano (11.6). */
+/** The same for the envido: the best tally I know of on my side beats any the rivals may have. A
+ * tie goes to whoever is closer to the opener (11.6). */
 export function sureEnvido(obs: TeamObservation, share = false): boolean {
   const m = obs.m;
   const n = m.players;
-  const place = (seat: number) => (seat - m.mano + n) % n;
+  const place = (seat: number) => (seat - m.opener + n) % n;
   known.fill(0);
   let best = -1;
   let from = n;
   for (let s = obs.team; s < n; s += 2) {
     if (!m.isActive(s) || (s !== obs.seat && !share)) continue;
-    const tanto = s === obs.seat ? obs.myTanto() : obs.mateTanto[s];
-    if (tanto > best || (tanto === best && place(s) < from)) from = place(s);
-    best = Math.max(best, tanto);
+    const tally = s === obs.seat ? obs.myTally() : obs.mateTally[s];
+    if (tally > best || (tally === best && place(s) < from)) from = place(s);
+    best = Math.max(best, tally);
     const hand = s === obs.seat ? m.dealt : obs.mateHand;
     for (let i = s * 3; i < s * 3 + 3; i++) if (hand[i] >= 0) known[hand[i]] = 1;
   }
   let first = n;
   for (let s = 1 - obs.team; s < n; s += 2) if (m.isActive(s)) first = Math.min(first, place(s));
-  const theirs = highestTanto(known);
+  const theirs = highestTally(known);
   return best > theirs || (best === theirs && from < first);
 }
 
-/** Takes out of the legal moves what makes no sense once the mano is decided. */
+/** Takes out of the legal moves what makes no sense once the hand is decided. */
 function dropNonsense(obs: TeamObservation): void {
   const m = obs.m;
   const asked = m.phase === ANSWERING && m.envidoPending === NOBODY;
@@ -281,7 +296,7 @@ function dropNonsense(obs: TeamObservation): void {
   for (let i = 0; i < obs.nLegal; i++) {
     const a = obs.legal[i];
     if (isLost && (A.isTruco(a) || (asked && !foldLosesAll && a === A.QUIERO))) continue;
-    if (isWon && (a === A.MAZO || a === NOS_VAMOS || (asked && a === A.NO_QUIERO))) continue;
+    if (isWon && (a === A.DECK || a === TEAM_FOLD || (asked && a === A.NO_QUIERO))) continue;
     if (envido && a === A.NO_QUIERO) continue;
     obs.legal[n++] = a;
   }
@@ -291,8 +306,8 @@ function dropNonsense(obs: TeamObservation): void {
 export interface TeamBot {
   readonly name: string;
   act(obs: TeamObservation, rng: Rng): number;
-  /** With off-turn señas (`Mesa.offTurn`): a seña to make while another seat is to act, or
-   * -1. Called with this seat's observation; its legal moves are the señas it may make. */
+  /** With off-turn signals (`TeamTable.offTurn`): a signal to make while another seat is to act, or
+   * -1. Called with this seat's observation; its legal moves are the signals it may make. */
   signal?(obs: TeamObservation, rng: Rng): number;
   reset?(): void;
 }
@@ -327,9 +342,9 @@ export function teamFamilies(): string[] {
 
 const cards = new Int8Array(3);
 
-/** The best card on the table this ronda, and whether my team holds it alone. */
-function tableBest(m: Mesa, team: number): { rank: number; mine: boolean } {
-  const from = m.rondaStart[m.rondas];
+/** The best card on the table this round, and whether my team holds it alone. */
+function tableBest(m: TeamTable, team: number): { rank: number; mine: boolean } {
+  const from = m.roundStart[m.rounds];
   let rank = -1;
   let teams = 0;
   for (let i = from; i < m.nPlayed; i++) {
@@ -343,12 +358,12 @@ function tableBest(m: Mesa, team: number): { rank: number; mine: boolean } {
   return { rank, mine: teams === 1 << team };
 }
 
-/** Seats still to play this ronda after `seat`, by team: [mine, theirs]. */
-function stillToPlay(m: Mesa, seat: number): [number, number] {
+/** Seats still to play this round after `seat`, by team: [mine, theirs]. */
+function stillToPlay(m: TeamTable, seat: number): [number, number] {
   const out: [number, number] = [0, 0];
   for (let k = 1; k < m.players; k++) {
     const s = (seat + k) % m.players;
-    if (m.isActive(s) && (m.rondaMask & (1 << s)) === 0) out[(s & 1) ^ (seat & 1)]++;
+    if (m.isActive(s) && (m.roundMask & (1 << s)) === 0) out[(s & 1) ^ (seat & 1)]++;
   }
   return out;
 }
@@ -377,19 +392,19 @@ function settingsOf(params: Params): Settings {
 
 function anyLegal(obs: TeamObservation, rng: Rng, avoid: (a: number) => boolean): number {
   let n = 0;
-  const ok = new Int8Array(MESA_MAX_LEGAL);
+  const ok = new Int8Array(TEAM_TABLE_MAX_LEGAL);
   for (let i = 0; i < obs.nLegal; i++) if (!avoid(obs.legal[i])) ok[n++] = obs.legal[i];
   return n ? ok[rng.int(n)] : obs.legal[0];
 }
 
 // --- cores ----------------------------------------------------------------------------------
 
-/** What the seña layer tells the core: the team's strength as this seat knows it. */
+/** What the signal layer tells the core: the team's strength as this seat knows it. */
 export type Beliefs = {
   /** The truco rank to play on: mine, or a partner's shown card still in hand. */
   best: number;
-  /** The tanto to play the envido on. */
-  tanto: number;
+  /** The tally to play the envido on. */
+  tally: number;
 };
 
 /** A core strategy: picks a move on `beliefs`; `card()` is the card it would play, after the
@@ -406,17 +421,17 @@ export function registerCore(name: string, make: CoreFactory): void {
 }
 
 registerCore("team-random", () => ({
-  act: (obs, rng) => anyLegal(obs, rng, isSena),
+  act: (obs, rng) => anyLegal(obs, rng, isSignal),
 }));
 
 /** The local strategy's decision on the team's strength: `best` is the truco rank it plays on,
- * `tanto` the envido it plays on, `card` how it picks a card. */
+ * `tally` the envido it plays on, `card` how it picks a card. */
 function local(
   obs: TeamObservation,
   s: Settings,
   rng: Rng,
   best: number,
-  tanto: number,
+  tally: number,
   card: () => number,
 ): number {
   const m = obs.m;
@@ -429,14 +444,14 @@ function local(
     for (let a = A.ENVIDO; a <= A.FALTA_ENVIDO; a++) if (obs.isLegal(a)) return a;
     return NOBODY;
   };
-  const wantsEnvido = decide(s.envido_sing, tanto, s.envido_sing_threshold);
+  const wantsEnvido = decide(s.envido_sing, tally, s.envido_sing_threshold);
   let truco = NOBODY;
   for (let a = A.TRUCO; a <= A.VALE_CUATRO; a++) if (obs.isLegal(a)) truco = a;
   if (envidoPending) {
     const raise = envidoCall();
-    if (raise !== NOBODY && s.envido_raise_threshold !== null && tanto >= s.envido_raise_threshold)
+    if (raise !== NOBODY && s.envido_raise_threshold !== null && tally >= s.envido_raise_threshold)
       return raise;
-    return decide(s.envido_accept, tanto, s.envido_accept_threshold) ? A.QUIERO : A.NO_QUIERO;
+    return decide(s.envido_accept, tally, s.envido_accept_threshold) ? A.QUIERO : A.NO_QUIERO;
   }
   if (answering) {
     const call = envidoCall();
@@ -478,7 +493,7 @@ function myBest(obs: TeamObservation): number {
   return best;
 }
 
-/** The truco rank to answer on, counting the card that is winning this ronda for my team as if
+/** The truco rank to answer on, counting the card that is winning this round for my team as if
  * it were still in hand. */
 function withTable(obs: TeamObservation, best: number): number {
   const m = obs.m;
@@ -488,54 +503,54 @@ function withTable(obs: TeamObservation, best: number): number {
 }
 
 /** With `table: 1` it answers a truco on `withTable`. Without it (the bots on offer) it looks
- * only at its hand, so once its cards are played it folds a mano it is winning (note 0123). */
+ * only at its hand, so once its cards are played it folds a hand it is winning (note 0123). */
 registerCore("team-local", (params) => {
   const s = settingsOf(params);
   const table = Number(params.table ?? 0) === 1;
   return {
     act: (obs, rng, b, card) =>
-      local(obs, s, rng, table ? withTable(obs, b.best) : b.best, b.tanto, () => {
+      local(obs, s, rng, table ? withTable(obs, b.best) : b.best, b.tally, () => {
         const c = card();
         return c >= 0 ? c : localCard(obs, s, rng);
       }),
   };
 });
 
-// --- the seña layer ---------------------------------------------------------------------------
+// --- the signal layer ---------------------------------------------------------------------------
 
-/** How a seat uses señas, whatever its core: send, read into beliefs, and steer the card. */
-export interface SenaLayer {
-  /** A seña to make now (`SENA + i`), or -1. */
+/** How a seat uses signals, whatever its core: send, read into beliefs, and steer the card. */
+export interface SignalLayer {
+  /** A signal to make now (`SIGNAL + i`), or -1. */
   send(obs: TeamObservation, rng: Rng): number;
-  /** The team's strength for the core, from my cards and the señas I noticed. */
+  /** The team's strength for the core, from my cards and the signals I noticed. */
   beliefs(obs: TeamObservation): Beliefs;
   /** A card the team needs played (cover, lean on a partner), or -1 to leave it to the core. */
   card(obs: TeamObservation): number;
-  /** A seña to make off turn (when the table allows it), or -1. */
+  /** A signal to make off turn (when the table allows it), or -1. */
   offTurn?(obs: TeamObservation, rng: Rng): number;
 }
 
 export type LayerParams = {
-  /** Signal my best card (and buen envido) to my partners. */
+  /** Signal my best card (and good envido) to my partners. */
   signal: number;
-  /** Read my partners' señas into the team's strength. */
+  /** Read my partners' signals into the team's strength. */
   read: number;
-  /** Read the rivals' señas I noticed (their leaks) into my answers. */
+  /** Read the rivals' signals I noticed (their leaks) into my answers. */
   spy: number;
-  /** Play low when a partner already wins the ronda and no rival is left to beat it. */
+  /** Play low when a partner already wins the round and no rival is left to beat it. */
   cover: number;
-  /** Play low when a partner still to play this ronda showed a card that beats the table. */
+  /** Play low when a partner still to play this round showed a card that beats the table. */
   lean: number;
-  /** With a hand below `signal_rank`, show a brava I don't hold with this chance (to fool
+  /** With a hand below `signal_rank`, show a top card I don't hold with this chance (to fool
    * spying rivals; partners are fooled too). */
   lie: number;
-  /** Signal only cards of this rank or more (11 = the bravas). */
+  /** Signal only cards of this rank or more (11 = the top cards). */
   signal_rank: number;
-  /** Buen envido from this tanto. */
-  signal_tanto: number;
+  /** Good envido from this tally. */
+  signal_tally: number;
   /** Lean only on a shown card of this rank or more. */
   lean_rank: number;
-  /** The team's private seña code (`CODES`): 0 the official meanings. */
+  /** The team's private signal code (`CODES`): 0 the official meanings. */
   code: number;
 };
 
@@ -547,15 +562,15 @@ export const LAYER_DEFAULTS: LayerParams = {
   lean: 0,
   lie: 0,
   signal_rank: 10,
-  signal_tanto: 28,
+  signal_tally: 28,
   lean_rank: 12,
   code: 0,
 };
 
-/** Named seña layers: `<core>@<layer>`; params given to a bot override them. */
+/** Named signal layers: `<core>@<layer>`; params given to a bot override them. */
 export const LAYERS: Record<string, Partial<LayerParams>> = {
   alone: { signal: 0, read: 0, spy: 0, cover: 0 },
-  socio: {},
+  partner: {},
   mute: { signal: 0 },
   deaf: { read: 0 },
   blind: { spy: 0 },
@@ -567,55 +582,55 @@ export const LAYERS: Record<string, Partial<LayerParams>> = {
   trickster: { code: 2 },
 };
 
-/** The seña for a card: by rank (ancho de espadas ... ancho falso), else -1. */
-function senaFor(card: number): number {
+/** The signal for a card: by rank (ancho of swords ... false ancho), else -1. */
+function signalFor(card: number): number {
   const r = RANK[card];
   if (r >= 8 && r <= 14) return 14 - r;
   return -1;
 }
 
-function signalledThisMano(m: Mesa, seat: number): boolean {
+function signalledThisHand(m: TeamTable, seat: number): boolean {
   for (let i = 0; i < m.logLen; i++) {
-    if (m.log[i] >> 6 === seat && isSena(m.log[i] & 63)) return true;
+    if (m.log[i] >> 6 === seat && isSignal(m.log[i] & 63)) return true;
   }
   return false;
 }
 
-export function senaLayer(params: Params): SenaLayer {
+export function signalLayer(params: Params): SignalLayer {
   const p: LayerParams = { ...LAYER_DEFAULTS, ...(params as Partial<LayerParams>) };
   const code = CODES[p.code] ?? null;
   return {
     send(obs, rng) {
       const m = obs.m;
-      if (!p.signal || m.signalled || signalledThisMano(m, obs.seat)) return -1;
-      // Once per mano: my best card worth showing, then buen envido while it matters.
+      if (!p.signal || m.signalled || signalledThisHand(m, obs.seat)) return -1;
+      // Once per hand: my best card worth showing, then good envido while it matters.
       const n = sorted(obs);
-      const face = (meaning: number) => SENA + (code ? code.encode[meaning] : meaning);
+      const face = (meaning: number) => SIGNAL + (code ? code.encode[meaning] : meaning);
       if (n && RANK[cards[n - 1]] >= p.signal_rank) {
-        const sena = senaFor(cards[n - 1]);
-        if (sena >= 0 && !(code && sena === code.weak) && obs.isLegal(face(sena)))
-          return face(sena);
+        const signal = signalFor(cards[n - 1]);
+        if (signal >= 0 && !(code && signal === code.weak) && obs.isLegal(face(signal)))
+          return face(signal);
       } else if (
         code &&
         code.weak >= 0 &&
         n &&
-        !(m.envidoOpen() && obs.myTanto() >= p.signal_tanto) // buen envido says more
+        !(m.envidoOpen() && obs.myTally() >= p.signal_tally) // good envido says more
       ) {
-        // A weak hand, said in code: partners read "nothing", spies a brava.
+        // A weak hand, said in code: partners read "nothing", spies a top card.
         if (obs.isLegal(face(code.weak))) return face(code.weak);
       } else if (p.lie > 0 && n && rng.next() < p.lie) {
-        const fake = rng.int(4); // one of the four bravas
+        const fake = rng.int(4); // one of the four top cards
         if (obs.isLegal(face(fake))) return face(fake);
       }
-      if (m.envidoOpen() && obs.myTanto() >= p.signal_tanto && obs.isLegal(face(BUEN_ENVIDO)))
-        return face(BUEN_ENVIDO);
+      if (m.envidoOpen() && obs.myTally() >= p.signal_tally && obs.isLegal(face(GOOD_ENVIDO)))
+        return face(GOOD_ENVIDO);
       return -1;
     },
     beliefs(obs) {
       const m = obs.m;
       const seat = obs.seat;
       let best = myBest(obs);
-      let tanto = obs.myTanto();
+      let tally = obs.myTally();
       let rivalBest = 0;
       for (let o = 0; o < m.players; o++) {
         if (o === seat || !m.isActive(o)) continue;
@@ -624,14 +639,14 @@ export function senaLayer(params: Params): SenaLayer {
         const shown = obs.shownRank(o, mate ? code : null);
         if (mate) {
           if (p.read && shown > best && !obs.playedRank(o, shown)) best = shown;
-          if (p.read && obs.shownEnvido(o, code) && tanto < 30) tanto = 30;
+          if (p.read && obs.shownEnvido(o, code) && tally < 30) tally = 30;
         } else if (p.spy && shown && !obs.playedRank(o, shown)) {
           rivalBest = Math.max(rivalBest, shown);
         }
       }
       // A rival known to hold a better card than ours: answer as if one step weaker.
       if (p.spy && rivalBest > best) best = Math.max(1, best - 2);
-      return { best, tanto };
+      return { best, tally };
     },
     card(obs) {
       const m = obs.m;
@@ -639,57 +654,59 @@ export function senaLayer(params: Params): SenaLayer {
       if (n === 0) return -1;
       const { rank, mine } = tableBest(m, obs.team);
       const [, rivalsLeft] = stillToPlay(m, obs.seat);
-      if (p.cover && mine && rivalsLeft === 0) return cards[0]; // the ronda is ours
-      if (p.cover && mine && rank >= 12) return cards[0]; // a brava holds it: save mine
+      if (p.cover && mine && rivalsLeft === 0) return cards[0]; // the round is ours
+      if (p.cover && mine && rank >= 12) return cards[0]; // a top card holds it: save mine
       if (p.lean && partnerWillBeat(obs, Math.max(rank + 1, p.lean_rank), code)) return cards[0];
       return -1;
     },
   };
 }
 
-/** Whether a partner still to play this ronda showed a card of `rank` or more, unplayed. */
-function partnerWillBeat(obs: TeamObservation, rank: number, code: SenaCode | null): boolean {
+/** Whether a partner still to play this round showed a card of `rank` or more, unplayed. */
+function partnerWillBeat(obs: TeamObservation, rank: number, code: SignalCode | null): boolean {
   const m = obs.m;
   for (let k = 1; k < m.players; k++) {
     const o = (obs.seat + k) % m.players;
-    if ((o & 1) !== obs.team || !m.isActive(o) || (m.rondaMask & (1 << o)) !== 0) continue;
+    if ((o & 1) !== obs.team || !m.isActive(o) || (m.roundMask & (1 << o)) !== 0) continue;
     const shown = obs.shownRank(o, code);
     if (shown >= rank && !obs.playedRank(o, shown)) return true;
   }
   return false;
 }
 
-/** A team bot from a core and a seña layer. */
-export function compose(core: TeamCore, layer: SenaLayer, name = "team"): TeamBot {
+/** A team bot from a core and a signal layer. */
+export function compose(core: TeamCore, layer: SignalLayer, name = "team"): TeamBot {
   return {
     name,
     signal: layer.offTurn ? (obs, rng) => layer.offTurn!(obs, rng) : undefined,
     act(obs, rng) {
-      const sena = layer.send(obs, rng);
-      if (sena >= 0) return sena;
+      const signal = layer.send(obs, rng);
+      if (signal >= 0) return signal;
       const a = core.act(obs, rng, layer.beliefs(obs), () => layer.card(obs));
       if (obs.isLegal(a)) return a;
-      // An answer that isn't offered, since the mano is decided: the other one.
+      // An answer that isn't offered, since the hand is decided: the other one.
       if (a === A.NO_QUIERO && obs.isLegal(A.QUIERO)) return A.QUIERO;
-      return a === A.QUIERO && obs.isLegal(A.NO_QUIERO) ? A.NO_QUIERO : anyLegal(obs, rng, isSena);
+      return a === A.QUIERO && obs.isLegal(A.NO_QUIERO)
+        ? A.NO_QUIERO
+        : anyLegal(obs, rng, isSignal);
     },
   };
 }
 
-// --- the clique oracle: the bound on what señas can share --------------------------------------
+// --- the clique oracle: the bound on what signals can share --------------------------------------
 
 /** Every teammate sees the whole team's cards, as if one bot held all of them: the core plays
- * on the team's best unplayed card and best tanto, a seat plays low when a partner still to
+ * on the team's best unplayed card and best tally, a seat plays low when a partner still to
  * play truly holds a card that beats the table, and nothing is signalled (so nothing leaks).
  * Each seat still picks its own card: a joint planner over all the team's cards could do
  * more, so the gap to this oracle is a lower bound on the gap to one bot playing every card. */
-export function oracleLayer(params: Params): SenaLayer {
-  const base = senaLayer({ ...params, signal: 0, read: 0, lean: 0 });
+export function oracleLayer(params: Params): SignalLayer {
+  const base = signalLayer({ ...params, signal: 0, read: 0, lean: 0 });
   const share = Number(params.share ?? 1);
   const lean = Number(params.lean ?? 1);
   const leanRank = Number(params.oracle_lean_rank ?? 0);
   const minRank = Number(params.oracle_min_rank ?? 0);
-  const coarseTanto = Number(params.oracle_coarse_tanto ?? 0);
+  const coarseTally = Number(params.oracle_coarse_tally ?? 0);
   const mateBest = (obs: TeamObservation, seat: number): number => {
     let best = 0;
     for (let i = seat * 3; i < seat * 3 + 3; i++) {
@@ -708,9 +725,9 @@ export function oracleLayer(params: Params): SenaLayer {
         if (o === obs.seat || !m.isActive(o)) continue;
         const mb = mateBest(obs, o);
         if (mb >= minRank) b.best = Math.max(b.best, mb);
-        const mt = obs.mateTanto[o];
-        if (!coarseTanto) b.tanto = Math.max(b.tanto, mt);
-        else if (mt >= 28 && b.tanto < 30) b.tanto = 30; // what buen envido says
+        const mt = obs.mateTally[o];
+        if (!coarseTally) b.tally = Math.max(b.tally, mt);
+        else if (mt >= 28 && b.tally < 30) b.tally = 30; // what good envido says
       }
       return b;
     },
@@ -723,7 +740,7 @@ export function oracleLayer(params: Params): SenaLayer {
       const { rank } = tableBest(m, obs.team);
       for (let k = 1; k < m.players; k++) {
         const o = (obs.seat + k) % m.players;
-        if ((o & 1) !== obs.team || !m.isActive(o) || (m.rondaMask & (1 << o)) !== 0) continue;
+        if ((o & 1) !== obs.team || !m.isActive(o) || (m.roundMask & (1 << o)) !== 0) continue;
         const mb = mateBest(obs, o);
         if (mb >= leanRank && mb > Math.max(rank, RANK[cards[n - 1]])) return cards[0];
       }
@@ -732,13 +749,13 @@ export function oracleLayer(params: Params): SenaLayer {
   };
 }
 
-// --- the clique: a seña protocol between teammates ------------------------------------------
+// --- the clique: a signal protocol between teammates ------------------------------------------
 
-/** Clique messages: in ronda 0, `A` = my best card's class (0: 13-14, 1: 11-12, 2: 9-10,
- * 3: 8 or less) x 2 + (tanto of 28 or more); from ronda 1, `B` = my best unplayed card exactly
- * (0-6 the card señas' ranks, 7 none of them). Each player sends one message a ronda, on its
- * first turn of the ronda, so every partner who noticed it knows which kind it is by its
- * ronda. Faces are reversed (meaning i shown as face 7 - i), so a spy reading the official
+/** Clique messages: in round 0, `A` = my best card's class (0: 13-14, 1: 11-12, 2: 9-10,
+ * 3: 8 or less) x 2 + (tally of 28 or more); from round 1, `B` = my best unplayed card exactly
+ * (0-6 the card signals' ranks, 7 none of them). Each player sends one message a round, on its
+ * first turn of the round, so every partner who noticed it knows which kind it is by its
+ * round. Faces are reversed (meaning i shown as face 7 - i), so a spy reading the official
  * meanings reads our strong hands as weak ones and the other way round. */
 const A_RANK = [13, 11, 9, 0];
 const B_RANK = [14, 13, 12, 11, 10, 9, 8, 0];
@@ -747,45 +764,45 @@ const classB = (rank: number) => (rank >= 8 ? 14 - rank : 7);
 const FACE = (meaning: number) => 7 - meaning;
 
 /** What the clique knows of a partner from its messages: the rank it still holds (a lower
- * bound), and whether it has a tanto of 28 or more. */
-function cliqueHeard(obs: TeamObservation, seat: number): { rank: number; tanto: boolean } {
+ * bound), and whether it has a tally of 28 or more. */
+function cliqueHeard(obs: TeamObservation, seat: number): { rank: number; tally: boolean } {
   let rank = 0;
-  let ronda = -1;
-  let tanto = false;
+  let round = -1;
+  let tally = false;
   for (let k = 0; k < obs.nSeen; k++) {
-    if (obs.seenSeat[k] !== seat || obs.seenRonda[k] < ronda) continue;
-    const meaning = FACE(obs.seenSena[k]);
-    ronda = obs.seenRonda[k];
-    if (ronda === 0) {
+    if (obs.seenSeat[k] !== seat || obs.seenRound[k] < round) continue;
+    const meaning = FACE(obs.seenSignal[k]);
+    round = obs.seenRound[k];
+    if (round === 0) {
       rank = A_RANK[meaning >> 1];
-      tanto = (meaning & 1) === 1;
+      tally = (meaning & 1) === 1;
     } else rank = B_RANK[meaning];
   }
   // Played since: a card of that class or better is gone, so the message is stale.
-  if (rank && ronda >= 0) {
+  if (rank && round >= 0) {
     const m = obs.m;
-    for (let i = m.rondaStart[Math.max(ronda, 0)]; i < m.nPlayed; i++) {
+    for (let i = m.roundStart[Math.max(round, 0)]; i < m.nPlayed; i++) {
       if (m.playedBy[i] === seat && RANK[m.played[i]] >= rank) rank = 0;
     }
   }
-  return { rank, tanto };
+  return { rank, tally };
 }
 
-export function cliqueLayer(params: Params): SenaLayer {
-  const base = senaLayer({ ...params, signal: 0, read: 0, lean: 0 });
+export function cliqueLayer(params: Params): SignalLayer {
+  const base = signalLayer({ ...params, signal: 0, read: 0, lean: 0 });
   const lean = Number(params.lean ?? 1);
   const relay = Number(params.relay ?? 1);
   return {
     send(obs) {
       const m = obs.m;
       if (m.signalled) return -1;
-      // One message a ronda: not if I already signalled this ronda.
+      // One message a round: not if I already signalled this round.
       for (let i = 0; i < m.logLen; i++) {
-        if (m.log[i] >> 6 === obs.seat && isSena(m.log[i] & 63) && logRonda(m, i) === m.rondas)
+        if (m.log[i] >> 6 === obs.seat && isSignal(m.log[i] & 63) && logRound(m, i) === m.rounds)
           return -1;
       }
       let best = myBest(obs);
-      let tanto = obs.myTanto() >= 28;
+      let tally = obs.myTally() >= 28;
       // 3 v 3: partners on one side can't see each other, only the teammate across (the hub).
       // With `relay`, the hub says the best it knows of the team, not only its own hand.
       if (relay && m.players === 6 && isHub(m, obs.seat)) {
@@ -793,11 +810,11 @@ export function cliqueLayer(params: Params): SenaLayer {
           if (o === obs.seat || !m.isActive(o)) continue;
           const h = cliqueHeard(obs, o);
           best = Math.max(best, h.rank);
-          tanto ||= h.tanto;
+          tally ||= h.tally;
         }
       }
-      const meaning = m.rondas === 0 ? classA(best) * 2 + (tanto ? 1 : 0) : classB(best);
-      return obs.isLegal(SENA + FACE(meaning)) ? SENA + FACE(meaning) : -1;
+      const meaning = m.rounds === 0 ? classA(best) * 2 + (tally ? 1 : 0) : classB(best);
+      return obs.isLegal(SIGNAL + FACE(meaning)) ? SIGNAL + FACE(meaning) : -1;
     },
     beliefs(obs) {
       const b = base.beliefs(obs);
@@ -806,7 +823,7 @@ export function cliqueLayer(params: Params): SenaLayer {
         if (o === obs.seat || !m.isActive(o)) continue;
         const h = cliqueHeard(obs, o);
         b.best = Math.max(b.best, h.rank);
-        if (h.tanto && b.tanto < 30) b.tanto = 30;
+        if (h.tally && b.tally < 30) b.tally = 30;
       }
       return b;
     },
@@ -819,7 +836,7 @@ export function cliqueLayer(params: Params): SenaLayer {
       const { rank } = tableBest(m, obs.team);
       for (let k = 1; k < m.players; k++) {
         const o = (obs.seat + k) % m.players;
-        if ((o & 1) !== obs.team || !m.isActive(o) || (m.rondaMask & (1 << o)) !== 0) continue;
+        if ((o & 1) !== obs.team || !m.isActive(o) || (m.roundMask & (1 << o)) !== 0) continue;
         if (cliqueHeard(obs, o).rank > Math.max(rank, RANK[cards[n - 1]])) return cards[0];
       }
       return -1;
@@ -828,7 +845,7 @@ export function cliqueLayer(params: Params): SenaLayer {
 }
 
 /** Whether `seat` is its team's hub: the one teammate on the other side of the table. */
-function isHub(m: Mesa, seat: number): boolean {
+function isHub(m: TeamTable, seat: number): boolean {
   const half = m.players >> 1;
   const side = (s: number) => (s / half) | 0;
   for (let o = seat & 1; o < m.players; o += 2)
@@ -836,36 +853,36 @@ function isHub(m: Mesa, seat: number): boolean {
   return true;
 }
 
-/** The ronda the `i`-th log entry was made in: the cards played before it, by ronda. */
-function logRonda(m: Mesa, i: number): number {
+/** The round the `i`-th log entry was made in: the cards played before it, by round. */
+function logRound(m: TeamTable, i: number): number {
   let cardsBefore = 0;
   for (let j = 0; j < i; j++) if ((m.log[j] & 63) < 40) cardsBefore++;
   let r = 0;
-  while (r + 1 <= m.rondas && m.rondaStart[r + 1] <= cardsBefore) r++;
+  while (r + 1 <= m.rounds && m.roundStart[r + 1] <= cardsBefore) r++;
   return r;
 }
 
-// --- live señas: the reglamento's señas, used as often as the table allows -------------------
+// --- live signals: the rulebook's signals, used as often as the table allows -------------------
 
-/** Official señas at their official meanings only, true (14.4, Anexo C), so a reglamento table
+/** Official signals at their official meanings only, true (14.4, Annex C), so a rulebook table
  * allows it: as soon as it can (on its turn or, if the table allows, off turn), each seat shows
- * its best card still in hand (from the tres up) once per ronda, and buen envido while the
+ * its best card still in hand (from the three up) once per round, and good envido while the
  * envido is open. Partners read the latest, lean on a shown card that beats the table, cover,
- * and read rivals' leaks. With more señas per turn and off-turn señas, a partner who plays
+ * and read rivals' leaks. With more signals per turn and off-turn signals, a partner who plays
  * after me can say what it holds before I choose my card. */
-export function liveLayer(params: Params): SenaLayer {
+export function liveLayer(params: Params): SignalLayer {
   const p: LayerParams = { ...LAYER_DEFAULTS, lean: 1, ...(params as Partial<LayerParams>) };
-  const base = senaLayer({ ...p, signal: 0 });
+  const base = signalLayer({ ...p, signal: 0 });
   const show = Number(params.show ?? 1);
-  const said = (m: Mesa, seat: number, sena: number): boolean => {
-    // Already shown this ronda (the cards played before each log entry place it).
+  const said = (m: TeamTable, seat: number, signal: number): boolean => {
+    // Already shown this round (the cards played before each log entry place it).
     let cardsBefore = 0;
     let shown = false;
-    const from = m.rondaStart[m.rondas];
+    const from = m.roundStart[m.rounds];
     for (let i = 0; i < m.logLen; i++) {
       const a = m.log[i] & 63;
       if (a < 40) cardsBefore++;
-      else if (m.log[i] >> 6 === seat && a === SENA + sena && cardsBefore >= from) shown = true;
+      else if (m.log[i] >> 6 === seat && a === SIGNAL + signal && cardsBefore >= from) shown = true;
     }
     return shown;
   };
@@ -876,16 +893,17 @@ export function liveLayer(params: Params): SenaLayer {
     // The best card, or with `show` that many, the best first.
     for (let i = n - 1; i >= 0 && i >= n - show; i--) {
       if (RANK[cards[i]] < p.signal_rank) break;
-      const sena = senaFor(cards[i]);
-      if (sena >= 0 && !said(m, obs.seat, sena) && obs.isLegal(SENA + sena)) return SENA + sena;
+      const signal = signalFor(cards[i]);
+      if (signal >= 0 && !said(m, obs.seat, signal) && obs.isLegal(SIGNAL + signal))
+        return SIGNAL + signal;
     }
     if (
       m.envidoOpen() &&
-      obs.myTanto() >= p.signal_tanto &&
-      !said(m, obs.seat, BUEN_ENVIDO) &&
-      obs.isLegal(SENA + BUEN_ENVIDO)
+      obs.myTally() >= p.signal_tally &&
+      !said(m, obs.seat, GOOD_ENVIDO) &&
+      obs.isLegal(SIGNAL + GOOD_ENVIDO)
     )
-      return SENA + BUEN_ENVIDO;
+      return SIGNAL + GOOD_ENVIDO;
     return -1;
   };
   return {
@@ -896,15 +914,15 @@ export function liveLayer(params: Params): SenaLayer {
   };
 }
 
-/** Seña layers that aren't `senaLayer` params: name -> factory. */
-const LAYER_KINDS: Record<string, (params: Params) => SenaLayer> = {
+/** Signal layers that aren't `signalLayer` params: name -> factory. */
+const LAYER_KINDS: Record<string, (params: Params) => SignalLayer> = {
   oracle: oracleLayer,
   "oracle-beliefs": (params) => oracleLayer({ ...params, lean: 0 }),
   "oracle-cards": (params) => oracleLayer({ ...params, share: 0 }),
   "oracle-lean12": (params) => oracleLayer({ ...params, oracle_lean_rank: 12 }),
   "oracle-nolean": (params) => oracleLayer({ ...params, lean: 0 }),
   "oracle-coarse-rank": (params) => oracleLayer({ ...params, lean: 0, oracle_min_rank: 10 }),
-  "oracle-coarse-tanto": (params) => oracleLayer({ ...params, lean: 0, oracle_coarse_tanto: 1 }),
+  "oracle-coarse-tally": (params) => oracleLayer({ ...params, lean: 0, oracle_coarse_tally: 1 }),
   clique: cliqueLayer,
   live: liveLayer,
   "live-all": (params) => liveLayer({ ...params, show: 3 }),
@@ -913,16 +931,16 @@ const LAYER_KINDS: Record<string, (params: Params) => SenaLayer> = {
   "clique-nolean": (params) => cliqueLayer({ ...params, lean: 0 }),
 };
 
-/** Every seña layer by name: the `senaLayer` presets and the other kinds. */
+/** Every signal layer by name: the `signalLayer` presets and the other kinds. */
 export function layerNames(): string[] {
   return [...Object.keys(LAYERS), ...Object.keys(LAYER_KINDS)];
 }
 
-/** A seña layer by name; `params` override the preset's. */
-export function layerOf(layer: string, params: Params): SenaLayer {
+/** A signal layer by name; `params` override the preset's. */
+export function layerOf(layer: string, params: Params): SignalLayer {
   if (LAYER_KINDS[layer]) return LAYER_KINDS[layer](params);
-  if (!(layer in LAYERS)) throw new Error(`unknown seña layer: ${layer}`);
-  return senaLayer({ ...(LAYERS[layer] as Params), ...params });
+  if (!(layer in LAYERS)) throw new Error(`unknown signal layer: ${layer}`);
+  return signalLayer({ ...(LAYERS[layer] as Params), ...params });
 }
 
 function composed(core: string, layer: string, params: Params): TeamBot {
@@ -932,8 +950,8 @@ function composed(core: string, layer: string, params: Params): TeamBot {
 }
 
 registerTeam("composed", (params) =>
-  composed(String(params.core ?? "team-local"), String(params.layer ?? "socio"), params),
+  composed(String(params.core ?? "team-local"), String(params.layer ?? "partner"), params),
 );
 registerTeam("team-random", (params) => composed("team-random", "alone", params));
 registerTeam("team-local", (params) => composed("team-local", "alone", params));
-registerTeam("socio", (params) => composed("team-local", "socio", params));
+registerTeam("partner", (params) => composed("team-local", "partner", params));

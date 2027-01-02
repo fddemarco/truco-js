@@ -1,7 +1,7 @@
 /**
- * The animals of truco's teams (Los Pumas, Los Teros...), for the tabs of a partido's end: only
+ * The animals of truco's teams (Los Pumas, Los Teros...), for the tabs of a match's end: only
  * the outline, in white, since every panel they go on is dark. No colours, and no details inside
- * but a face or what tells the animal (the mulita's bands). Each has a pose of its own, so that
+ * but a face or what tells the animal (the armadillo's bands). Each has a pose of its own, so that
  * two are told apart by their shape alone at the size of a tab, and none stands on four legs from
  * the side: with no perspective they are a row of posts.
  * `pnpm gen-cards` writes them to static/ui/teams/<animal>.svg; which name has which animal is
@@ -33,7 +33,7 @@ export const TEAM_ANIMALS = {
     dots: [[81, 13]],
   },
   // its face, from the front
-  yaguarete: {
+  jaguar: {
     body: [oval(48, 33, 25, 23), oval(28, 13, 8), oval(68, 13, 8), ["M39 45 H57", 16]],
     lines: ["M43 38 H53 L48 43 z", "M48 43 V47 M41 49 C44 52 47 50 48 47 C49 50 52 52 55 49"],
     dots: [
@@ -47,7 +47,7 @@ export const TEAM_ANIMALS = {
     ],
   },
   // in the water up to its back
-  carpincho: {
+  capybara: {
     body: [
       "M8 44 C8 30 20 24 34 24 C44 24 50 24 54 18 C58 10 68 8 78 11 C88 12 91 18 90 26 C89 33 82 35 74 35 C72 38 71 41 71 44 z",
       oval(60, 10, 3.6),
@@ -58,7 +58,7 @@ export const TEAM_ANIMALS = {
     dots: [[73, 18.5]],
   },
   // sitting up, from the front
-  vizcacha: {
+  viscacha: {
     body: [
       "M48 26 C62 28 68 42 65 52 C62 59 34 59 31 52 C28 42 34 28 48 26 z",
       ["M37 57 H42", 5],
@@ -74,7 +74,7 @@ export const TEAM_ANIMALS = {
       [48, 26],
     ],
   },
-  mulita: {
+  armadillo: {
     body: [
       ["M16 45 C10 48 5 52 2 57", 3.5],
       "M64 28 C72 24 80 28 93 41 C94 43 92 45 90 44.6 C80 44 70 46 64 42 z",
@@ -87,7 +87,7 @@ export const TEAM_ANIMALS = {
     dots: [[79, 35]],
   },
   // standing tall, with its crest
-  tero: {
+  lapwing: {
     body: [
       "M16 40 L28 32 C34 23 44 21 54 20 C59 18 58 12 61 8 C65 3 74 4 76 10 L88 12.6 L75.6 15 C74 26 68 34 58 37 C48 40 36 39 28 37 z",
     ],
@@ -99,7 +99,7 @@ export const TEAM_ANIMALS = {
     dots: [[68.6, 10.4]],
   },
   // flying, from below
-  chimango: {
+  caracara: {
     body: [
       "M41 25 C33 17 20 13 3 18 L9 23 L7 28 L14 30 L14 35 L22 35 L24 40 C31 39 37 39 41 41 L38 59 L48 55 L58 59 L55 41 C59 39 65 39 72 40 L74 35 L82 35 L82 30 L89 28 L87 23 L93 18 C76 13 63 17 55 25 z",
       "M41 26 V11 C41 1 54 0 56 7 C62 7 63 12 60.5 16 C58 13.4 55 13.4 55 16 V26 z",
@@ -107,7 +107,7 @@ export const TEAM_ANIMALS = {
     dots: [[49.5, 9]],
   },
   // looking out of its mud oven, on a branch
-  hornero: {
+  ovenbird: {
     body: ["M14 55 C10 26 26 6 48 6 C70 6 86 26 82 55 z"],
     lines: [
       "M4 58 H92",
@@ -117,7 +117,7 @@ export const TEAM_ANIMALS = {
     dots: [[53, 42]],
   },
   // singing, with its tail up
-  calandria: {
+  mockingbird: {
     body: [
       "M7 6 L15 3 L32 31 C38 29 43 28 48 25 C49 14 57 8 65 10 C69 11 72 13 73 15 L84 6 L79 18 L87 23 L74 24 C73 40 60 50 47 50 C36 50 27 47 23 38 z",
     ],
@@ -125,7 +125,7 @@ export const TEAM_ANIMALS = {
     dots: [[65, 18]],
   },
   // running
-  nandu: {
+  rhea: {
     body: [
       "M10 34 C9 23 22 18 34 20 C44 21 50 26 55 28 C62 27 63 14 66 6 C68 0 77 0 79 5 L89 9 L78 11 C73 12 73 20 71 29 C69 37 60 41 50 41 C38 43 26 45 17 41 C13 40 10 38 10 34 z",
     ],

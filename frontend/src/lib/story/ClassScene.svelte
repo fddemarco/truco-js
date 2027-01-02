@@ -9,15 +9,15 @@
   import TalkBox from "./TalkBox.svelte";
   import type { TierId } from "./tiers";
 
-  // One of Roca's classes out of the comics: again, from a league's page, or before a league that
+  // One of Rock's classes out of the comics: again, from a league's page, or before a league that
   // has no comic. It is told over a picture, like them.
   let { id, onDone }: { id: TierId; onDone: () => void } = $props();
 
   const PICTURES: Record<TierId, string> = {
-    barrial: "opening/again",
+    neighborhood: "opening/again",
     provincial: "road/suitcase",
-    nacional: "country/map",
-    mundial: "world/pretend",
+    national: "country/map",
+    world: "world/pretend",
   };
   // svelte-ignore state_referenced_locally
   const talk = new Talk(classOf(id));
@@ -30,7 +30,7 @@
   });
 
   let score: ReturnType<typeof scoreScene> | null = null;
-  const sound = () => score?.play("/audio/story/roca.ogg", null);
+  const sound = () => score?.play("/audio/story/rock.ogg", null);
   onMount(() => {
     score = scoreScene();
     sound();

@@ -37,22 +37,22 @@ it("names features that are flags", () => {
 });
 
 it("leaves the games the app can't open out of its globs, but for an announced one's box", () => {
-  const closed = closedGames(lib, { truco: "ready", casita: "soon" });
-  expect([closed.has("truco"), closed.get("casita"), closed.get("ludo")]).toEqual([
+  const closed = closedGames(lib, { truco: "ready", house: "soon" });
+  expect([closed.has("truco"), closed.get("house"), closed.get("ludo")]).toEqual([
     false,
     true,
     false,
   ]);
   const out = notFound(lib, closed, join(lib, "local"));
   expect(out).toContain("!/src/lib/ludo/label.ts");
-  expect(out).toContain("!/src/lib/casita/setup.ts");
-  expect(out).not.toContain("!/src/lib/casita/label.ts");
+  expect(out).toContain("!/src/lib/house/setup.ts");
+  expect(out).not.toContain("!/src/lib/house/label.ts");
   expect(out).not.toContain("!/src/lib/ludo/entry.ts");
   expect(out).toContain("!../../../../backend/app/ludo/**");
   expect(out).toContain("!../../../../backend/app/games/ludo/**");
   // The dictionaries' glob starts at their folder, so the exclusion has to name it.
-  const words = notFound(lib, new Map([["palabras", false]]), join(lib, "local"));
-  expect(words).toContain("!../../../../backend/app/palabras/words/**");
+  const words = notFound(lib, new Map([["wordboard", false]]), join(lib, "local"));
+  expect(words).toContain("!../../../../backend/app/wordboard/words/**");
 });
 
 it("adds them to a glob, whichever way it is written", () => {

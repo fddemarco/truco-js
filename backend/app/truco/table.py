@@ -1,20 +1,20 @@
 """Seats, teams, numbering and turn order (3.4, 3.5, 5.2, 5.5, 15.4).
 
-Seats are 0..5 and play moves to the right, which is seat + 1. A pica-pica partido (one
+Seats are 0..5 and play moves to the right, which is seat + 1. A pica-pica match (one
 against one, `GameConfig.format`) has seats 0 and 1 only: the helpers that go around the
 table take the number of `players`. Teams alternate:
 team 0 sits at even seats and team 1 at odd seats. Players with the same reserved number
 face each other: team 0 number k sits at seat 2(k-1) and team 1 number k at the facing seat.
 
-Two against two (the parejas formats, not in the reglamento) seats 0..3 the same way, two per
+Two against two (the pairs formats, not in the rulebook) seats 0..3 the same way, two per
 side: side 0 has 0-1 and side 1 has 2-3, so 0-3 and 1-2 face each other (rivals, and the
 pica-pica pairs) and each partner sits diagonally across. The layout helpers take `players` too.
 
 Physical layout: a rectangular table, three per side (1.2). Going around it, side 0 has seats
 0-1-2 from left to right and side 1 continues with 3-4-5, so play moves around the table.
 Directly across are 0-5, 1-4 and 2-3. The pica-pica rivals (`facing`, seat + 3) are across
-for the #2s and diagonal for the #1s and #3s. A player sees the faces, and so the señas
-(14.4, Anexo C), of the three players on the other side only.
+for the #2s and diagonal for the #1s and #3s. A player sees the faces, and so the signals
+(14.4, Annex C), of the three players on the other side only.
 """
 
 import random
@@ -76,19 +76,19 @@ def order_from(start: int, players: int = SEATS) -> list[int]:
     return [(start + i) % players for i in range(players)]
 
 
-def mano_of(dealer: int, players: int = SEATS) -> int:
-    """The player to the dealer's right is mano (2, 5.5)."""
+def opener_of(dealer: int, players: int = SEATS) -> int:
+    """The player to the dealer's right leads (2, 5.5)."""
     return right_of(dealer, players)
 
 
-def duel_order(mano: int, players: int = SEATS) -> list[tuple[int, int]]:
-    """Pica-pica duels in play order, each as (duel mano, rival) (15.4).
+def duel_order(opener: int, players: int = SEATS) -> list[tuple[int, int]]:
+    """Pica-pica duels in play order, each as (duel hand, rival) (15.4).
 
-    Around the table from the mano, each player not in a duelo yet opens one with the rival of
+    Around the table from the opener, each player not in a duel yet opens one with the rival of
     the same number.
     """
     pairs: list[tuple[int, int]] = []
-    for seat in order_from(mano, players):
+    for seat in order_from(opener, players):
         if not any(seat in pair for pair in pairs):
             pairs.append((seat, facing(seat, players)))
     return pairs

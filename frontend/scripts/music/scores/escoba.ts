@@ -3,7 +3,7 @@ import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
 const oompah = comp("B.xF.x", { range: ["g3", "e4"], size: 3 });
 
-const quinceJusto: Song = {
+const exactlyFifteen: Song = {
   tempo: 186,
   bar: 3,
   band: {
@@ -27,7 +27,7 @@ const quinceJusto: Song = {
   const sun =
     "g5/8 e5 g5 c5/4 e5/8 | f5/8 e5 d5 g4/4. | d5/8 f5 d5 b4/4 d5/8 | e5/8 d5 c5 g4/4. | f5/8 a5 f5 d5/4 f5/8 | e5/8 c5 a4 e5/4. | e5/8 d5 b4 g#4/4 b4/8 | a4/2.";
   const rhythm = { guitar: oompah, bass: low, kit: tambourine };
-  quinceJusto.form = [
+  exactlyFifteen.form = [
     { chords: "Am | E7 | E7 | Am", parts: rhythm },
     { chords: a, parts: { mandolin: dance, ...rhythm } },
     { chords: a, parts: { mandolin: spin, ...rhythm } },
@@ -65,7 +65,7 @@ const quinceJusto: Song = {
   ];
 }
 
-const sieteDeOros: Song = {
+const sevenOfCoins: Song = {
   tempo: 112,
   bar: 3,
   band: {
@@ -92,7 +92,7 @@ const sieteDeOros: Song = {
   const sigh =
     "e5=/4. f5/8 e5/4 | eb5=/4. d5/8 c5/4 | d5=/2 b4/4 | g#4=/4 b4= d5= | c5=/4. b4/8 a4/4 | f#4=/4 a4= c5= | b4=/2 a4/8 b4 | a4=/2.";
   const rhythm = { guitar: waltz, bass: low };
-  sieteDeOros.form = [
+  sevenOfCoins.form = [
     { chords: "G | Em | Am | D7", parts: { guitar: comp("B.2.3.", { ring: true, size: 4 }) } },
     { chords: a, parts: { mandolin: calm, ...rhythm } },
     { chords: a2, parts: { mandolin: calm2, ...rhythm } },
@@ -118,7 +118,7 @@ const sieteDeOros: Song = {
   ];
 }
 
-const mesaLimpia: Song = {
+const cleanSweep: Song = {
   tempo: 122,
   bar: 4,
   band: {
@@ -144,7 +144,7 @@ const mesaLimpia: Song = {
   const broom =
     "b4/8 d5 g5 d5 b5/4 g5 | a5/8 f#5 d5 f#5 a5/2 | g5/8 f#5 e5 c#5 a4/4 c#5 | f#5/4. e5/8 d5/2 | b4/8 c#5 d5 g5 b5/4 a5/8 g5 | f#5/4 d5 a4/2 | g#4/8 b4 e5 b4 g#5/4 e5 | e5'/4 c#5' a4/2";
   const rhythm = { guitar: strum, bass: low, kit: sweep };
-  mesaLimpia.form = [
+  cleanSweep.form = [
     {
       chords: "D | A7 | A7 | D",
       parts: { ...rhythm, mandolin: "a4=/2 d5= | g4= e5= | c#5= a4= | d5=/1" },
@@ -180,7 +180,7 @@ const mesaLimpia: Song = {
 }
 
 export default {
-  "quince-justo": quinceJusto,
-  "siete-de-oros": sieteDeOros,
-  "mesa-limpia": mesaLimpia,
+  "exactly-fifteen": exactlyFifteen,
+  "seven-of-coins": sevenOfCoins,
+  "clean-sweep": cleanSweep,
 } satisfies Record<string, Song>;

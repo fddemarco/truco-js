@@ -27,7 +27,7 @@ Deadlines are checked on every request (`check_away`, called by `registry.run`) 
 ## Options considered
 
 - **End the game for everyone** (chosen): what was asked for, the same in every game, and it needs no bot able to take over.
-- **A bot takes the seat and the game goes on:** kinder to a 3 v 3 table, but the bot would play the leaver's private hand, interactive truco has declarations and señas a bot plays poorly, and tournaments can't allow it. It could be added later in place of the end.
+- **A bot takes the seat and the game goes on:** kinder to a 3 v 3 table, but the bot would play the leaver's private hand, interactive truco has declarations and signals a bot plays poorly, and tournaments can't allow it. It could be added later in place of the end.
 - **30 s from the last time the player was seen, with no presence margin:** faster by 20 s, but a few slow polls would show a countdown to a table where everyone is playing.
 - **Only when the leaver has the turn:** the table would wait for a player known to be gone until their turn came.
 - **A scheduled job for the deadline:** not needed. Whoever waits is polling, so their request finds the deadline passed, and with nobody polling there is nobody to tell.

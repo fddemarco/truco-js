@@ -50,7 +50,7 @@
           <button
             type="button"
             class="btn px-2 text-xs"
-            aria-label="{time.what}: volver al de siempre"
+            aria-label="{time.what}: back to the usual"
             onclick={() => set(key, time.ms)}>↺</button
           >
         {/if}
@@ -59,8 +59,8 @@
             type="button"
             class="btn px-2 text-xs"
             disabled={!replay.can(key)}
-            aria-label="Ver {time.what}"
-            onclick={() => replay.show(key)}>Ver</button
+            aria-label="See {time.what}"
+            onclick={() => replay.show(key)}>See</button
           >
         {/if}
       </div>

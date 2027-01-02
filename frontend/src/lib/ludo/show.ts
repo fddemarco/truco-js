@@ -61,7 +61,7 @@ export const rollLeft = (since: number | null): number =>
 export const moveSeconds = (hop: Pick<Hop, "start" | "end" | "eaten">): number =>
   (hop.end - hop.start) * HOP_S + (hop.eaten.length ? EATEN_S : 0);
 
-/** A partida has a couple of hundred throws, so they go faster than generala's. */
+/** A match has a couple of hundred throws, so they go faster than generala's. */
 export const ludoPace = (pace: number, players: number): number => 0.7 * tossPace(pace, players);
 
 /** The way from one spot to another with an arc on top: `k` from 0 to 1. */

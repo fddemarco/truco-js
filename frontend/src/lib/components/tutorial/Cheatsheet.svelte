@@ -21,7 +21,7 @@
       name: l("Querer", "Accepting"),
       body: l(
         tex`Quiero si tu chance de ganar supera $$p^* = \frac{Q - N}{2Q}$$ $Q$: querido. $N$: no querido.`,
-        tex`Quiero when your chance of winning is above $$p^* = \frac{Q - N}{2Q}$$ $Q$: querido. $N$: no querido.`,
+        tex`Quiero when your chance of winning is above $$p^* = \frac{Q - N}{2Q}$$ $Q$: accepted. $N$: not accepted.`,
       ),
     },
     {
@@ -29,7 +29,7 @@
       name: l("Farol", "Bluff"),
       body: l(
         tex`Farol si el rival no quiere más seguido que $$f^* = \frac{Q - B}{Q + N}$$ $B$: lo que ya valía la mano.`,
-        tex`Bluff when the rival refuses more often than $$f^* = \frac{Q - B}{Q + N}$$ $B$: what the mano was already worth.`,
+        tex`Bluff when the rival refuses more often than $$f^* = \frac{Q - B}{Q + N}$$ $B$: what the hand was already worth.`,
       ),
     },
     {
@@ -42,10 +42,10 @@
     },
     {
       stat: "envidoOdds",
-      name: l("Leer un canto", "Reading a canto"),
+      name: l("Leer un canto", "Reading a call"),
       body: l(
         tex`El tanto $t$ del rival después de su canto $c$: $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}$$`,
-        tex`The rival's tanto $t$ after their canto $c$: $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}$$`,
+        tex`The rival's tally $t$ after their call $c$: $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}$$`,
       ),
     },
     {
@@ -53,7 +53,7 @@
       name: l("Tanteador", "Score"),
       body: l(
         tex`Quiero desde $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}$$ $W$: tu chance de ganar el partido si no querés, si perdés o si ganás.`,
-        tex`Quiero from $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}$$ $W$: your chance of winning the partido if you refuse, lose or win.`,
+        tex`Quiero from $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}$$ $W$: your chance of winning the match if you refuse, lose or win.`,
       ),
     },
     {
@@ -61,27 +61,27 @@
       name: l("Equilibrio", "Equilibrium"),
       body: l(
         tex`Faroles entre tus cantos, y cuánto querer como mínimo: $$x^* = \frac{Q - N}{2Q} \qquad a^* = \frac{N + B}{Q + N}$$`,
-        tex`Bluffs among your cantos, and how often to accept at least: $$x^* = \frac{Q - N}{2Q} \qquad a^* = \frac{N + B}{Q + N}$$`,
+        tex`Bluffs among your calls, and how often to accept at least: $$x^* = \frac{Q - N}{2Q} \qquad a^* = \frac{N + B}{Q + N}$$`,
       ),
     },
     {
-      stat: "tantoChart",
-      name: l("Tanto", "Tanto"),
+      stat: "tallyChart",
+      name: l("Tanto", "Tally"),
       body: l(
         "Dos del mismo palo: **20 más las dos cartas**, y las figuras valen 0. Si no, tu carta más alta.",
         "Two of a suit: **20 plus both cards**, and face cards count 0. Otherwise, your highest card.",
       ),
     },
     {
-      stat: "manoPie",
-      name: l("Mano y pie", "Mano and pie"),
+      stat: "openerLast",
+      name: l("Mano y pie", "Opener and last"),
       body: l(
         tex`El mano gana los empates. Con tanto $t$, ganás con $P(T \le t)$ de mano y $P(T < t)$ de pie.`,
-        tex`The mano wins ties. With tanto $t$, you win with $P(T \le t)$ as mano and $P(T < t)$ as pie.`,
+        tex`The opener wins ties. With tally $t$, you win with $P(T \le t)$ leading and $P(T < t)$ playing last.`,
       ),
     },
     {
-      stat: "tantoRivals",
+      stat: "tallyRivals",
       name: l("Varios rivales", "Several rivals"),
       body: l(
         tex`Si un rival te gana con chance $p$, alguno de $r$ te gana con $$1 - (1 - p)^r$$`,

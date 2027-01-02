@@ -19,9 +19,9 @@ it("has only the games that are in the app", async () => {
 
 it("reads the ids Google Play gave, whatever it did to the names", () => {
   const all = [
-    { key: "truco.cara_de_poker.oro", es: { name: "Cara de póker: Oro" } },
-    { key: "truco.mano_sonada", es: { name: "La mano soñada" } },
-    { key: "truco.mudo", es: { name: "Mudo" } },
+    { key: "truco.poker_face.gold", es: { name: "Cara de póker: Oro" } },
+    { key: "truco.famous_hand", es: { name: "La mano soñada" } },
+    { key: "truco.silent", es: { name: "Mudo" } },
   ];
   const xml = `<resources>
     <string name="app_id" translatable="false">123</string>
@@ -31,7 +31,7 @@ it("reads the ids Google Play gave, whatever it did to the names", () => {
   </resources>`;
   expect(readIds(xml, all)).toEqual({
     projectId: "123",
-    ids: { "truco.cara_de_poker.oro": "CgkA", "truco.mano_sonada": "CgkB" },
+    ids: { "truco.poker_face.gold": "CgkA", "truco.famous_hand": "CgkB" },
     missing: ["Mudo"],
   });
   expect(() => readIds("<resources/>", all)).toThrow("app_id");

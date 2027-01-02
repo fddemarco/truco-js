@@ -3,14 +3,14 @@
  * the card ids of `melds.ts`. Kept equal to the Python engine by `sim.test.ts`, which replays
  * the games `make golden` records. Plain Node TypeScript: relative imports only.
  *
- * Rules cited as (C6.1) are in docs/reglamento-chinchon.md.
+ * Rules cited as (C6.1) are in docs/rulebook-chinchon.md.
  */
 
 import {
   arrange,
   deck,
   isChinchon,
-  isComodin,
+  isJoker,
   layDown,
   order,
   type Arrangement,
@@ -21,35 +21,35 @@ import {
 
 export const HAND_SIZE = 7; // (C3.1)
 export const MAX_CUT = 5; // loose points a cut allows (C6.1)
-export const MENOS_DIEZ = -10; // (C7.2)
+export const MINUS_TEN = -10; // (C7.2)
 
 export type Config = {
   players: number;
   deck: DeckSize;
   limit: number;
-  menosDiez: boolean;
-  reenganche: boolean;
+  minusTen: boolean;
+  rejoin: boolean;
 };
 export const DEFAULT_CONFIG: Config = {
   players: 2,
   deck: 50,
   limit: 100,
-  menosDiez: true,
-  reenganche: false,
+  minusTen: true,
+  rejoin: false,
 };
 
-export type Source = "mazo" | "pozo";
-/** `robar` from a `source`, `tirar` a `card`, or `cortar` putting `card` face down. */
+export type Source = "stock" | "pile";
+/** `draw` from a `source`, `discard` a `card`, or `cut` putting `card` face down. */
 export type Move =
-  | { kind: "robar"; source: Source }
-  | { kind: "tirar"; card: number }
-  | { kind: "cortar"; card: number };
+  | { kind: "draw"; source: Source }
+  | { kind: "discard"; card: number }
+  | { kind: "cut"; card: number };
 
 export const DRAW = 0;
 export const DISCARD = 1;
 export const OVER = 2;
 
-/** Shuffles cards in place: the rebuilt mazo (C7.4). */
+/** Shuffles cards in place: the rebuilt stock (C7.4). */
 export type Shuffle = (cards: number[]) => void;
 
 /** One hand, from the deal to the count (C3 to C7), among the seats still in. */
@@ -60,16 +60,16 @@ export class Hand {
   readonly dealer: number;
   readonly shuffle: Shuffle;
   stock: number[];
-  pozo: number[];
+  pile: number[];
   /** Each seat's cards; empty for a seat out of the game. */
   hands: number[][];
-  /** The cards each seat took from the pozo and still holds: all saw them taken. */
+  /** The cards each seat took from the pile and still holds: all saw them taken. */
   known: number[][];
-  /** How many cards each seat drew from the mazo this hand. */
+  /** How many cards each seat drew from the stock this hand. */
   draws: number[];
   toAct: number;
   phase = DRAW;
-  /** The card just taken from the pozo (C4.3), or -1. */
+  /** The card just taken from the pile (C4.3), or -1. */
   taken = -1;
   rebuilt = false;
   cutter = -1;
@@ -102,7 +102,7 @@ export class Hand {
       seat = this.after(seat); // one at a time (C3.1)
       this.hands[seat].push(this.stock.pop()!);
     }
-    this.pozo = [this.stock.pop()!];
+    this.pile = [this.stock.pop()!];
     this.toAct = this.after(dealer);
   }
 
@@ -117,16 +117,16 @@ export class Hand {
     return this.phase === OVER;
   }
 
-  /** A comodín never goes to the pozo (C4.4), nor the card just taken from it (C4.3). */
+  /** A joker never goes to the pile (C4.4), nor the card just taken from it (C4.3). */
   canThrow(card: number): boolean {
-    return !isComodin(card) && card !== this.taken;
+    return !isJoker(card) && card !== this.taken;
   }
 
   /** How `seat` would lay down putting `card` face down, if that cut is allowed (C6.1). */
   cutWith(seat: number, card: number): Arrangement | null {
     if (seat !== this.toAct || this.phase !== DISCARD) return null;
     const hand = this.hands[seat];
-    if (!hand.includes(card) || isComodin(card)) return null;
+    if (!hand.includes(card) || isJoker(card)) return null;
     const laid = arrange(
       hand.filter((c) => c !== card),
       this.numbers,
@@ -138,30 +138,30 @@ export class Hand {
     if (seat !== this.toAct || this.finished) return [];
     if (this.phase === DRAW) {
       return [
-        { kind: "robar", source: "mazo" },
-        { kind: "robar", source: "pozo" },
+        { kind: "draw", source: "stock" },
+        { kind: "draw", source: "pile" },
       ];
     }
     const hand = this.hands[seat];
     const moves: Move[] = [];
-    for (const c of hand) if (this.canThrow(c)) moves.push({ kind: "tirar", card: c });
-    for (const c of hand) if (this.cutWith(seat, c)) moves.push({ kind: "cortar", card: c });
+    for (const c of hand) if (this.canThrow(c)) moves.push({ kind: "discard", card: c });
+    for (const c of hand) if (this.cutWith(seat, c)) moves.push({ kind: "cut", card: c });
     return moves;
   }
 
   play(seat: number, move: Move): void {
     if (this.finished) throw new Error("the hand is over");
     if (seat !== this.toAct) throw new Error("not your turn");
-    if (move.kind === "robar") this.draw(seat, move.source);
-    else if (move.kind === "tirar") this.throw(seat, move.card);
+    if (move.kind === "draw") this.draw(seat, move.source);
+    else if (move.kind === "discard") this.throw(seat, move.card);
     else this.cut(seat, move.card);
   }
 
   private draw(seat: number, source: Source): void {
     if (this.phase !== DRAW) throw new Error("you already drew");
     let card: number;
-    if (source === "pozo") {
-      card = this.pozo.pop()!;
+    if (source === "pile") {
+      card = this.pile.pop()!;
       this.taken = card;
       this.known[seat].push(card);
     } else {
@@ -173,12 +173,12 @@ export class Hand {
     this.phase = DISCARD;
   }
 
-  /** The pozo but its top card, shuffled, becomes the mazo, once (C7.4). */
+  /** The pile but its top card, shuffled, becomes the stock, once (C7.4). */
   private rebuild(): boolean {
-    if (this.rebuilt || this.pozo.length < 2) return false;
+    if (this.rebuilt || this.pile.length < 2) return false;
     this.rebuilt = true;
-    this.stock = this.pozo.slice(0, -1);
-    this.pozo = this.pozo.slice(-1);
+    this.stock = this.pile.slice(0, -1);
+    this.pile = this.pile.slice(-1);
     this.shuffle(this.stock);
     return true;
   }
@@ -192,11 +192,11 @@ export class Hand {
     hand.splice(i, 1);
     const k = this.known[seat].indexOf(card);
     if (k >= 0) this.known[seat].splice(k, 1);
-    this.pozo.push(card);
+    this.pile.push(card);
     this.taken = -1;
     this.phase = DRAW;
     this.toAct = this.after(seat);
-    if (!this.stock.length && !this.rebuild()) this.close(-1); // the mazo ran out again (C7.4)
+    if (!this.stock.length && !this.rebuild()) this.close(-1); // the stock ran out again (C7.4)
   }
 
   private cut(seat: number, card: number): void {
@@ -228,7 +228,7 @@ export class Hand {
     }
     for (const s of this.seats) this.points[s] = this.laid[s]!.points;
     if (cutter >= 0 && !this.laid[cutter]!.loose.length) {
-      this.points[cutter] = this.config.menosDiez ? MENOS_DIEZ : 0; // (C7.2, C7.3)
+      this.points[cutter] = this.config.minusTen ? MINUS_TEN : 0; // (C7.2, C7.3)
     }
     this.toAct = -1;
     this.phase = OVER;
@@ -236,7 +236,7 @@ export class Hand {
 }
 
 /** Hands until one player is left (C8, C9). */
-export class Partida {
+export class Match {
   readonly config: Config;
   dealer: number;
   scores: number[];
@@ -266,7 +266,7 @@ export class Partida {
   /** The next hand on a shuffled deck (a permutation of `newDeck(config)`); the next seat still
    * in deals (C3.2). */
   deal(shuffled: readonly number[], shuffle: Shuffle): Hand {
-    if (this.finished) throw new Error("the partida is over");
+    if (this.finished) throw new Error("the match is over");
     const seats = this.seatsIn;
     if (this.hand) {
       if (!this.hand.finished) throw new Error("the hand is still being played");
@@ -299,7 +299,7 @@ export class Partida {
       this.winner = tied.includes(hand.cutter) ? hand.cutter : tied[0];
       return;
     }
-    if (this.config.reenganche && left.length >= 2) {
+    if (this.config.rejoin && left.length >= 2) {
       // (C8.2)
       const top = Math.max(...left.map((s) => this.scores[s]));
       for (const s of busted) {

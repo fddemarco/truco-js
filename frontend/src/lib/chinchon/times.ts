@@ -3,16 +3,16 @@
 import type { GameTimes } from "$lib/times.svelte";
 
 export default {
-  think: { what: "Piensan los demás, antes de robar", ms: 1000, kinds: [], paced: true },
-  draw: { what: "Una carta robada", ms: 900, kinds: ["robar"], paced: true },
-  throw: { what: "Una carta tirada", ms: 1300, kinds: ["tirar"], paced: true },
+  think: { what: "The others think, before drawing", ms: 1000, kinds: [], paced: true },
+  draw: { what: "A card drawn", ms: 900, kinds: ["draw"], paced: true },
+  throw: { what: "A card thrown", ms: 1300, kinds: ["discard"], paced: true },
   cut: {
-    what: "Un corte, y el final de la mano",
+    what: "A cut, and the end of the hand",
     ms: 2400,
-    kinds: ["cortar", "fin_mano"],
+    kinds: ["cut", "hand_end"],
     paced: true,
   },
-  chinchon: { what: "De más por un chinchón", ms: 2400, kinds: ["chinchon"], paced: true },
-  deal: { what: "El reparto", ms: 1400, kinds: ["reparto"], paced: true },
-  read: { what: "La cuenta de la mano, como mínimo", ms: 7000, kinds: ["cuenta"], paced: true },
+  chinchon: { what: "Extra for a chinchón", ms: 2400, kinds: ["chinchon"], paced: true },
+  deal: { what: "The deal", ms: 1400, kinds: ["deal"], paced: true },
+  read: { what: "The hand's count, at least", ms: 7000, kinds: ["cuenta"], paced: true },
 } satisfies GameTimes;

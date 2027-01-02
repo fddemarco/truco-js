@@ -38,7 +38,7 @@ class Count(TableGame):
         assert self.total is not None
         self.total += 1
         self.turn = (seat + 1) % len(self.seats)
-        self._event(EventView(kind="suma", seat=seat), keep=10)
+        self._event(EventView(kind="sum", seat=seat), keep=10)
         if self.total == 3:
             self.total, self.hands = None, self.hands + 1
         self._commit(seat)
@@ -55,7 +55,7 @@ class Count(TableGame):
 
     def _deal(self) -> None:
         self.total = 0
-        self._event(EventView(kind="reparto"), keep=10)
+        self._event(EventView(kind="deal"), keep=10)
         self._commit(None)
         self._run_bots()
 
@@ -79,11 +79,11 @@ class Count(TableGame):
 
 
 def human(name: str = "") -> Seat:
-    return Seat("human", name, Character.ROCA)
+    return Seat("human", name, Character.ROCK)
 
 
 def bot() -> Seat:
-    return Seat("bot", "bot", Character.TIBURON, bot="always add")
+    return Seat("bot", "bot", Character.SHARK, bot="always add")
 
 
 @pytest.fixture
@@ -97,7 +97,7 @@ def test_a_table_needs_a_human_and_bots_need_settings():
     with pytest.raises(GameError):
         Count([bot(), bot()])
     with pytest.raises(GameError):
-        Count([human(), Seat("bot", "b", Character.ROCA)])
+        Count([human(), Seat("bot", "b", Character.ROCK)])
 
 
 def test_seats_join_once_and_the_game_starts_when_all_have(clock):
@@ -126,7 +126,7 @@ def test_the_table_deals_when_its_wait_is_over_and_bots_play_at_once(clock):
     game.add(token)  # 3: the hand is over, and the table waits to deal again
     assert game.total is None and game.deal_at == clock[0] + Count.WAIT
     kinds = [e.kind for e in game.events]
-    assert kinds == ["reparto", "suma", "suma", "suma"]
+    assert kinds == ["deal", "sum", "sum", "sum"]
     assert [s.seat for s in game.steps] == [None, None, 0, 1, 0]
 
 
@@ -168,6 +168,6 @@ def test_the_registry_stores_and_runs_any_table_game(client, clock):
     stored = registry.run(game.id, lambda g: g)
     assert isinstance(stored, Count) and stored.total == 2 and stored.version == game.version + 3
     # Truco's own moves don't apply to another game's table.
-    act = {"action": {"kind": "me_voy_al_mazo"}}
+    act = {"action": {"kind": "fold"}}
     res = client.post(f"/api/games/{game.id}/act", json=act, headers={"X-Seat-Token": token})
     assert res.status_code == 404

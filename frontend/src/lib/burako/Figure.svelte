@@ -6,13 +6,13 @@
   import { arrange, CANASTA } from "./rules";
   import type { Tile } from "./types";
 
-  // What burako's lessons draw: tiles in a row, or juegos as they lie on the table, each with its
+  // What burako's lessons draw: tiles in a row, or melds as they lie on the table, each with its
   // caption. A tile that is null lies face down.
   let { rows }: { rows: { caption?: Text; tiles?: (Tile | null)[]; melds?: Tile[][] }[] } =
     $props();
   const laid = (tiles: Tile[]) => {
-    const juego = arrange(tiles)!;
-    return { ...juego, canasta: tiles.length >= CANASTA, pure: juego.wild === null };
+    const combo = arrange(tiles)!;
+    return { ...combo, canasta: tiles.length >= CANASTA, pure: combo.wild === null };
   };
 </script>
 

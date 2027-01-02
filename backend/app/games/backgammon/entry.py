@@ -13,7 +13,7 @@ from app.games.entry import GameEntry
 
 ENTRY = GameEntry(
     id="backgammon",
-    about="Backgammon: create a partido and play (roll, move, and the doubling cube).",
+    about="Backgammon: create a match and play (roll, move, and the doubling cube).",
     options=BackgammonOptions,
     create=BackgammonCreate,
     seat=BackgammonSeatSetup,

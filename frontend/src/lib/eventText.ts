@@ -5,7 +5,8 @@
  */
 import type { GameEvent, GameView } from "$lib/api/client";
 import { LOUD, type Beat } from "$lib/animation";
-import { cardName, type Suit } from "$lib/cards";
+import { cardName } from "$lib/cardText";
+import { type Suit } from "$lib/cards";
 import { ACTION_LABELS, HAND_KINDS } from "$lib/game";
 import { t } from "$lib/i18n.svelte";
 
@@ -21,49 +22,49 @@ export function describeEvent(
   const who = nameOf(e.seat);
   const by = (text: string) => `${who}: ${text}`;
   switch (e.kind) {
-    case "reparto": {
+    case "deal": {
       // A beat keeps its event: the deal's modality is there.
       const hk = ("event" in e ? e.event : e).hand_kind;
       const kind = hk ? ` · ${HAND_KINDS[hk] ?? hk}` : "";
       return `— ${t("game.handNumber", { n: e.number ?? "" })}${kind} —`;
     }
-    case "fin_mano":
-      return t("game.manoPoints", {
+    case "hand_end":
+      return t("game.handPoints", {
         ta: view.team_names[0],
         tb: view.team_names[1],
         a: e.points?.[0] ?? 0,
         b: e.points?.[1] ?? 0,
       });
-    case "resultado":
+    case "result":
       return `${e.points?.join("–")}`;
-    case "ronda":
-      if (e.seat == null) return t("game.rondaParda", { n: e.number ?? "" });
-      return t("game.rondaWon", { n: e.number ?? "", name: who });
-    case "envido_resuelto": {
+    case "round":
+      if (e.seat == null) return t("game.roundTie", { n: e.number ?? "" });
+      return t("game.roundWon", { n: e.number ?? "", name: who });
+    case "envido_resolved": {
       // No quiero has no winner seat: the chanter's team takes the points.
       const pts = e.points ?? [0, 0];
       const team = pts[1] > pts[0] ? 1 : 0;
       if (e.seat == null)
         return `${t("game.envidoTeam", { team: view.team_names[team] })} (+${pts[team]})`;
-      const tanto = e.number != null ? ` ${t("game.withTanto", { n: e.number })}` : "";
-      return `${who} ${t("game.envidoWon")}${tanto} (+${pts[team]})`;
+      const tally = e.number != null ? ` ${t("game.withTally", { n: e.number })}` : "";
+      return `${who} ${t("game.envidoWon")}${tally} (+${pts[team]})`;
     }
-    case "flor_resuelta": {
+    case "flor_resolved": {
       const [a, b] = e.points ?? [0, 0];
       const pts = `(+${Math.max(a, b)})`;
       if (e.seat == null)
         return `${t("game.florTeam", { team: view.team_names[b > a ? 1 : 0] })} ${pts}`;
-      return `${who} ${t("game.florWon")} ${t("game.withTanto", { n: e.number ?? "" })} ${pts}`;
+      return `${who} ${t("game.florWon")} ${t("game.withTally", { n: e.number ?? "" })} ${pts}`;
     }
-    case "interferencia":
+    case "interference":
       return by(t("game.interference"));
-    case "jugar":
+    case "play":
       return e.card ? by(cardName(e.card.number, e.card.suit as Suit)) : who;
-    case "declarar":
-      return by(t("game.tantoSaid", { n: e.number ?? "" }));
-    case "reclamar":
+    case "declare":
+      return by(t("game.tallySaid", { n: e.number ?? "" }));
+    case "claim":
       return by(
-        `${ACTION_LABELS.reclamar} (${t("upheld" in e && e.upheld ? "game.claimUpheld" : "game.claimRejected")})`,
+        `${ACTION_LABELS.claim} (${t("upheld" in e && e.upheld ? "game.claimUpheld" : "game.claimRejected")})`,
       );
     default:
       return by(sayingOf(e.kind));
@@ -76,7 +77,7 @@ const sayingOf = (kind: string): string =>
 
 /** What a player says out loud in this beat. */
 export function said(b: Beat): string {
-  if (b.kind === "declarar") return String(b.number);
+  if (b.kind === "declare") return String(b.number);
   const label = sayingOf(b.kind);
   return LOUD.has(b.kind) ? `¡${label}!` : label;
 }

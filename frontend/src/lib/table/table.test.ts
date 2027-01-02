@@ -153,7 +153,7 @@ describe("the table kit", () => {
     /^vitest$/,
     /^@testing-library\//,
     /^\$app\//,
-    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|animation|audio\.svelte|cardBack|cards|controls|screen\.svelte|flags|local\/localTable|view|icons|look\/look\.svelte)$/,
+    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/(?:avatar|names)|animation|audio\.svelte|cardBack|cards|controls|screen\.svelte|flags|local\/localTable|view|icons|look\/look\.svelte)$/,
     /^\$lib\/guide\/(guide|GuideView\.svelte)$/,
     /^\$lib\/cheers\/(grade|cheer\.svelte|CheerLayer\.svelte)$/,
     /^\$lib\/victory\/(mvp|stage|Finale\.svelte)$/,

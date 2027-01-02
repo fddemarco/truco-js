@@ -35,7 +35,7 @@ def load(report: dict[str, Any]) -> TableGame[Any] | None:
 
 def _card(c: dict[str, Any] | Any) -> str:
     if isinstance(c, dict):
-        return f"{c['number']} {c['suit']}" if c.get("number") else "(boca abajo)"
+        return f"{c['number']} {c['suit']}" if c.get("number") else "(mouth abajo)"
     return str(c)
 
 

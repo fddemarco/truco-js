@@ -20,19 +20,21 @@ describe("the maps", () => {
   });
 
   it("zoom out of the league before and into the one after", () => {
-    expect(zoomOf("nacional", "nacional")).toBe("none");
-    expect(zoomOf("barrial", "provincial")).toMatch(/scale\(0\.14/);
-    expect(zoomOf("nacional", "provincial")).toMatch(/scale\(7\)/);
+    expect(zoomOf("national", "national")).toBe("none");
+    expect(zoomOf("neighborhood", "provincial")).toMatch(/scale\(0\.14/);
+    expect(zoomOf("national", "provincial")).toMatch(/scale\(7\)/);
   });
 });
 
 describe("the player on the road", () => {
-  const road = roadOf("barrial", TIERS.barrial.rivals);
-  const [first, second, third] = TIERS.barrial.rivals.map((rival) => placeOf("barrial", rival));
+  const road = roadOf("neighborhood", TIERS.neighborhood.rivals);
+  const [first, second, third] = TIERS.neighborhood.rivals.map((rival) =>
+    placeOf("neighborhood", rival),
+  );
 
   it("starts at home", () => {
-    expect(whereIs(road, null, false)).toEqual(homeOf("barrial"));
-    expect(whereIs(road, next(1), true)).toEqual(homeOf("barrial"));
+    expect(whereIs(road, null, false)).toEqual(homeOf("neighborhood"));
+    expect(whereIs(road, next(1), true)).toEqual(homeOf("neighborhood"));
   });
   it("waits in the town before, and then is in the next one", () => {
     expect(whereIs(road, next(2), true)).toEqual(first);

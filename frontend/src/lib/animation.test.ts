@@ -13,7 +13,7 @@ const ev = (kind: string, extra: Partial<GameEvent> = {}): GameEvent => ({
   points: null,
   upheld: null,
   stakes: null,
-  tantos: null,
+  tallies: null,
   source: null,
   hand_kind: null,
   target: null,
@@ -35,36 +35,36 @@ describe("stepBeats", () => {
       ({
         version: ++index,
         mode,
-        envido: { tantos: { 0: 25, 1: 28, 3: null } },
+        envido: { tallies: { 0: 25, 1: 28, 3: null } },
       }) as unknown as GameView;
     const resolved = (mode: string) =>
-      stepBeats([{ index, seat: null, events: [ev("envido_resuelto")], view: view(mode) }])[0];
-    expect(resolved("strict").ms).toBe(TIMES.ronda.ms + 3 * TIMES.numeros.ms);
+      stepBeats([{ index, seat: null, events: [ev("envido_resolved")], view: view(mode) }])[0];
+    expect(resolved("strict").ms).toBe(TIMES.round.ms + 3 * TIMES.numbers.ms);
     // interactive: each number was its own beat already
-    expect(resolved("interactive").ms).toBe(TIMES.ronda.ms);
+    expect(resolved("interactive").ms).toBe(TIMES.round.ms);
   });
 
-  it("makes a beat per card or canto and skips bookkeeping", () => {
+  it("makes a beat per card or call and skips bookkeeping", () => {
     const out = beats([
-      ev("jugar", { card: { number: 1, suit: "espada" } }),
-      ev("declarar", { number: 27 }),
-      ev("sena"),
-      ev("interferencia"),
+      ev("play", { card: { number: 1, suit: "sword" } }),
+      ev("declare", { number: 27 }),
+      ev("signal"),
+      ev("interference"),
     ]);
-    expect(out.map((b) => b.kind)).toEqual(["jugar", "declarar"]);
+    expect(out.map((b) => b.kind)).toEqual(["play", "declare"]);
     expect(out[1].number).toBe(27);
     expect(out[0].id).not.toBe(out[1].id);
   });
 
   it("shows each move on the table the server sent with it", () => {
-    const deal = step([ev("reparto", { seat: null })], 10);
-    const quiet = step([ev("sena", { seat: 2 })], 11); // nothing to animate
-    const card = step([ev("jugar", { seat: 4 }), ev("ronda", { seat: 4, number: 1 })], 12);
+    const deal = step([ev("deal", { seat: null })], 10);
+    const quiet = step([ev("signal", { seat: 2 })], 11); // nothing to animate
+    const card = step([ev("play", { seat: 4 }), ev("round", { seat: 4, number: 1 })], 12);
     const out = stepBeats([deal, quiet, card]);
     expect(out.map((b) => [b.kind, b.view.version])).toEqual([
-      ["reparto", 10], // the new mano, hands and all, from the deal on
-      ["jugar", 12], // a card and the ronda it closes share their table
-      ["ronda", 12],
+      ["deal", 10], // the new hand, hands and all, from the deal on
+      ["play", 12], // a card and the round it closes share their table
+      ["round", 12],
     ]);
   });
 
@@ -80,42 +80,42 @@ describe("stepBeats", () => {
       expect(b.ms - b.think).toBe(650);
     }
     expect(new Set(many.map((b) => b.ms)).size).toBeGreaterThan(1); // not robotic
-    const [human, ronda] = beats([ev("quiero", { seat: 0 }), ev("ronda", { seat: 3 })], bots);
-    expect(human).toMatchObject({ ms: 650, think: 0 }); // a canto: its own time
-    const [card] = beats([ev("jugar", { seat: 0 })], bots);
-    expect(card).toMatchObject({ ms: TIMES.carta.ms, think: 0 });
-    expect(ronda).toMatchObject({ ms: TIMES.ronda.ms, think: 0 });
+    const [human, round] = beats([ev("quiero", { seat: 0 }), ev("round", { seat: 3 })], bots);
+    expect(human).toMatchObject({ ms: 650, think: 0 }); // a call: its own time
+    const [card] = beats([ev("play", { seat: 0 })], bots);
+    expect(card).toMatchObject({ ms: TIMES.card.ms, think: 0 });
+    expect(round).toMatchObject({ ms: TIMES.round.ms, think: 0 });
   });
 
-  it("scales every beat by the animations' speed, but a canto lasts its own time", () => {
+  it("scales every beat by the animations' speed, but a call lasts its own time", () => {
     const events = [
-      ev("jugar", { seat: 1 }),
+      ev("play", { seat: 1 }),
       ev("truco", { seat: 1 }),
       ev("quiero", { seat: 0 }),
-      ev("ronda", { seat: 1 }),
-      ev("reparto"),
+      ev("round", { seat: 1 }),
+      ev("deal"),
     ];
     const bots = new Set([1]);
-    const normal = { animations: 1, cantoMs: 1100, senaMs: 100 };
-    const [, , , ronda, deal] = stepBeats([step(events)], bots, normal);
+    const normal = { animations: 1, callMs: 1100, signalMs: 100 };
+    const [, , , round, deal] = stepBeats([step(events)], bots, normal);
     for (const animations of [2, 5]) {
       const pace = 1 / animations;
       const timing = { ...normal, animations };
-      const [card, truco, quiero, quickRonda, quickDeal] = stepBeats([step(events)], bots, timing);
-      expect(quickRonda.ms).toBe(Math.round(ronda.ms * pace));
+      const [card, truco, quiero, quickRound, quickDeal] = stepBeats([step(events)], bots, timing);
+      expect(quickRound.ms).toBe(Math.round(round.ms * pace));
       expect(quickDeal.ms).toBe(Math.round(deal.ms * pace));
       // a bot still thinks before it acts, for 1-2 s times the pace
       expect(card.think).toBeGreaterThan(0);
       expect(card.ms).toBeGreaterThanOrEqual(Math.floor(1000 * pace));
       expect(card.ms).toBeLessThanOrEqual(Math.ceil(2000 * pace));
-      // the bot thinks at the animations' pace, then its canto stays up the canto time
+      // the bot thinks at the animations' pace, then its call stays up the call time
       expect(truco.ms).toBe(truco.think + 1100);
       expect(truco.think).toBeLessThanOrEqual(Math.ceil(1350 * pace));
       expect(quiero).toMatchObject({ ms: 1100, think: 0 });
     }
   });
 
-  it("defaults to the old fast pace, with cantos 0.2 s longer than they were there", () => {
+  it("defaults to the old fast pace, with calls 0.2 s longer than they were there", () => {
     const [quiero] = stepBeats([step([ev("quiero", { seat: 0 })])], new Set(), DEFAULT_TIMING);
     expect(quiero.ms).toBe(550);
     expect(speedOf(DEFAULT_TIMING)).toBe("fast");
@@ -125,6 +125,6 @@ describe("stepBeats", () => {
 
   it("labels each slider's value", () => {
     expect(timingLabel("animations", 2.5, "es")).toBe("2,5×");
-    expect(timingLabel("cantoMs", 550, "en")).toBe("1×");
+    expect(timingLabel("callMs", 550, "en")).toBe("1×");
   });
 });

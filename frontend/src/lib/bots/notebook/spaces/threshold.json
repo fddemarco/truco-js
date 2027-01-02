@@ -1,7 +1,7 @@
 {
   "bot": {
     "family": "threshold",
-    "name": "mentiroso",
+    "name": "bluffer",
     "params": {
       "card_order": "random",
       "envido_sing_threshold": 21,

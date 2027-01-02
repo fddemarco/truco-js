@@ -12,14 +12,14 @@
    * because that is the only one where the answer changes.
    */
   const STAKES = [...TRUCOS, ...ENVIDOS.slice(0, 2)];
-  let canto = $state(0);
+  let call = $state(0);
   let chance = $state(35);
 
-  const s = $derived(STAKES[canto]);
+  const s = $derived(STAKES[call]);
   const p = $derived(chance / 100);
-  const bar = $derived(breakEven(s.querido, s.noQuerido));
-  const yes = $derived(acceptValue(p, s.querido));
-  const no = $derived(-s.noQuerido);
+  const bar = $derived(breakEven(s.accepted, s.noAccepted));
+  const yes = $derived(acceptValue(p, s.accepted));
+  const no = $derived(-s.noAccepted);
   const LOW = -4.4;
   const HIGH = 4.4;
   /** The height of the sides' names, over the lines. */
@@ -27,9 +27,9 @@
 </script>
 
 <div class="chart space-y-2" data-testid="chart-accept">
-  <Pick label={t("learn.stat.canto")} options={STAKES.map((k) => k.name)} bind:value={canto} />
+  <Pick label={t("learn.stat.call")} options={STAKES.map((k) => k.name)} bind:value={call} />
   <Plot
-    label={t("learn.chart.accept.label", { canto: s.name, bar: percent(bar, 1) })}
+    label={t("learn.chart.accept.label", { call: s.name, bar: percent(bar, 1) })}
     x={[0, 1]}
     y={[LOW, HIGH]}
     xTicks={PERCENT_TICKS.map((at) => ({ at, text: percent(at) }))}
@@ -41,8 +41,8 @@
         name: "Quiero",
         color: INK.quiero,
         points: [
-          [0, -s.querido],
-          [1, s.querido],
+          [0, -s.accepted],
+          [1, s.accepted],
         ],
       },
       {

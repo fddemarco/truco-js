@@ -1,6 +1,6 @@
 # Four themes that dress every game, each only a set of values
 
-Besides classic, a player can pick Bodegón (a checked tablecloth), Cancha (a football pitch), Pizarra (a school blackboard) or Neón (dark violet with lit lines), in Ajustes > Estilo or at any table. A theme reaches every page of every game: homes, setup, rooms, lessons, rules and tables. The hub and the settings keep their own look.
+Besides classic, a player can pick Tavern (a checked tablecloth), Pitch (a football pitch), Chalkboard (a school blackboard) or Neon (dark violet with lit lines), in Settings > Estilo or at any table. A theme reaches every page of every game: homes, setup, rooms, lessons, rules and tables. The hub and the settings keep their own look.
 
 In the picker each one is its picture and its name, with nothing to read: the picture is a small table drawn with the look's own variables. Arcade isn't offered at the table of a game without cards, where it does nothing.
 

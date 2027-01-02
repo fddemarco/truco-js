@@ -10,7 +10,6 @@ type Deck = (typeof DECKS)[number];
 
 export const CONGA = cardGame<Schemas["CongaRoomOptions"]>({
   id: "conga",
-  name: "conga",
   path: "/api/conga",
   size: { key: "players", values: [2, 3, 4], start: 2 },
   places: ({ players }) => players ?? 2,
@@ -33,12 +32,12 @@ export const CONGA = cardGame<Schemas["CongaRoomOptions"]>({
       fact: (limit) => t("setup.alsoTo", { target: Number(limit) }),
     },
     {
-      key: "reenganche",
+      key: "rejoin",
       values: [true, false],
       start: true,
-      label: "chinchon.reenganche",
-      hint: () => t("conga.reengancheHint"),
-      fact: (on) => (on ? null : t("conga.noReenganche")),
+      label: "chinchon.rejoin",
+      hint: () => t("conga.rejoinHint"),
+      fact: (on) => (on ? null : t("conga.noRejoin")),
     },
   ],
   bots: levelGroups,

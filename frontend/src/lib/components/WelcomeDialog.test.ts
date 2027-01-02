@@ -13,6 +13,6 @@ it("needs a name, then saves it with the chosen character and goes on", async ()
   await fireEvent.input(screen.getByRole("textbox"), { target: { value: "  Ana " } });
   await fireEvent.click(screen.getByRole("button", { name: /Fanfarrón/ }));
   await fireEvent.click(start);
-  expect(profile).toMatchObject({ name: "Ana", character: "fanfarron" });
+  expect(profile).toMatchObject({ name: "Ana", character: "braggart" });
   expect(onDone).toHaveBeenCalledOnce();
 });

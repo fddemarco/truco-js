@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import * as A from "./actions.ts";
-import { RANK, cardId, tanto } from "./cards.ts";
-import { Duel, FINISHED, PARDA } from "./duel.ts";
-import { Partido } from "./partido.ts";
+import { RANK, cardId, tally } from "./cards.ts";
+import { Duel, FINISHED, TIE } from "./duel.ts";
+import { Match } from "./match.ts";
 import { Rng } from "./rng.ts";
 import golden from "./golden/pica_pica.jsonl?raw";
 
@@ -11,7 +11,7 @@ type Step = [seat: number, action: number, legal: number[], points: number[]];
 type Golden = {
   seed: number;
   target: number;
-  manos: { dealer: number; cards: number[][]; steps: Step[]; score: number[] }[];
+  hands: { dealer: number; cards: number[][]; steps: Step[]; score: number[] }[];
   winner: number;
 };
 
@@ -27,21 +27,21 @@ const legalOf = (d: Duel): number[] => {
 };
 
 describe("parity with the Python engine (experiments/golden_games.py)", () => {
-  it.each(GOLDEN.map((g) => [g.seed, g] as const))("partido %i", (_, g) => {
-    const p = new Partido(g.target, g.manos[0].dealer);
-    for (const [m, mano] of g.manos.entries()) {
-      expect(p.dealer, `mano ${m} dealer`).toBe(mano.dealer);
-      const d = p.deal(null, [...mano.cards[0], ...mano.cards[1]]);
-      for (const [i, [seat, action, legal, points]] of mano.steps.entries()) {
-        const where = `mano ${m} step ${i}`;
+  it.each(GOLDEN.map((g) => [g.seed, g] as const))("match %i", (_, g) => {
+    const p = new Match(g.target, g.hands[0].dealer);
+    for (const [m, record] of g.hands.entries()) {
+      expect(p.dealer, `hand ${m} dealer`).toBe(record.dealer);
+      const d = p.deal(null, [...record.cards[0], ...record.cards[1]]);
+      for (const [i, [seat, action, legal, points]] of record.steps.entries()) {
+        const where = `hand ${m} step ${i}`;
         expect(d.toAct, where).toBe(seat);
         expect(legalOf(d), where).toEqual(legal);
         d.apply(action);
         expect([...d.points], where).toEqual(points);
       }
-      expect(d.finished, `mano ${m} finished`).toBe(true);
+      expect(d.finished, `hand ${m} finished`).toBe(true);
       p.close();
-      expect([...p.score], `mano ${m} score`).toEqual(mano.score);
+      expect([...p.score], `hand ${m} score`).toEqual(record.score);
     }
     expect(p.winner).toBe(g.winner);
   });
@@ -49,37 +49,37 @@ describe("parity with the Python engine (experiments/golden_games.py)", () => {
 
 const c = cardId;
 
-function duel(seat0: number[], seat1: number[], mano = 0, scores = [0, 0], target = 30): Duel {
-  return new Duel().deal([...seat0, ...seat1], mano, scores[0], scores[1], target);
+function duel(seat0: number[], seat1: number[], record = 0, scores = [0, 0], target = 30): Duel {
+  return new Duel().deal([...seat0, ...seat1], record, scores[0], scores[1], target);
 }
 
 describe("cards", () => {
-  it("ranks the truco hierarchy (Anexo A)", () => {
-    expect(RANK[c(1, "espada")]).toBe(14);
-    expect(RANK[c(7, "oro")]).toBe(11);
-    expect(RANK[c(7, "copa")]).toBe(RANK[c(7, "basto")]);
-    expect(RANK[c(4, "copa")]).toBe(1);
+  it("ranks the truco hierarchy (Annex A)", () => {
+    expect(RANK[c(1, "sword")]).toBe(14);
+    expect(RANK[c(7, "coin")]).toBe(11);
+    expect(RANK[c(7, "cup")]).toBe(RANK[c(7, "club")]);
+    expect(RANK[c(4, "cup")]).toBe(1);
   });
 
-  it("counts the tanto, the best two of three of a suit, figuras 0 (11.1, 1.6)", () => {
-    expect(tanto(c(7, "oro"), c(6, "oro"), c(5, "oro"))).toBe(33);
-    expect(tanto(c(12, "copa"), c(11, "copa"), c(1, "oro"))).toBe(20);
-    expect(tanto(c(12, "copa"), c(4, "oro"), c(1, "espada"))).toBe(4);
+  it("counts the tally, the best two of three of a suit, face cards 0 (11.1, 1.6)", () => {
+    expect(tally(c(7, "coin"), c(6, "coin"), c(5, "coin"))).toBe(33);
+    expect(tally(c(12, "cup"), c(11, "cup"), c(1, "coin"))).toBe(20);
+    expect(tally(c(12, "cup"), c(4, "coin"), c(1, "sword"))).toBe(4);
   });
 });
 
-describe("a mano one against one (strict)", () => {
-  it("after a parda the next ronda decides, and the mano starts it (7.6)", () => {
+describe("a hand one against one (strict)", () => {
+  it("after a tie the next round decides, and the hand starts it (7.6)", () => {
     const d = duel(
-      [c(3, "oro"), c(4, "oro"), c(5, "oro")],
-      [c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(3, "coin"), c(4, "coin"), c(5, "coin")],
+      [c(3, "cup"), c(6, "cup"), c(4, "cup")],
     );
-    d.apply(c(3, "oro"));
-    d.apply(c(3, "copa"));
-    expect(d.results[0]).toBe(PARDA);
+    d.apply(c(3, "coin"));
+    d.apply(c(3, "cup"));
+    expect(d.results[0]).toBe(TIE);
     expect(d.toAct).toBe(0);
-    d.apply(c(4, "oro"));
-    d.apply(c(6, "copa"));
+    d.apply(c(4, "coin"));
+    d.apply(c(6, "cup"));
     expect(d.phase).toBe(FINISHED);
     expect(d.winner).toBe(1);
     expect([...d.points]).toEqual([0, 1]);
@@ -87,8 +87,8 @@ describe("a mano one against one (strict)", () => {
 
   it("a raise as an answer accepts the level below (12.1)", () => {
     const d = duel(
-      [c(1, "espada"), c(4, "oro"), c(5, "oro")],
-      [c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(1, "sword"), c(4, "coin"), c(5, "coin")],
+      [c(3, "cup"), c(6, "cup"), c(4, "cup")],
     );
     d.apply(A.TRUCO);
     d.apply(A.RETRUCO);
@@ -97,10 +97,10 @@ describe("a mano one against one (strict)", () => {
     expect([...d.points]).toEqual([0, 2]);
   });
 
-  it("envido querido is said from the mano; a losing pie says son buenas (11.5)", () => {
+  it("envido accepted is said from the opener; a losing pie says son buenas (11.5)", () => {
     const d = duel(
-      [c(7, "oro"), c(6, "oro"), c(5, "copa")],
-      [c(1, "copa"), c(2, "copa"), c(4, "oro")],
+      [c(7, "coin"), c(6, "coin"), c(5, "cup")],
+      [c(1, "cup"), c(2, "cup"), c(4, "coin")],
     );
     d.apply(A.ENVIDO);
     d.apply(A.QUIERO);
@@ -108,10 +108,10 @@ describe("a mano one against one (strict)", () => {
     expect([...d.points]).toEqual([2, 0]);
   });
 
-  it("falta envido in buenas is what the leader lacks (11.3)", () => {
+  it("falta envido in the upper half is what the leader lacks (11.3)", () => {
     const d = duel(
-      [c(7, "oro"), c(6, "oro"), c(5, "copa")],
-      [c(1, "copa"), c(2, "copa"), c(4, "oro")],
+      [c(7, "coin"), c(6, "coin"), c(5, "cup")],
+      [c(1, "cup"), c(2, "cup"), c(4, "coin")],
       0,
       [10, 20],
     );
@@ -122,8 +122,8 @@ describe("a mano one against one (strict)", () => {
 
   it("copyFrom is an independent snapshot", () => {
     const d = duel(
-      [c(1, "espada"), c(4, "oro"), c(5, "oro")],
-      [c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(1, "sword"), c(4, "coin"), c(5, "coin")],
+      [c(3, "cup"), c(6, "cup"), c(4, "cup")],
     );
     const s = new Duel().copyFrom(d);
     d.apply(A.TRUCO);
@@ -132,12 +132,12 @@ describe("a mano one against one (strict)", () => {
   });
 });
 
-describe("random partidos", () => {
+describe("random matches", () => {
   it("always end with a winner at the target", () => {
     const rng = new Rng(7);
     const legal = new Int8Array(A.MAX_LEGAL);
     for (let k = 0; k < 200; k++) {
-      const p = new Partido(30, k % 2);
+      const p = new Match(30, k % 2);
       while (!p.finished) {
         const d = p.deal(rng);
         while (!d.finished) d.apply(legal[rng.int(d.legal(legal))]);

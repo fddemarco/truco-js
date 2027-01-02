@@ -30,13 +30,13 @@ export function stepBeat(step: ChinchonStepView, me: number | null): ChinchonBea
   const at = timesOf(step.view.game, TIMES, paceOf(profile.timing));
   const kinds = step.events.map((e) => e.kind);
   const other = step.seat !== null && step.seat !== undefined && step.seat !== me;
-  const think = other && kinds.includes("robar") ? at.think : 0;
+  const think = other && kinds.includes("draw") ? at.think : 0;
   let ms = at.deal;
-  if (kinds.includes("robar")) ms = at.draw;
-  else if (kinds.includes("tirar")) ms = at.throw;
-  if (kinds.includes("cortar") || kinds.includes("fin_mano")) ms = at.cut;
+  if (kinds.includes("draw")) ms = at.draw;
+  else if (kinds.includes("discard")) ms = at.throw;
+  if (kinds.includes("cut") || kinds.includes("hand_end")) ms = at.cut;
   if (kinds.includes("chinchon")) ms += at.chinchon;
-  const kind = kinds.find((k) => k !== "reparto") ?? kinds[0] ?? "reparto";
+  const kind = kinds.find((k) => k !== "deal") ?? kinds[0] ?? "deal";
   return {
     id: nextId++,
     seat: step.seat ?? null,
@@ -51,14 +51,14 @@ export function stepBeat(step: ChinchonStepView, me: number | null): ChinchonBea
 /** After a hand, its result stays to be read, however soon the next deal comes. */
 export function beatsOf(step: ChinchonStepView, me: number | null): ChinchonBeat[] {
   const beat = stepBeat(step, me);
-  if (step.view.finished || !step.events.some((e) => e.kind === "fin_mano")) return [beat];
+  if (step.view.finished || !step.events.some((e) => e.kind === "hand_end")) return [beat];
   const ms = timesOf(step.view.game, TIMES, paceOf(profile.timing)).read;
   return [beat, { ...beat, id: nextId++, seat: null, kind: READING, ms, think: 0, events: [] }];
 }
 
 type CardBody = {
   number: number;
-  suit: "espada" | "basto" | "oro" | "copa" | "comodin";
+  suit: "sword" | "club" | "coin" | "cup" | "joker";
 };
 
 export class ChinchonSession extends TableSession<ChinchonView, ChinchonBeat> {
@@ -90,29 +90,29 @@ export class ChinchonSession extends TableSession<ChinchonView, ChinchonBeat> {
   protected land(b: ChinchonBeat): void {
     super.land(b);
     this.flights = flightsOf(b);
-    if (b.events.some((e) => e.kind === "cortar")) sound("cut");
-    else if (b.events.some((e) => e.kind === "tirar" || e.kind === "robar")) sound("card");
-    else if (b.events.some((e) => e.kind === "reparto")) sound("shuffle");
+    if (b.events.some((e) => e.kind === "cut")) sound("cut");
+    else if (b.events.some((e) => e.kind === "discard" || e.kind === "draw")) sound("card");
+    else if (b.events.some((e) => e.kind === "deal")) sound("shuffle");
   }
 
-  /** Take the top card of the mazo or the pozo. */
-  draw(source: "mazo" | "pozo"): Promise<void> {
-    return this.move({ kind: "robar", source });
+  /** Take the top card of the stock or the pile. */
+  draw(source: "stock" | "pile"): Promise<void> {
+    return this.move({ kind: "draw", source });
   }
 
-  /** Throw `card` to the pozo. */
+  /** Throw `card` to the pile. */
   throwCard(card: Card): Promise<void> {
-    return this.move({ kind: "tirar", card: card as CardBody });
+    return this.move({ kind: "discard", card: card as CardBody });
   }
 
   /** Cut, putting `card` face down. */
   cut(card: Card): Promise<void> {
-    return this.move({ kind: "cortar", card: card as CardBody });
+    return this.move({ kind: "cut", card: card as CardBody });
   }
 
   private async move(body: {
-    kind: "robar" | "tirar" | "cortar";
-    source?: "mazo" | "pozo";
+    kind: "draw" | "discard" | "cut";
+    source?: "stock" | "pile";
     card?: CardBody;
   }): Promise<void> {
     const token = this.token;

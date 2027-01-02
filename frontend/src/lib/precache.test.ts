@@ -79,7 +79,7 @@ describe("filling a deploy's cache", () => {
 });
 
 it("keys a file by its path, without the art's version", () => {
-  expect(cacheKey("https://x.app/cards/4-copa.webp?v=abc")).toBe("/cards/4-copa.webp");
+  expect(cacheKey("https://x.app/cards/4-cup.webp?v=abc")).toBe("/cards/4-cup.webp");
   expect(cacheKey("/")).toBe("/");
 });
 
@@ -95,7 +95,7 @@ describe("what is left out of the copy", () => {
     expect(onDemand(`${assets}/vosk.Ab12_-cd.js`)).toBe(true);
     expect(onDemand("/_app/immutable/chunks/CJ4Zf1aC.js")).toBe(false);
     expect(onDemand("/pyodide/f3001cff4a4e/pyodide.asm.wasm")).toBe(false);
-    expect(onDemand("/avatars/tiburon_smoking/base.webp")).toBe(true);
-    expect(onDemand("/avatars/tiburon/base.webp")).toBe(false);
+    expect(onDemand("/avatars/shark_smoking/base.webp")).toBe(true);
+    expect(onDemand("/avatars/shark/base.webp")).toBe(false);
   });
 });

@@ -5,7 +5,7 @@
 
 ## Context
 
-The ten avatars that everybody has get skins, three each, sold for 500 fósforos.
+The ten avatars that everybody has get skins, three each, sold for 500 matchsticks.
 At a table everyone has to see them, online too, so the server has to know them.
 What a player bought is in the purse, on their device ([why](2026-12-24-the-purse-stays-on-the-phone.md)), so the server can't know who has one.
 

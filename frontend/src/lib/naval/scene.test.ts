@@ -35,7 +35,7 @@ const ship = (kind: ShipKind, at: string, down = false): Ship => ({
   cell: cellNamed(at),
   down,
 });
-const CRUISER = ship("crucero", "E4");
+const CRUISER = ship("cruiser", "E4");
 const EMPTY: Sea = { ships: [], sunk: [], hits: [], water: [], clear: [] };
 const lay = (own: Partial<Sea> = {}, rival: Partial<Sea> = {}, extra: Partial<SeaTable> = {}) =>
   ({
@@ -145,13 +145,13 @@ describe("the pointer", () => {
 
   it("drags a ship to other cells, and turns it with a tap", async () => {
     open();
-    const ships = [ship("acorazado", "B2"), CRUISER];
+    const ships = [ship("battleship", "B2"), CRUISER];
     table.set(lay({ ships }, {}, { placing: { picked: 0 }, facing: 0 }));
     await pass(0.1);
     const drag = table.grab(point(0, "E5"))!;
     drag.move(point(0, "H6"));
     drag.drop(true);
-    expect(asks.move).toHaveBeenCalledWith(1, ship("crucero", "H5"));
+    expect(asks.move).toHaveBeenCalledWith(1, ship("cruiser", "H5"));
     table.grab(point(0, "E6"))!.drop(false);
     expect(asks.turn).toHaveBeenCalledWith(1, cellNamed("E6"));
     expect(table.grab(point(0, "J10"))).toBeNull();
@@ -165,7 +165,7 @@ describe("the pointer", () => {
     const drag = table.grab(point(0, "E4"))!;
     drag.move(point(1, "A1"));
     drag.drop(true);
-    expect(asks.move).toHaveBeenCalledWith(0, ship("crucero", "A8"));
+    expect(asks.move).toHaveBeenCalledWith(0, ship("cruiser", "A8"));
   });
 
   it("holds nothing once the fleet is placed", async () => {
@@ -179,10 +179,10 @@ describe("the pointer", () => {
 describe("what lies on the seas", () => {
   it("slides a ship to its new place, and drops the ones that aren't there", async () => {
     open();
-    table.set(lay({ ships: [CRUISER, ship("destructor", "A1")] }));
+    table.set(lay({ ships: [CRUISER, ship("destroyer", "A1")] }));
     const [cruiser] = boats(0);
     const from = cruiser.position.clone();
-    table.set(lay({ ships: [ship("crucero", "D5", true)] }));
+    table.set(lay({ ships: [ship("cruiser", "D5", true)] }));
     expect(boats(0)).toEqual([cruiser]);
     await pass(0.6);
     expect(cruiser.position.distanceTo(from)).toBeCloseTo(0); // turned around its middle
@@ -191,7 +191,7 @@ describe("what lies on the seas", () => {
 
   it("has every ship of a fleet and a peg per shot", () => {
     open();
-    const ships = FLEETS.cuaderno.map((kind, i) => ({ kind, cell: i * 10, down: false }));
+    const ships = FLEETS.notebook.map((kind, i) => ({ kind, cell: i * 10, down: false }));
     table.set(lay({ ships, hits: [0, 1], water: [99] }, { water: [5, 6], clear: [7] }));
     expect(boats(0)).toHaveLength(10);
     expect([pegs("hits"), pegs("water")]).toEqual([2, 3]);
@@ -200,8 +200,8 @@ describe("what lies on the seas", () => {
 
 describe("a volley", () => {
   const shots: Shot[] = [
-    { cell: cellNamed("A1"), result: "agua", ship: null },
-    { cell: cellNamed("E6"), result: "hundido", ship: CRUISER },
+    { cell: cellNamed("A1"), result: "miss", ship: null },
+    { cell: cellNamed("E6"), result: "sunk", ship: CRUISER },
   ];
   const hits = [cellNamed("E4"), cellNamed("E5")];
 

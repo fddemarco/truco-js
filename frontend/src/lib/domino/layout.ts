@@ -1,5 +1,5 @@
 /**
- * Where each tile of the line lies on the felt. The salida sits at the origin and the line
+ * Where each tile of the line lies on the felt. The start sits at the origin and the line
  * grows from it both ways: to the right and, at the edge, down and back; to the left and up,
  * the same turned half a circle. So a tile never moves once it is down, whichever end grows,
  * and the two halves never meet. Lengths are in halves of a tile (a tile is 1 × 2). Doubles
@@ -31,7 +31,7 @@ const ROW = 2;
 /** What a tile along the row needs so a corner still fits after it. */
 const ROOM = 3;
 
-/** One half of the line, from the salida outwards, as if it grew to the right and down. */
+/** One half of the line, from the start outwards, as if it grew to the right and down. */
 class Arm {
   private dir = 1; // where the row goes: 1 right, -1 left
   private y = 0;
@@ -79,10 +79,10 @@ const turned = (p: Placed): Placed => ({
   second: p.first,
 });
 
-/** `line` from left to right, its salida at `first`; `reach`: how far a row goes each way. */
+/** `line` from left to right, its start at `first`; `reach`: how far a row goes each way. */
 export function layoutLine(line: readonly Tile[], first: number, reach: number): Layout {
-  const salida = line[first];
-  if (!salida) {
+  const opening = line[first];
+  if (!opening) {
     const at = (_: Side, { a, b }: Tile): Placed => ({
       x: 0,
       y: 0,
@@ -90,25 +90,25 @@ export function layoutLine(line: readonly Tile[], first: number, reach: number):
       first: a,
       second: b,
     });
-    return { tiles: [], box: boxOf([at("derecha", { a: 0, b: 1 })]), at };
+    return { tiles: [], box: boxOf([at("right", { a: 0, b: 1 })]), at };
   }
-  const edge = isDouble(salida) ? 0.5 : 1;
-  const arms = { derecha: new Arm(edge, reach), izquierda: new Arm(edge, reach) };
-  const right = line.slice(first + 1).map((t) => arms.derecha.put(t.a, t.b));
+  const edge = isDouble(opening) ? 0.5 : 1;
+  const arms = { right: new Arm(edge, reach), left: new Arm(edge, reach) };
+  const right = line.slice(first + 1).map((t) => arms.right.put(t.a, t.b));
   const left = line
     .slice(0, first)
     .reverse()
-    .map((t) => turned(arms.izquierda.put(t.b, t.a)));
-  const start = { x: 0, y: 0, flat: !isDouble(salida), first: salida.a, second: salida.b };
+    .map((t) => turned(arms.left.put(t.b, t.a)));
+  const start = { x: 0, y: 0, flat: !isDouble(opening), first: opening.a, second: opening.b };
   const tiles = [...left.reverse(), start, ...right];
-  const ends = { izquierda: line[0].a, derecha: line[line.length - 1].b };
+  const ends = { left: line[0].a, right: line[line.length - 1].b };
   const at = (side: Side, tile: Tile): Placed => {
     const joined = ends[side];
     const placed = arms[side].copy().put(joined, tile.a === joined ? tile.b : tile.a);
-    return side === "derecha" ? placed : turned(placed);
+    return side === "right" ? placed : turned(placed);
   };
   // Room for the next tile, a double or not, so choosing one doesn't move the table.
-  const next = (["izquierda", "derecha"] as const).flatMap((side) =>
+  const next = (["left", "right"] as const).flatMap((side) =>
     [ends[side], (ends[side] + 1) % 7].map((other) => at(side, { a: ends[side], b: other })),
   );
   return { tiles, box: boxOf([...tiles, ...next]), at };

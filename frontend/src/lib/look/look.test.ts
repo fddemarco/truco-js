@@ -8,7 +8,7 @@ describe("where a theme reaches", () => {
 
   it("dresses the pages of every game, its table too", () => {
     for (const { id } of GAMES) expect(lookAt(`/${id}/local`, "neon"), id).toBe("neon");
-    nameTable("damas");
+    nameTable("checkers");
     expect(lookAt("/play/abc", "neon")).toBe("neon");
   });
 
@@ -27,7 +27,7 @@ describe("where the arcade look reaches", () => {
   afterEach(() => nameTable(null));
 
   it("dresses every page of a card game, and only while it is chosen", () => {
-    for (const path of ["/truco", "/truco/rules/cantos", "/canasta/local", "/solitario/play"]) {
+    for (const path of ["/truco", "/truco/rules/calls", "/canasta/local", "/solitaire/play"]) {
       expect(arcadeGame(path, "arcade"), path).toBe(path.split("/")[1]);
       expect(arcadeGame(path, "classic"), path).toBeNull();
     }
@@ -48,8 +48,8 @@ describe("where the arcade look reaches", () => {
   });
 
   it("knows every game of cards the hub has", () => {
-    const cards = GAMES.filter((g) => g.group === "cartas").map((g) => g.id);
-    expect(CARD_GAMES.filter((id) => id !== "solitario")).toEqual(cards);
+    const cards = GAMES.filter((g) => g.group === "cards").map((g) => g.id);
+    expect(CARD_GAMES.filter((id) => id !== "solitaire")).toEqual(cards);
   });
 
   it("is kept in the profile, classic unless it says otherwise", () => {

@@ -18,47 +18,47 @@ def _act(summary: str, action: dict[str, Any], description: str = "") -> Example
 CREATE_EXAMPLES: Examples = {
     "pica_pica_vs_bot": {
         "summary": "Pica-pica against a bot (strict)",
-        "description": "One against one: no señas, no nos vamos al mazo.",
+        "description": "One against one: no signals, no team fold.",
         "value": {
             "mode": "strict",
             "format": "pica_pica",
             "seats": [{"kind": "human", "name": "Franco"}, {"kind": "bot"}],
         },
     },
-    "parejas_pica_pica": {
+    "pairs_pica_pica": {
         "summary": "2 v 2 with pica-pica, you and three bots (strict)",
-        "description": "Redondas alternate with pica-pica, two duelos a mano.",
+        "description": "Full tables alternate with pica-pica, two duels a hand.",
         "value": {
             "mode": "strict",
-            "format": "parejas_pica_pica",
+            "format": "pairs_pica_pica",
             "seats": [{"kind": "human"}, {"kind": "bot"}, {"kind": "bot"}, {"kind": "bot"}],
         },
     },
-    "parejas_strict": {
-        "summary": "Parejas, you and three bots (strict)",
-        "description": "Two against two: señas as moves (`/act` with kind `sena`).",
+    "pairs_strict": {
+        "summary": "Pairs, you and three bots (strict)",
+        "description": "Two against two: signals as moves (`/act` with kind `signal`).",
         "value": {
             "mode": "strict",
-            "format": "parejas",
+            "format": "pairs",
             "seats": [{"kind": "human"}, {"kind": "bot"}, {"kind": "bot"}, {"kind": "bot"}],
         },
     },
-    "parejas_interactive": {
-        "summary": "Parejas, you and three bots (interactive)",
-        "description": "A real table: cantos out of turn, declared envido, timed señas (`/sena`).",
+    "pairs_interactive": {
+        "summary": "Pairs, you and three bots (interactive)",
+        "description": "A real table: calls out of turn, a declared envido, timed `/signal`s.",
         "value": {
             "mode": "interactive",
-            "format": "parejas",
+            "format": "pairs",
             "seats": [{"kind": "human"}, {"kind": "bot"}, {"kind": "bot"}, {"kind": "bot"}],
         },
     },
-    "reglamento_custom": {
-        "summary": "Reglamento, 3 v 3, to 15 with custom team names",
+    "rulebook_custom": {
+        "summary": "Rulebook, 3 v 3, to 15 with custom team names",
         "value": {
             "mode": "strict",
-            "format": "reglamento",
+            "format": "rulebook",
             "scoring": {"target": 15},
-            "team_names": ["Los de acá", "Los de allá"],
+            "team_names": ["Our side", "Their side"],
             "seats": [{"kind": "human", "name": "Franco"}] + [{"kind": "bot"}] * 5,
         },
     },
@@ -68,12 +68,12 @@ JOIN_EXAMPLES: Examples = {
     "seat_0": {"summary": "Seat 0", "value": {"seat": 0, "name": "Franco"}},
     "with_character": {
         "summary": "Seat 2, with a character",
-        "value": {"seat": 2, "name": "Ana", "character": "calculadora"},
+        "value": {"seat": 2, "name": "Ana", "character": "calculator"},
     },
 }
 
 ACT_EXAMPLES: Examples = {
-    "jugar": _act("Play a card", {"kind": "jugar", "card": {"number": 1, "suit": "espada"}}),
+    "play": _act("Play a card", {"kind": "play", "card": {"number": 1, "suit": "sword"}}),
     "envido": _act("Cantar envido", {"kind": "envido"}),
     "real_envido": _act("Cantar real envido", {"kind": "real_envido"}),
     "falta_envido": _act("Cantar falta envido", {"kind": "falta_envido"}),
@@ -89,40 +89,38 @@ ACT_EXAMPLES: Examples = {
     "vale_cuatro": _act("Cantar vale cuatro", {"kind": "vale_cuatro"}),
     "quiero": _act("Quiero", {"kind": "quiero"}),
     "no_quiero": _act("No quiero", {"kind": "no_quiero"}),
-    "mazo": _act("Me voy al mazo", {"kind": "me_voy_al_mazo"}),
-    "nos_vamos": _act(
-        "Nos vamos al mazo (the whole team)", {"kind": "nos_vamos_al_mazo"}, "With partners."
-    ),
-    "sena": _act(
-        "Seña (strict): ancho de espadas",
-        {"kind": "sena", "sena": "sena_01"},
+    "deck": _act("Fold", {"kind": "fold"}),
+    "team_fold": _act("Fold, the whole team", {"kind": "team_fold"}, "With partners."),
+    "signal": _act(
+        "Signal (strict): ancho of swords",
+        {"kind": "signal", "signal": "signal_01"},
         "Strict games with partners: a free move, up to 3 between two moves of the game. "
-        "Interactive games use `POST /{game_id}/sena`.",
+        "Interactive games use `POST /{game_id}/signal`.",
     ),
-    "declarar": _act(
-        "Declare your tanto (interactive)",
-        {"kind": "declarar", "number": 27},
-        "After an envido is querido (11.4). You may bluff; `reclamar` checks it.",
+    "declare": _act(
+        "Declare your tally (interactive)",
+        {"kind": "declare", "number": 27},
+        "After an envido is accepted (11.4). You may bluff; `claim` checks it.",
     ),
     "son_buenas": _act("Son buenas (interactive)", {"kind": "son_buenas"}),
-    "reclamar": _act("Reclamar (interactive)", {"kind": "reclamar"}),
-    "tapar": _act(
+    "claim": _act("Reclamar (interactive)", {"kind": "claim"}),
+    "cover": _act(
         "Play a card face down (interactive)",
-        {"kind": "tapar", "card": {"number": 4, "suit": "copa"}},
+        {"kind": "cover", "card": {"number": 4, "suit": "cup"}},
     ),
 }
 
-SENA_EXAMPLES: Examples = {
-    "ancho_de_espadas": {
+SIGNAL_EXAMPLES: Examples = {
+    "ancho_of_swords": {
         "summary": "Ancho de espadas: raise both eyebrows",
-        "value": {"sena": "sena_01", "spot": "cejas", "duration_ms": 800},
+        "value": {"signal": "signal_01", "spot": "eyebrows", "duration_ms": 800},
     },
-    "ancho_de_bastos": {
-        "summary": "Ancho de bastos: wink the right eye, to seat 2",
-        "value": {"sena": "sena_02", "spot": "ojo_derecho", "duration_ms": 600, "target": 2},
+    "ancho_of_clubs": {
+        "summary": "Ancho of clubs: wink the right eye, to seat 2",
+        "value": {"signal": "signal_02", "spot": "right_eye", "duration_ms": 600, "target": 2},
     },
-    "buen_envido": {
-        "summary": "Buen envido: wrinkle the nose",
-        "value": {"sena": "sena_12", "spot": "nariz", "duration_ms": 800},
+    "good_envido": {
+        "summary": "Good envido: wrinkle the nose",
+        "value": {"signal": "signal_12", "spot": "nose", "duration_ms": 800},
     },
 }

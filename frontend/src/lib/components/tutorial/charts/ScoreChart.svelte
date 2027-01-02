@@ -1,36 +1,36 @@
 <script lang="ts">
   import { t } from "$lib/i18n.svelte";
-  import { breakEven, partidoChance, scoreBreakEven, TARGET } from "$lib/tutorial/truco";
+  import { breakEven, matchChance, scoreBreakEven, TARGET } from "$lib/tutorial/truco";
   import { percent, TRUCOS } from "./format";
   import Pick from "./Pick.svelte";
   import Plot, { INK, type Point } from "./Plot.svelte";
   import Slider from "./Slider.svelte";
   import Verdict from "./Verdict.svelte";
 
-  /** The bar for accepting a truco counted in partidos, by the score, against the points one. */
+  /** The bar for accepting a truco counted in matches, by the score, against the points one. */
   const LAST = TARGET - 1;
-  let canto = $state(0);
+  let call = $state(0);
   let mine = $state(20);
   let theirs = $state(27);
 
-  const s = $derived(TRUCOS[canto]);
-  const flat = $derived(breakEven(s.querido, s.noQuerido));
-  const bar = $derived(scoreBreakEven(mine, theirs, s.querido, s.noQuerido));
+  const s = $derived(TRUCOS[call]);
+  const flat = $derived(breakEven(s.accepted, s.noAccepted));
+  const bar = $derived(scoreBreakEven(mine, theirs, s.accepted, s.noAccepted));
   const curve = $derived(
     Array.from({ length: LAST + 1 }, (_, i): Point => [
       i,
-      scoreBreakEven(mine, i, s.querido, s.noQuerido),
+      scoreBreakEven(mine, i, s.accepted, s.noAccepted),
     ]),
   );
 
-  // Where refusing already gives the partido away, and where the score starts asking for less
+  // Where refusing already gives the match away, and where the score starts asking for less
   // than the points do, when it is far enough from the other to be read apart.
   const points = $derived.by(() => {
-    const gone = TARGET - s.noQuerido;
+    const gone = TARGET - s.noAccepted;
     const list = [
       {
         x: gone,
-        y: scoreBreakEven(mine, gone, s.querido, s.noQuerido),
+        y: scoreBreakEven(mine, gone, s.accepted, s.noAccepted),
         title: t("learn.chart.score.p1", { theirs: gone }),
         text: t("learn.chart.score.p1.text"),
       },
@@ -48,16 +48,16 @@
 </script>
 
 <div class="chart space-y-2" data-testid="chart-score">
-  <Pick label={t("learn.stat.canto")} options={TRUCOS.map((k) => k.name)} bind:value={canto} />
+  <Pick label={t("learn.stat.call")} options={TRUCOS.map((k) => k.name)} bind:value={call} />
   <Plot
-    label={t("learn.chart.score.label", { canto: s.name, mine })}
+    label={t("learn.chart.score.label", { call: s.name, mine })}
     x={[0, LAST]}
     y={[0, 0.6]}
     xTicks={[0, 5, 10, 15, 20, 25, 29].map((at) => ({ at, text: String(at) }))}
     yTicks={[0, 0.2, 0.4, 0.6].map((at) => ({ at, text: percent(at) }))}
     xName={t("learn.chart.theirPoints")}
     yName={t("learn.chart.needed")}
-    lines={[{ name: t("learn.chart.score.partido"), color: INK.canto, points: curve }]}
+    lines={[{ name: t("learn.chart.score.match"), color: INK.call, points: curve }]}
     regions={[
       {
         name: "Quiero",
@@ -81,7 +81,7 @@
       },
     ]}
     marker={{ x: theirs }}
-    dots={[{ x: theirs, y: bar, color: INK.canto }]}
+    dots={[{ x: theirs, y: bar, color: INK.call }]}
     {points}
     onpick={(x) => (theirs = Math.round(x))}
   >
@@ -103,9 +103,9 @@
     </div>
     <Verdict move={t("learn.chart.score.from", { bar: percent(bar) })} color={INK.quiero}>
       {t("learn.chart.score.values", {
-        win: percent(partidoChance(mine + s.querido, theirs)),
-        lose: percent(partidoChance(mine, theirs + s.querido)),
-        refuse: percent(partidoChance(mine, theirs + s.noQuerido)),
+        win: percent(matchChance(mine + s.accepted, theirs)),
+        lose: percent(matchChance(mine, theirs + s.accepted)),
+        refuse: percent(matchChance(mine, theirs + s.noAccepted)),
       })}
     </Verdict>
   </Plot>

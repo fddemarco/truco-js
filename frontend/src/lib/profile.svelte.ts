@@ -14,7 +14,7 @@ import {
 } from "$lib/keys";
 import { DEFAULT_TIMING, onRange, TIMING_RANGES, type Timing } from "$lib/animation";
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
-import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
+import { ALTERNATIVES, type Alternative } from "$lib/signals/gestures";
 import { CARD_SIZES, parseCardScale } from "$lib/playedCards";
 
 /** The most letters a new username has: it fits under a face at every table. */
@@ -23,7 +23,7 @@ export const USERNAME_MAX = 15;
 export interface Profile {
   /** The username. One from before `USERNAME_MAX` may be longer. */
   name: string;
-  /** How many times it was changed for fósforos, which sets the next price ($lib/profile/username). */
+  /** How many times it was changed for matchsticks, which sets the next price ($lib/profile/username). */
   renames: number;
   character: Character;
   musicVolume: number;
@@ -37,27 +37,27 @@ export interface Profile {
   keys: KeyChoice;
   customKeys: Partial<Bindings>;
   /**
-   * The keys on the table's cards, cantos and señas (a computer): Tab at the table shows or
-   * hides them. On by default. Cards and cantos act at once: the older `confirm` (hold to
+   * The keys on the table's cards, calls and signals (a computer): Tab at the table shows or
+   * hides them. On by default. Cards and calls act at once: the older `confirm` (hold to
    * confirm or one touch) and `controls` (keyboard or mouse first) are dropped.
    */
   keyHints: boolean;
   /**
    * How fast the table plays out: the animations' speed (new games also deal sooner), how long
-   * cantos and señas stay on screen (see $lib/animation). The older `speed` and `speeds` (one
+   * calls and signals stay on screen (see $lib/animation). The older `speed` and `speeds` (one
    * speed for everything, then one per table size) are dropped: the defaults apply.
    */
   timing: Timing;
-  /** New games start with this partido length and canto points (the setup's Puntos tab). */
+  /** New games start with this match length and call points (the setup's Points tab). */
   scoring: ScoringPrefs;
-  /** Opt-in: say cantos aloud (hold the mic button at the table). Off by default. */
+  /** Opt-in: say calls aloud (hold the mic button at the table). Off by default. */
   voice: boolean;
   /**
-   * Opt-in: make señas with the face. It only puts a camera button at the table: the camera
+   * Opt-in: make signals with the face. It only puts a camera button at the table: the camera
    * itself starts off in every game until that button is pressed. Off by default.
    */
   camera: boolean;
-  /** An easier face for a seña the camera reads badly (input only; the table shows the official one). */
+  /** An easier face for a signal the camera reads badly (input only; the table shows the official one). */
   cameraGestures: CameraGestures;
   /** Opt-in: at a truco table on this device, playing for every partner too. */
   wholeTeam: boolean;
@@ -82,13 +82,13 @@ export interface PlaylistPrefs {
   repeat: boolean;
 }
 
-export const LOOKS = ["classic", "bodegon", "cancha", "pizarra", "neon", "arcade"] as const;
+export const LOOKS = ["classic", "tavern", "pitch", "chalkboard", "neon", "arcade"] as const;
 export type Look = (typeof LOOKS)[number];
 
-/** The señas the camera reads badly with their official face: each may take an alternative. */
-export const HARD_SENAS = ["sena_05", "sena_12"] as const;
-export type HardSena = (typeof HARD_SENAS)[number];
-export type CameraGestures = Partial<Record<HardSena, Alternative>>;
+/** The signals the camera reads badly with their official face: each may take an alternative. */
+export const HARD_SIGNALS = ["signal_05", "signal_12"] as const;
+export type HardSignal = (typeof HARD_SIGNALS)[number];
+export type CameraGestures = Partial<Record<HardSignal, Alternative>>;
 
 const KEY = "profile";
 export const DEFAULT_PROFILE: Profile = {
@@ -179,7 +179,7 @@ function parseTiming(raw: unknown): Timing {
 function parseGestures(raw: unknown): CameraGestures {
   if (!raw || typeof raw !== "object") return {};
   const out: CameraGestures = {};
-  for (const s of HARD_SENAS) {
+  for (const s of HARD_SIGNALS) {
     const g = (raw as Record<string, unknown>)[s];
     if ((ALTERNATIVES as readonly unknown[]).includes(g)) out[s] = g as Alternative;
   }

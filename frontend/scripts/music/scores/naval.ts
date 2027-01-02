@@ -1,7 +1,7 @@
-/** Batalla naval: a jig on deck, a fleet under way, and the wait for a shot in the dark. */
+/** Naval battle: a jig on deck, a fleet under way, and the wait for a shot in the dark. */
 import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
-const aTodaVela: Song = {
+const fullSail: Song = {
   tempo: 174,
   bar: 3,
   band: {
@@ -27,7 +27,7 @@ const aTodaVela: Song = {
   const wind =
     "b5/4 f#5/8 d5/4 f#5/8 | g5/4 d5/8 b4/4 d5/8 | f#5/4 a5/8 d5/4 f#5/8 | e5/4. c#5/4 a4/8 | b4/8 d5 f#5 b5/4 f#5/8 | g5/8 f#5 g5 b5/4 g5/8 | a5/8 g5 e5 c#5 e5 g5 | f#5/4. d5/4 r/8";
   const rhythm = { guitar: strum, bass: low, drum: kit };
-  aTodaVela.form = [
+  fullSail.form = [
     { chords: "D | G | A7 | D", parts: { guitar: strum, drum: kit } },
     { chords: a, parts: { concertina: deck, guitar: strum, bass: low } },
     { chords: a, parts: { fiddle: deck2, ...rhythm } },
@@ -70,7 +70,7 @@ const aTodaVela: Song = {
   ];
 }
 
-const aguaAgua: Song = {
+const twoMisses: Song = {
   tempo: 88,
   bar: 4,
   loose: true,
@@ -100,7 +100,7 @@ const aguaAgua: Song = {
   const lookout =
     "a4/4. d5/8 f5/2 | e5/4. c5/8 g4/2 | f4/4 bb4 d5/4. f5/8 | e5/2 c#5 | d5/4. bb4/8 g4/4 bb4 | a4/4. f4/8 d4/2 | e4/4 g#4 b4 d5 | c#5/2. r/4";
   const call = "d4/2 a3 | c4/1 | bb3/2 d4 | c#4/1 | bb3/2 d4 | a3/1 | b3/2 d4 | e4/1";
-  aguaAgua.form = [
+  twoMisses.form = [
     { chords: "Dm | Dm", parts: { sonar: ping, pizzicato: tick } },
     { chords: a, parts: { cello: below, pizzicato: tick, sonar: pings, timpani: deeps } },
     { chords: b, parts: { clarinet: lookout, strings: pad, pizzicato: tick, timpani: deeps } },
@@ -124,7 +124,7 @@ const aguaAgua: Song = {
   ];
 }
 
-const cartaDeNavegar: Song = {
+const seaChart: Song = {
   tempo: 132,
   bar: 3,
   band: {
@@ -158,7 +158,7 @@ const cartaDeNavegar: Song = {
   const far =
     "g5/2 eb5/4 | f5/4. eb5/8 d5/4 | eb5/4 g5 c6 | b5/4. a5/8 g5/4 | bb5/2 g5/4 | f5/4 d5 bb4 | c5/4. d5/8 e5/4 | f#5/2 a5/4";
   const rhythm = { harp: waves, bass: low };
-  cartaDeNavegar.form = [
+  seaChart.form = [
     { chords: "G | D/F# | Em | C", parts: { harp: waves, ostinato: saw } },
     { chords: a, parts: { horns: open, ostinato: saw, ...rhythm } },
     { chords: a2, parts: { horns: open2, violins: pad, ostinato: saw, kit, ...rhythm } },
@@ -207,7 +207,7 @@ const cartaDeNavegar: Song = {
 }
 
 export default {
-  "a-toda-vela": aTodaVela,
-  "agua-agua": aguaAgua,
-  "carta-de-navegar": cartaDeNavegar,
+  "full-sail": fullSail,
+  "two-misses": twoMisses,
+  "sea-chart": seaChart,
 } satisfies Record<string, Song>;

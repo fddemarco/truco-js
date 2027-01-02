@@ -4,16 +4,20 @@ import type { GameMusic } from "$lib/songs";
 export default {
   playlist: "mediterranean",
   songs: [
-    { title: "Fiebre flamenca", category: "mediterranean", file: "/audio/chinchon/menos-diez.ogg" },
     {
-      title: "Arena y sol",
+      title: { es: "Fiebre flamenca", en: "Flamenco Fever" },
       category: "mediterranean",
-      file: "/audio/chinchon/la-ultima-carta.ogg",
+      file: "/audio/chinchon/minus-ten.ogg",
     },
     {
-      title: "Patio de naranjos",
+      title: { es: "Arena y sol", en: "Sand and Sun" },
       category: "mediterranean",
-      file: "/audio/chinchon/escalera-de-copas.ogg",
+      file: "/audio/chinchon/last-card.ogg",
+    },
+    {
+      title: { es: "Patio de naranjos", en: "Orange Tree Courtyard" },
+      category: "mediterranean",
+      file: "/audio/chinchon/run-of-cups.ogg",
     },
   ],
 } satisfies GameMusic;

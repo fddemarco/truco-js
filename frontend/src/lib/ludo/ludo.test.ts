@@ -14,7 +14,7 @@ const ev = (kind: string, extra: Partial<LudoEvent> = {}) =>
 const seat = (i: number, tokens: number[], arm = 2 * i) => ({
   seat: i,
   name: ["Ana", "Beto"][i],
-  character: "roca" as const,
+  character: "rock" as const,
   marker: null,
   kind: i === 0 ? ("human" as const) : ("bot" as const),
   joined: true,
@@ -38,12 +38,12 @@ function makeView(extra: Partial<LudoView> = {}): LudoView {
     to_act: 0,
     can_deal: false,
     deal_at: null,
-    events: [ev("reparto", { seat: 0 })],
+    events: [ev("deal", { seat: 0 })],
     me: 0,
     step: 1,
-    fichas: 4,
-    barreras: true,
-    premio: true,
+    pieces: 4,
+    blockades: true,
+    bonus: true,
     turn: 0,
     die: null,
     sixes: 0,
@@ -59,7 +59,7 @@ function makeView(extra: Partial<LudoView> = {}): LudoView {
   } as LudoView;
 }
 
-/** A 6 with one token out on its salida and another further on. */
+/** A 6 with one token out on its start and another further on. */
 const choosing = (extra: Partial<LudoView> = {}) =>
   makeView({
     seats: [seat(0, [10, 0, 51, 0]), seat(1, [0, 0, 0, 0])],
@@ -115,7 +115,7 @@ describe("a turn", () => {
   });
 
   it("says so when the same player rolls again (L3.4)", () => {
-    table(makeView({ events: [ev("mover", { seat: 0, token: 0, start: 1, end: 7, die: 6 })] }));
+    table(makeView({ events: [ev("move", { seat: 0, token: 0, start: 1, end: 7, die: 6 })] }));
     expect(line()).toBe("Tirás otra vez");
   });
 
@@ -176,9 +176,9 @@ describe("choosing a token", () => {
 
 describe("a move on screen", () => {
   it("tells the number only once the die lies still", async () => {
-    const thrown = ev("tirar", { seat: 1, die: 4, seed: 7 });
+    const thrown = ev("roll", { seat: 1, die: 4, seed: 7 });
     table(makeView({ to_act: 1, die: 4 }), {
-      events: [thrown, ev("pasar", { seat: 1 })],
+      events: [thrown, ev("pass", { seat: 1 })],
       busy: true,
       beatSeat: 1,
     });
@@ -191,15 +191,15 @@ describe("a move on screen", () => {
   });
 
   it("walks the token, and then sends home the one it eats (L4.1)", async () => {
-    // Ana's step 40 and Beto's step 14 are the same square: their salidas are 26 apart.
+    // Ana's step 40 and Beto's step 14 are the same square: their starts are 26 apart.
     const before = makeView({ seats: [seat(0, [37, 0, 0, 0]), seat(1, [14, 0, 0, 0])] });
     const after = makeView({ seats: [seat(0, [40, 0, 0, 0]), seat(1, [0, 0, 0, 0])] });
     const { rerender } = table(before);
     await vi.advanceTimersByTimeAsync(0);
     const [start, rival] = [where("0.0"), where("1.0")];
     const events = [
-      ev("mover", { seat: 0, token: 0, start: 37, end: 40, die: 3 }),
-      ev("comer", { seat: 0, target: 1, token: 0, start: 14 }),
+      ev("move", { seat: 0, token: 0, start: 37, end: 40, die: 3 }),
+      ev("capture", { seat: 0, target: 1, token: 0, start: 14 }),
     ];
     await rerender({ view: after, events, busy: true, beatSeat: 0 });
     await vi.advanceTimersByTimeAsync(1000 * HOP_S);
@@ -250,17 +250,17 @@ describe("the players", () => {
 describe("the words for what happened", () => {
   const text = (...events: LudoEvent[]) => newsOf(events, makeView());
   it("tells the last thing worth telling", () => {
-    const walk = ev("mover", { seat: 1, token: 0, start: 50, end: 57 });
+    const walk = ev("move", { seat: 1, token: 0, start: 50, end: 57 });
     expect(text(walk)).toBeNull();
-    expect(text(ev("mover", { seat: 1, token: 0, start: 0, end: 1 }))).toBe("Beto saca una ficha");
-    expect(text(walk, ev("llegar", { seat: 1, token: 0 }))).toBe("Beto llevó una ficha a la meta");
+    expect(text(ev("move", { seat: 1, token: 0, start: 0, end: 1 }))).toBe("Beto saca una ficha");
+    expect(text(walk, ev("arrive", { seat: 1, token: 0 }))).toBe("Beto llevó una ficha a la meta");
   });
 
   it("tells a pass from a 6 that rolls again, and the third 6 (L3.4, L3.5)", () => {
-    const rolled = (n: number) => ev("tirar", { seat: 1, die: n });
-    expect(text(rolled(3), ev("pasar", { seat: 1 }))).toBe("Beto: 3, no puede mover y pasa");
-    expect(text(rolled(6), ev("pasar", { seat: 1 }))).toContain("tira otra vez");
-    expect(text(rolled(6), ev("tres_seises", { seat: 1 }))).toContain("Beto pierde el turno");
+    const rolled = (n: number) => ev("roll", { seat: 1, die: n });
+    expect(text(rolled(3), ev("pass", { seat: 1 }))).toBe("Beto: 3, no puede mover y pasa");
+    expect(text(rolled(6), ev("pass", { seat: 1 }))).toContain("tira otra vez");
+    expect(text(rolled(6), ev("three_sixes", { seat: 1 }))).toContain("Beto pierde el turno");
   });
 });
 
@@ -270,7 +270,7 @@ describe("the session", () => {
   const pace = 1000 * paceAt(makeView());
 
   it("waits as long as the die rolls, less what it has shaken already", () => {
-    const roll = (by: number) => step(by, ev("tirar", { seat: by, die: 2, seed: 1 }));
+    const roll = (by: number) => step(by, ev("roll", { seat: by, die: 2, seed: 1 }));
     const [mine, late] = [stepBeat(roll(0), 0), stepBeat(roll(0), 0, LIFT_S)];
     expect(mine.think).toBe(0);
     expect(mine.ms - late.ms).toBeCloseTo(pace * LIFT_S);
@@ -279,14 +279,14 @@ describe("the session", () => {
   });
 
   it("gives time to read why a turn was passed", () => {
-    const rolled = ev("tirar", { seat: 1, die: 2, seed: 1 });
-    const passed = stepBeat(step(1, rolled, ev("pasar", { seat: 1 })), 0);
+    const rolled = ev("roll", { seat: 1, die: 2, seed: 1 });
+    const passed = stepBeat(step(1, rolled, ev("pass", { seat: 1 })), 0);
     expect(passed.ms).toBeGreaterThan(stepBeat(step(1, rolled), 0).ms + 500);
   });
 
   it("waits a hop for each square, and for the ones sent home", () => {
-    const walk = ev("mover", { seat: 0, token: 1, start: 4, end: 9 });
-    const eaten = ev("comer", { seat: 0, target: 1, token: 2, start: 30 });
+    const walk = ev("move", { seat: 0, token: 1, start: 4, end: 9 });
+    const eaten = ev("capture", { seat: 0, target: 1, token: 2, start: 30 });
     expect(stepBeat(step(0, walk), 0).ms).toBeGreaterThan(pace * 5 * HOP_S);
     expect(stepBeat(step(0, walk, eaten), 0).ms).toBeGreaterThan(pace * (5 * HOP_S + EATEN_S));
     expect(hopOf([walk, eaten])).toEqual({

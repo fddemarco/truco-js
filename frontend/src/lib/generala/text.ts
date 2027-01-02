@@ -15,16 +15,16 @@ export const boxLabel = (box: Box): string => {
 export function eventText(e: GeneralaEvent, view: Pick<GeneralaView, "seats">): string | null {
   const name = view.seats[e.seat ?? -1]?.name ?? "";
   switch (e.kind) {
-    case "reparto":
-      return t("generala.ev.reparto", { name });
-    case "tirar":
-      return t("generala.ev.tirar", { name, dice: (e.dice ?? []).join(" ") });
-    case "anotar": {
+    case "deal":
+      return t("generala.ev.deal", { name });
+    case "roll":
+      return t("generala.ev.roll", { name, dice: (e.dice ?? []).join(" ") });
+    case "write": {
       const [points, box] = [e.points?.[0] ?? 0, boxName(e.box!)];
-      return t(points ? "generala.ev.anotar" : "generala.ev.tachar", { name, points, box });
+      return t(points ? "generala.ev.write" : "generala.ev.cross_out", { name, points, box });
     }
-    case "servida":
-      return t("generala.ev.servida", { name });
+    case "served":
+      return t("generala.ev.served", { name });
     default:
       return null;
   }

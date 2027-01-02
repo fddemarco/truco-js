@@ -20,14 +20,14 @@ describe("backgammon's course", () => {
     ]);
   });
 
-  it("practises one partida against a fácil bot with hints", () => {
+  it("practises one game against an easy bot with hints", () => {
     const { body } = BACKGAMMON_COURSE.levels[0].practice as TablePractice;
     expect(body({ name: "Ana", character: null })).toMatchObject({
       target: 1,
       assisted: true,
       seats: [
         { kind: "human", name: "Ana" },
-        { kind: "bot", level: "facil" },
+        { kind: "bot", level: "easy" },
       ],
     });
   });

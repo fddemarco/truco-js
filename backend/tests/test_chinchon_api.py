@@ -45,28 +45,28 @@ def play_out(api: Api, game: str, tokens: list[str], hands: int = 1000) -> dict:
             continue
         seen = api.get(url, mine, since).json()
         moves = seen["moves"]
-        move = next((m for m in moves if m["kind"] == "cortar"), moves[0])
+        move = next((m for m in moves if m["kind"] == "cut"), moves[0])
         body = {"kind": move["kind"], "source": move["source"], "card": move["card"]}
         res = api.post(f"/api/chinchon/{game}/play", {**body, "since": seen["step"]}, mine)
         assert res.status_code == 200, res.json()
         view = res.json()
-    pytest.fail("the partida didn't end")
+    pytest.fail("the match didn't end")
 
 
 @pytest.mark.parametrize(
     ("seats", "options"),
     [
-        ([HUMAN, bot("dificil")], {}),
-        ([HUMAN, bot("facil"), bot()], {"deck": 40, "limit": 101}),
-        ([HUMAN, bot(), HUMAN, bot("dificil")], {"deck": 48, "reenganche": True}),
+        ([HUMAN, bot("hard")], {}),
+        ([HUMAN, bot("easy"), bot()], {"deck": 40, "limit": 101}),
+        ([HUMAN, bot(), HUMAN, bot("hard")], {"deck": 48, "rejoin": True}),
     ],
 )
-def test_a_partida_against_bots_plays_to_the_end(api, seats, options):
+def test_a_match_against_bots_plays_to_the_end(api, seats, options):
     game, tokens = start(api, seats, **options)
     view = play_out(api, game, tokens)
     assert view["game"] == "chinchon" and view["deck"] == options.get("deck", 50)
     assert view["winner"] is not None
-    assert [e["kind"] for e in view["events"]][-1] == "resultado"
+    assert [e["kind"] for e in view["events"]][-1] == "result"
     assert view["last_hand"] is not None
 
 
@@ -74,7 +74,7 @@ def test_the_table_is_read_and_joined_like_any_game(api):
     game, (token,) = start(api, [HUMAN, bot()])
     view = api.get(f"/api/games/{game}", token).json()
     assert view["game"] == "chinchon" and view["me"] == 0 and view["started"]
-    if view["phase"] == "terminada":
+    if view["phase"] == "over":
         # The bot may cut on its first turn: the hand is over and counted before ours.
         assert view["my_cards"] == [] and view["last_hand"] is not None
     else:
@@ -90,10 +90,10 @@ def test_bad_moves_are_400_and_other_games_404(api):
     other = api.post("/api/games", {"format": "pica_pica", "seats": [HUMAN, HUMAN]})
     truco = other.json()["id"]
     turn, idle = tokens[view["to_act"]], tokens[1 - view["to_act"]]
-    draw = {"kind": "robar", "source": "mazo"}
+    draw = {"kind": "draw", "source": "stock"}
     assert api.post(f"/api/chinchon/{game}/play", draw, idle).status_code == 400
     card = api.get(f"/api/games/{game}", turn).json()["my_cards"][0]
-    throw = {"kind": "tirar", "card": card}
+    throw = {"kind": "discard", "card": card}
     assert api.post(f"/api/chinchon/{game}/play", throw, turn).status_code == 400  # draw first
     assert api.post(f"/api/chinchon/{truco}/play", draw, turn).status_code == 404
     assert api.post(f"/api/chinchon/{game}/play", draw).status_code == 422  # no token
@@ -107,14 +107,14 @@ def test_a_setup_that_does_not_fit_is_422(api):
     assert api.post("/api/chinchon", {"seats": [bot(), bot()]}).status_code == 422
 
 
-def test_an_assisted_partida_hints_the_move_on_your_turn(api):
+def test_an_assisted_match_hints_the_move_on_your_turn(api):
     game, tokens = start(api, [HUMAN, HUMAN], assisted=True)
     views = [api.get(f"/api/games/{game}", t).json() for t in tokens]
     turn = next(v for v in views if v["to_act"] == v["me"])
     idle = next(v for v in views if v["to_act"] != v["me"])
     assert turn["assisted"] and idle["assisted"] and idle["hint"] is None
     token = tokens[turn["me"]]
-    for _ in range(2):  # robar, then tirar or cortar: each hinted, each legal
+    for _ in range(2):  # draw, then discard or cut: each hinted, each legal
         hint = turn["hint"]
         assert hint in turn["moves"]
         assert api.get(f"/api/games/{game}", token).json()["hint"] == hint
@@ -140,27 +140,27 @@ def test_a_client_bot_seat_is_played_by_the_host_with_its_token(api):
     token = api.post(f"/api/games/{game}/join", {"seat": 0}).json()["token"]
     view = api.get(f"/api/games/{game}", bot_token).json()
     assert view["me"] == 1 and view["seats"][1]["kind"] == "bot" and view["steps"] == []
-    assert view["pozo_cards"] == [view["pozo"]] and view["known"] == [[], []]
+    assert view["pile_cards"] == [view["pile"]] and view["known"] == [[], []]
     end = play_out(api, game, [token, bot_token], hands=2)
     assert end["finished"] or end["hand_number"] == 3
 
 
-def test_cards_taken_from_the_pozo_are_known_until_thrown(api):
+def test_cards_taken_from_the_pile_are_known_until_thrown(api):
     game, tokens = start(api, [HUMAN, HUMAN])
     view = api.get(f"/api/games/{game}").json()
     seat = view["to_act"]
     mine = tokens[seat]
-    top = view["pozo"]
-    api.post(f"/api/chinchon/{game}/play", {"kind": "robar", "source": "pozo"}, mine)
+    top = view["pile"]
+    api.post(f"/api/chinchon/{game}/play", {"kind": "draw", "source": "pile"}, mine)
     view = api.get(f"/api/games/{game}", tokens[1 - seat]).json()
-    assert view["known"][seat] == [top] and view["pozo_cards"] == []
+    assert view["known"][seat] == [top] and view["pile_cards"] == []
     throw = next(c for c in api.get(f"/api/games/{game}", mine).json()["my_cards"] if c != top)
-    if throw["suit"] == "comodin":  # a comodín can't go to the pozo
+    if throw["suit"] == "joker":  # a joker can't go to the pile
         cards = api.get(f"/api/games/{game}", mine).json()["my_cards"]
-        throw = next(c for c in cards if c != top and c["suit"] != "comodin")
-    api.post(f"/api/chinchon/{game}/play", {"kind": "tirar", "card": throw}, mine)
+        throw = next(c for c in cards if c != top and c["suit"] != "joker")
+    api.post(f"/api/chinchon/{game}/play", {"kind": "discard", "card": throw}, mine)
     view = api.get(f"/api/games/{game}").json()
-    assert view["known"][seat] == [top] and view["pozo_cards"] == [throw]
+    assert view["known"][seat] == [top] and view["pile_cards"] == [throw]
 
 
 def test_a_client_bot_seat_needs_its_name(api):

@@ -4,7 +4,7 @@
  *
  * - Pictures: AVIF, no bigger than a phone shows them. They keep their name, `.webp`, so that the
  *   code is the same as the site's: the WebView goes by what is in a picture, not by its name.
- * - An avatar's señas: only the part of the face that changes, over its `base`
+ * - An avatar's signals: only the part of the face that changes, over its `base`
  *   ($lib/avatar/face.ts puts one on the other).
  * - The stickers: WebP still, which is all that WhatsApp takes, with more compression.
  * - Music and sounds: Opus at a low rate (needs ffmpeg).
@@ -34,9 +34,9 @@ const RAW_FACE = { raw: { width: FACE, height: FACE, channels: 4 } };
 
 async function avatar(dir) {
   const below = await pixels(join(dir, "base.webp"));
-  for (const file of readdirSync(dir).filter((f) => f.startsWith("sena_"))) {
-    const sena = await patch(below, await pixels(join(dir, file)));
-    writeFileSync(join(dir, file), await avif(sharp(sena, RAW_FACE), 50));
+  for (const file of readdirSync(dir).filter((f) => f.startsWith("signal_"))) {
+    const signal = await patch(below, await pixels(join(dir, file)));
+    writeFileSync(join(dir, file), await avif(sharp(signal, RAW_FACE), 50));
   }
   const portrait = sharp(join(dir, "portrait.webp")).resize(PORTRAIT, PORTRAIT);
   writeFileSync(join(dir, "portrait.webp"), await avif(portrait, 45));

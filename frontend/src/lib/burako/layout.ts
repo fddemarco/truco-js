@@ -1,4 +1,4 @@
-/** How big tiles are drawn so that all of them fit: the hand's rack, a side's juegos, the pozo. */
+/** How big tiles are drawn so that all of them fit: the hand's rack, a side's melds, the pile. */
 
 /** A tile's height, in tile widths. */
 export const TALL = 4 / 3;
@@ -23,12 +23,12 @@ export function rack(
   return { perRow, tile: Math.max(12, Math.min(most, widthFor(perRow))), rows: n };
 }
 
-/** How far each tile of a juego is from the one before, in tile widths: a pierna overlaps. */
-export const stepOf = (kind: string) => (kind === "pierna" ? 0.62 : 1);
-/** A juego's width, in tile widths. */
+/** How far each tile of a meld is from the one before, in tile widths: a group overlaps. */
+export const stepOf = (kind: string) => (kind === "group" ? 0.62 : 1);
+/** A meld's width, in tile widths. */
 export const lengthOf = (kind: string, count: number) => 1 + (count - 1) * stepOf(kind);
 
-const APART = 0.42; // between juegos, across and down, in tile widths
+const APART = 0.42; // between melds, across and down, in tile widths
 
 /**
  * The widest tile with which strips of these `lengths` (in tile widths) fill `width` × `height`

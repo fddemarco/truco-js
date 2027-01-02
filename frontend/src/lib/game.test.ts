@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import {
@@ -9,12 +8,12 @@ import {
   envidoOrder,
   envidoSaid,
   across,
-  pendingCanto,
+  pendingCall,
   prompt,
   drawTeamNames,
   fanLayout,
   fanWidth,
-  tally,
+  tallyMarks,
   seatsAcross,
   status,
 } from "./game";
@@ -32,18 +31,18 @@ describe("actions", () => {
   it("labels actions with game terms", () => {
     expect(
       actionLabel({
-        kind: "declarar",
+        kind: "declare",
         number: 31,
         card: null,
-        sena: null,
+        signal: null,
       }),
     ).toBe("31");
     expect(
       actionLabel({
-        kind: "jugar",
-        card: { number: 1, suit: "espada" },
+        kind: "play",
+        card: { number: 1, suit: "sword" },
         number: null,
-        sena: null,
+        signal: null,
       }),
     ).toBe("1 de espadas");
   });
@@ -53,7 +52,7 @@ const act = (kind: GameAction["kind"]): GameAction => ({
   kind,
   card: null,
   number: null,
-  sena: null,
+  signal: null,
 });
 
 function table(over: Partial<GameView> = {}): GameView {
@@ -91,14 +90,14 @@ describe("fanLayout", () => {
   });
 });
 
-describe("tally", () => {
-  it("draws a score as squares of five fósforos", () => {
-    expect(tally(0)).toEqual([0, 0, 0, 0, 0, 0]);
-    expect(tally(13)).toEqual([5, 5, 3, 0, 0, 0]);
-    expect(tally(30)).toEqual([5, 5, 5, 5, 5, 5]);
-    expect(tally(34)).toEqual([5, 5, 5, 5, 5, 5]);
-    expect(tally(12, 18)).toEqual([5, 5, 2, 0]); // a shorter partido: fewer squares
-    expect(tally(20, 18)).toEqual([5, 5, 5, 3]);
+describe("tallyMarks", () => {
+  it("draws a score as squares of five matchsticks", () => {
+    expect(tallyMarks(0)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(tallyMarks(13)).toEqual([5, 5, 3, 0, 0, 0]);
+    expect(tallyMarks(30)).toEqual([5, 5, 5, 5, 5, 5]);
+    expect(tallyMarks(34)).toEqual([5, 5, 5, 5, 5, 5]);
+    expect(tallyMarks(12, 18)).toEqual([5, 5, 2, 0]); // a shorter match: fewer squares
+    expect(tallyMarks(20, 18)).toEqual([5, 5, 5, 3]);
   });
 });
 
@@ -114,13 +113,13 @@ describe("team names", () => {
 
 describe("prompt", () => {
   it("tells the viewer to play when a card can be played", () => {
-    expect(prompt(table({ actions: [act("jugar"), act("truco")] }))).toMatchObject({
+    expect(prompt(table({ actions: [act("play"), act("truco")] }))).toMatchObject({
       tone: "go",
       key: "game.prompt.play",
     });
   });
 
-  it("asks for an answer naming the canto and who sang it", () => {
+  it("asks for an answer naming the call and who sang it", () => {
     const view = table({
       actions: [act("quiero"), act("no_quiero"), act("retruco")],
       pending: [{ family: "truco", chanter: 3, in_turn: true, irregular: false }],
@@ -129,7 +128,7 @@ describe("prompt", () => {
     expect(prompt(view)).toEqual({
       tone: "answer",
       key: "game.prompt.answer",
-      vars: { name: "P3", canto: "Retruco" },
+      vars: { name: "P3", call: "Retruco" },
     });
   });
 
@@ -145,10 +144,10 @@ describe("prompt", () => {
       pending: [{ family: "envido", chanter: 0, in_turn: true, irregular: false }],
       envido_calls: ["real_envido"],
     });
-    expect(prompt(sung).vars).toEqual({ name: "P1", canto: "Real envido" });
+    expect(prompt(sung).vars).toEqual({ name: "P1", call: "Real envido" });
   });
 
-  it("waits on the player in turn, not on a canto fuera de turno", () => {
+  it("waits on the player in turn, not on a calls out of turn", () => {
     const view = table({
       to_act: 4,
       pending: [{ family: "truco", chanter: 3, in_turn: false, irregular: false }],
@@ -157,8 +156,8 @@ describe("prompt", () => {
     expect(prompt(view)).toEqual({ tone: "wait", key: "game.prompt.wait", vars: { name: "P4" } });
   });
 
-  it("asks for the tanto, the next deal, and announces the winner", () => {
-    const declaring = table({ phase: "declaring", actions: [act("declarar")] });
+  it("asks for the tally, the next deal, and announces the winner", () => {
+    const declaring = table({ phase: "declaring", actions: [act("declare")] });
     expect(prompt(declaring).key).toBe("game.prompt.declare");
     expect(prompt({ ...declaring, to_act: 2, actions: [] })).toEqual({
       tone: "wait",
@@ -166,7 +165,7 @@ describe("prompt", () => {
       vars: { name: "P2" },
     });
     expect(prompt(table({ can_deal: true, to_act: null })).key).toBe("game.prompt.dealWait");
-    expect(prompt(table({ result: { kind: "puntos", winner: 1 } }))).toEqual({
+    expect(prompt(table({ result: { kind: "points", winner: 1 } }))).toEqual({
       tone: "done",
       key: "game.won",
       vars: { team: "Los Teros" },
@@ -175,7 +174,7 @@ describe("prompt", () => {
 });
 
 describe("status", () => {
-  it("lists the rondas so far and the envido and truco state", () => {
+  it("lists the rounds so far and the envido and truco state", () => {
     const s = status(
       table({
         results: [1, null],
@@ -185,33 +184,33 @@ describe("status", () => {
           team: 0,
           points: 5,
           winner_seat: 2,
-          tantos: { 0: 25, 2: 28 },
+          tallies: { 0: 25, 2: 28 },
         },
         truco_level: 1,
         truco_accepted: 0,
       }),
     );
-    expect(s.rondas).toEqual([1, "parda", null]);
+    expect(s.rounds).toEqual([1, "tie", null]);
     expect(s.envido).toEqual({
       label: "Envido + Real envido",
       state: "accepted",
       points: 5,
-      tanto: 28,
+      tally: 28,
     });
     expect(s.truco).toEqual({ label: "Truco", state: "sung" });
-    expect(pendingCanto(table())).toBeNull();
+    expect(pendingCall(table())).toBeNull();
   });
 });
 
 describe("envido said", () => {
   const turns = [0, 1, 2, 3, 4, 5];
-  const envido = (tantos: Record<number, number | null>) => ({
+  const envido = (tallies: Record<number, number | null>) => ({
     calls: ["envido"],
     accepted: true,
     team: 0,
     points: 2,
     winner_seat: null,
-    tantos,
+    tallies,
   });
 
   it("replays the order numbers were said in: a team holding the best waits its turn (11.5)", () => {
@@ -226,24 +225,24 @@ describe("envido said", () => {
   });
 
   it("shows the declarations as they are said, and the numbers on the envido's last beats", () => {
-    const declaring = table({ phase: "declaring", mano: 2, declarations: { 2: 27, 3: null } });
+    const declaring = table({ phase: "declaring", opener: 2, declarations: { 2: 27, 3: null } });
     expect(envidoSaid(declaring)).toEqual([
       { seat: 2, number: 27 },
       { seat: 3, number: null },
     ]);
-    const done = table({ mano: 0, envido: envido({ 0: 25, 1: 28 }) });
-    expect(envidoSaid(done, "envido_resuelto").map((s) => s.number)).toEqual([25, 28]);
+    const done = table({ opener: 0, envido: envido({ 0: 25, 1: 28 }) });
+    expect(envidoSaid(done, "envido_resolved").map((s) => s.number)).toEqual([25, 28]);
     expect(envidoSaid(done, "son_buenas")).toHaveLength(2);
     // over: play goes on
-    expect(envidoSaid(done, "jugar")).toEqual([]);
+    expect(envidoSaid(done, "play")).toEqual([]);
     expect(envidoSaid(done)).toEqual([]);
     // no quiero: nobody said a number
     const rejected = table({ envido: { ...envido({}), accepted: false } });
-    expect(envidoSaid(rejected, "envido_resuelto")).toEqual([]);
+    expect(envidoSaid(rejected, "envido_resolved")).toEqual([]);
   });
 
-  it("finds the best number so far, a tie going to whoever is closer to mano (11.6)", () => {
-    const view = table({ mano: 3 });
+  it("finds the best number so far, a tie going to whoever is closer to the opener (11.6)", () => {
+    const view = table({ opener: 3 });
     expect(bestSaid([], view)).toBeNull();
     expect(bestSaid([{ seat: 1, number: null }], view)).toBeNull();
     const said = [
@@ -279,8 +278,8 @@ describe("tableColumns", () => {
 describe("cardKeys", () => {
   it("keys cards by face, numbering the repeats so no two keys match", () => {
     const down = { number: 0, suit: "" };
-    const cards = [{ number: 1, suit: "espada" }, down, down, { number: 1, suit: "espada" }];
-    expect(cardKeys(cards)).toEqual(["1-espada", "0-", "0-#2", "1-espada#2"]);
+    const cards = [{ number: 1, suit: "sword" }, down, down, { number: 1, suit: "sword" }];
+    expect(cardKeys(cards)).toEqual(["1-sword", "0-", "0-#2", "1-sword#2"]);
   });
 });
 
@@ -298,7 +297,7 @@ describe("a table with flor", () => {
     expect(prompt(sung)).toEqual({
       tone: "answer",
       key: "game.prompt.answer",
-      vars: { name: "P1", canto: "Flor" },
+      vars: { name: "P1", call: "Flor" },
     });
     expect(status(sung).envido).toMatchObject({ label: "Flor", state: "sung" });
   });

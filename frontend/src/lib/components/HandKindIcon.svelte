@@ -2,8 +2,8 @@
   import { HAND_KINDS } from "$lib/game";
 
   /**
-   * The kind of mano as an icon: a redonda (everyone plays, around the table) is a pair of
-   * arrows going round, a duelo de pica-pica (one against the one across) two arrows meeting.
+   * The kind of hand as an icon: a full table (everyone plays, around the table) is a pair of
+   * arrows going round, a duel de pica-pica (one against the one across) two arrows meeting.
    * Its name (Spanish in every language) is the label and the tooltip.
    */
   interface Props {

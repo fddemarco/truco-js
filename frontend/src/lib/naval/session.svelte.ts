@@ -1,5 +1,5 @@
 /**
- * A batalla naval partida in this browser: the table kit's session (`$lib/table`) plus its two
+ * A naval battle match in this browser: the table kit's session (`$lib/table`) plus its two
  * moves (place the ships, shoot) and its beats: a volley takes as long as its shots need to
  * land and be read.
  */
@@ -25,19 +25,19 @@ let nextId = 1;
 export function stepBeat(step: NavalStepView, me: number | null, shared = false): NavalBeat {
   const at = timesOf("naval", TIMES);
   const kinds = step.events.map((e) => e.kind);
-  const volley = step.events.find((e) => e.kind === "tirar");
+  const volley = step.events.find((e) => e.kind === "fire");
   const mine = step.seat === me;
   const think = volley && !mine ? at.think : 0;
-  let ms = kinds.includes("empieza") ? at.start : 0;
+  let ms = kinds.includes("starts") ? at.start : 0;
   if (volley) {
     ms = 1000 * pace() * volleyS(volley.shots ?? []) + (mine ? at.ownLook : at.look);
     if (shared && step.view.to_act !== step.seat) ms += at.pass;
-    if (kinds.includes("resultado")) ms += at.end;
+    if (kinds.includes("result")) ms += at.end;
   }
   return {
     id: nextId++,
     seat: step.seat ?? null,
-    kind: volley ? "tirar" : (kinds.at(-1) ?? "reparto"),
+    kind: volley ? "fire" : (kinds.at(-1) ?? "deal"),
     ms: think + ms,
     think,
     view: step.view,
@@ -63,11 +63,11 @@ export class NavalSession extends TableSession<NavalView, NavalBeat> {
   }
 
   place(ships: readonly Ship[]): Promise<void> {
-    return this.move({ kind: "colocar", ships: [...ships] });
+    return this.move({ kind: "place", ships: [...ships] });
   }
 
   fire(cells: readonly number[]): Promise<void> {
-    return this.move({ kind: "tirar", cells: [...cells] });
+    return this.move({ kind: "fire", cells: [...cells] });
   }
 
   private async move(body: Pick<NavalPlay, "kind"> & Partial<NavalPlay>): Promise<void> {

@@ -7,8 +7,8 @@ import { resolve } from "./catalog.ts";
 
 const game = (moves: number[] = []): HumanGame => ({
   slug: "t",
-  bot: "prolijo",
-  spec: resolve("prolijo"),
+  bot: "tidy",
+  spec: resolve("tidy"),
   seed: 11,
   target: 15,
   seat: 0,
@@ -16,7 +16,7 @@ const game = (moves: number[] = []): HumanGame => ({
   started: "",
 });
 
-/** Plays the first legal move every turn until the partido ends. */
+/** Plays the first legal move every turn until the match ends. */
 function playOut(): HumanGame {
   const g = game();
   const legal = new Int8Array(A.MAX_LEGAL);
@@ -38,15 +38,15 @@ describe("human games", () => {
     }
   });
 
-  it("replays the same partido from the seed and the moves", () => {
+  it("replays the same match from the seed and the moves", () => {
     const g = playOut();
     const a = replay(g);
     const b = replay(g);
     expect(a.duel).toBeNull();
-    expect(a.manos).toEqual(b.manos);
-    expect(Math.max(...a.partido.score)).toBe(15);
-    // Every mano's steps alternate the player's moves with the bot's, in the order played.
-    const mine = a.manos.flatMap((m) => m.steps.filter(([s]) => s === 0).map(([, x]) => x));
+    expect(a.hands).toEqual(b.hands);
+    expect(Math.max(...a.match.score)).toBe(15);
+    // Every hand's steps alternate the player's moves with the bot's, in the order played.
+    const mine = a.hands.flatMap((m) => m.steps.filter(([s]) => s === 0).map(([, x]) => x));
     expect(mine).toEqual(g.moves);
   });
 });

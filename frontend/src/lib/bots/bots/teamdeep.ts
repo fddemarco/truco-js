@@ -1,65 +1,65 @@
 /**
- * The `team-deep` family: the 1 v 1 champion's net (`deep.ts`) for one seat of a mano redonda
+ * The `team-deep` family: the 1 v 1 champion's net (`deep.ts`) for one seat of a full table hand
  * with partners. The same two layers and moves; what changes is what it reads, a
- * `TeamObservation`: every card played by seat, every canto by seat and ronda, the tantos said
- * and the señas this seat noticed. Trained by `lab/teamDeep.ts`, a net per format.
+ * `TeamObservation`: every card played by seat, every call by seat and round, the tallies said
+ * and the signals this seat noticed. Trained by `lab/teamDeep.ts`, a net per format.
  *
  * - Seats are read from mine around the table: 1 is the rival to my right, 2 my partner, and
  *   so on (even: my team), so the net plays every seat alike.
- * - It makes the señas of a seña layer (`layer`, "live" by default: official and true, 14.4)
+ * - It makes the signals of a signal layer (`layer`, "live" by default: official and true, 14.4)
  *   and decides everything else itself: the layer never picks its card nor its strength.
- * - It never says "me voy" or "nos vamos al mazo": a no quiero loses no more, and the others
+ * - It never says it folds, alone or as a team: a no quiero loses no more, and the others
  *   in its team may be people.
  * - With `share` it plays for a whole team that sees all of its own cards: it also reads its
- *   partners' cards and tantos (`readMates`), and makes no señas, having nobody to tell. Without
- *   it, its partners' cards are only what their señas say. Two kinds of bot, trained apart
+ *   partners' cards and tallies (`readMates`), and makes no signals, having nobody to tell. Without
+ *   it, its partners' cards are only what their signals say. Two kinds of bot, trained apart
  *   (docs/adr/2026-12-28-two-kinds-of-team-champion.md).
  * - Its weaker levels are in `teambeginner.ts`.
  */
 
 import * as A from "../sim/actions.ts";
 import { RANK } from "../sim/cards.ts";
-import { ANSWERING, isSena, Mesa, NOBODY, PARDA } from "../sim/mesa.ts";
+import { ANSWERING, isSignal, TeamTable, NOBODY, TIE } from "../sim/teamTable.ts";
 import type { Rng } from "../sim/rng.ts";
 import type { Params } from "./bot.ts";
-import { DeepNet, MAZO, MOVES, NO_QUIERO, SLOTS, Sparse, type Shape } from "./deep.ts";
+import { DeepNet, DECK, MOVES, NO_QUIERO, SLOTS, Sparse, type Shape } from "./deep.ts";
 import {
-  BUEN_ENVIDO,
+  GOOD_ENVIDO,
   layerOf,
   registerTeam,
-  SENA_RANK,
+  SIGNAL_RANK,
   sureEnvido,
   surelyWon,
-  type SenaLayer,
+  type SignalLayer,
   type TeamBot,
   type TeamObservation,
 } from "./team.ts";
 
 const RANKS = 14;
 const SCORES = 31;
-const TANTOS = 34;
+const TALLIES = 34;
 const SEATS = 6;
 /** Envido ... no quiero, me voy, nos vamos. */
-const CANTOS = 10;
-const SENAS = 8;
+const CALLS = 10;
+const SIGNALS = 8;
 const SUMMARY = 50;
 const HABITS = 14;
 const HAND = SUMMARY + HABITS;
 const PLAYED = HAND + SLOTS * RANKS;
 const LACKS = PLAYED + 3 * SEATS * RANKS;
-const TANTO = LACKS + 2 * SCORES;
-const SAID = TANTO + TANTOS;
-const SPOKEN = SAID + 2 * TANTOS;
-const SHOWN = SPOKEN + 3 * SEATS * CANTOS;
-export const TEAM_INPUTS = SHOWN + SEATS * SENAS;
-/** What `share` adds: each partner's cards in hand, the best tanto among them, a summary. */
+const TALLY = LACKS + 2 * SCORES;
+const SAID = TALLY + TALLIES;
+const SPOKEN = SAID + 2 * TALLIES;
+const SHOWN = SPOKEN + 3 * SEATS * CALLS;
+export const TEAM_INPUTS = SHOWN + SEATS * SIGNALS;
+/** What `share` adds: each partner's cards in hand, the best tally among them, a summary. */
 const MATES = 2;
 const MATE_SUMMARY = 9;
-const MATE_TANTO = TEAM_INPUTS + MATES * SLOTS * RANKS;
-const MATE_SUM = MATE_TANTO + TANTOS;
+const MATE_TALLY = TEAM_INPUTS + MATES * SLOTS * RANKS;
+const MATE_SUM = MATE_TALLY + TALLIES;
 export const SHARED_INPUTS = MATE_SUM + MATE_SUMMARY;
 
-/** The move behind an action, or -1: señas and going to the mazo aren't this net's. */
+/** The move behind an action, or -1: signals and folding aren't this net's. */
 export function moveOf(action: number): number {
   if (action < A.ENVIDO || action > A.NO_QUIERO) return -1;
   if (action <= A.FALTA_ENVIDO) return SLOTS + action - A.ENVIDO;
@@ -126,14 +126,14 @@ export function readTeam(
     if (cards && (s === 0 || rank !== RANK[slots[s - 1]])) mask[s] = 1;
   }
 
-  // Every card played, by ronda and seat; the best on the table and whose it is.
+  // Every card played, by round and seat; the best on the table and whose it is.
   let table = 0;
   let holders = 0;
   for (let i = 0, r = 0; i < m.nPlayed; i++) {
-    while (r < m.rondas && i >= m.rondaStart[r + 1]) r++;
+    while (r < m.rounds && i >= m.roundStart[r + 1]) r++;
     const rank = RANK[m.played[i]];
     x.add(PLAYED + (r * SEATS + from(m.playedBy[i])) * RANKS + rank - 1, 1);
-    if (r < m.rondas) continue;
+    if (r < m.rounds) continue;
     if (rank > table) holders = 0;
     if (rank >= table) holders |= 1 << (m.playedBy[i] & 1);
     table = Math.max(table, rank);
@@ -142,21 +142,21 @@ export function readTeam(
   const lacks = (team: number) => Math.max(0, Math.min(SCORES - 1, m.target - m.liveScore(team)));
   x.add(LACKS + lacks(us), 1);
   x.add(LACKS + SCORES + lacks(1 - us), 1);
-  const tanto = obs.myTanto();
-  x.add(TANTO + tanto, 1);
-  // The best tanto each team said aloud, mine apart.
+  const tally = obs.myTally();
+  x.add(TALLY + tally, 1);
+  // The best tally each team said aloud, mine apart.
   const said = [-1, -1];
   for (let s = 0; s < n; s++)
     if (s !== me) said[(s ^ me) & 1] = Math.max(said[(s ^ me) & 1], m.said[s]);
-  for (let t = 0; t < 2; t++) if (said[t] >= 0) x.add(SAID + t * TANTOS + said[t], 1);
+  for (let t = 0; t < 2; t++) if (said[t] >= 0) x.add(SAID + t * TALLIES + said[t], 1);
 
-  // Who said what, by ronda. Said twice in one ronda (envido, envido) counts twice.
+  // Who said what, by round. Said twice in one round (envido, envido) counts twice.
   for (let i = 0, k = 0, r = 0; i < m.logLen; i++) {
     const a = m.log[i] & 63;
     if (a < A.ENVIDO) k++;
-    else if (!isSena(a)) {
-      while (r < m.rondas && r < 2 && k >= m.rondaStart[r + 1]) r++;
-      const at = SPOKEN + (r * SEATS + from(m.log[i] >> 6)) * CANTOS + a - A.ENVIDO;
+    else if (!isSignal(a)) {
+      while (r < m.rounds && r < 2 && k >= m.roundStart[r + 1]) r++;
+      const at = SPOKEN + (r * SEATS + from(m.log[i] >> 6)) * CALLS + a - A.ENVIDO;
       let j = 0;
       while (j < x.n && x.at[j] !== at) j++;
       if (j < x.n) x.value[j] += 1;
@@ -164,19 +164,19 @@ export function readTeam(
     }
   }
 
-  // The señas I noticed, while the card they show is still in hand.
+  // The signals I noticed, while the card they show is still in hand.
   const shown = [0, 0];
   let marks = 0;
   for (let k = 0; k < obs.nSeen; k++) {
     const seat = obs.seenSeat[k];
-    const sena = obs.seenSena[k];
+    const signal = obs.seenSignal[k];
     if (!m.isActive(seat)) continue;
-    if (sena !== BUEN_ENVIDO) {
-      if (obs.playedRank(seat, SENA_RANK[sena])) continue;
+    if (signal !== GOOD_ENVIDO) {
+      if (obs.playedRank(seat, SIGNAL_RANK[signal])) continue;
       const t = (seat ^ me) & 1;
-      shown[t] = Math.max(shown[t], SENA_RANK[sena]);
+      shown[t] = Math.max(shown[t], SIGNAL_RANK[signal]);
     }
-    const at = from(seat) * SENAS + sena;
+    const at = from(seat) * SIGNALS + signal;
     // Seen twice, read once.
     const bit = 2 ** at;
     if (Math.floor(marks / bit) % 2) continue;
@@ -188,18 +188,18 @@ export function readTeam(
   const put = (v: number) => x.add(k++, v);
   put(1);
   put(m.envidoOpen() ? 1 : 0);
-  put(tanto / 33);
+  put(tally / 33);
   put(m.liveScore(us) / 30);
   put(m.liveScore(1 - us) / 30);
   put(lacks(us) < 6 ? 1 : 0);
   put(lacks(1 - us) < 6 ? 1 : 0);
-  const place = (me - m.mano + n) % n;
+  const place = (me - m.opener + n) % n;
   for (let i = 0; i < SEATS; i++) put(i === place ? 1 : 0);
   for (let i = 0; i < 2; i++) {
-    const res = i < m.rondas ? m.results[i] : -9;
+    const res = i < m.rounds ? m.results[i] : -9;
     put(res === us ? 1 : 0);
     put(res === 1 - us ? 1 : 0);
-    put(res === PARDA ? 1 : 0);
+    put(res === TIE ? 1 : 0);
   }
   put(table / RANKS);
   put(holders === 1 << us ? 1 : 0);
@@ -219,16 +219,16 @@ export function readTeam(
   put(m.envidoDone ? 1 : 0);
   put(m.envidoDone && m.envidoTeam === us ? 1 : 0);
   put(m.envidoDone && m.envidoAccepted ? 1 : 0);
-  // Whether losing what is at stake ends the partido, for each side.
+  // Whether losing what is at stake ends the match, for each side.
   put(m.trucoAccepted + 1 >= lacks(1 - us) ? 1 : 0);
   put(m.trucoAccepted + 1 >= lacks(us) ? 1 : 0);
-  // Who is still to play this ronda, and who is still in the mano.
+  // Who is still to play this round, and who is still in the hand.
   const left = [0, 0];
   const active = [0, 0];
   for (let s = 0; s < n; s++) {
     if (s === me || !m.isActive(s)) continue;
     active[(s ^ me) & 1]++;
-    if ((m.rondaMask & (1 << s)) === 0) left[(s ^ me) & 1]++;
+    if ((m.roundMask & (1 << s)) === 0) left[(s ^ me) & 1]++;
   }
   put(left[0] / 2);
   put(left[1] / 3);
@@ -257,12 +257,12 @@ const mateRanks = new Int8Array(SLOTS);
 export function readMates(obs: TeamObservation, x: Sparse): void {
   const m = obs.m;
   const n = m.players;
-  const from = m.rondaStart[m.rondas];
+  const from = m.roundStart[m.rounds];
   let table = 0;
   for (let i = from; i < m.nPlayed; i++) table = Math.max(table, RANK[m.played[i]]);
-  let tanto = -1;
+  let tally = -1;
   let best = 0;
-  let later = 0; // the best card of a partner who plays after me this ronda
+  let later = 0; // the best card of a partner who plays after me this round
   let beat = 0;
   let left = 0;
   let winners = 0;
@@ -283,18 +283,18 @@ export function readMates(obs: TeamObservation, x: Sparse): void {
     }
     const top = cards ? mateRanks[0] : 0;
     best = Math.max(best, top);
-    if ((m.rondaMask & (1 << seat)) === 0) {
+    if ((m.roundMask & (1 << seat)) === 0) {
       left++;
       later = Math.max(later, top);
       if (top > table) beat = 1;
     }
-    tanto = Math.max(tanto, obs.mateTanto[seat]);
+    tally = Math.max(tally, obs.mateTally[seat]);
   }
-  if (tanto >= 0) x.add(MATE_TANTO + tanto, 1);
+  if (tally >= 0) x.add(MATE_TALLY + tally, 1);
   const n0 = obs.myCards(mateRanks);
   let mine = 0;
   for (let i = 0; i < n0; i++) mine = Math.max(mine, RANK[mateRanks[i]]);
-  const own = obs.myTanto();
+  const own = obs.myTally();
   let k = MATE_SUM;
   x.add(k++, best / RANKS);
   x.add(k++, Math.max(best, mine) / RANKS);
@@ -302,26 +302,26 @@ export function readMates(obs: TeamObservation, x: Sparse): void {
   x.add(k++, beat);
   x.add(k++, left && later > mine ? 1 : 0);
   x.add(k++, winners / 3);
-  x.add(k++, Math.max(tanto, 0) / 33);
-  x.add(k++, Math.max(tanto, own) / 33);
-  x.add(k++, own >= tanto ? 1 : 0);
+  x.add(k++, Math.max(tally, 0) / 33);
+  x.add(k++, Math.max(tally, own) / 33);
+  x.add(k++, own >= tally ? 1 : 0);
 }
 
-/** How much of the recent habits each mano keeps, as `Memory`'s. */
+/** How much of the recent habits each hand keeps, as `Memory`'s. */
 const KEEP = 0.6;
 
 /**
- * What the rival team did in the earlier manos of the partido, the counts `Memory` (`rl.ts`)
- * keeps one against one, from this seat's own observations. A mano is added when the next one
+ * What the rival team did in the earlier hands of the match, the counts `Memory` (`rl.ts`)
+ * keeps one against one, from this seat's own observations. A hand is added when the next one
  * starts, as of the last time this seat had to act.
  */
 export class Habits {
-  /** Off while a mano is played out in a replay: what happens there didn't happen. */
+  /** Off while a hand is played out in a replay: what happens there didn't happen. */
   live = true;
   private key = -1;
-  private manos = 0;
-  /** The mano on the table: truco, envido and raise sung, folds, my cantos, whether their
-   * truco was shown weak (-1: not shown), whether their envido was querido and won. */
+  private hands = 0;
+  /** The hand on the table: truco, envido and raise sung, folds, my calls, whether their
+   * truco was shown weak (-1: not shown), whether their envido was accepted and won. */
   private readonly now = new Float32Array(8);
   /** Totals of the same. */
   private readonly sum = new Float32Array(12);
@@ -329,7 +329,7 @@ export class Habits {
 
   reset(): void {
     this.key = -1;
-    this.manos = 0;
+    this.hands = 0;
     this.sum.fill(0);
     this.recent.fill(0);
   }
@@ -337,7 +337,7 @@ export class Habits {
   see(obs: TeamObservation): void {
     if (!this.live) return;
     const m = obs.m;
-    const key = (m.scores[0] * 64 + m.scores[1]) * 8 + m.mano;
+    const key = (m.scores[0] * 64 + m.scores[1]) * 8 + m.opener;
     if (this.key >= 0 && key !== this.key) this.commit();
     this.key = key;
     const now = this.now.fill(0);
@@ -367,7 +367,7 @@ export class Habits {
   private commit(): void {
     const [truco, envido, raised, folds, mine, weak, called, won] = this.now;
     const s = this.sum;
-    this.manos++;
+    this.hands++;
     s[0] += truco;
     s[1] += envido;
     s[2] += folds;
@@ -392,9 +392,9 @@ export class Habits {
   write(x: Sparse): void {
     const s = this.sum;
     let k = SUMMARY;
-    x.add(k++, Math.min(this.manos, 10) / 10);
-    x.add(k++, (s[0] + 0.5) / (this.manos + 2));
-    x.add(k++, (s[1] + 0.5) / (this.manos + 2));
+    x.add(k++, Math.min(this.hands, 10) / 10);
+    x.add(k++, (s[0] + 0.5) / (this.hands + 2));
+    x.add(k++, (s[1] + 0.5) / (this.hands + 2));
     x.add(k++, (s[2] + 0.5) / (s[3] + 2));
     x.add(k++, (s[5] + 0.5) / (s[4] + 2));
     x.add(k++, s[4] / 10);
@@ -406,22 +406,22 @@ export class Habits {
   }
 }
 
-/** What a weaker bot leaves out of what it reads (`teambeginner.ts`): how the partido stands, the
- * cards of the rondas already closed, or what was sung and said in this mano. The señas it noticed
+/** What a weaker bot leaves out of what it reads (`teambeginner.ts`): how the match stands, the
+ * cards of the rounds already closed, or what was sung and said in this hand. The signals it noticed
  * stay: a person who is its partner would miss being understood. */
 export const TEAM_FORGETS = ["score", "played", "said"] as const;
 export type TeamForgets = (typeof TEAM_FORGETS)[number];
 
 /** Whether input `i` tells what is forgotten. The first ones are in the order `readTeam` puts
  * them. */
-const TELLS: Record<TeamForgets, (i: number, m: Mesa) => boolean> = {
-  score: (i) => (i >= 3 && i <= 6) || i === 36 || i === 37 || (i >= LACKS && i < TANTO),
-  played: (i, m) => i >= PLAYED && i < PLAYED + m.rondas * SEATS * RANKS,
+const TELLS: Record<TeamForgets, (i: number, m: TeamTable) => boolean> = {
+  score: (i) => (i >= 3 && i <= 6) || i === 36 || i === 37 || (i >= LACKS && i < TALLY),
+  played: (i, m) => i >= PLAYED && i < PLAYED + m.rounds * SEATS * RANKS,
   said: (i) => (i >= 33 && i <= 35) || (i >= SAID && i < SHOWN),
 };
 
 /** Takes out of `x` what is forgotten. */
-export function forgetTeam(x: Sparse, m: Mesa, what: readonly TeamForgets[]): void {
+export function forgetTeam(x: Sparse, m: TeamTable, what: readonly TeamForgets[]): void {
   let n = 0;
   for (let k = 0; k < x.n; k++) {
     if (what.some((w) => TELLS[w](x.at[k], m))) continue;
@@ -431,7 +431,7 @@ export function forgetTeam(x: Sparse, m: Mesa, what: readonly TeamForgets[]): vo
   x.n = n;
 }
 
-/** Masks out a no quiero that alone hands the rivals the partido (`clutch`, note 0069). What
+/** Masks out a no quiero that alone hands the rivals the match (`clutch`, note 0069). What
  * they get for it is what the engine would give the chanter, one of them. */
 function maskLosingFold(obs: TeamObservation, mask: Uint8Array): void {
   if (!mask[NO_QUIERO]) return;
@@ -441,12 +441,12 @@ function maskLosingFold(obs: TeamObservation, mask: Uint8Array): void {
   if (m.liveScore(them) + points >= m.target) mask[NO_QUIERO] = 0;
 }
 
-/** Makes its layer's señas, then plays the likeliest legal move. */
+/** Makes its layer's signals, then plays the likeliest legal move. */
 export class TeamDeepBot implements TeamBot {
   readonly name = "team-deep";
   readonly net: DeepNet;
   readonly habits = new Habits();
-  readonly layer: SenaLayer;
+  readonly layer: SignalLayer;
   readonly x: Sparse;
   readonly mask = new Uint8Array(MOVES);
   readonly slots = new Int8Array(SLOTS);
@@ -457,7 +457,7 @@ export class TeamDeepBot implements TeamBot {
   /** Draws each move from the policy, as in training, instead of playing the likeliest. */
   private readonly draws: boolean;
 
-  constructor(net: DeepNet, layer: SenaLayer, draws = false) {
+  constructor(net: DeepNet, layer: SignalLayer, draws = false) {
     this.net = net;
     this.draws = draws;
     this.share = net.shape.inputs === SHARED_INPUTS;
@@ -483,7 +483,7 @@ export class TeamDeepBot implements TeamBot {
     this.habits.see(obs);
     this.habits.write(this.x);
     let n = 0;
-    for (let a = 0; a < MAZO; a++) n += this.mask[a];
+    for (let a = 0; a < DECK; a++) n += this.mask[a];
     // With one move there is nothing to choose.
     if (n > 1) this.net.forward(this.x, null, this.mask, this.p);
     else for (let a = 0; a < MOVES; a++) this.p[a] = this.mask[a];
@@ -497,8 +497,8 @@ export class TeamDeepBot implements TeamBot {
   }
 
   act(obs: TeamObservation, rng: Rng): number {
-    const sena = this.layer.send(obs, rng);
-    if (sena >= 0) return sena;
+    const signal = this.layer.send(obs, rng);
+    if (signal >= 0) return signal;
     this.think(obs);
     return teamActionOf(obs, this.draws ? this.draw(rng) : this.best(), this.slots);
   }
@@ -515,8 +515,8 @@ export function teamShape(params: Params): Shape {
   return { hidden: Number(params.hidden ?? 32), history: "stats", inputs };
 }
 
-/** The net and the seña layer of a spec's params. */
-export function teamParts(params: Params): [DeepNet, SenaLayer] {
+/** The net and the signal layer of a spec's params. */
+export function teamParts(params: Params): [DeepNet, SignalLayer] {
   const shape = teamShape(params);
   const net = params.weights ? DeepNet.parse(shape, String(params.weights)) : new DeepNet(shape);
   const layer = String(params.layer ?? (Number(params.share ?? 0) === 1 ? "alone" : "live"));

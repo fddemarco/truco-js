@@ -13,14 +13,14 @@ Google Play shares 2,000 points among all the games, and truco uses 1,560.
 
 - `award.ts` counts in one place, called by `awardFor` with a table's view and by `awardSolo` with a one-player game as it ended.
 - The page is one route, `/[game]/achievements`, of any game with an `achievements.ts`.
-- A game with few achievements is `small`: in Google Play its levels are worth 5 points and its hazañas 10. The file for Play Console has only the games that `published.json` says are ready.
-- They pay fósforos as truco's do: 1,020 each game, 4,080 the four.
+- A game with few achievements is `small`: in Google Play its levels are worth 5 points and its feats 10. The file for Play Console has only the games that `published.json` says are ready.
+- They pay matchsticks as truco's do: 1,020 each game, 4,080 the four.
 - The developers' app has every game, whatever is published: it is where they are tried on a phone before they are released.
 
 ## Options considered
 
 - **A table's view made up for a one-player game.** It would have seats, a turn and a step that mean nothing.
-- **Leave these games without fósforos.** Then an achievement would be worth something in one game and nothing in the next.
+- **Leave these games without matchsticks.** Then an achievement would be worth something in one game and nothing in the next.
 
 ## Consequences
 

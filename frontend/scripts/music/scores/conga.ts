@@ -1,12 +1,12 @@
 /** Conga: chinchón's rebel sister has a Cuban name. Son, cha-cha-chá and guajira. */
 import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
-const sieteEnEscalera: Song = {
+const sevenInARun: Song = {
   tempo: 176,
   bar: 4,
   band: {
     trumpet: { plays: "mutedTrumpet", pan: 0.2, room: 0.4 },
-    tres: { plays: "steelGuitar", pan: 0.4, room: 0.3, gain: 1 },
+    three: { plays: "steelGuitar", pan: 0.4, room: 0.3, gain: 1 },
     piano: { plays: "piano", pan: -0.3, room: 0.3, gain: 1 },
     bass: { plays: "doubleBass", room: 0.15, gain: 1 },
     kit: { plays: "kit", room: 0.3, gain: 2 },
@@ -32,35 +32,35 @@ const sieteEnEscalera: Song = {
   });
   const a = "C | F | G7 | F | C | F | G7 | G7";
   const b = "Am | Dm | G7 | C | F | Dm | G7 | G7";
-  const pregon =
+  const streetCry =
     "r/8 g4 c5 e5 r e5 d5 c5 | a4/4. c5/8 r/2 | r/8 b4 d5 f5 r f5 e5 d5 | c5/4. a4/8 r/2 | r/8 g4 c5 e5 g5/4 e5/8 c5 | a5/4 f5/8 c5 r/2 | g5/8 f5 r d5 r b4 g4/4 | r/1";
-  const pregon2 =
+  const streetCry2 =
     "e5/8 r e5 d5 r c5 r e5 | f5/4. c5/8 a4/2 | d5/8 r d5 c5 r b4 r d5 | f5/4. a5/8 f5/2 | g5/8 e5 r c5 r e5 g5/4 | a5/8 f5 r c5 r a4 c5/4 | b4/8 d5 f5 d5 g5 f5 d5 b4 | r/1";
   const coro =
     "e5/4 c5/8 a4 r c5 e5/4 | f5/4 d5/8 a4 r/2 | f5/4 d5/8 b4 r d5 f5/4 | e5/4 c5/8 g4 r/2 | a5/4 f5/8 c5 r f5 a5/4 | f5/4 d5/8 a4 r d5 f5/4 | g5/8 r f5 r d5 r b4 r | g4/2 r";
   const riff =
     "r/8 e4 g4 c5 r c5 g4 e4 | r a4 c5 f5 r f5 c5 a4 | r b4 d5 g5 r g5 d5 b4 | r a4 c5 f5 r f5 c5 a4 | r e4 g4 c5 r c5 g4 e4 | r a4 c5 f5 r f5 c5 a4 | r b4 d5 g5 r f5 d5 b4 | g4 b4 d5 f5 r/2";
   const rhythm = { piano: montuno, bass: tumbao, kit };
-  sieteEnEscalera.form = [
+  sevenInARun.form = [
     {
       chords: "C | F | G7 | F",
       parts: { piano: montuno, kit: drums({ claves: "x..x..x. | ..x.x..." }) },
     },
     { chords: "C | F | G7 | F", parts: { piano: montuno, bass: tumbao, kit: soft } },
-    { chords: a, parts: { trumpet: pregon, piano: montuno, bass: tumbao, kit: soft } },
-    { chords: a, parts: { trumpet: pregon2, ...rhythm } },
+    { chords: a, parts: { trumpet: streetCry, piano: montuno, bass: tumbao, kit: soft } },
+    { chords: a, parts: { trumpet: streetCry2, ...rhythm } },
     { chords: b, parts: { trumpet: duet(coro, "C major"), ...rhythm } },
-    { chords: a, parts: { tres: riff, bass: tumbao, kit: soft } },
-    { chords: a, parts: { trumpet: pregon, tres: riff, ...rhythm } },
+    { chords: a, parts: { three: riff, bass: tumbao, kit: soft } },
+    { chords: a, parts: { trumpet: streetCry, three: riff, ...rhythm } },
     {
       chords: b,
       parts: {
         trumpet: duet(coro, "C major"),
-        tres: "a4/1 | a4 | b4 | c5 | c5 | d5 | d5 | b4",
+        three: "a4/1 | a4 | b4 | c5 | c5 | d5 | d5 | b4",
         ...rhythm,
       },
     },
-    { chords: a, parts: { trumpet: pregon2, tres: riff, ...rhythm } },
+    { chords: a, parts: { trumpet: streetCry2, three: riff, ...rhythm } },
     landing("C6", {
       trumpet: "e5&c5/2 r",
       piano: comp("X---....", { size: 5, range: ["c4", "c6"] }),
@@ -70,7 +70,7 @@ const sieteEnEscalera: Song = {
   ];
 }
 
-const asDeOros: Song = {
+const aceOfCoins: Song = {
   tempo: 118,
   bar: 4,
   band: {
@@ -105,7 +105,7 @@ const asDeOros: Song = {
   const answer =
     "r/2 r/8 a4 d5 f5 | r/1 | r/2 r/8 bb4 d5 g5 | r/1 | r/2 r/8 g4 bb4 d5 | r/1 | r/2 r/8 a4 d5 f5 | r/1";
   const rhythm = { piano: chop, bass: low, kit };
-  asDeOros.form = [
+  aceOfCoins.form = [
     {
       chords: "Dm | Gm | A7 | Dm",
       parts: {
@@ -144,11 +144,11 @@ const asDeOros: Song = {
   ];
 }
 
-const cortoEnLaGuajira: Song = {
+const cutInGuajira: Song = {
   tempo: 104,
   bar: 4,
   band: {
-    tres: { plays: "steelGuitar", pan: 0.3, room: 0.35, gain: 0.5 },
+    three: { plays: "steelGuitar", pan: 0.3, room: 0.35, gain: 0.5 },
     flute: { plays: "clarinet", pan: 0.1, room: 0.4 },
     guitar: { plays: "guitar", pan: -0.35, room: 0.3 },
     bass: { plays: "doubleBass", room: 0.15 },
@@ -174,15 +174,15 @@ const cortoEnLaGuajira: Song = {
   const evening =
     "g5/4. f#5/8 e5/4 b4 | c5/4. b4/8 a4/4 e5 | f#5/4. e5/8 d5/4 a4 | b4/2 d5 | e5/4 g5 b5/4. g5/8 | e5/4 c5 a4/2 | d5/4 f#5 a5 f#5 | d5/2. r/4";
   const rhythm = { guitar: strum, bass: low, kit };
-  cortoEnLaGuajira.form = [
+  cutInGuajira.form = [
     { chords: "G C | D7 | G C | D7", parts: { guitar: strum, bass: low } },
-    { chords: a, parts: { tres: field, ...rhythm } },
+    { chords: a, parts: { three: field, ...rhythm } },
     { chords: a, parts: { flute: field2, ...rhythm } },
     {
       chords: b,
       parts: {
         flute: evening,
-        tres: comp("..1.2.3.", { range: ["b3", "d5"], size: 3 }),
+        three: comp("..1.2.3.", { range: ["b3", "d5"], size: 3 }),
         ...rhythm,
       },
     },
@@ -190,13 +190,13 @@ const cortoEnLaGuajira: Song = {
       chords: a,
       slowing: 1,
       parts: {
-        tres: duet(field, "G major"),
+        three: duet(field, "G major"),
         flute: "d4/2 e4 | f#4/1 | g4/2 e4 | d4/1 | b4/2 c5 | a4/1 | g4/2 g4 | f#4/1",
         ...rhythm,
       },
     },
     landing("G", {
-      tres: comp("x-------", { size: 5, range: ["g3", "b5"] }),
+      three: comp("x-------", { size: 5, range: ["g3", "b5"] }),
       guitar: comp("x-------", { size: 5, ring: true, range: ["g2", "g4"] }),
       flute: "d5/1",
       bass: bass("R-------"),
@@ -205,7 +205,7 @@ const cortoEnLaGuajira: Song = {
 }
 
 export default {
-  "siete-en-escalera": sieteEnEscalera,
-  "as-de-oros": asDeOros,
-  "corto-en-la-guajira": cortoEnLaGuajira,
+  "seven-in-a-run": sevenInARun,
+  "ace-of-coins": aceOfCoins,
+  "cut-in-guajira": cutInGuajira,
 } satisfies Record<string, Song>;

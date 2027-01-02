@@ -17,10 +17,10 @@ const fetch: Act = (me, room, luck) => {
     : null;
 };
 
-/** Pochoclo, the mascot by day (drawing.ts). */
+/** Popcorn, the mascot by day (drawing.ts). */
 export default {
   id: "dog",
-  name: "Pochoclo",
+  name: { es: "Pochoclo", en: "Popcorn" },
   draw: () => dog,
   head: { x: 150, half: 63, eyes: 116 },
   paw: paw(DOG_FUR.coat, DOG_FUR.outline),

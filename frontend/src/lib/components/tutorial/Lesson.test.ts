@@ -7,7 +7,7 @@ vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 
 const text = (es: string) => ({ es, en: es });
 const level: Level = {
-  id: "cartas",
+  id: "cards",
   tier: "basic",
   card: "1e",
   title: text("Prueba"),
@@ -16,14 +16,14 @@ const level: Level = {
   steps: [
     { kind: "info", title: text("Hola"), body: text("Las **bravas**."), cards: "1e 1b" },
     {
-      kind: "ronda",
+      kind: "round",
       plays: [
         ["you", "7c"],
         ["rival", "12o"],
       ],
       explain: text("El 12 gana."),
     },
-    { kind: "tanto", hand: "7e 6e 3b" },
+    { kind: "tally", hand: "7e 6e 3b" },
   ],
 };
 
@@ -48,7 +48,7 @@ describe("Lesson", () => {
 
     expect(screen.getByTestId("lesson-done").textContent).toContain("1 de 2 respuestas correctas");
     expect(JSON.parse(localStorage.getItem("tutorial:progress")!)).toEqual({
-      cartas: { correct: 1, total: 2 },
+      cards: { correct: 1, total: 2 },
     });
   });
 
@@ -83,22 +83,22 @@ describe("Lesson", () => {
     expect(within(top).getByRole("progressbar")).toBeTruthy();
   });
 
-  it("draws each ronda's result as a win, lose or draw marker, with the colour guide", () => {
-    const mano: Level = {
+  it("draws each round's result as a win, lose or draw marker, with the colour guide", () => {
+    const takenBy: Level = {
       ...level,
-      steps: [{ kind: "mano", rondas: ["you", "rival", "parda"], mano: "you", explain: text("") }],
+      steps: [{ kind: "hand", rounds: ["you", "rival", "tie"], takenBy: "you", explain: text("") }],
     };
-    render(Lesson, { level: mano });
+    render(Lesson, { level: takenBy });
     expect(screen.getByTestId("color-guide")).toBeTruthy();
-    const rondas = screen.getByTestId("lesson-step").querySelectorAll("li [data-result]");
-    expect([...rondas].map((m) => m.getAttribute("data-result"))).toEqual(
+    const rounds = screen.getByTestId("lesson-step").querySelectorAll("li [data-result]");
+    expect([...rounds].map((m) => m.getAttribute("data-result"))).toEqual(
       expect.arrayContaining(["win", "lose", "draw"]),
     );
-    expect(screen.getAllByRole("img", { name: "Parda" })).toHaveLength(2); // guide + ronda 3
+    expect(screen.getAllByRole("img", { name: "Parda" })).toHaveLength(2); // guide + round 3
   });
 
   it("offers a practice game against the level's rival", async () => {
-    const practice = { ...level.practice, rival: "zorro" };
+    const practice = { ...level.practice, rival: "fox" };
     render(Lesson, { level: { ...level, practice, steps: level.steps.slice(0, 1) } });
     await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
     expect(screen.getByTestId("lesson-done").textContent).toContain("Un mano a mano contra Zorro");

@@ -49,7 +49,7 @@ const SKINS = new Set<string>(SKIN_CHARACTERS);
 
 /**
  * Heavy files that not every player needs: the camera's face reader (two builds of 15 MB), the
- * voice cantos' recognizer (5.8 MB) and the avatars' skins (9 MB), seen only when someone at the
+ * voice calls' recognizer (5.8 MB) and the avatars' skins (9 MB), seen only when someone at the
  * table wears one.
  */
 export const onDemand = (url: string) =>

@@ -6,7 +6,7 @@ from app.games.ludo.session import LudoSession, config, seats
 
 ENTRY = GameEntry(
     id="ludo",
-    about="Ludo: create a partida and move (roll the die or move a token).",
+    about="Ludo: create a match and move (roll the die or move a token).",
     options=LudoRoomOptions,
     create=LudoCreate,
     seat=LudoSeatSetup,

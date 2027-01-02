@@ -4,7 +4,7 @@
  *
  * Each run sits at the table its address says (`?table=7`, `tableNumber`), offline, and plays with clicks, double clicks, keys and
  * drags, between reloads, menus and resizes. The engine's log in the page is the truth: the screen
- * is held against it, and `referee.ts` holds it against the reglamento.
+ * is held against it, and `referee.ts` holds it against the rulebook.
  */
 import { always, eventually, now } from "@antithesishq/bombadil";
 import {
@@ -45,7 +45,7 @@ const setup = extract(
 );
 const path = extract((s) => s.window.location.pathname);
 const line = (e: Entry) => `${e.event} ${JSON.stringify(e.fields)}`;
-/** The log of the partido on screen: the tab keeps the ones before it too. */
+/** The log of the match on screen: the tab keeps the ones before it too. */
 const logs = (w: Window) =>
   ((w as unknown as { __trucoLogs?: Entry[] }).__trucoLogs ?? []).filter((e) =>
     w.location.pathname.endsWith(`/${e.fields.game_id}`),
@@ -64,19 +64,19 @@ const engine = extract((s) => {
   const rules = JSON.parse(s.window.sessionStorage.getItem(SETUP) ?? "null") as Setup | null;
   const entries = logs(s.window);
   const last = (event: string) => entries.findLast((e) => e.event === event)?.fields;
-  // What each seat played, mano by mano. The screen may be manos behind: bots play on.
-  const manos: Record<string, string[]>[] = [];
+  // What each seat played, hand by hand. The screen may be hands behind: bots play on.
+  const hands: Record<string, string[]>[] = [];
   for (const { event, fields } of entries) {
-    if (event === "game.dealt") manos.push({});
-    if (event === "game.action" && fields.kind === "jugar" && manos.length)
-      (manos.at(-1)![String(fields.seat)] ??= []).push(String(fields.card));
+    if (event === "game.dealt") hands.push({});
+    if (event === "game.action" && fields.kind === "play" && hands.length)
+      (hands.at(-1)![String(fields.seat)] ??= []).push(String(fields.card));
   }
-  // A reload empties the log: then the screen may show a mano that isn't in it.
+  // A reload empties the log: then the screen may show a hand that isn't in it.
   const whole = entries.some((e) => e.event === "game.dealt" && e.fields.hand_number === 1);
   return {
     wrong: rules ? judge(entries, rules) : [],
-    score: (last("game.mano_finished")?.score ?? null) as string | null,
-    played: whole ? manos.slice(-8) : null,
+    score: (last("game.hand_finished")?.score ?? null) as string | null,
+    played: whole ? hands.slice(-8) : null,
     // The voice's model is downloaded apart (`pnpm vosk-model`), so it may not be there.
     broken: entries
       .filter((e) => /^(?!voice).*_failed$|loop_cap/.test(e.event))
@@ -158,8 +158,8 @@ const table = extract(({ document, window }) => {
 
 // --- what has to hold ------------------------------------------------------------------------
 
-/** The engine plays by the reglamento. */
-export const playsByTheReglamento = always(
+/** The engine plays by the rulebook. */
+export const playsByTheRulebook = always(
   () => engine.current.wrong.length === 0,
 );
 
@@ -189,17 +189,17 @@ export const noMoreThanThreeCards = always(() => {
   return hand.length <= 3 && Object.values(stacks).every((s) => s.length <= 3);
 });
 
-/** The piles are of one mano, and have what each player played in it, as the engine says. */
+/** The piles are of one hand, and have what each player played in it, as the engine says. */
 export const pilesAreWhatWasPlayed = always(() => {
   const { played } = engine.current;
   const piles = Object.entries(table.current?.stacks ?? {}).filter(
     ([, cards]) => cards.length,
   );
   if (!played || !piles.length) return true;
-  return played.some((mano) =>
-    // "Dorso": a card that lies face down.
+  return played.some((opener) =>
+    // "Back": a card that lies face down.
     piles.every(([seat, cards]) =>
-      cards.every((c) => c === "Dorso" || mano[seat]?.includes(c)),
+      cards.every((c) => c === "Dorso" || opener[seat]?.includes(c)),
     ),
   );
 });
@@ -219,7 +219,7 @@ export const scoreboardCatchesUp = always(
   ),
 );
 
-/** The table never gets stuck: sooner or later the player can move, or the partido is over. */
+/** The table never gets stuck: sooner or later the player can move, or the match is over. */
 export const theTableGoesOn = always(
   now(() => !!table.current && !table.current.canMove).implies(
     eventually(
@@ -248,7 +248,7 @@ const sitDown = registerCustomAction(
       strict,
       target,
       scoring,
-      redondas,
+      fullTables,
       wholeTeam,
       animations,
       bot,
@@ -262,15 +262,15 @@ const sitDown = registerCustomAction(
     const mode = strict ? "strict" : "interactive";
     keep("profile", {
       name: "Bombadil",
-      character: "cazadora",
+      character: "huntress",
       muted: true,
       wholeTeam,
-      timing: { animations, cantoMs: animations > 4 ? 200 : 550, senaMs: 100 },
+      timing: { animations, callMs: animations > 4 ? 200 : 550, signalMs: 100 },
       scoring: { ...scoring, target },
     });
     keep("tableSetup", {
       size,
-      soloRedondas: redondas,
+      soloFullTables: fullTables,
       mode,
       bots: { [size]: bot },
     });
@@ -302,7 +302,7 @@ function tableNumber(n: number): Setup {
     number: n,
     strict: n < STRICT,
     target: cell.scoring.target ?? (mix & 1 ? 15 : 30),
-    redondas: many && !!(mix & 2),
+    fullTables: many && !!(mix & 2),
     wholeTeam: many && !!(mix & 4),
     animations: mix & 1 ? 5 : 2,
     bot: "",
@@ -354,8 +354,8 @@ const moves = extract(({ document }) =>
         fingerprint: getFingerprint(b),
         point: { x, y: r.top + r.height / 2 },
         card: b.matches("[data-testid=hand-card]"),
-        // Always there, whoever's turn it is: the señas and the arrows to a mate's hand.
-        idle: b.matches("[data-testid=sena-button], .mate-arrow"),
+        // Always there, whoever's turn it is: the signals and the arrows to a mate's hand.
+        idle: b.matches("[data-testid=signal-button], .mate-arrow"),
       };
     }),
 );
@@ -389,7 +389,7 @@ const drag = actions(() =>
       },
     })),
 );
-/** The keys of `lib/keys.ts`: the letters, the señas' numbers, Tab and Escape. */
+/** The keys of `lib/keys.ts`: the letters, the signals' numbers, Tab and Escape. */
 const keys = actions(() =>
   [..."SDFEWRTGBAQZXCVYH12345678"]
     .map((k) => k.charCodeAt(0))
@@ -411,8 +411,8 @@ const leave = weighted([
 
 const atTable = () => path.current.startsWith("/play/");
 
-// Most of a mano is the bots': then it waits. What ends or covers the partido is rare, or no
-// partido would get past its first manos.
+// Most of a hand is the bots': then it waits. What ends or covers the match is rare, or no
+// match would get past its first hands.
 export const play = weighted([
   [1000, actions(() => (setup.current ? [] : [another()]))],
   [1000, actions(() => (setup.current && startButton.current ? [{ Click: startButton.current }] : []))],
@@ -425,6 +425,6 @@ export const play = weighted([
   [6, resize.when(atTable)],
   [1, leave.when(atTable)],
   [300, actions(() => (setup.current ? ["Wait"] : []))],
-  // Anywhere else (the partido ended, or a link took it away), another table.
+  // Anywhere else (the match ended, or a link took it away), another table.
   [100, actions(() => (setup.current && !atTable() && path.current !== "/truco/local" ? [another()] : []))],
 ]); // prettier-ignore

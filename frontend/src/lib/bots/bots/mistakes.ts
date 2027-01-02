@@ -8,11 +8,11 @@ import { DECK_SIZE, RANK } from "../sim/cards.ts";
 import type { Rng } from "../sim/rng.ts";
 import type { Params } from "./bot.ts";
 
-/** The farthest a card is misjudged: a 3 passes for a 7 de oro, never for a 4. */
+/** The farthest a card is misjudged: a 3 passes for a 7 de coin, never for a 4. */
 export const REACH = 4;
 
-/** The tantos there are, in order: none is between 7 and 20. */
-const TANTOS = Array.from({ length: 34 }, (_, t) => t).filter((t) => t <= 7 || t >= 20);
+/** The tallies there are, in order: none is between 7 and 20. */
+const TALLIES = Array.from({ length: 34 }, (_, t) => t).filter((t) => t <= 7 || t >= 20);
 
 /** What `params.forget` leaves out ("score+said"), checked against what can be. */
 export function forgotten(params: Params, known: readonly string[]): string[] {
@@ -51,7 +51,7 @@ export class Doubt {
   }
 }
 
-/** What a bot believes of its hand, drawn once a mano. */
+/** What a bot believes of its hand, drawn once a hand. */
 export class Misjudgement {
   /** Whether it ever gets its hand wrong. */
   readonly any: boolean;
@@ -59,7 +59,7 @@ export class Misjudgement {
   private readonly miscount: number;
   /** The cards it takes for others. */
   private readonly takenFor = new Map<number, number>();
-  /** How many steps off its tanto is. */
+  /** How many steps off its tally is. */
   private off = 0;
 
   constructor(params: Params) {
@@ -104,8 +104,8 @@ export class Misjudgement {
     return action;
   }
 
-  tanto(real: number): number {
-    const step = TANTOS.indexOf(real) + this.off;
-    return TANTOS[Math.max(0, Math.min(TANTOS.length - 1, step))];
+  tally(real: number): number {
+    const step = TALLIES.indexOf(real) + this.off;
+    return TALLIES[Math.max(0, Math.min(TALLIES.length - 1, step))];
   }
 }

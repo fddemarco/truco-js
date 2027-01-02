@@ -1,35 +1,35 @@
 import { describe, expect, it } from "vitest";
 import * as A from "../sim/actions.ts";
 import { cardId } from "../sim/cards.ts";
-import { ANSWERING, isSena, Mesa, MesaPartido, NOBODY } from "../sim/mesa.ts";
+import { ANSWERING, isSignal, TeamTable, TeamTableMatch, NOBODY } from "../sim/teamTable.ts";
 import { Rng } from "../sim/rng.ts";
-import { highestTanto, lost, sure } from "./decided.ts";
+import { highestTally, lost, sure } from "./decided.ts";
 import { observeTeam, TeamObservation } from "./team.ts";
 
-const [US, THEM, PARDA] = [0, 1, 2];
+const [US, THEM, TIE] = [0, 1, 2];
 
-describe("a mano already lost", () => {
+describe("a hand already lost", () => {
   it.each([
-    ["the first ronda decides nothing", [], US, 1, 14, false],
+    ["the first round decides nothing", [], US, 1, 14, false],
     ["after losing the first, a card that can't be beaten", [THEM], US, 9, 10, true],
-    ["after losing the first, a parda isn't enough", [THEM], US, 10, 10, true],
+    ["after losing the first, a tie isn't enough", [THEM], US, 10, 10, true],
     ["after winning the first, the third is left", [US], US, 1, 14, false],
-    ["after a parda, losing the second", [PARDA], US, 9, 10, true],
-    ["after a parda, another goes on to the third", [PARDA], THEM, 10, 10, false],
-    ["a parda in the third, having won the first", [US, THEM], THEM, 10, 10, false],
-    ["a parda in the third, having lost the first", [THEM, US], US, 10, 10, true],
-    ["all pardas, and the mano is ours", [PARDA, PARDA], US, 10, 10, false],
-    ["all pardas, and the mano is theirs", [PARDA, PARDA], THEM, 10, 10, true],
+    ["after a tie, losing the second", [TIE], US, 9, 10, true],
+    ["after a tie, another goes on to the third", [TIE], THEM, 10, 10, false],
+    ["a tie in the third, having won the first", [US, THEM], THEM, 10, 10, false],
+    ["a tie in the third, having lost the first", [THEM, US], US, 10, 10, true],
+    ["all ties, and the hand is ours", [TIE, TIE], US, 10, 10, false],
+    ["all ties, and the hand is theirs", [TIE, TIE], THEM, 10, 10, true],
     ["a card that beats the table's", [THEM, US], THEM, 11, 10, false],
     ["nothing on the table yet", [THEM, US], THEM, 1, 0, false],
-  ])("%s", (_, results, mano, ours, theirs, is) => {
-    expect(lost(results, results.length, US, mano, ours, theirs)).toBe(is);
+  ])("%s", (_, results, opener, ours, theirs, is) => {
+    expect(lost(results, results.length, US, opener, ours, theirs)).toBe(is);
   });
 
-  // My cards for this ronda and for the next, each side's best on the table, whether a rival is
+  // My cards for this round and for the next, each side's best on the table, whether a rival is
   // still to play, and what they may hold.
   it.each([
-    ["the highest card in the last ronda", [THEM, US], [14], [], 0, 0, true, [13, 12, 11], true],
+    ["the highest card in the last round", [THEM, US], [14], [], 0, 0, true, [13, 12, 11], true],
     [
       "one that may tie, having lost the first",
       [THEM, US],
@@ -57,8 +57,8 @@ describe("a mano already lost", () => {
       true,
     ],
     ["only one of them", [THEM], [14, 1], [], 0, 0, true, [13, 12, 11], false],
-    ["the highest waits for the last ronda", [US], [], [14], 4, 10, true, [13, 12, 11], true],
-    // The ancho de espadas beats one of my two cards, not both.
+    ["the highest waits for the last round", [US], [], [14], 4, 10, true, [13, 12, 11], true],
+    // The ancho of swords beats one of my two cards, not both.
     [
       "the second and the third, with one to win",
       [US],
@@ -71,26 +71,26 @@ describe("a mano already lost", () => {
       true,
     ],
     ["the same, having to win both", [THEM], [13, 12], [], 0, 0, true, [14, 11, 10], false],
-  ])("is sure of the mano: %s", (_, results, now, later, ours, theirs, left, unseen, is) => {
+  ])("is sure of the hand: %s", (_, results, now, later, ours, theirs, left, unseen, is) => {
     expect(sure(results, results.length, US, THEM, now, later, ours, theirs, left, unseen)).toBe(
       is,
     );
   });
 
-  it("knows the best tanto left, and that a tie goes to whoever is closer to the mano", () => {
+  it("knows the best tally left, and that a tie goes to whoever is closer to the opener", () => {
     const known = new Uint8Array(40);
-    expect(highestTanto(known)).toBe(33);
-    for (const suit of ["espada", "basto", "oro", "copa"] as const) known[cardId(7, suit)] = 1;
-    expect(highestTanto(known)).toBe(31);
-    // Seat 1 has 33 and answers the envido of seat 0, the mano, who could have 33 too.
+    expect(highestTally(known)).toBe(33);
+    for (const suit of ["sword", "club", "coin", "cup"] as const) known[cardId(7, suit)] = 1;
+    expect(highestTally(known)).toBe(31);
+    // Seat 1 has 33 and answers the envido of seat 0, the hand, who could have 33 too.
     const hands = [
-      ...[cardId(4, "oro"), cardId(5, "copa"), cardId(12, "basto")],
-      ...[cardId(7, "oro"), cardId(6, "oro"), cardId(4, "copa")],
-      ...[cardId(4, "basto"), cardId(5, "basto"), cardId(12, "oro")],
-      ...[cardId(4, "espada"), cardId(5, "espada"), cardId(12, "copa")],
+      ...[cardId(4, "coin"), cardId(5, "cup"), cardId(12, "club")],
+      ...[cardId(7, "coin"), cardId(6, "coin"), cardId(4, "cup")],
+      ...[cardId(4, "club"), cardId(5, "club"), cardId(12, "coin")],
+      ...[cardId(4, "sword"), cardId(5, "sword"), cardId(12, "cup")],
     ];
-    const answers = (mano: number, chanter: number) => {
-      const m = new Mesa().deal(hands, 4, mano, 0, 0);
+    const answers = (opener: number, chanter: number) => {
+      const m = new TeamTable().deal(hands, 4, opener, 0, 0);
       while (m.toAct !== chanter) m.apply(m.hand[m.toAct * 3]);
       m.apply(A.ENVIDO);
       return observeTeam(m, 1, new TeamObservation());
@@ -102,11 +102,11 @@ describe("a mano already lost", () => {
     expect(ahead.isLegal(A.NO_QUIERO)).toBe(false);
   });
 
-  const copy = (m: Mesa) => new Mesa().copyFrom(m);
+  const copy = (m: TeamTable) => new TeamTable().copyFrom(m);
 
-  /** Whether `team` wins the mano playing cards: some way of its own does (`all` false), or every
+  /** Whether `team` wins the hand playing cards: some way of its own does (`all` false), or every
    * way of every seat (`all` true). */
-  function wins(m: Mesa, team: number, all: boolean): boolean {
+  function wins(m: TeamTable, team: number, all: boolean): boolean {
     if (m.finished) return m.winner === team;
     const seat = m.toAct;
     for (let i = seat * 3; i < seat * 3 + 3; i++) {
@@ -127,12 +127,12 @@ describe("a mano already lost", () => {
       const legal: number[] = [];
       const seen = { lost: 0, won: 0 };
       for (let g = 0; g < 150; g++) {
-        const p = new MesaPartido(players, 30, g % players);
+        const p = new TeamTableMatch(players, 30, g % players);
         while (!p.finished) {
           const m = p.deal(rng);
           while (!m.finished) {
             const seat = m.toAct;
-            const all = legal.slice(0, m.legal(legal)).filter((a) => !isSena(a));
+            const all = legal.slice(0, m.legal(legal)).filter((a) => !isSignal(a));
             observeTeam(m, seat, obs);
             const gone = all.filter((a) => !obs.isLegal(a));
             if (gone.length) {
@@ -154,7 +154,7 @@ describe("a mano already lost", () => {
               if (only && isLost) expect(wins(cards, seat & 1, false)).toBe(false);
               if (only && !isLost) expect(wins(cards, 1 - (seat & 1), true)).toBe(false);
             }
-            const moves = all.filter((a) => a < A.MAZO);
+            const moves = all.filter((a) => a < A.DECK);
             m.apply(moves[rng.int(moves.length)]);
           }
           p.close();

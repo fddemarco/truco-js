@@ -2,8 +2,8 @@
  * The setup page's dice: every bot seat gets a bot drawn at random from everything the table
  * can seat there, and a character drawn from those still free, so bot matches don't repeat.
  * One against one the pool is the rated roster (the RL champion at its four levels included),
- * and with partners the champion's levels, the other nets and every fair team bot (a core × a seña layer). Partners share one draw, so a
- * team speaks one seña layer.
+ * and with partners the champion's levels, the other nets and every fair team bot (a core × a signal layer). Partners share one draw, so a
+ * team speaks one signal layer.
  *
  * Bots that play any legal move at random are left out: they are the lab's baseline, not a
  * rival (they can still be picked by hand).
@@ -39,7 +39,7 @@ export function drawBots(
   byTeam: boolean,
   rng: () => number = Math.random,
 ): (string | null)[] {
-  const pick = () => (values.length ? values[Math.floor(rng() * values.length)] : "preset:prolijo");
+  const pick = () => (values.length ? values[Math.floor(rng() * values.length)] : "preset:tidy");
   const teams = new Map<number, string>();
   return isBot.map((bot, i) => {
     if (!bot) return null;

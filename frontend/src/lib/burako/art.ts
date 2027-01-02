@@ -1,20 +1,20 @@
-/** A burako tile as SVG (30×40): its number over the mark of its colour, or the comodín's face. */
+/** A burako tile as SVG (30×40): its number over the mark of its colour, or the joker's face. */
 import type { COLORS } from "./types";
 
 type Color = (typeof COLORS)[number];
 
 const INKS: Record<Color, string> = {
-  negro: "#211d1a",
-  azul: "#1c56a8",
-  rojo: "#c22a1c",
-  amarillo: "#a86a00",
+  black: "#211d1a",
+  blue: "#1c56a8",
+  red: "#c22a1c",
+  yellow: "#a86a00",
 };
 /** A shape per colour under the number, for whoever can't tell the colours apart. */
 const MARKS: Record<Color, string> = {
-  negro: '<circle cx="15" cy="32" r="3"/>',
-  azul: '<path d="M15 28.2l3.8 3.8-3.8 3.8-3.8-3.8z"/>',
-  rojo: '<path d="M15 28.4l3.8 6.4h-7.6z"/>',
-  amarillo: '<path d="M11.9 28.9h6.2v6.2h-6.2z"/>',
+  black: '<circle cx="15" cy="32" r="3"/>',
+  blue: '<path d="M15 28.2l3.8 3.8-3.8 3.8-3.8-3.8z"/>',
+  red: '<path d="M15 28.4l3.8 6.4h-7.6z"/>',
+  yellow: '<path d="M11.9 28.9h6.2v6.2h-6.2z"/>',
 };
 
 const FACE =

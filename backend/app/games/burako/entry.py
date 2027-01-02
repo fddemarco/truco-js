@@ -13,7 +13,7 @@ from app.games.entry import GameEntry
 ENTRY = GameEntry(
     id="burako",
     about=(
-        "Burako: create a partida and move (draw a tile or take the pozo, put juegos down, "
+        "Burako: create a match and move (draw a tile or take the pile, put melds down, "
         "throw a tile)."
     ),
     options=BurakoOptions,

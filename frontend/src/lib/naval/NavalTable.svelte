@@ -21,7 +21,7 @@
   import { cellNames, eventText } from "./text";
   import type { NavalEvent, NavalView, Ship } from "./types";
 
-  // Batalla naval's table, inside the table kit's shell: the two seas on the 3D bar table (or
+  // Naval battle's table, inside the table kit's shell: the two seas on the 3D bar table (or
   // flat, where there is no WebGL), both in sight in a wide window and one at a time in an
   // upright one. The ships start placed at random and are dragged from there; a shot is aimed
   // first and fired with the button (or a second tap), since it can't be undone.
@@ -65,7 +65,7 @@
   let seen = $state.raw(view); // the table as far as it has been told
   let firing = $state(false);
   let told: NavalEvent | null = null;
-  const volley = $derived(busy && !thinking ? events.find((e) => e.kind === "tirar") : undefined);
+  const volley = $derived(busy && !thinking ? events.find((e) => e.kind === "fire") : undefined);
   $effect(() => {
     const [now, e, stage] = [view, volley, show];
     untrack(() => {
@@ -169,7 +169,7 @@
   });
   const drawn = $derived.by((): SeaTable => {
     const [own, rival] = [seaOf(seen, near), seaOf(seen, other(near as Side))];
-    const last = seen.events.findLast((e) => e.kind === "tirar");
+    const last = seen.events.findLast((e) => e.kind === "fire");
     return {
       seas: [placing ? { ...own, ships } : own, rival],
       placing: canPlace ? { picked } : null,
@@ -226,8 +226,8 @@
   );
   /** A hit that shoots again (N4.2): what it did stays on the line until the next aim. */
   const again = $derived.by(() => {
-    const e = view.tiros === "repite" ? view.events.at(-1) : undefined;
-    if (e?.kind !== "tirar" || e.seat !== me) return null;
+    const e = view.firing === "hit_again" ? view.events.at(-1) : undefined;
+    if (e?.kind !== "fire" || e.seat !== me) return null;
     return t("naval.again", { news: eventText(e, view) ?? "" });
   });
   const line = $derived.by(() => {

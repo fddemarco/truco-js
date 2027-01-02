@@ -113,7 +113,7 @@
     {/each}
   </section>
 
-  <section class="felt felt-inset" class:loud data-solid data-spot="felt" data-testid="mesa">
+  <section class="felt felt-inset" class:loud data-solid data-spot="felt" data-testid="table">
     {@render felt()}
     <p class="line" class:loud role="status" aria-live="polite">{line ?? ""}</p>
   </section>

@@ -1,6 +1,6 @@
-"""Dominó: a hand (deal, salida, turns, dominó or cierre) and a partida (hands to the target).
+"""Dominó: a hand (deal, start, turns, dominó or block) and a match (hands to the target).
 
-Rules cited as (D5.2) are in `docs/reglamento-domino.md`.
+Rules cited as (D5.2) are in `docs/rulebook-domino.md`.
 """
 
 from __future__ import annotations
@@ -18,30 +18,30 @@ TARGETS = (50, 100)  # (D8.1)
 class DominoFormat(StrEnum):
     """Who plays (D2.1): everyone alone, or a pair against a pair."""
 
-    MANO_A_MANO = "mano_a_mano"  # 1 v 1
-    PAREJAS = "parejas"  # 2 v 2, partners across
-    TRES = "tres"  # three alone
-    CUATRO = "cuatro"  # four alone
+    HEADS_UP = "heads_up"  # 1 v 1
+    PAIRS = "pairs"  # 2 v 2, partners across
+    THREE = "three"  # three alone
+    FOUR = "four"  # four alone
 
 
 PLAYERS = {
-    DominoFormat.MANO_A_MANO: 2,
-    DominoFormat.PAREJAS: 4,
-    DominoFormat.TRES: 3,
-    DominoFormat.CUATRO: 4,
+    DominoFormat.HEADS_UP: 2,
+    DominoFormat.PAIRS: 4,
+    DominoFormat.THREE: 3,
+    DominoFormat.FOUR: 4,
 }
 
 
 class Side(StrEnum):
     """An end of the line."""
 
-    IZQUIERDA = "izquierda"
-    DERECHA = "derecha"
+    LEFT = "left"
+    RIGHT = "right"
 
 
 @dataclass(frozen=True)
 class Config:
-    format: DominoFormat = DominoFormat.MANO_A_MANO
+    format: DominoFormat = DominoFormat.HEADS_UP
     target: int = 100  # (D8.1)
 
     def __post_init__(self) -> None:
@@ -54,7 +54,7 @@ class Config:
 
     @property
     def pairs(self) -> bool:
-        return self.format == DominoFormat.PAREJAS
+        return self.format == DominoFormat.PAIRS
 
     @property
     def teams(self) -> int:
@@ -83,28 +83,28 @@ class DominoError(Exception):
 
 @dataclass(frozen=True)
 class Move:
-    """`jugar` puts `tile` at `side`; `robar` draws one from the pozo; `pasar` says paso."""
+    """`play` puts `tile` at `side`; `draw` draws one from the boneyard; `pass` says paso."""
 
-    kind: Literal["jugar", "robar", "pasar"]
+    kind: Literal["play", "draw", "pass"]
     tile: Tile | None = None
     side: Side | None = None
 
 
-ROBAR = Move("robar")
-PASAR = Move("pasar")
+DRAW = Move("draw")
+PASS = Move("pass")
 
 
 @dataclass(frozen=True)
 class Event:
     """What happened, for the views and the log.
 
-    - reparto: a deal (`seat` opens the hand)
-    - jugar: `seat` put `tile` at `side`
-    - robar: `seat` drew from the pozo (which tile is private)
-    - pasar: `seat` could neither play nor draw
+    - deal: a deal (`seat` opens the hand)
+    - play: `seat` put `tile` at `side`
+    - draw: `seat` drew from the boneyard (which tile is private)
+    - pass: `seat` could neither play nor draw
     - domino: `seat` put its last tile down
-    - cierre: nobody can play any more
-    - fin_mano: `points` each team scored, `team` the hand's winner (None: a tie)
+    - block: nobody can play any more
+    - hand_end: `points` each team scored, `team` the hand's winner (None: a tie)
     """
 
     kind: str
@@ -119,14 +119,14 @@ class Event:
 class Result:
     """How a hand ended (D6) and what it scored (D7)."""
 
-    out: int | None  # who went out; None: a cierre
+    out: int | None  # who went out; None: a block
     winner: int | None  # a team; None: a tie (D6.4)
     points: tuple[int, ...]  # scored, by team
     left: tuple[tuple[Tile, ...], ...]  # the tiles each seat was left with
 
 
 def settle(config: Config, hands: list[list[Tile]], out: int | None) -> tuple[int | None, int]:
-    """The team that wins the hand and what it scores: `out` went out, or it is a cierre
+    """The team that wins the hand and what it scores: `out` went out, or it is a block
     (D6, D7)."""
     totals = [0] * config.teams
     for seat, tiles in enumerate(hands):
@@ -147,18 +147,18 @@ def settle(config: Config, hands: list[list[Tile]], out: int | None) -> tuple[in
 
 @dataclass
 class Hand:
-    """One hand: from the deal to dominó or cierre (D3 to D7). `opener` leads with any tile
+    """One hand: from the deal to dominó or block (D3 to D7). `opener` leads with any tile
     (D4.2); None: whoever holds the highest double leads with it (D4.1)."""
 
     config: Config
     rng: random.Random
     opener: int | None = None
     hands: list[list[Tile]] = field(default_factory=list)
-    pozo: list[Tile] = field(default_factory=list)
+    boneyard: list[Tile] = field(default_factory=list)
     # The line from left to right, each tile's numbers as they lie.
     line: list[tuple[int, int]] = field(default_factory=list)
-    first: int = 0  # where the salida is in `line`
-    salida: Tile | None = None  # the tile that has to open the hand, if one has to
+    first: int = 0  # where the start is in `line`
+    start: Tile | None = None  # the tile that has to open the hand, if one has to
     to_act: int | None = None
     # Numbers each seat showed it doesn't have, by drawing or passing: everyone saw it.
     lacks: list[set[int]] = field(default_factory=list)
@@ -170,15 +170,15 @@ class Hand:
         tiles = full_set()
         self.rng.shuffle(tiles)
         self.hands = [sorted(tiles[i * size : (i + 1) * size]) for i in range(n)]
-        self.pozo = tiles[n * size :]
+        self.boneyard = tiles[n * size :]
         self.lacks = [set() for _ in range(n)]
         if self.opener is None:
-            self.salida = max(
+            self.start = max(
                 (t for hand in self.hands for t in hand), key=lambda t: (t.double, t.b, t.a)
             )
-            self.opener = next(s for s, hand in enumerate(self.hands) if self.salida in hand)
+            self.opener = next(s for s, hand in enumerate(self.hands) if self.start in hand)
         self.to_act = self.opener
-        self.events.append(Event("reparto", self.opener))
+        self.events.append(Event("deal", self.opener))
 
     # --- reading ------------------------------------------------------------------------
 
@@ -188,13 +188,13 @@ class Hand:
 
     @property
     def ends(self) -> tuple[int, int] | None:
-        """The numbers at both ends; None before the salida."""
+        """The numbers at both ends; None before the start."""
         return (self.line[0][0], self.line[-1][1]) if self.line else None
 
     @property
     def drawable(self) -> int:
         """How many tiles can still be drawn (D5.4)."""
-        return max(0, len(self.pozo) - self.config.reserve)
+        return max(0, len(self.boneyard) - self.config.reserve)
 
     def fits(self, tile: Tile) -> bool:
         ends = self.ends
@@ -207,17 +207,17 @@ class Hand:
             return []
         ends = self.ends
         if ends is None:
-            tiles = [self.salida] if self.salida is not None else self.hands[seat]  # (D4)
-            return [Move("jugar", t, Side.DERECHA) for t in tiles]
+            tiles = [self.start] if self.start is not None else self.hands[seat]  # (D4)
+            return [Move("play", t, Side.RIGHT) for t in tiles]
         moves = [
-            Move("jugar", t, side)
+            Move("play", t, side)
             for t in self.hands[seat]
             for side, end in zip(Side, ends, strict=True)
             if t.has(end)
         ]
         if moves:
             return moves  # (D5.2)
-        return [ROBAR] if self.drawable else [PASAR]  # (D5.3, D5.5)
+        return [DRAW] if self.drawable else [PASS]  # (D5.3, D5.5)
 
     # --- playing ------------------------------------------------------------------------
 
@@ -226,30 +226,30 @@ class Hand:
             raise DominoError("the hand is over")
         if seat != self.to_act:
             raise DominoError("not your turn")
-        if move.kind == "jugar" and move.tile not in self.hands[seat]:
+        if move.kind == "play" and move.tile not in self.hands[seat]:
             raise DominoError("you don't have that tile")
         legal = self.legal(seat)
         if move not in legal:
             raise DominoError(self._refusal(move, legal))
-        if move.kind == "jugar":
+        if move.kind == "play":
             assert move.tile is not None and move.side is not None
             self._put(seat, move.tile, move.side)
-        elif move.kind == "robar":
+        elif move.kind == "draw":
             self._draw(seat)
         else:
             assert self.ends is not None
             self.lacks[seat].update(self.ends)
-            self.events.append(Event("pasar", seat))
+            self.events.append(Event("pass", seat))
             self.to_act = self._after(seat)
 
     def _refusal(self, move: Move, legal: list[Move]) -> str:
-        if move.kind == "jugar":
-            if self.salida is not None and not self.line:
-                return f"the hand opens with the {self.salida}"  # (D4)
+        if move.kind == "play":
+            if self.start is not None and not self.line:
+                return f"the hand opens with the {self.start}"  # (D4)
             return "that tile doesn't fit there"  # (D5.1)
-        if any(m.kind == "jugar" for m in legal):
+        if any(m.kind == "play" for m in legal):
             return "you have a tile to play"  # (D5.2)
-        return "there is nothing to draw" if move.kind == "robar" else "you can still draw"
+        return "there is nothing to draw" if move.kind == "draw" else "you can still draw"
 
     def _after(self, seat: int) -> int:
         return (seat + 1) % self.config.players  # (D2.2)
@@ -259,17 +259,17 @@ class Hand:
         self.hands[seat].remove(tile)
         if ends is None:
             self.line = [(tile.a, tile.b)]
-        elif side == Side.IZQUIERDA:
+        elif side == Side.LEFT:
             self.line.insert(0, (tile.other(ends[0]), ends[0]))
             self.first += 1
         else:
             self.line.append((ends[1], tile.other(ends[1])))
-        self.events.append(Event("jugar", seat, tile, side))
+        self.events.append(Event("play", seat, tile, side))
         if not self.hands[seat]:
             self.events.append(Event("domino", seat))
             self._close(seat)
         elif self._blocked():
-            self.events.append(Event("cierre", seat))
+            self.events.append(Event("block", seat))
             self._close(None)
         else:
             self.to_act = self._after(seat)
@@ -278,17 +278,17 @@ class Hand:
         assert self.ends is not None
         # Whoever draws has neither end; what it drew before may be anything else.
         self.lacks[seat] = set(self.ends)
-        self.hands[seat].append(self.pozo.pop())
-        self.events.append(Event("robar", seat))
+        self.hands[seat].append(self.boneyard.pop())
+        self.events.append(Event("draw", seat))
         if self._blocked():
-            self.events.append(Event("cierre", seat))
+            self.events.append(Event("block", seat))
             self._close(None)
 
     def _blocked(self) -> bool:
         """Nobody can play any tile (D6.2): none left anywhere fits, or none in a hand does
         and nothing can be drawn."""
         held = [t for hand in self.hands for t in hand]
-        reachable = [*held, *self.pozo] if self.drawable else held
+        reachable = [*held, *self.boneyard] if self.drawable else held
         return not any(self.fits(t) for t in reachable)
 
     def _close(self, out: int | None) -> None:
@@ -296,11 +296,11 @@ class Hand:
         points = tuple(scored if t == winner else 0 for t in range(self.config.teams))
         self.to_act = None
         self.result = Result(out, winner, points, tuple(tuple(h) for h in self.hands))
-        self.events.append(Event("fin_mano", points=points, team=winner))
+        self.events.append(Event("hand_end", points=points, team=winner))
 
 
 @dataclass
-class Partida:
+class Match:
     """Hands to the target (D8)."""
 
     config: Config
@@ -318,10 +318,10 @@ class Partida:
         return self.winner is not None
 
     def deal(self) -> Hand:
-        """The next hand. In parejas, after the first, the one after the last opener leads
+        """The next hand. In pairs, after the first, the one after the last opener leads
         (D4.2)."""
         if self.finished:
-            raise DominoError("the partida is over")
+            raise DominoError("the match is over")
         opener = None
         if self.hand is not None:
             if not self.hand.finished:

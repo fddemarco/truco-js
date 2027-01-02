@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { fade } from "svelte/transition";
   import { avatarSrc, countryOf, type Character } from "$lib/avatar/avatar";
   import Flag from "$lib/avatar/Flag.svelte";
@@ -74,7 +75,7 @@
                 style:left="{x}%"
                 style:top="{y}%"
                 aria-pressed={shown === i + 1}
-                aria-label="{rival.name}, {rival.place[i18n.locale]}{how
+                aria-label="{CHARACTER_NAMES[rival.character]}, {rival.place[i18n.locale]}{how
                   ? `: ${t(`truco.story.map.${how}`)}`
                   : ''}"
                 onclick={() => (tapped = { tier: id, rival: i + 1 })}
@@ -103,7 +104,7 @@
     {/key}
   </div>
   <p class="caption">
-    <span class="truncate font-bold text-amber-50">{who.name}</span>
+    <span class="truncate font-bold text-amber-50">{CHARACTER_NAMES[who.character]}</span>
     {#if hasFlags(id)}<Flag country={countryOf(who.character)} />{/if}
     <span class="ml-auto shrink-0 text-amber-100/85">{who.place[i18n.locale]}</span>
   </p>

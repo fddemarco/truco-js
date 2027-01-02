@@ -5,7 +5,7 @@ export interface SetupSample {
   /** The options as the player finds them. */
   options: Record<string, unknown>;
   places: number;
-  /** The champion, if it plays in the browser; null: the server's dificil. */
+  /** The champion, if it plays in the browser; null: the server's hard. */
   bot: string | null;
 }
 

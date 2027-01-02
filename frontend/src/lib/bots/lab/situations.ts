@@ -1,6 +1,6 @@
 /**
  * Which situation a decision is in, as one number, and how often each was trained on: the
- * trainer starts manos where it has been least (`Trainer`'s `scramble`).
+ * trainer starts hands where it has been least (`Trainer`'s `scramble`).
  */
 
 import type { Observation } from "../bots/obs.ts";
@@ -13,21 +13,21 @@ import { type Duel } from "../sim/duel.ts";
 const third = (rank: number) => (rank <= 5 ? 0 : rank <= 9 ? 1 : 2);
 
 /**
- * A hash of what matters in seat `me`'s situation, seen from that seat only: mano or pie, each
- * ronda's result, everything sung and by whom, its remaining cards as low, medium and high, its
- * tanto (low, medium, high) until the envido is over, and the rival's card on the table. Left
- * out because they change nothing or little: suits (they only count through the tanto), the
+ * A hash of what matters in seat `me`'s situation, seen from that seat only: hand or pie, each
+ * round's result, everything sung and by whom, its remaining cards as low, medium and high, its
+ * tally (low, medium, high) until the envido is over, and the rival's card on the table. Left
+ * out because they change nothing or little: suits (they only count through the tally), the
  * order cards were played in, and which seat is which. The score is left out as it is drawn
- * evenly, and earlier manos because they reach the bot as totals (`Memory`), whose order is lost.
+ * evenly, and earlier hands because they reach the bot as totals (`Memory`), whose order is lost.
  */
-export function situationKey(d: Duel, me: number, tanto: number): number {
+export function situationKey(d: Duel, me: number, tally: number): number {
   const rival = 1 - me;
   let h = 2166136261;
   const mix = (v: number) => {
     h = Math.imul(h ^ v, 16777619);
   };
-  mix(d.mano === me ? 1 : 2);
-  for (let i = 0; i < d.rondas; i++) {
+  mix(d.opener === me ? 1 : 2);
+  for (let i = 0; i < d.rounds; i++) {
     const won = d.results[i];
     mix(won === me ? 3 : won === rival ? 4 : 5);
   }
@@ -39,9 +39,9 @@ export function situationKey(d: Duel, me: number, tanto: number): number {
   const held = [0, 0, 0];
   for (let i = me * 3; i < me * 3 + 3; i++) if (d.hand[i] >= 0) held[third(RANK[d.hand[i]])]++;
   mix(200 + held[0] * 16 + held[1] * 4 + held[2]);
-  mix(d.envidoDone ? 300 : tanto < 20 ? 301 : tanto < 27 ? 302 : 303);
-  const lead = d.rondas * 2;
-  mix(d.inRonda === 1 && d.playedBy[lead] === rival ? 310 + third(RANK[d.played[lead]]) : 309);
+  mix(d.envidoDone ? 300 : tally < 20 ? 301 : tally < 27 ? 302 : 303);
+  const lead = d.rounds * 2;
+  mix(d.inRound === 1 && d.playedBy[lead] === rival ? 310 + third(RANK[d.played[lead]]) : 309);
   return h >>> 0;
 }
 
@@ -51,7 +51,7 @@ export function leakKey(d: Duel, me: number, obs: Observation): string {
   let moves = 0;
   for (let i = 0; i < obs.nLegal; i++) moves |= 1 << macroOf(obs.legal[i]);
   const near = (seat: number) => (d.scores[seat] >= d.target - 6 ? 1 : 0);
-  return `${situationKey(d, me, obs.myTanto())}/${moves}/${near(me)}${near(1 - me)}`;
+  return `${situationKey(d, me, obs.myTally())}/${moves}/${near(me)}${near(1 - me)}`;
 }
 
 /** How many decisions were trained on in each situation. */

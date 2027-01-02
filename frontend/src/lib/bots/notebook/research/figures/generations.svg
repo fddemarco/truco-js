@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" font-family="Helvetica, Arial, sans-serif" font-size="13"><title>Held-out win rate by training generation, 3 v 3</title><desc>Two panels. Both rise once, between generations 1 and 2, and stay flat after.</desc><rect width="760" height="300" fill="#ffffff"/>
-<text x="56.0" y="24.0" text-anchor="start" fill="#191919" font-size="13" font-weight="bold">Señas (own cards and señas)</text>
+<text x="56.0" y="24.0" text-anchor="start" fill="#191919" font-size="13" font-weight="bold">Signals (own cards and signals)</text>
 <line x1="56.0" y1="250.0" x2="361.0" y2="250.0" stroke="#e4e4e4" stroke-width="1"/>
 <text x="48.0" y="254.0" text-anchor="end" fill="#666666" font-size="12" font-weight="normal">80%</text>
 <line x1="56.0" y1="201.2" x2="361.0" y2="201.2" stroke="#e4e4e4" stroke-width="1"/>

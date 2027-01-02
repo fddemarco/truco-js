@@ -73,7 +73,7 @@
           type="button"
           class="ghost absolute -translate-x-1/2 -translate-y-1/2 rounded-lg"
           style={place(p)}
-          aria-label={t(side === "izquierda" ? "domino.putLeft" : "domino.putRight")}
+          aria-label={t(side === "left" ? "domino.putLeft" : "domino.putRight")}
           onclick={() => onPlace?.(side)}
         >
           <DominoTile a={p.first} b={p.second} flat={p.flat} class="h-full w-full opacity-60" />

@@ -16,7 +16,7 @@ import {
   YELLOW,
 } from "$lib/hub/press";
 
-/** Truco: a man in a boina gives the seña of the ancho de espadas, his eyebrows up. */
+/** Truco: a man in a beret gives the signal of the ancho of swords, his eyebrows up. */
 export default function truco(name: string): string {
   return [
     plate(YELLOW),

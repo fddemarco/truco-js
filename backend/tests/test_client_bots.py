@@ -13,21 +13,21 @@ from app.truco.config import PLAYERS as SEATS
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.hand import Action
 from app.truco.hand import ActionKind as K
-from app.truco.scoring import REGLAMENTO, FaltaRule, PicaPicaRule, Scoring
+from app.truco.scoring import RULEBOOK, FaltaRule, PicaPicaRule, Scoring
 from tests.test_games_api import (
     HUMAN,
     create_format,
     h,
     join,
     near_the_end,
-    next_mano,
+    next_hand,
     pick,
     view,
 )
 from tests.test_registry import load
 
 PLAYERS = {str(f): SEATS.get(f, 6) for f in Format}
-ROCA = Character.ROCA
+ROCK = Character.ROCK
 CLIENT_BOT = {"kind": "client_bot", "client_bot": "rl-maniac2-mem"}
 
 
@@ -47,11 +47,11 @@ def test_a_client_bot_needs_a_name(client):
 # --- every mode (docs/adr/0010-client-side-bots-play-every-mode.md) --------------------------
 
 
-def host(fmt: str, mode: str, seed: int, moves=None, scoring: Scoring = REGLAMENTO) -> dict:
-    """A partido of one person against client-side bots, played as the host's browser does:
+def host(fmt: str, mode: str, seed: int, moves=None, scoring: Scoring = RULEBOOK) -> dict:
+    """A match of one person against client-side bots, played as the host's browser does:
     each bot's state is read when its turn comes and a move sent. `moves(state, contest)`
     picks it (default: a legal code at random, or none in 1 of 5 turns, as when the sim can't
-    replay the mano). Returns what was seen."""
+    replay the hand). Returns what was seen."""
     rng = random.Random(seed)
     players = PLAYERS[fmt]
     config = GameConfig(
@@ -59,8 +59,8 @@ def host(fmt: str, mode: str, seed: int, moves=None, scoring: Scoring = REGLAMEN
         format=Format(fmt),
         scoring=scoring,
     )
-    seats = [Seat("human", "Ana", ROCA)] + [
-        Seat("bot", f"Bot {i}", ROCA, client_bot="champion") for i in range(1, players)
+    seats = [Seat("human", "Ana", ROCK)] + [
+        Seat("bot", f"Bot {i}", ROCK, client_bot="champion") for i in range(1, players)
     ]
     game = GameSession("g", config, seats, random.Random(seed), speed="instant")
     me = game.join(0, "Ana")
@@ -75,13 +75,13 @@ def host(fmt: str, mode: str, seed: int, moves=None, scoring: Scoring = REGLAMEN
         seat = game.match.hand.to_act
         if seat == 0:
             legal = game.match.hand.legal_actions(0)
-            human = [a for a in legal if a.kind not in (K.SENA, K.RECLAMAR, K.MOSTRAR)]
+            human = [a for a in legal if a.kind not in (K.SIGNAL, K.CLAIM, K.SHOW)]
             game.act(me, rng.choice(human))
             continue
         token = game.seats[seat].token
         state = game.bot_state(token)
         assert state.to_act == seat and state.legal, (state, game.describe())
-        assert state.mano is not None  # else the server plays: the browser is never asked
+        assert state.opener is not None  # else the server plays: the browser is never asked
         out["states"] += 1
         if state.duel:
             out["duels"].add(tuple(state.duel))
@@ -97,20 +97,20 @@ def host(fmt: str, mode: str, seed: int, moves=None, scoring: Scoring = REGLAMEN
 
 @pytest.mark.parametrize("mode", ["strict", "interactive"])
 @pytest.mark.parametrize("fmt", list(PLAYERS))
-def test_client_bots_play_a_partido_in_every_format_and_mode(fmt, mode):
+def test_client_bots_play_a_match_in_every_format_and_mode(fmt, mode):
     seen = [host(fmt, mode, seed) for seed in range(6)]
     assert all(s["states"] for s in seen)
     duels = set().union(*(s["duels"] for s in seen))
-    if fmt == "parejas_pica_pica":
+    if fmt == "pairs_pica_pica":
         assert duels == {(0, 3), (2, 1)}  # team 0's seat first (15.2)
-    elif fmt == "reglamento":
+    elif fmt == "rulebook":
         assert duels == {(0, 3), (2, 5), (4, 1)}
     else:
         assert not duels
     if mode == "interactive":
         events = set().union(*(s["events"] for s in seen))
         # The server declares their envido (11.4): the sims know no such move.
-        assert any(kind in ("declarar", "son_buenas") and seat for seat, kind in events)
+        assert any(kind in ("declare", "son_buenas") and seat for seat, kind in events)
 
 
 @pytest.mark.parametrize("mode", ["strict", "interactive"])
@@ -134,12 +134,12 @@ def test_client_bots_play_with_flor(fmt, mode):
         events |= host(fmt, mode, seed, moves, Scoring(flor=True))["events"]
     assert flores
     assert any(seat and kind == "flor" for seat, kind in events)
-    assert "flor_resuelta" in {kind for _, kind in events}
+    assert "flor_resolved" in {kind for _, kind in events}
 
 
 def test_the_browser_knows_the_tables_falta_envido():
     def falta(rule: FaltaRule) -> int:
-        seats = [Seat("human", "Ana", ROCA), Seat("bot", "Bot", ROCA, client_bot="x")]
+        seats = [Seat("human", "Ana", ROCK), Seat("bot", "Bot", ROCK, client_bot="x")]
         config = GameConfig(format=Format.PICA_PICA, scoring=Scoring(falta=rule))
         game = GameSession("g", config, seats, random.Random(1))
         game.join(0, "Ana")
@@ -150,8 +150,8 @@ def test_the_browser_knows_the_tables_falta_envido():
     assert [falta(rule) for rule in FaltaRule] == [0, 18, -1]
 
 
-def test_a_duelo_state_has_only_its_own_moves_and_a_fixed_falta():
-    game = duelo()
+def test_a_duel_state_has_only_its_own_moves_and_a_fixed_falta():
+    game = duel()
     hand = game.match.hand
     first, second = hand.pairs
     for seat in first:
@@ -160,11 +160,11 @@ def test_a_duelo_state_has_only_its_own_moves_and_a_fixed_falta():
             assert state.duel == sorted(first, key=lambda s: s % 2)
             assert state.falta == 6 and state.players == 4  # 15.8
             assert state.score == game.match.score
-            assert all(c < 50 for c in state.legal)  # one against one: no señas
-    # Whoever waits for their duelo has nothing to play yet (15.5).
+            assert all(c < 50 for c in state.legal)  # one against one: no signals
+    # Whoever waits for their duel has nothing to play yet (15.5).
     waiting = next(s for s in second if game.seats[s].client_bot)
-    assert game.bot_state(game.seats[waiting].token).mano is None
-    game._apply(first[0], Action(K.MAZO))
+    assert game.bot_state(game.seats[waiting].token).opener is None
+    game._apply(first[0], Action(K.DECK))
     now = game.bot_state(game.seats[waiting].token)
     assert now.moves == [] and now.score == [
         a + b for a, b in zip([6, 3], hand.points, strict=True)
@@ -172,26 +172,26 @@ def test_a_duelo_state_has_only_its_own_moves_and_a_fixed_falta():
     assert now.points == [0, 0]
 
 
-def duelo(scoring: Scoring = REGLAMENTO) -> GameSession:
-    """A 2 v 2 partido at 6-3, in a pica-pica mano just dealt."""
-    seats = [Seat("human", "Ana", ROCA)] + [
-        Seat("bot", f"Bot {i}", ROCA, client_bot="x") for i in (1, 2, 3)
+def duel(scoring: Scoring = RULEBOOK) -> GameSession:
+    """A 2 v 2 match at 6-3, in a pica-pica hand just dealt."""
+    seats = [Seat("human", "Ana", ROCK)] + [
+        Seat("bot", f"Bot {i}", ROCK, client_bot="x") for i in (1, 2, 3)
     ]
-    config = GameConfig(format=Format.PAREJAS_PICA_PICA, scoring=scoring)
+    config = GameConfig(format=Format.PAIRS_PICA_PICA, scoring=scoring)
     game = GameSession("g", config, seats, random.Random(2))
     game.join(0, "Ana")
     game._deal()
-    game._apply(game.match.hand.to_act, Action(K.NOS_VAMOS))
+    game._apply(game.match.hand.to_act, Action(K.TEAM_FOLD))
     game.match.score = [6, 3]
     game.match.pica_pica_started = True
     game._deal()
     return game
 
 
-def test_by_difference_no_duelo_reaches_the_target_in_the_sims():
-    """The sims end the partido at the target; where only the difference of the whole mano
+def test_by_difference_no_duel_reaches_the_target_in_the_sims():
+    """The sims end the match at the target; where only the difference of the whole hand
     scores, the browser is told a lower score with the same lead."""
-    game = duelo(Scoring(pica_pica=PicaPicaRule.DIFERENCIA))
+    game = duel(Scoring(pica_pica=PicaPicaRule.DIFFERENCE))
     hand = game.match.hand
     seat = next(s for s in hand.current.seats if game.seats[s].client_bot)
     token = game.seats[seat].token
@@ -202,17 +202,17 @@ def test_by_difference_no_duelo_reaches_the_target_in_the_sims():
 
 
 @pytest.mark.parametrize("mode", ["strict", "interactive"])
-@pytest.mark.parametrize("fmt", ["reglamento", "parejas_pica_pica"])
+@pytest.mark.parametrize("fmt", ["rulebook", "pairs_pica_pica"])
 def test_client_bots_play_the_pica_pica_by_difference(fmt, mode):
-    scoring = Scoring(pica_pica=PicaPicaRule.DIFERENCIA)
+    scoring = Scoring(pica_pica=PicaPicaRule.DIFFERENCE)
     games = [host(fmt, mode, seed, scoring=scoring)["game"] for seed in range(4)]
-    manos = [r for g in games for r in g.match.history if r.kind == "pica_pica"]
-    assert manos and all(min(r.points) == 0 for r in manos)
+    hands = [r for g in games for r in g.match.history if r.kind == "pica_pica"]
+    assert hands and all(min(r.points) == 0 for r in hands)
 
 
-def test_a_withdrawn_canto_leaves_the_bots_moves():
-    """After a pardon (10.3) the sims replay the mano as if the canto was never sung."""
-    seats = [Seat("human", "Ana", ROCA), Seat("bot", "Bot", ROCA, client_bot="x")]
+def test_a_withdrawn_call_leaves_the_bots_moves():
+    """After a pardon (10.3) the sims replay the hand as if the call was never sung."""
+    seats = [Seat("human", "Ana", ROCK), Seat("bot", "Bot", ROCK, client_bot="x")]
     config = GameConfig(mode=RuleMode.INTERACTIVE, format=Format.PICA_PICA)
     for seed in range(10):
         game = GameSession("g", config, seats, random.Random(seed))
@@ -223,13 +223,13 @@ def test_a_withdrawn_canto_leaves_the_bots_moves():
     me = game.seats[0].token
     game.act(me, Action(K.TRUCO))
     assert game.sim_moves == [(0, 43)]
-    game.act(me, Action(K.PERDON))  # the server's bot accepts for its seat
+    game.act(me, Action(K.APOLOGY))  # the server's bot accepts for its seat
     assert game.sim_moves == [] and game.match.hand.to_act == 0
     assert game.match.hand.truco_level == 0
 
 
 def test_a_person_cant_have_the_server_play_their_seat():
-    game = duelo()
+    game = duel()
     game.match.hand.current.turn = 0
     assert game.match.hand.to_act == 0
     with pytest.raises(Forbidden):
@@ -244,7 +244,7 @@ def test_the_seat_is_a_bot_that_waits_for_the_host(client):
     # The server never plays it: once it is its turn, the table waits.
     for _ in range(20):
         if v["can_deal"]:
-            v = next_mano(client, game, token)
+            v = next_hand(client, game, token)
         if v["to_act"] == 1:
             break
         action = {"action": pick(v["actions"])}
@@ -262,17 +262,17 @@ def test_a_human_token_has_no_bot_state_and_the_bot_waits_its_turn(client):
         assert res.status_code == 400
 
 
-def test_a_partido_played_through_the_bot_endpoint(client):
+def test_a_match_played_through_the_bot_endpoint(client):
     game, token, bot = new_game(client)
     near_the_end(game, 24, 24)
     v = view(client, game, token)
-    manos = 0
+    hands = 0
     for _ in range(3000):
         if v["result"]:
             break
         if v["can_deal"]:
-            v = next_mano(client, game, token, v["step"])
-            manos += 1
+            v = next_hand(client, game, token, v["step"])
+            hands += 1
             continue
         if v["to_act"] == 0:
             move = {"action": pick(v["actions"]), "since": v["step"]}
@@ -284,7 +284,7 @@ def test_a_partido_played_through_the_bot_endpoint(client):
         g = load(game)
         contest = g.match.hand
         # What the seat knows: its own cards, the score at the deal, every move, the points.
-        assert state["to_act"] == 1 and state["mano"] == contest.mano
+        assert state["to_act"] == 1 and state["opener"] == contest.opener
         assert len(state["hand"]) == 3 and state["points"] == list(contest.points)
         assert state["score"] == list(contest.scores)
         played = [c for s, c in state["moves"] if c < 40]
@@ -293,7 +293,9 @@ def test_a_partido_played_through_the_bot_endpoint(client):
         assert state["legal"] == legal
         e = contest.envido
         if e is not None and e.accepted:
-            assert state["said"] == [-1 if e.tantos.get(s) is None else e.tantos[s] for s in (0, 1)]
+            assert state["said"] == [
+                -1 if e.tallies.get(s) is None else e.tallies[s] for s in (0, 1)
+            ]
         else:
             assert state["said"] == [-1, -1]
         # Wrong moves are refused; the human can't use the bot's endpoint for its seat.
@@ -304,17 +306,17 @@ def test_a_partido_played_through_the_bot_endpoint(client):
         res = client.post(url, headers=h(bot), json={"action": legal[0]})
         assert res.status_code == 200, res.text
         after = res.json()
-        assert after["moves"] == [] or after["moves"][-1] == [1, legal[0]] or after["mano"] is None
+        assert after["moves"] == [] or after["moves"][-1] == [1, legal[0]] or after["hand"] is None
         v = view(client, game, token, v["step"])
-    assert v["result"] and max(v["score"]) >= 30 and manos > 1
+    assert v["result"] and max(v["score"]) >= 30 and hands > 1
 
 
-def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
+def test_a_pairs_match_played_by_team_bots_and_signals_stay_private(client):
     # Seat 0 is human; 1, 2 (the human's partner) and 3 are client-side bots.
-    res = create_format(client, "parejas", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
+    res = create_format(client, "pairs", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
     assert res.status_code == 201, res.text
     body = res.json()
-    near_the_end(body["id"], 24, 24)  # nobody sings here: six manos or more to the end
+    near_the_end(body["id"], 24, 24)  # nobody sings here: six hands or more to the end
     game, token = body["id"], join(client, body["id"], 0)
     bots = {int(k): t for k, t in body["bot_tokens"].items()}
     assert set(bots) == {1, 2, 3}
@@ -325,7 +327,7 @@ def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
         if v["result"]:
             break
         if v["can_deal"]:
-            v = next_mano(client, game, token, v["step"])
+            v = next_hand(client, game, token, v["step"])
             continue
         seat = v["to_act"]
         if seat == 0:
@@ -334,13 +336,13 @@ def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
             continue
         state = client.get(url, headers=h(bots[seat])).json()
         assert state["players"] == 4 and len(state["said"]) == 4
-        # Nobody else's seña is in the moves: only what this seat noticed, in `seen`.
+        # Nobody else's signal is in the moves: only what this seat noticed, in `seen`.
         assert all(s == seat or c < 50 for s, c in state["moves"])
         if seat == 2 and not signalled and 50 in state["legal"]:
             state = client.post(url, headers=h(bots[2]), json={"action": 50}).json()
             assert state["moves"][-1] == [2, 50]
             signalled = True
-            # Seat 3 sits on seat 2's side (2-2 layout): it never sees the seña.
+            # Seat 3 sits on seat 2's side (2-2 layout): it never sees the signal.
             assert client.get(url, headers=h(bots[3])).json()["seen"] == []
             continue
         legal = [c for c in state["legal"] if c < 50]
@@ -353,14 +355,14 @@ def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
 def test_interactive_bots_sign_their_partner_without_a_step(client):
     # Seat 0 is human; 2 is their partner (2-2 layout: 2 and 3 across).
     seats = [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT]
-    body = create_format(client, "parejas", seats, mode="interactive").json()
+    body = create_format(client, "pairs", seats, mode="interactive").json()
     game, token = body["id"], join(client, body["id"], 0)
     bots = {int(k): t for k, t in body["bot_tokens"].items()}
     url = f"/api/games/{game}/bot"
     for _ in range(400):
         v = view(client, game, token)
         if v["can_deal"]:
-            next_mano(client, game, token, v["step"])
+            next_hand(client, game, token, v["step"])
             continue
         seat = v["to_act"]
         if seat == 0:
@@ -379,13 +381,18 @@ def test_interactive_bots_sign_their_partner_without_a_step(client):
     state = client.post(url, headers=h(bots[2]), json={"action": 50}).json()
     assert state["to_act"] == 2 and state["moves"][-1] == [2, 50]
     after = view(client, game, token)
-    assert after["senas_seen"][-1]["seat"] == 2 and after["senas_seen"][-1]["sena"] == "sena_01"
-    assert after["senas"] == [] and after["step"] == before["step"]
-    assert view(client, game)["senas_seen"] == []  # a spectator sees none
+    assert (
+        after["signals_seen"][-1]["seat"] == 2
+        and after["signals_seen"][-1]["signal"] == "signal_01"
+    )
+    assert after["signals"] == [] and after["step"] == before["step"]
+    assert view(client, game)["signals_seen"] == []  # a spectator sees none
     assert client.get(url, headers=h(bots[3])).json()["seen"] == []  # beside it (14.4)
     # And the other way round: the bots may notice the person's, only by chance.
-    sena = {"sena": "sena_05", "spot": "labio_inferior", "duration_ms": 500}
-    assert client.post(f"/api/games/{game}/sena", headers=h(token), json=sena).status_code == 200
+    signal = {"signal": "signal_05", "spot": "lower_lip", "duration_ms": 500}
+    assert (
+        client.post(f"/api/games/{game}/signal", headers=h(token), json=signal).status_code == 200
+    )
     seen = client.get(url, headers=h(bots[2])).json()["seen"]
     assert [x[:2] for x in seen] in ([], [[0, 4]])
     # The one beside the person never sees theirs. The partner's, across the table, it may notice.
@@ -395,7 +402,7 @@ def test_interactive_bots_sign_their_partner_without_a_step(client):
 
 def test_a_move_brings_the_state_of_the_hosts_bot_that_plays_next(client):
     # Seat 0 is human; 1, 2 and 3 are client-side bots.
-    res = create_format(client, "parejas", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
+    res = create_format(client, "pairs", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
     body = res.json()
     game, token = body["id"], join(client, body["id"], 0)
     bots = {int(k): t for k, t in body["bot_tokens"].items()}
@@ -406,7 +413,7 @@ def test_a_move_brings_the_state_of_the_hosts_bot_that_plays_next(client):
         if v["result"] or brought >= 5:
             break
         if v["can_deal"]:
-            next_mano(client, game, token)
+            next_hand(client, game, token)
             continue
         seat = v["to_act"]
         if seat == 0:
@@ -427,7 +434,7 @@ def test_a_move_brings_the_state_of_the_hosts_bot_that_plays_next(client):
 
 
 def test_a_move_never_brings_a_state_its_tokens_dont_open(client):
-    res = create_format(client, "parejas", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
+    res = create_format(client, "pairs", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
     body = res.json()
     game, token = body["id"], join(client, body["id"], 0)
     bots = {int(k): t for k, t in body["bot_tokens"].items()}
@@ -438,7 +445,7 @@ def test_a_move_never_brings_a_state_its_tokens_dont_open(client):
         if v["result"] or passed >= 5:
             break
         if v["can_deal"]:
-            next_mano(client, game, token)
+            next_hand(client, game, token)
             continue
         seat = v["to_act"]
         if seat == 0:
@@ -455,10 +462,10 @@ def test_a_move_never_brings_a_state_its_tokens_dont_open(client):
 
 
 def test_a_bot_knows_its_bot_partners_cards_and_never_a_persons():
-    config = GameConfig(mode=RuleMode.STRICT, format=Format.REDONDA)
+    config = GameConfig(mode=RuleMode.STRICT, format=Format.FULL_TABLE)
     kinds = ["human", "bot", "human", "bot", "bot", "bot"]
     seats = [
-        Seat(k, f"S{i}", ROCA, client_bot="team:shared" if k == "bot" else None)
+        Seat(k, f"S{i}", ROCK, client_bot="team:shared" if k == "bot" else None)
         for i, k in enumerate(kinds)
     ]
     game = GameSession("g", config, seats, random.Random(3), speed="instant")
@@ -475,9 +482,9 @@ def test_a_bot_knows_its_bot_partners_cards_and_never_a_persons():
     assert mates[4] == {}  # its partners are people
 
 
-def test_a_duelo_brings_no_partners_cards():
+def test_a_duel_brings_no_partners_cards():
     def moves(state, game):
         assert not (state.duel and state.mates)
         return state.legal[0]
 
-    host("parejas_pica_pica", "strict", 2, moves)
+    host("pairs_pica_pica", "strict", 2, moves)

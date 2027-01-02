@@ -4,19 +4,19 @@
 
 ## Hypothesis
 
-Fine-tuning the champion with the new sparring partners (trampero, calculista, shover, camaleon) in its training pool, prioritized opponents and magnet 0.5, gains >= 0.5% of partidos over a pool that includes them, without losing ground to odds2-pool-1.
+Fine-tuning the champion with the new sparring partners (trapper, reckoner, shover, chameleon) in its training pool, prioritized opponents and magnet 0.5, gains >= 0.5% of matches over a pool that includes them, without losing ground to odds2-pool-1.
 
 ## Command
 
 ```
-pnpm lab rl --iterations 8 --updates 30 --batch 400 --partidos 1 --memory 1 --pfsp 2 --magnet 0.5 --init rl-maniac2-mem --lr 0.002 --ema 0.98 --self 0.2 --league 0.2 --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,rl-partido-nomem,caller,sheriff,mentiroso,envidioso,prolijo,maniac,scorekeeper,mirror,trampero,shover,camaleon,calculista --eval-pool odds2-pool-1,odds-tuned-1,smart-tuned-1,rl-partido-nomem,caller,sheriff,mentiroso,envidioso,prolijo,maniac,scorekeeper,mirror,trampero,shover,camaleon --gate rl-maniac2-mem --seed 64 --slug rl-sparring --hypothesis 'Fine-tuning the champion with the new sparring partners (trampero, calculista, shover, camaleon) in its training pool, prioritized opponents and magnet 0.5, gains >= 0.5% of partidos over a pool that includes them, without losing ground to odds2-pool-1.'
+pnpm lab rl --iterations 8 --updates 30 --batch 400 --matches 1 --memory 1 --pfsp 2 --magnet 0.5 --init rl-maniac2-mem --lr 0.002 --ema 0.98 --self 0.2 --league 0.2 --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,rl-match-nomem,caller,sheriff,bluffer,envido-lover,tidy,maniac,scorekeeper,mirror,trapper,shover,chameleon,reckoner --eval-pool odds2-pool-1,odds-tuned-1,smart-tuned-1,rl-match-nomem,caller,sheriff,bluffer,envido-lover,tidy,maniac,scorekeeper,mirror,trapper,shover,chameleon --gate rl-maniac2-mem --seed 64 --slug rl-sparring --hypothesis 'Fine-tuning the champion with the new sparring partners (trapper, reckoner, shover, chameleon) in its training pool, prioritized opponents and magnet 0.5, gains >= 0.5% of matches over a pool that includes them, without losing ground to odds2-pool-1.'
 ```
 
 ## Results
 
-Gate: rl-maniac2-mem; eval: 2,000 duplicate partido pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, rl-partido-nomem, caller, sheriff, mentiroso, envidioso, prolijo, maniac, scorekeeper, mirror, trampero, shover, camaleon.
+Gate: rl-maniac2-mem; eval: 2,000 duplicate match pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, rl-match-nomem, caller, sheriff, bluffer, envido lover, tidy, maniac, scorekeeper, mirror, trapper, shover, chameleon.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | -------------- |
 | 1         | 136,739       | 0.224       | 0.27    | 80.4%             | -0.0% +/- 0.1    | yes (league 1) |
 | 2         | 280,549       | 0.164       | 0.28    | 80.4%             | +0.0% +/- 0.1    | yes (league 2) |
@@ -31,4 +31,4 @@ Gate: rl-maniac2-mem; eval: 2,000 duplicate partido pairs per opponent, seed 7, 
 
 Verdict: drop
 
-+0.2% +/- 0.1 at the gate after 1.1M manos, the best of 8 gated evals (note 0018: that overstates by 2-3%), under the +0.5% hypothesis. The champion already beat the sparring partners 81-93%.
++0.2% +/- 0.1 at the gate after 1.1M hands, the best of 8 gated evals (note 0018: that overstates by 2-3%), under the +0.5% hypothesis. The champion already beat the sparring partners 81-93%.

@@ -8,29 +8,29 @@ paths:
   - "docs/api/backgammon.md"
   - "frontend/src/lib/backgammon/**"
   - "frontend/src/routes/backgammon/**"
-  - "docs/reglamento-backgammon.md"
+  - "docs/rulebook-backgammon.md"
   - "tools/backgammon/**"
 ---
 
 # Backgammon
 
-- **Backgammon** (`/backgammon`, 2 players): a partido to 1, 3, 5 or 7 points, with the doubling cube or without it (`cubo`, off by default).
-- Its rules are in `docs/reglamento-backgammon.md` (B1-B8), from the international ones: there is no Argentine reglamento.
-- Options: `target`, `cubo`, `assisted`. Offline too, and two people on one device. No browser bots or lab.
+- **Backgammon** (`/backgammon`, 2 players): a match to 1, 3, 5 or 7 points, with the doubling cube or without it (`cube`, off by default).
+- Its rules are in `docs/rulebook-backgammon.md` (B1-B8), from the international ones: there is no Argentine rulebook.
+- Options: `target`, `cube`, `assisted`. Offline too, and two people on one device. No browser bots or lab.
 - **Points are always numbered from their own player's side**: 1 to 6 home, 24 the farthest, 25 the bar, 0 off. The rival's `p` is `25 - p`. A side is 26 counts, in Python and in TypeScript.
 - **A turn is chosen in the browser and sent whole.** `rules.ts` says what can move meanwhile, and the engine checks it all again. `backend/tests/backgammon/test_shared.py` keeps the two equal on `turns.json` (write it again with `uv run python -m tests.backgammon.test_shared`).
 - The table, not the player, passes for whoever can't move (B3.7, B4.4).
-- People here don't know the game: keep its texts for someone who never played, and its words (casilla, casa, barra, comer, sacar) as in `docs/ui-decisions/2026-12-23-backgammon-table.md`.
+- People here don't know the game: keep its texts for someone who never played, and its words (square, home board, bar, capture, bear off) as in `docs/ui-decisions/2026-12-23-backgammon-table.md`.
 
 ## Backend
 
 - `backend/app/backgammon/`: the rules, with no web or DB imports.
 - `board.py`: Position, `legal` (the next moves that keep as many dice playable as can be, B3.5), `plays` (every board a roll can leave).
-- `game.py`: Partida (roll, move, pass, the cube) and Partido (the score, Crawford).
-- `bots.py`: `facil` (half its turns without care), `normal` (by eye), `dificil` (the network, a roll ahead).
-- `evaluate.py`: what a board is worth to the network, and what that is worth at the partido's score.
+- `game.py`: Game (roll, move, pass, the cube) and Match (the score, Crawford).
+- `bots.py`: `easy` (half its turns without care), `normal` (by eye), `hard` (the network, a roll ahead).
+- `evaluate.py`: what a board is worth to the network, and what that is worth at the match's score.
 - `network.py` is generated: `uv run tools/backgammon/train.py` (about 20 minutes; `--check 4000` only compares its moves with the engine's). `evaluate.py` and the tool must see a board the same way: change them together and train again (`docs/adr/2026-12-23-backgammon-bot-learned-by-self-play.md`).
-- `backend/app/games/backgammon/`: the table (BackgammonSession), its models and `POST /api/backgammon`, `POST /api/backgammon/{id}/play` (tirar, mover, doblar, aceptar, rechazar).
+- `backend/app/games/backgammon/`: the table (BackgammonSession), its models and `POST /api/backgammon`, `POST /api/backgammon/{id}/play` (roll, move, double, accept, reject).
 
 ## Frontend
 

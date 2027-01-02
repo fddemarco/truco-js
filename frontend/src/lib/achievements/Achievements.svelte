@@ -7,7 +7,7 @@
   import { i18n, t } from "$lib/i18n.svelte";
   import Sheet from "$lib/setup/Sheet.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
-  import Fosforos from "$lib/shop/Fosforos.svelte";
+  import Matchsticks from "$lib/shop/Matchsticks.svelte";
   import PurseChip from "$lib/shop/PurseChip.svelte";
   import { ACHIEVEMENTS, collect, countOf, levelsReached, prizesOf, uncollected } from "./award";
   import { GROUPS, MATERIALS, prizeOf, reached, type Achievement } from "./levels";
@@ -15,7 +15,7 @@
   import { connect, inPlayGames, show, sync } from "./play";
 
   // Every achievement of a game, by section: what counts, the level it is at, and how far the next
-  // one is. The same tile for all, with its name and its level; a tap says the rest. A hazaña has no
+  // one is. The same tile for all, with its name and its level; a tap says the rest. A feat has no
   // levels: it says only whether it's done.
   let { game }: { game: string } = $props();
   const entry = $derived(GAMES.find((g) => g.id === game)!);
@@ -44,7 +44,7 @@
         : level.material
           ? MATERIALS[level.material][i18n.locale]
           : t("achievements.done"),
-      // A hazaña isn't on its way: it happens or it doesn't.
+      // A feat isn't on its way: it happens or it doesn't.
       next: next?.material
         ? next.label
           ? t("achievements.nextIs", { goal: next.label[i18n.locale] })
@@ -103,7 +103,7 @@
           {t(`achievements.${group}`)}
         </h2>
         <p class="mb-3 text-sm text-amber-100/80">
-          {(group === "hazanas" && ACHIEVEMENTS[game].hazanas?.[i18n.locale]) ||
+          {(group === "feats" && ACHIEVEMENTS[game].feats?.[i18n.locale]) ||
             t(`achievements.${group}Hint`)}
         </p>
         <ul class="grid gap-3 sm:grid-cols-2">
@@ -137,7 +137,7 @@
                     { n: due },
                   )}"
                   onclick={() => collect(game, each)}
-                  >{t("achievements.collect")}<Fosforos n={due} /></button
+                  >{t("achievements.collect")}<Matchsticks n={due} /></button
                 >
               {/if}
             </li>
@@ -161,7 +161,7 @@
       {#if next || prize}
         <p class="flex flex-wrap items-center justify-center gap-x-4 text-sm text-amber-200">
           {#if next}<span>{next}</span>{/if}
-          {#if prize}<Fosforos n={prize} />{/if}
+          {#if prize}<Matchsticks n={prize} />{/if}
         </p>
       {/if}
     </div>

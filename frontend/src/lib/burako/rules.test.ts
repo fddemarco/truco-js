@@ -28,7 +28,7 @@ describe("burako's rules for the table and the lessons", () => {
     expect(() => tiles("14n")).toThrow();
   });
 
-  // The same juegos as the engine's test (backend/tests/burako/test_game.py).
+  // The same melds as the engine's test (backend/tests/burako/test_game.py).
   it.each<[codes: string, laid: string, wild: number | null]>([
     ["5n 3n 4n", "3n 4n 5n", null],
     ["1a 3a 2a", "1a 2a 3a", null],
@@ -45,8 +45,8 @@ describe("burako's rules for the table and the lessons", () => {
     ["2n 2a 2r", "2n 2a 2r", null],
     ["2n 2a *", "2n 2a *", 2],
   ])("lays %s down as %s (U5)", (codes, laid, wild) => {
-    const juego = arrange(tiles(codes))!;
-    expect([juego.tiles, juego.wild]).toEqual([tiles(laid), wild]);
+    const combo = arrange(tiles(codes))!;
+    expect([combo.tiles, combo.wild]).toEqual([tiles(laid), wild]);
   });
 
   it.each([
@@ -61,7 +61,7 @@ describe("burako's rules for the table and the lessons", () => {
     "7n 7a 2r *",
     "5n 6n 2r *",
     "5n 2r *",
-  ])("doesn't take %s for a juego (U5)", (codes) => {
+  ])("doesn't take %s for a meld (U5)", (codes) => {
     expect(arrange(tiles(codes))).toBeNull();
   });
 
@@ -72,16 +72,16 @@ describe("burako's rules for the table and the lessons", () => {
     expect(arrange(tiles(`${colour} 1n *`))).toBeNull();
   });
 
-  it("adds to a juego, whose comodín moves out of the way (U5.5)", () => {
+  it("adds to a meld, whose joker moves out of the way (U5.5)", () => {
     expect(extended(tiles("5n 6n * 8n"), tiles("7n"))!.tiles).toEqual(tiles("5n 6n 7n 8n *"));
     expect(extended(tiles("2n 4n 5n"), tiles("3n"))!.wild).toBeNull();
     expect(extended(tiles("7n 7a 7r"), tiles("8n"))).toBeNull();
   });
 
-  it("says what a comodín stands for", () => {
+  it("says what a joker stands for", () => {
     const at = (codes: string) => {
-      const juego = arrange(tiles(codes))!;
-      return placeNumber(juego, juego.wild!);
+      const combo = arrange(tiles(codes))!;
+      return placeNumber(combo, combo.wild!);
     };
     expect([at("5n * 7n"), at("9n 9a *"), at("12r 13r *")]).toEqual([6, 9, 1]);
   });
@@ -91,7 +91,7 @@ describe("burako's rules for the table and the lessons", () => {
     expect(read([], melds)).toEqual({ fresh: null, onto: [], why: null });
     expect(read(tiles("8n"), melds).onto).toEqual([0, 1]);
     expect(read(tiles("*"), melds).onto).toEqual([0, 1, 2]);
-    expect(read(tiles("9a 9r 9n"), melds)).toMatchObject({ fresh: { kind: "pierna" }, onto: [] });
+    expect(read(tiles("9a 9r 9n"), melds)).toMatchObject({ fresh: { kind: "group" }, onto: [] });
     expect(read(tiles("13a"), melds).why).toBe("short");
     expect(whyNot(tiles("7n 7a 2r *"))).toBe("wilds");
     expect(whyNot(tiles("7n * *"))).toBe("wilds");
@@ -99,7 +99,7 @@ describe("burako's rules for the table and the lessons", () => {
     expect(whyNot(tiles("7n 7a 7r"))).toBeNull();
   });
 
-  it("sorts a hand by colour or by number, the comodines last", () => {
+  it("sorts a hand by colour or by number, the jokers last", () => {
     const hand = tiles("9r * 4a 9n 4n");
     expect(sortTiles(hand, "color")).toEqual(tiles("4n 9n 4a 9r *"));
     expect(sortTiles(hand, "number")).toEqual(tiles("4n 4a 9n 9r *"));
@@ -119,14 +119,14 @@ describe("where burako's tiles lie", () => {
     expect(rack(11, 350, 42, 31, 2)).toEqual({ perRow: 6, tile: 42, rows: 2 });
   });
 
-  it("makes the juegos of a side as big as they fit", () => {
-    const few = [lengthOf("escalera", 3)];
-    const many = Array.from({ length: 12 }, () => lengthOf("escalera", 6));
+  it("makes the melds of a side as big as they fit", () => {
+    const few = [lengthOf("run", 3)];
+    const many = Array.from({ length: 12 }, () => lengthOf("run", 6));
     expect(fit(few, 350, 150, 34)).toBe(34);
     const small = fit(many, 350, 150, 34);
     expect(small).toBeLessThan(34);
     expect(small).toBeGreaterThan(11);
-    expect(lengthOf("pierna", 7)).toBeLessThan(lengthOf("escalera", 7));
+    expect(lengthOf("group", 7)).toBeLessThan(lengthOf("run", 7));
   });
 
   it("draws every tile, and its back", () => {
@@ -139,7 +139,7 @@ describe("where burako's tiles lie", () => {
 describe("burako's course", () => {
   it("holds together", () => {
     expect(courseProblems(BURAKO_COURSE)).toEqual([]);
-    expect(BURAKO_COURSE.levels.map((x) => x.id)).toEqual(["juegos", "turno", "cierre"]);
+    expect(BURAKO_COURSE.levels.map((x) => x.id)).toEqual(["melds", "turn", "block"]);
   });
 
   it("has the answers its explanations give", () => {
@@ -153,14 +153,14 @@ describe("burako's course", () => {
     ]);
   });
 
-  it("practises one on one against a fácil bot", () => {
+  it("practises one on one against an easy bot", () => {
     const practice = BURAKO_COURSE.levels[0].practice as TablePractice;
     expect(practice.body({ name: "Ana", character: null })).toMatchObject({
-      format: "mano_a_mano",
+      format: "heads_up",
       assisted: true,
       seats: [
         { kind: "human", name: "Ana" },
-        { kind: "bot", level: "facil" },
+        { kind: "bot", level: "easy" },
       ],
     });
   });

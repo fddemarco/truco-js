@@ -2,10 +2,10 @@
 # requires-python = ">=3.12"
 # dependencies = ["pillow>=11", "numpy>=2", "scipy>=1.14", "potracer>=0.0.4"]
 # ///
-"""Rebuild an avatar's neutral face as a layered vector master, and draw its señas from it.
+"""Rebuild an avatar's neutral face as a layered vector master, and draw its signals from it.
 
-Only the base image is used as reference: the señas are derived from the master, so all nine
-images share the outfit, colours and framing, and only the seña moves.
+Only the base image is used as reference: the signals are derived from the master, so all nine
+images share the outfit, colours and framing, and only the signal moves.
 
     uv run tools/art/masters.py grid <character>
         A labelled 10 px grid over the base, for writing the character's config.
@@ -13,9 +13,9 @@ images share the outfit, colours and framing, and only the seña moves.
         Trace the base into assets/work/masters/<character>/master.svg (and masks.png, which
         shows what was cut out as face parts and what stays in front of them).
     uv run tools/art/masters.py render <character>|all
-        Export the base and the eight señas from master.svg to png/, plus review.png.
+        Export the base and the eight signals from master.svg to png/, plus review.png.
     uv run tools/art/masters.py install <character>|all
-        Copy png/ into assets/avatars/<character>/ (base and señas; the portrait is kept).
+        Copy png/ into assets/avatars/<character>/ (base and signals; the portrait is kept).
 
 `build` reads assets/sources/<character>/base.png, the image model's neutral face, so a
 rebuilt base never gets traced again (the first build copies it there from assets/avatars).
@@ -25,19 +25,19 @@ master.svg has three Inkscape layers:
   body   the hair, head outline, clothes and props, traced into flat colours (the model's
          noise and gradients are dropped);
   face   one group per face part (brows, eyes, mouth, and any extras such as blush), traced
-         from the base. Each part holds a `<part>.base` group and one `<part>.<seña>` group
-         per seña that changes it; `render` shows the seña's group where it has one;
+         from the base. Each part holds a `<part>.base` group and one `<part>.<signal>` group
+         per signal that changes it; `render` shows the signal's group where it has one;
   front  a clone of the body clipped to what sits over the face (glasses, a moustache, a hair
          strand), so the parts move under it.
 
-The señas (Anexo C.2; right and left are the image's sides, see docs/art-prompts.md):
+The signals (Annex C.2; right and left are the image's sides, see docs/art-prompts.md):
   01 brows up, eyes a little wider     02 wink: the eye on the image's LEFT closes
   03 mouth corner on the LEFT goes out and up       04 the same on the RIGHT
   05 bites the lower lip   06 puckered lips   07 mouth slightly open
   12 nose wrinkled: creases on the bridge, eyes squeezed from below, brows down and in
 
-Each character has a config, tools/art/masters/<character>.toml (see tiburon.toml): the boxes
-or polygons of its face parts, the shapes in front of them, and optional seña tuning.
+Each character has a config, tools/art/masters/<character>.toml (see shark.toml): the boxes
+or polygons of its face parts, the shapes in front of them, and optional signal tuning.
 """
 
 import argparse
@@ -59,7 +59,7 @@ ASSETS = ROOT / "assets"
 CONFIGS = Path(__file__).parent / "masters"
 SIZE = 512
 SS = 4  # trace at 4x for smooth curves
-SENAS = ["01", "02", "03", "04", "05", "06", "07", "12"]
+SIGNALS = ["01", "02", "03", "04", "05", "06", "07", "12"]
 NS = {
     "svg": "http://www.w3.org/2000/svg",
     "inkscape": "http://www.inkscape.org/namespaces/inkscape",
@@ -329,7 +329,7 @@ def masks_review(img, parts, front, path: Path) -> None:
     Image.fromarray(viz).resize((SIZE * 2,) * 2, Image.NEAREST).save(path)
 
 
-# ---- señas --------------------------------------------------------------------------------
+# ---- signals --------------------------------------------------------------------------------
 
 
 def group(gid: str, body: str, transform: str = "", hidden: bool = True) -> str:
@@ -340,7 +340,7 @@ def group(gid: str, body: str, transform: str = "", hidden: bool = True) -> str:
 
 
 def master_svg(cfg, body, parts, front_shape, ink, skin) -> str:
-    s = cfg.get("senas", {})
+    s = cfg.get("signals", {})
     line = s.get("line", 3.5)
     by = {p.name: p for p in parts}
     eyes = [by[n] for n in ("eye-L", "eye-R") if n in by]
@@ -401,8 +401,10 @@ def master_svg(cfg, body, parts, front_shape, ink, skin) -> str:
         elif p.name == "mouth":
             mw = s.get("mouth_size", min(w, 58))
             mx, my = s.get("mouth_at", [cx, cy])
-            for seña, side in (("03", -1), ("04", 1)):
-                variants.append(group(f"mouth.{seña}", paths_svg(p.layers, ind, smirk(p, side, s))))
+            for signal, side in (("03", -1), ("04", 1)):
+                variants.append(
+                    group(f"mouth.{signal}", paths_svg(p.layers, ind, smirk(p, side, s)))
+                )
             colours = dict(ink=ink, lip=s.get("lip", "#e07f84"), line=line, ind=ind)
             variants.append(group("mouth.05", bite(mx, my, mw, **colours)))
             variants.append(group("mouth.06", pucker(mx, my, mw, **colours)))
@@ -543,13 +545,13 @@ def render(character: str) -> None:
     vdir.mkdir(exist_ok=True)
     pdir.mkdir(exist_ok=True)
     face = tree.getroot().find(".//svg:g[@id='face']", NS)
-    names = ["base"] + [f"sena_{s}" for s in SENAS]
+    names = ["base"] + [f"signal_{s}" for s in SIGNALS]
     files = []
     for name in names:
-        seña = name.removeprefix("sena_")
+        signal = name.removeprefix("signal_")
         for part in face.findall("svg:g", NS):
             kids = {k.get("id").split(".", 1)[1]: k for k in part.findall("svg:g", NS)}
-            show = seña if seña in kids else "base"
+            show = signal if signal in kids else "base"
             for key, k in kids.items():
                 if key == show:
                     k.attrib.pop("style", None)

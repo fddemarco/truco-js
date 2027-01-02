@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { t } from "$lib/i18n.svelte";
-  import Fosforos from "./Fosforos.svelte";
+  import Matchsticks from "./Matchsticks.svelte";
 
   /**
    * One thing to choose among its kind, in the shop or wherever the player dresses something. A tap
@@ -13,7 +13,7 @@
     name: string;
     /** It is the one in use. */
     used?: boolean;
-    /** In fósforos; null, it comes with Ignitro completo; without it, the player has it. */
+    /** In matchsticks; null, it comes with Ignitro full; without it, the player has it. */
     price?: number | null;
     onclick: () => void;
     /** What it looks like. */
@@ -29,7 +29,7 @@
   {#if price === null}
     <span class="price">{t("shop.full.tile")}</span>
   {:else if price !== undefined}
-    <span class="price"><Fosforos n={price} /></span>
+    <span class="price"><Matchsticks n={price} /></span>
   {/if}
   {#if used}
     <span class="tick" aria-hidden="true"

@@ -6,7 +6,7 @@
 import { bass, comp, drums, duet, type Song } from "../score.ts";
 
 /** Alone in a new town, at night: a piano that thinks, and a cello behind it. */
-const lluvia: Song = {
+const drizzle: Song = {
   tempo: 63,
   bar: 4,
   band: {
@@ -19,7 +19,7 @@ const lluvia: Song = {
 {
   const drops = comp("B.1.3.2.", { size: 3, range: ["a3", "f4"], ring: true });
   const walk = "Dm | Bb | F | C | Gm | Dm | A7sus4 | A7";
-  lluvia.form = [
+  drizzle.form = [
     { chords: "Dm | Bb", parts: { hand: drops } },
     {
       chords: walk,
@@ -82,8 +82,8 @@ const club: Song = {
   ];
 }
 
-/** Roca, and the chair that nobody uses: a bandoneón on its own, with a guitar that waits. */
-const roca: Song = {
+/** Rock, and the chair that nobody uses: a bandoneón on its own, with a guitar that waits. */
+const rock: Song = {
   tempo: 58,
   bar: 4,
   band: {
@@ -94,7 +94,7 @@ const roca: Song = {
 };
 {
   const pluck = comp("B...x...", { range: ["e3", "e4"], size: 3, ring: true });
-  roca.form = [
+  rock.form = [
     {
       chords: "Am | Dm | G7 | C | F | Bm7b5 | E7 | Am",
       parts: {
@@ -114,8 +114,8 @@ const roca: Song = {
   ];
 }
 
-/** A partido that goes badly: short notes that climb, and a clock on the bar's shelf. */
-const partido: Song = {
+/** A match that goes badly: short notes that climb, and a clock on the bar's shelf. */
+const match: Song = {
   tempo: 104,
   bar: 4,
   band: {
@@ -131,7 +131,7 @@ const partido: Song = {
   const low = bass("R---5---");
   const clock = drums({ blockHigh: "o...o...", blockLow: "..o...o." });
   const base = { pizz: step, bass: low, clock };
-  partido.form = [
+  match.form = [
     { chords: "Em | Em", parts: base },
     {
       chords: "Em | Em | C | B7 | Em | Am | B7 | Em",
@@ -156,7 +156,7 @@ const partido: Song = {
 }
 
 /** The bluff: nobody breathes. A held chord, and a heart. */
-const silencio: Song = {
+const silence: Song = {
   tempo: 60,
   bar: 4,
   loose: true,
@@ -170,7 +170,7 @@ const silencio: Song = {
 {
   const heart = "a2/8 a2 r/4 a2/8 a2 r/4";
   const beats = Array(8).fill(heart).join(" | ");
-  silencio.form = [
+  silence.form = [
     {
       chords: "Am | Am | F | F | Dm | Dm | E7 | E7",
       parts: {
@@ -191,7 +191,7 @@ const silencio: Song = {
 }
 
 /** He laughs: a milonga in a major key, with everybody around the table. */
-const risa: Song = {
+const laughter: Song = {
   tempo: 132,
   bar: 4,
   band: {
@@ -214,7 +214,7 @@ const risa: Song = {
     "b4/8 d5 g5 b5 a5/4 g5 | d5/8 e5 d5 b4 g4/4 r | a4/8 c5 f#5 a5 g5/4 f#5 | d5/8 e5 d5 c5 a4/4 r | c5/8 d5 f#5 a5 c6/4 a5 | f#5/8 a5 g5 f#5 d5/4 c5 | b4/8 d5 g5 f#5 g5/4 d5 | g5/2 r";
   const turn =
     "e5/4. g5/8 c6/4 g5 | d5/4. g5/8 b5/2 | a5/8 g5 f#5 e5 d5/4 c5 | b4/8 d5 g5 b5 g5/2 | e5/4. g5/8 c6/4 e5 | d5/4 g5 b5 g5 | c#5/8 e5 g5 e5 c#5/4 a4 | d5/2 r";
-  risa.form = [
+  laughter.form = [
     { chords: a, parts: { ...rhythm, bandoneon: tune } },
     { chords: b, parts: { ...rhythm, violin: turn } },
     {
@@ -230,7 +230,7 @@ const risa: Song = {
 }
 
 /** The walk home under an umbrella: a slow waltz, and the piano of the first night in it. */
-const maestro: Song = {
+const master: Song = {
   tempo: 84,
   bar: 3,
   band: {
@@ -246,7 +246,7 @@ const maestro: Song = {
   const low = bass("R-----");
   const base = { guitar: waltz, bass: low };
   const walk = "F | C | Dm | Bb | F | Gm | C7 | F";
-  maestro.form = [
+  master.form = [
     {
       chords: walk,
       parts: {
@@ -277,7 +277,7 @@ const maestro: Song = {
 }
 
 /** The road, and a town that wakes up: a milonga of the country, with a harmonica that looks out of the window. */
-const viaje: Song = {
+const journey: Song = {
   tempo: 100,
   bar: 4,
   band: {
@@ -294,7 +294,7 @@ const viaje: Song = {
   const low = bass("R--5--R-");
   const wheels = drums({ shaker: "o.oxo.ox" });
   const base = { guitar: milonga, bass: low, kit: wheels };
-  viaje.form = [
+  journey.form = [
     { chords: "D | A7", parts: { guitar: milonga, kit: wheels } },
     {
       chords: "D | D | G | D | Em | A7 | D | A7",
@@ -353,7 +353,7 @@ const asado: Song = {
 }
 
 /** Four places in a row, each with its truco: a cueca, light on its feet, with a mandolin and a flute. */
-const caminos: Song = {
+const roads: Song = {
   tempo: 118,
   bar: 3,
   band: {
@@ -373,7 +373,7 @@ const caminos: Song = {
   const a = "G | D7 | D7 | G | C | G | D7 | G";
   const tune =
     "b4/8 d5 g5 f#5/4 e5/8 | d5/8 c5 a4 f#4/4. | a4/8 c5 d5 f#5/4 e5/8 | d5/4. b4/4. | e5/8 g5 e5 c5/4 e5/8 | d5/8 b4 g4 b4/4. | c5/8 a4 f#4 d4/4 f#4/8 | g4/4. r/4.";
-  caminos.form = [
+  roads.form = [
     { chords: "G | D7", parts: { guitar: strum, kit } },
     { chords: a, parts: { ...base, mandolin: tune } },
     {
@@ -393,7 +393,7 @@ const caminos: Song = {
 }
 
 /** The south: snow that falls on nothing, a guitar by the stove and a quena far away. */
-const nieve: Song = {
+const snowfall: Song = {
   tempo: 66,
   bar: 4,
   band: {
@@ -407,7 +407,7 @@ const nieve: Song = {
 {
   const pluck = comp("B.1.2.3.", { range: ["e3", "e4"], size: 3, ring: true });
   const flakes = "r/2 b5/8 g5 e5/4 | r/1 | r/4 e6/8 c6 g5/2 | r/1";
-  nieve.form = [
+  snowfall.form = [
     { chords: "Em | Cmaj7", parts: { guitar: pluck } },
     {
       chords: "Em | Cmaj7 | G | D | Em | Am7 | Cmaj7 | B7",
@@ -430,7 +430,7 @@ const nieve: Song = {
 }
 
 /** On a plane at night, everyone asleep but two: a vibraphone that blinks like the light on the wing, and strings. */
-const vuelo: Song = {
+const flight: Song = {
   tempo: 66,
   bar: 4,
   band: {
@@ -443,7 +443,7 @@ const vuelo: Song = {
 {
   const wing = comp("B.1.3.1.", { size: 3, range: ["c4", "a4"], ring: true });
   const walk = "Fmaj7 | Em7 | Dm7 | Cmaj7 | Fmaj7 | Em7 | Dm7 | G7";
-  vuelo.form = [
+  flight.form = [
     { chords: "Fmaj7 | G7", parts: { vibes: wing } },
     {
       chords: walk,
@@ -464,8 +464,8 @@ const vuelo: Song = {
   ];
 }
 
-/** The hall of the Mundial, too big for anyone: slow cellos in step, a far drum and one cold bell. */
-const mundial: Song = {
+/** The hall of the World, too big for anyone: slow cellos in step, a far drum and one cold bell. */
+const world: Song = {
   tempo: 72,
   bar: 4,
   band: {
@@ -480,7 +480,7 @@ const mundial: Song = {
 {
   const steps = comp("1...3...", { range: ["g3", "f4"], size: 3 });
   const drum = Array(4).fill("c2/4 r r/2 | r/1").join(" | ");
-  mundial.form = [
+  world.form = [
     {
       chords: "Cm | Cm | Ab | Ab | Fm | Fm | G7 | G7",
       parts: {
@@ -504,7 +504,7 @@ const mundial: Song = {
 }
 
 /** The final of years ago, as if from an old record: a slow vals, a bandoneón over a guitar. */
-const antes: Song = {
+const before: Song = {
   tempo: 108,
   bar: 3,
   band: {
@@ -516,7 +516,7 @@ const antes: Song = {
 };
 {
   const hand = comp("B.x.x.", { size: 3, range: ["e3", "e4"] });
-  antes.form = [
+  before.form = [
     { chords: "Am | E7", parts: { guitar: hand } },
     {
       chords: "Am | Am | Dm | Am | E7 | E7 | Am | E7",
@@ -539,7 +539,7 @@ const antes: Song = {
 }
 
 /** A chair for everybody: the vals of the old final again, now in a major key and with company. */
-const mesa: Song = {
+const table: Song = {
   tempo: 132,
   bar: 3,
   band: {
@@ -551,7 +551,7 @@ const mesa: Song = {
 };
 {
   const hand = comp("B.x.x.", { size: 3, range: ["e3", "e4"] });
-  mesa.form = [
+  table.form = [
     { chords: "A | E7", parts: { guitar: hand } },
     {
       chords: "A | A | D | A | E7 | E7 | A | E7",
@@ -604,25 +604,25 @@ const ending = (run: string, chan: string, home: string): Song => ({
     },
   ],
 });
-const telon = ending("e4/8 f#4 g#4 a4 b4 c5 d5 d#5", "g#5&d5^/4 a5&c5'/4", "Am");
-const fin = ending("e4/8 f#4 g#4 a4 b4 c#5 d5 d#5", "g#5&d5^/4 a5&c#5'/4", "A");
+const curtain = ending("e4/8 f#4 g#4 a4 b4 c5 d5 d#5", "g#5&d5^/4 a5&c5'/4", "Am");
+const finale = ending("e4/8 f#4 g#4 a4 b4 c#5 d5 d#5", "g#5&d5^/4 a5&c#5'/4", "A");
 
 export default {
-  lluvia,
+  drizzle,
   club,
-  roca,
-  partido,
-  silencio,
-  risa,
-  maestro,
-  viaje,
+  rock,
+  match,
+  silence,
+  laughter,
+  master,
+  journey,
   asado,
-  caminos,
-  nieve,
-  vuelo,
-  mundial,
-  antes,
-  mesa,
-  telon,
-  fin,
+  roads,
+  snowfall,
+  flight,
+  world,
+  before,
+  table,
+  curtain,
+  finale,
 };

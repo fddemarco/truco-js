@@ -2,7 +2,7 @@
 import type { SetupSample } from "$lib/setup/samples";
 
 export default {
-  options: { target: 3, cubo: false },
+  options: { target: 3, with_cube: false },
   places: 2,
   bot: null,
 } satisfies SetupSample;

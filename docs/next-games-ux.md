@@ -1,15 +1,15 @@
 # The next games: what a game needs to be at truco's standard
 
-Bolita, generala, escoba de 15, chinchón and conga were brought up to truco's standard ([table-design.md](table-design.md)) on 2027-01-01.
+Ball, generala, escoba de 15, chinchón and conga were brought up to truco's standard ([table-design.md](table-design.md)) on 2027-01-01.
 None of them is in the app's first release: `published.json` doesn't have them, and the developers' app has every game.
 
 ## What is left for them
 
-- **Bolita:** two of its three songs aren't in the style that it plays, and it has no sound of its own for a ball found or missed.
+- **Ball:** two of its three songs aren't in the style that it plays, and it has no sound of its own for a ball found or missed.
 - **Generala:** its box in the hub is drawn, not painted ([art-prompts.md](art-prompts.md) Part 5).
 - **Two more songs for each game,** when there is time.
 - **On a real phone:** nothing of this was tried on one, nor were the new sounds listened to by a person.
-- **The release:** each game opens by itself in `/dev`, bolita first. Before that, set the numbers of its achievements: an `id` is for good.
+- **The release:** each game opens by itself in `/dev`, ball first. Before that, set the numbers of its achievements: an `id` is for good.
 
 ## When a game is done
 
@@ -21,4 +21,4 @@ None of them is in the app's first release: `published.json` doesn't have them, 
 - It offers no hints outside its lessons.
 - Every sound and every animation of an event is one that truco has, or has its reason in `ui-decisions/`.
 
-The games still to do: casita, chancho, canasta and burako on `CardTable`; domino, damas, backgammon, ludo, naval and palabras with the rest of the kit.
+The games still to do: house, pig, canasta and burako on `CardTable`; domino, checkers, backgammon, ludo, naval and wordboard with the rest of the kit.

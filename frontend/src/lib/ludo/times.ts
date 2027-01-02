@@ -2,8 +2,8 @@
 import type { GameTimes } from "$lib/times.svelte";
 
 export default {
-  think: { what: "Piensan los demás", ms: 250, kinds: [] },
-  look: { what: "El número, antes de mover", ms: 250, kinds: ["tirar"] },
-  news: { what: "Un turno perdido: por qué", ms: 900, kinds: [] },
-  start: { what: "El comienzo", ms: 700, kinds: ["reparto"] },
+  think: { what: "The others think", ms: 250, kinds: [] },
+  look: { what: "The number, before moving", ms: 250, kinds: ["roll"] },
+  news: { what: "A lost turn: why", ms: 900, kinds: [] },
+  start: { what: "The start", ms: 700, kinds: ["deal"] },
 } satisfies GameTimes;

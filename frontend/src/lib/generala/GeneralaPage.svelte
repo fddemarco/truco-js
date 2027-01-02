@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nameOfGame } from "$lib/games";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { preloadAvatars } from "$lib/avatar/preload";
@@ -23,7 +24,7 @@
   });
 </script>
 
-<TableShell {game} {cheers} gameName="Generala">
+<TableShell {game} {cheers} gameName={nameOfGame("generala")}>
   {#snippet table(view)}
     <GeneralaTable
       {view}

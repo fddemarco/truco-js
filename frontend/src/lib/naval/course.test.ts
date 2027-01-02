@@ -4,7 +4,7 @@ import { courseProblems } from "$lib/learn/check";
 import type { TablePractice } from "$lib/learn/course";
 import { NAVAL_COURSE } from "./course";
 
-describe("batalla naval's course", () => {
+describe("naval battle's course", () => {
   it("holds together", () => {
     expect(courseProblems(NAVAL_COURSE)).toEqual([]);
   });
@@ -20,13 +20,13 @@ describe("batalla naval's course", () => {
     ]);
   });
 
-  it("practises against a fácil bot with hints", () => {
+  it("practises against an easy bot with hints", () => {
     const { body } = NAVAL_COURSE.levels[0].practice as TablePractice;
     expect(body({ name: "Ana", character: null })).toMatchObject({
       assisted: true,
       seats: [
         { kind: "human", name: "Ana" },
-        { kind: "bot", level: "facil" },
+        { kind: "bot", level: "easy" },
       ],
     });
   });

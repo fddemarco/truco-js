@@ -14,8 +14,8 @@
  * Every cycle is a note in the notebook, with its hypothesis written before the run.
  */
 
-import { evaluate, type Report } from "@juegos/lab/eval";
-import type { Pool } from "@juegos/lab/pool";
+import { evaluate, type Report } from "@games/lab/eval";
+import type { Pool } from "@games/lab/pool";
 import type { BotSpec } from "../bots/bot.ts";
 import { Net } from "../bots/rl.ts";
 import { nameOf } from "./catalog.ts";
@@ -24,16 +24,16 @@ import { CrewTrainer, type Crew } from "./crew.ts";
 
 export type ImproveOptions = {
   /** Trained and evaluated against, but for the `slow` ones: a bot that takes milliseconds a move
-   * holds up every partido of the training. */
+   * holds up every match of the training. */
   pool: BotSpec[];
   slow: string[];
-  /** Updates of `batch` partidos. */
+  /** Updates of `batch` matches. */
   updates: number;
   batch: number;
-  /** Manos to find the leaks in, and to measure the chances of the partido. */
-  leakManos: number;
-  chanceManos: number;
-  /** Duplicate partido pairs per opponent, growing until the difference is clear. */
+  /** Hands to find the leaks in, and to measure the chances of the match. */
+  leakHands: number;
+  chanceHands: number;
+  /** Duplicate match pairs per opponent, growing until the difference is clear. */
   ladder: number[];
   /** Leaks to focus on, costliest first. */
   focus: number;
@@ -59,8 +59,8 @@ export async function cycle(
 ): Promise<Cycle> {
   const pool = o.pool.filter((b) => nameOf(b) !== nameOf(champion) && !o.slow.includes(nameOf(b)));
   // The chances against each rival: a favourite shouldn't bet like an equal.
-  const [W, ...versus] = await crew.chances(champion, [undefined, ...pool], o.chanceManos, o.seed);
-  const leaks = await crew.leaks(champion, pool, versus, { manos: o.leakManos, seed: o.seed + 1 });
+  const [W, ...versus] = await crew.chances(champion, [undefined, ...pool], o.chanceHands, o.seed);
+  const leaks = await crew.leaks(champion, pool, versus, { hands: o.leakHands, seed: o.seed + 1 });
   const costly = leaks.leaks.filter((l) => l.loss > 0).slice(0, o.focus);
   log(`leaks: ${costly.length} situations to focus on`);
 
@@ -76,7 +76,7 @@ export async function cycle(
       pool: [...pool, champion],
       selfShare: 0.1,
       leagueShare: 0,
-      partidos: true,
+      matches: true,
       memory: true,
       pfsp: 3,
       ema: 0.98,
@@ -93,7 +93,7 @@ export async function cycle(
   for (let u = 1; u <= o.updates; u++) {
     // The chances against each rival change as it learns to beat it.
     if (u > 1 && u % 150 === 1)
-      await t.rivals(W, await crew.chances(t.spec(name), pool, o.chanceManos, o.seed));
+      await t.rivals(W, await crew.chances(t.spec(name), pool, o.chanceHands, o.seed));
     await t.update();
     if (u % 100 === 0) log(`trained ${u} of ${o.updates} updates`);
   }
@@ -105,7 +105,7 @@ export async function cycle(
       cand: candidate,
       base: champion,
       pool,
-      metric: "partido",
+      metric: "match",
       seed: o.seed + 3,
       target: 30,
       ladder: o.ladder,

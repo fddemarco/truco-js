@@ -27,7 +27,7 @@ const ev = (kind: string, seat: number | null = null, extra: Partial<BackgammonE
 const seat = (i: number, checkers: Checkers = START) => ({
   seat: i,
   name: ["Ana", "Beto"][i],
-  character: "roca" as const,
+  character: "rock" as const,
   marker: null,
   kind: i === 0 ? ("human" as const) : ("bot" as const),
   joined: true,
@@ -53,9 +53,9 @@ function makeView(extra: Partial<BackgammonView> = {}): BackgammonView {
     me: 0,
     step: 1,
     target: 3,
-    cubo: false,
-    partida: 1,
-    phase: "mover",
+    with_cube: false,
+    single_game: 1,
+    phase: "move",
     dice: [5, 3],
     cube: 1,
     cube_for: null,
@@ -72,7 +72,7 @@ function makeView(extra: Partial<BackgammonView> = {}): BackgammonView {
   } as unknown as BackgammonView;
 }
 const rolling = (extra: Partial<BackgammonView> = {}) =>
-  makeView({ phase: "tirar", dice: [], ...extra });
+  makeView({ phase: "roll", dice: [], ...extra });
 
 const idle = { events: [] as BackgammonEvent[], busy: false, thinking: false, beatSeat: null };
 async function table(view: BackgammonView, more: Record<string, unknown> = {}) {
@@ -288,7 +288,7 @@ describe("choosing a turn", () => {
       { start: 8, die: 5 },
       { start: 6, die: 3 },
     ];
-    await table(makeView({ assisted: true, hint: { kind: "mover", moves } }));
+    await table(makeView({ assisted: true, hint: { kind: "move", moves } }));
     await touch(24);
     await fireEvent.click(button(/Pista/));
     expect(line()).toBe("Pista: llevá la ficha marcada a donde brilla");
@@ -313,22 +313,22 @@ describe("choosing a turn", () => {
 
 describe("the cube", () => {
   it("is offered before rolling (B8.2)", async () => {
-    const { onCube, unmount } = await table(rolling({ cubo: true, can_double: true }));
+    const { onCube, unmount } = await table(rolling({ with_cube: true, can_double: true }));
     expect(line()).toBe("Te toca: tirá los dados, o doblá antes");
     await fireEvent.click(button(/Doblar/));
-    expect(onCube).toHaveBeenCalledWith("doblar");
+    expect(onCube).toHaveBeenCalledWith("double");
     unmount();
-    await table(rolling({ cubo: true, crawford: true }));
+    await table(rolling({ with_cube: true, crawford: true }));
     expect(button(/Doblar/).disabled).toBe(true);
     expect(screen.getByTestId("scores").textContent).toContain("sin doblar");
   });
 
   it("is answered saying what each answer means (B8.3)", async () => {
-    const { onCube } = await table(rolling({ cubo: true, phase: "responder" }));
+    const { onCube } = await table(rolling({ with_cube: true, phase: "answer" }));
     expect(line()).toBe("Beto quiere jugar por 2. ¿Aceptás?");
     expect(button(/No aceptar/).textContent).toContain("perdés 1");
     await fireEvent.click(button(/^Aceptar/));
-    expect(onCube).toHaveBeenCalledWith("aceptar");
+    expect(onCube).toHaveBeenCalledWith("accept");
   });
 });
 
@@ -336,7 +336,7 @@ describe("a move on screen", () => {
   it("tells a throw's numbers once the dice lie still", async () => {
     const before = rolling({ to_act: 1 });
     const { rerender } = await table(before);
-    const events = [ev("tirar", 1, { dice: [6, 4], seed: 3 })];
+    const events = [ev("roll", 1, { dice: [6, 4], seed: 3 })];
     const view = makeView({ to_act: 1, dice: [6, 4], step: 2 });
     await rerender({ view, events, busy: true, beatSeat: 1 } as never);
     expect(line()).toBe("Beto tira los dados…");
@@ -358,7 +358,7 @@ describe("a move on screen", () => {
     ];
     await rerender({
       view: rolling({ step: 2, seats: [seat(0, after), seat(1, theirs)] as never }),
-      events: [ev("mover", 1, { moves })],
+      events: [ev("move", 1, { moves })],
       busy: true,
       beatSeat: 1,
     } as never);
@@ -381,7 +381,7 @@ describe("a move on screen", () => {
     await fireEvent.click(button(/Tirar/));
     await vi.advanceTimersByTimeAsync(400);
     expect(document.querySelector(".dice.rolling")).not.toBeNull();
-    const events = [ev("tirar", 0, { dice: [3, 1], seed: 8 })];
+    const events = [ev("roll", 0, { dice: [3, 1], seed: 8 })];
     await rerender({
       view: makeView({ dice: [3, 1], step: 2 }),
       events,
@@ -398,7 +398,7 @@ describe("a move on screen", () => {
 });
 
 describe("the end", () => {
-  it("says who won the partida, why it is worth that, and the score", async () => {
+  it("says who won the game, why it is worth that, and the score", async () => {
     const last = { winner: 0, win: "gammon", points: 4, cube: 2 } as BackgammonView["last"];
     const { unmount } = await table(rolling({ to_act: null, last, score: [2, 0], target: 5 }));
     const end = () => screen.getByTestId("end").textContent;
@@ -416,15 +416,15 @@ describe("the words for what happened", () => {
   const text = (e: BackgammonEvent, me = 0) => eventText(e, makeView(), me);
 
   it("has a line for each event", () => {
-    expect(text(ev("reparto", 1, { dice: [3, 5] }))).toBe(
+    expect(text(ev("deal", 1, { dice: [3, 5] }))).toBe(
       "Ana sacó 3 y Beto sacó 5: empieza Beto con esos dos dados",
     );
-    expect(text(ev("pasar", 0))).toBe("No podés mover: perdés el turno");
-    expect(text(ev("pasar", 1))).toBe("Beto no puede mover y pasa");
-    expect(text(ev("doblar", 1, { value: 2 }))).toBe("Beto quiere jugar por 2");
-    expect(text(ev("aceptar", 0, { value: 2 }))).toBe("Ana acepta: la partida vale 2");
-    expect(text(ev("rechazar", 0))).toBe("Ana no acepta y pierde la partida");
-    expect(text(ev("mover", 0))).toBeNull();
+    expect(text(ev("pass", 0))).toBe("No podés mover: perdés el turno");
+    expect(text(ev("pass", 1))).toBe("Beto no puede mover y pasa");
+    expect(text(ev("double", 1, { value: 2 }))).toBe("Beto quiere jugar por 2");
+    expect(text(ev("accept", 0, { value: 2 }))).toBe("Ana acepta: la partida vale 2");
+    expect(text(ev("reject", 0))).toBe("Ana no acepta y pierde la partida");
+    expect(text(ev("move", 0))).toBeNull();
     expect(text(ev("fin", 0))).toBeNull();
   });
 
@@ -447,15 +447,15 @@ describe("the session", () => {
   ];
 
   it("gives a throw the time its dice need, less what the cup already shook", () => {
-    const [full, shaken] = [null, 0.5].map((s) => stepBeat(step("tirar", 0), 0, s).ms);
+    const [full, shaken] = [null, 0.5].map((s) => stepBeat(step("roll", 0), 0, s).ms);
     expect(shaken).toBeLessThan(full);
-    expect(stepBeat(step("tirar", 1), 0).ms).toBeGreaterThan(full);
+    expect(stepBeat(step("roll", 1), 0).ms).toBeGreaterThan(full);
   });
 
   it("shows the rival's moves one by one, and one's own at once", () => {
-    expect(stepBeat(step("mover", 0, { moves }), 0).ms).toBe(0);
-    expect(stepBeat(step("mover", 1, { moves }), 0).ms).toBeGreaterThan(1000 * MOVE_S);
-    expect(stepBeat(step("pasar", 1), 0).ms).toBeGreaterThan(1000);
+    expect(stepBeat(step("move", 0, { moves }), 0).ms).toBe(0);
+    expect(stepBeat(step("move", 1, { moves }), 0).ms).toBeGreaterThan(1000 * MOVE_S);
+    expect(stepBeat(step("pass", 1), 0).ms).toBeGreaterThan(1000);
   });
 
   it("needs no curtain on a shared device: nothing is hidden", () => {

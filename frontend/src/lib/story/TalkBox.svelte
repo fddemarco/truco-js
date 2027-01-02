@@ -8,7 +8,7 @@
   import SpeechBox from "./SpeechBox.svelte";
   import type { Talk } from "./talk.svelte";
 
-  // A `Talk` in the dialog box, with the options of its questions: at Roca's table, in the comics
+  // A `Talk` in the dialog box, with the options of its questions: at Rock's table, in the comics
   // and in his classes. Whoever shows it has the button that goes on.
   let {
     talk,

@@ -1,7 +1,7 @@
 {
   "bot": "deep-32-long",
   "units": 2000,
-  "partidos": 6000,
+  "matches": 6000,
   "wins": {
     "table": 93.3,
     "strong": 87
@@ -55,7 +55,7 @@
       "table": [0.3, 0.2],
       "strong": [1.1, 0.2]
     },
-    "mazo": {
+    "deck": {
       "table": [0.5, 0.2],
       "strong": [0.9, 0.2]
     },
@@ -69,7 +69,7 @@
     }
   },
   "rates": {
-    "hidesBrava": {
+    "hidesTopCard": {
       "seen": 11118,
       "share": 0.942
     },
@@ -85,7 +85,7 @@
       "seen": 26575,
       "share": 0.981
     },
-    "tiesWithBrava": {
+    "tiesWithTopCard": {
       "seen": 1733,
       "share": 0.924
     },
@@ -101,11 +101,11 @@
       "seen": 3030,
       "share": 0.951
     },
-    "realAsPie": {
+    "realAsLast": {
       "seen": 3596,
       "share": 0.87
     },
-    "waitsAsMano": {
+    "waitsAsHand": {
       "seen": 2857,
       "share": 0.554
     },
@@ -151,7 +151,7 @@
         "share": 0.402
       }
     },
-    "remador": {
+    "comeback": {
       "bluff": {
         "seen": 653,
         "share": 0.904
@@ -165,7 +165,7 @@
         "share": 0.416
       }
     },
-    "codicioso": {
+    "greedy": {
       "bluff": {
         "seen": 521,
         "share": 0.988
@@ -179,7 +179,7 @@
         "share": 0.425
       }
     },
-    "zorro": {
+    "fox": {
       "bluff": {
         "seen": 409,
         "share": 0.978
@@ -221,7 +221,7 @@
         "share": 0.512
       }
     },
-    "mentiroso": {
+    "bluffer": {
       "bluff": {
         "seen": 75,
         "share": 0.88
@@ -249,7 +249,7 @@
         "share": 0.815
       }
     },
-    "envidioso": {
+    "envido-lover": {
       "bluff": {
         "seen": 205,
         "share": 1

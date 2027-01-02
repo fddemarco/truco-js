@@ -49,20 +49,20 @@ class EventView(BaseModel):
     kind: str
     card: CardModel | None = None
     cards: list[CardModel] | None = None  # escoba: the cards a play lifted, or a deal's table
-    source: str | None = None  # chinchón and conga robar: mazo or pozo
+    source: str | None = None  # chinchón and conga draw: deck or pile
     number: int | None = None
     points: list[int] | None = None
     upheld: bool | None = None
-    # envido canto: what quiero is worth if team 0 / team 1 wins it, then no quiero
+    # envido call: what quiero is worth if team 0 / team 1 wins it, then no quiero
     stakes: list[int] | None = None
-    # envido result: each seat's envido (strict: real tantos; interactive: declared, None for
+    # envido result: each seat's envido (strict: real tallies; interactive: declared, None for
     # son buenas or not in it)
-    tantos: list[int | None] | None = None
-    words: list[str] | None = None  # palabras jugar: the words made, the main one first
-    hand_kind: str | None = None  # reparto: redonda or pica_pica
+    tallies: list[int | None] | None = None
+    words: list[str] | None = None  # wordboard play: the words made, the main one first
+    hand_kind: str | None = None  # deal: full table or pica_pica
     target: int | None = None  # the seat a move was aimed at
     team: int | None = None
-    # flor_resuelta (truco with flor): `team`, `points`, and once compared the best one's `seat` and
+    # flor_resolved (truco with flor): `team`, `points`, and once compared the best one's `seat` and
     # `number`
 
 

@@ -25,7 +25,7 @@
   } from "./types";
 
   // Chinchón on the kit's card table, and conga too (`variants.ts`). On your turn you take from the
-  // mazo or the pozo, then pick a card and throw it, with its button or letting it go over the
+  // stock or the pile, then pick a card and throw it, with its button or letting it go over the
   // felt, or cut with it. Picking never plays, and cutting takes two taps: it can't be undone.
   let {
     view,
@@ -45,13 +45,13 @@
     thinking: boolean;
     beatSeat: number | null;
     flights?: Flights | null;
-    onDraw: (source: "mazo" | "pozo") => void;
+    onDraw: (source: "stock" | "pile") => void;
     onThrow: (card: Card) => void;
     onCut: (card: Card) => void;
   } = $props();
   const variant = $derived(variantOf(view));
   const rules = $derived(variant.rules[i18n.locale === "en" ? "en" : "es"]);
-  const SOURCES = ["mazo", "pozo"] as const;
+  const SOURCES = ["stock", "pile"] as const;
 
   const me = $derived(view.me ?? null);
   const n = $derived(view.seats.length);
@@ -62,20 +62,20 @@
       : Array.from({ length: n - 1 }, (_, i) => view.seats[(me + 1 + i) % n]),
   );
   const myTurn = $derived(me !== null && view.to_act === me && !busy);
-  const drawing = $derived(myTurn && view.phase === "robar");
-  const throwing = $derived(myTurn && view.phase === "tirar");
+  const drawing = $derived(myTurn && view.phase === "draw");
+  const throwing = $derived(myTurn && view.phase === "discard");
 
   // --- the hand: how it is sorted, and the card picked --------------------------------------
 
-  type Sort = "juegos" | "palo" | "numero";
-  const SORTS: Sort[] = ["juegos", "palo", "numero"];
-  let sort = $state<Sort>("juegos");
+  type Sort = "melds" | "suit" | "number";
+  const SORTS: Sort[] = ["melds", "suit", "number"];
+  let sort = $state<Sort>("melds");
   /** The player's own order, once they moved a card. */
   let order = $state.raw<string[] | null>(null);
 
   const sorted = $derived.by((): { cards: Card[]; joined: boolean }[] => {
-    if (sort === "palo") return [{ cards: bySuit(view.my_cards), joined: false }];
-    if (sort === "numero") return [{ cards: byNumber(view.my_cards), joined: false }];
+    if (sort === "suit") return [{ cards: bySuit(view.my_cards), joined: false }];
+    if (sort === "number") return [{ cards: byNumber(view.my_cards), joined: false }];
     const a = view.arrangement;
     if (!a) return [{ cards: view.my_cards, joined: false }];
     return [
@@ -118,17 +118,17 @@
   });
 
   const options = $derived(selected && throwing ? movesOf(view.moves, selected) : []);
-  const throwMove = $derived(options.find((m) => m.kind === "tirar") ?? null);
-  const cutMove = $derived(options.find((m) => m.kind === "cortar") ?? null);
+  const throwMove = $derived(options.find((m) => m.kind === "discard") ?? null);
+  const cutMove = $derived(options.find((m) => m.kind === "cut") ?? null);
   const canCut = (c: Card) =>
-    throwing && view.moves.some((m) => m.kind === "cortar" && m.card && sameCard(m.card, c));
-  const canDraw = (source: "mazo" | "pozo") =>
-    drawing && view.moves.some((m) => m.kind === "robar" && m.source === source);
+    throwing && view.moves.some((m) => m.kind === "cut" && m.card && sameCard(m.card, c));
+  const canDraw = (source: "stock" | "pile") =>
+    drawing && view.moves.some((m) => m.kind === "draw" && m.source === source);
 
   const cutWorth = $derived.by(() => {
     if (!cutMove) return null;
     if (cutMove.chinchon) return t(variant.cut);
-    if (cutMove.points === 0 && view.menos_diez) return t("chinchon.hand.menosDiez");
+    if (cutMove.points === 0 && view.minus_ten) return t("chinchon.hand.minusTen");
     return t("chinchon.cutPoints", { n: cutMove.points ?? 0 });
   });
 
@@ -136,7 +136,7 @@
     selected = selected && sameCard(selected, c) ? null : c;
   }
   function throwCard(card = selected) {
-    if (!card || !movesOf(view.moves, card).some((m) => m.kind === "tirar")) return;
+    if (!card || !movesOf(view.moves, card).some((m) => m.kind === "discard")) return;
     selected = null;
     onThrow(card);
   }
@@ -150,14 +150,14 @@
     selected = null;
     onCut(card);
   }
-  const draw = (source: "mazo" | "pozo") => canDraw(source) && onDraw(source);
+  const draw = (source: "stock" | "pile") => canDraw(source) && onDraw(source);
 
   const keydown = tableKeys(() => ({
     ...(throwing
       ? Object.fromEntries(shown.map((c, i) => [String(i + 1), () => pick(c)]))
       : undefined),
-    m: () => draw("mazo"),
-    p: () => draw("pozo"),
+    m: () => draw("stock"),
+    p: () => draw("pile"),
     t: () => throwing && throwCard(),
     c: cut,
     o: nextSort,
@@ -166,23 +166,24 @@
 
   // --- words --------------------------------------------------------------------------------
 
-  // A lesson: the server's hint for this turn, on the mazo, the pozo or a card.
+  // A lesson: the server's hint for this turn, on the stock, the pile or a card.
   const hint = $derived(myTurn ? (view.hint ?? null) : null);
-  const hintSource = (source: "mazo" | "pozo") => hint?.kind === "robar" && hint.source === source;
+  const hintSource = (source: "stock" | "pile") => hint?.kind === "draw" && hint.source === source;
   const isHintCard = (c: Card) =>
-    hint !== null && hint.kind !== "robar" && !!hint.card && sameCard(hint.card, c);
+    hint !== null && hint.kind !== "draw" && !!hint.card && sameCard(hint.card, c);
   const hintText = $derived.by(() => {
     if (hint === null) return null;
-    if (hint.kind === "robar") return t("chinchon.hint.robar", { source: hint.source ?? "mazo" });
+    if (hint.kind === "draw")
+      return t(hint.source === "pile" ? "chinchon.hint.take" : "chinchon.hint.draw");
     const card = hint.card ? cardText(hint.card) : "";
-    return t(hint.kind === "cortar" ? "chinchon.hint.cortar" : "chinchon.hint.tirar", { card });
+    return t(hint.kind === "cut" ? "chinchon.hint.cut" : "chinchon.hint.discard", { card });
   });
 
-  // What to do with the card in hand: the mano opens conga's pozo, and a hand low enough to
+  // What to do with the card in hand: the hand opens conga's pile, and a hand low enough to
   // cut says why it may not yet.
   const throwPrompt = $derived.by(() => {
     if (view.cut_blocked) return t(`conga.blocked.${view.cut_blocked}`);
-    return t(view.pozo || view.drawn ? "chinchon.throwHint" : "conga.open");
+    return t(view.pile || view.drawn ? "chinchon.throwHint" : "conga.open");
   });
 
   const line = $derived.by(() => {
@@ -192,7 +193,7 @@
   });
   const won = $derived(!thinking && events.some((e) => e.kind === "chinchon"));
 
-  const handOver = $derived(view.phase === "terminada" || view.finished);
+  const handOver = $derived(view.phase === "over" || view.finished);
   const showHand = $derived(!view.ended && handOver && !busy && view.last_hand !== null);
   const seatName = (seat: number) => view.seats[seat]?.name ?? "";
   const isDrawn = (c: Card) => !!view.drawn && sameCard(view.drawn, c);
@@ -239,7 +240,7 @@
     >
     <div class="stacks">
       {#each SOURCES as source (source)}
-        {@const pozo = source === "pozo" ? view.pozo : null}
+        {@const pile = source === "pile" ? view.pile : null}
         <div class="stack">
           <button
             type="button"
@@ -251,31 +252,31 @@
             data-spot={source}
             data-card
             disabled={!canDraw(source)}
-            aria-label={source === "mazo"
-              ? t("chinchon.mazo")
-              : pozo
-                ? `${t("chinchon.pozo")}: ${cardText(pozo)}`
-                : t("chinchon.emptyPozo")}
+            aria-label={source === "stock"
+              ? t("chinchon.stock")
+              : pile
+                ? `${t("chinchon.pile")}: ${cardText(pile)}`
+                : t("chinchon.emptyPile")}
             onclick={() => draw(source)}
           >
-            {#if source === "mazo" && view.stock > 1}
+            {#if source === "stock" && view.stock > 1}
               <PlayingCard faceDown class="absolute top-1 left-1 w-full opacity-70" />
             {/if}
-            {#if source === "mazo" && view.stock > 0}
+            {#if source === "stock" && view.stock > 0}
               <PlayingCard faceDown class="relative w-full" />
-            {:else if pozo}
-              <span class="block" data-spot={spotOf(cardKey(pozo))}
-                ><CardFace card={pozo} class="w-full" /></span
+            {:else if pile}
+              <span class="block" data-spot={spotOf(cardKey(pile))}
+                ><CardFace card={pile} class="w-full" /></span
               >
             {:else}
               <span class="empty"></span>
             {/if}
-            {#if canDraw(source)}<Key k={source === "mazo" ? "M" : "P"} />{/if}
+            {#if canDraw(source)}<Key k={source === "stock" ? "M" : "P"} />{/if}
           </button>
           <span
-            >{source === "mazo"
-              ? t("chinchon.mazoCount", { n: view.stock })
-              : t("chinchon.pozo")}</span
+            >{source === "stock"
+              ? t("chinchon.stockCount", { n: view.stock })
+              : t("chinchon.pile")}</span
           >
         </div>
       {/each}
@@ -303,7 +304,7 @@
   {#snippet actions()}
     <button type="button" class="tool" onclick={nextSort}>
       {t("chinchon.sort")}
-      <small>{t(order ? "chinchon.sort.mano" : `chinchon.sort.${sort}`)}</small>
+      <small>{t(order ? "chinchon.sort.hand" : `chinchon.sort.${sort}`)}</small>
     </button>
     <button
       type="button"

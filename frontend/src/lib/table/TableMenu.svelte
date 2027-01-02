@@ -13,13 +13,13 @@
 
   /**
    * The table's menu for any game (truco has its own, richer one): how to play (the
-   * controls, examples and the reglamento) and the settings over the table, a bug report (for developers), giving
+   * controls, examples and the rulebook) and the settings over the table, a bug report (for developers), giving
    * the game up (or ending it) and leaving. Nothing here stops the game: the panels open over
    * it, without blur (docs/table-design.md), and leaving keeps the seat's token, so the link
    * brings this device back.
    *
-   * `home` is the game's home, where Salir goes; `guide` its controls and examples, and `rules`
-   * its reglamento in the reader's language (our own markdown). `more`: what only that game has.
+   * `home` is the game's home, where Come out goes; `guide` its controls and examples, and `rules`
+   * its rulebook in the reader's language (our own markdown). `more`: what only that game has.
    */
   let {
     home,

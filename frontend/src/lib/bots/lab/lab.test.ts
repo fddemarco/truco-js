@@ -4,25 +4,25 @@ import { build, Observation, observe, PRESETS } from "../bots/index.ts";
 import * as A from "../sim/actions.ts";
 import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { mix, Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
 import { truco, Table } from "./play.ts";
-import { creditManos, narrow, partidoChances, Trainer, widen } from "./rl.ts";
+import { creditHands, narrow, matchChances, Trainer, widen } from "./rl.ts";
 import { situationKey, Visits } from "./situations.ts";
 import { findLeaks, formatLeaks } from "./leaks.ts";
 import { Crew, CrewTrainer, Hand } from "./crew.ts";
 import { cycle } from "./improve.ts";
 import { generation } from "./es.ts";
-import type { Pool } from "@juegos/lab/pool";
+import type { Pool } from "@games/lab/pool";
 import { Net as RlNet } from "../bots/rl.ts";
-import { checkGame } from "@juegos/lab/conformance";
-import { runTask as run, unit, type Task } from "@juegos/lab/runner";
+import { checkGame } from "@games/lab/conformance";
+import { runTask as run, unit, type Task } from "@games/lab/runner";
 
 const runTask = (t: Task) => run(truco, t);
 
 const task = (over: Partial<Task>): Task => ({
-  metric: "partido",
+  metric: "match",
   seed: 1,
   from: 0,
   to: 200,
@@ -35,19 +35,19 @@ const task = (over: Partial<Task>): Task => ({
 describe("observation", () => {
   it("hides the rival's unplayed cards and shows the played ones", () => {
     const d = new Duel().deal(
-      [c(1, "espada"), c(4, "oro"), c(5, "oro"), c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(1, "sword"), c(4, "coin"), c(5, "coin"), c(3, "cup"), c(6, "cup"), c(4, "cup")],
       0,
       0,
       0,
     );
-    d.apply(c(5, "oro"));
-    d.apply(c(4, "copa"));
+    d.apply(c(5, "coin"));
+    d.apply(c(4, "cup"));
     const obs = observe(d, 0, new Observation());
-    expect([...obs.d.dealt.slice(3)]).toEqual([c(4, "copa"), -1, -1]);
+    expect([...obs.d.dealt.slice(3)]).toEqual([c(4, "cup"), -1, -1]);
     expect([...obs.d.hand.slice(3)]).toEqual([-1, -1, -1]);
-    expect(obs.myTanto()).toBe(29);
-    expect(obs.isLegal(c(1, "espada"))).toBe(true);
-    expect(obs.isLegal(A.ENVIDO)).toBe(false); // the first ronda is over (11.2)
+    expect(obs.myTally()).toBe(29);
+    expect(obs.isLegal(c(1, "sword"))).toBe(true);
+    expect(obs.isLegal(A.ENVIDO)).toBe(false); // the first round is over (11.2)
   });
 });
 
@@ -62,11 +62,11 @@ describe("duplicate units", () => {
     expect([...values].filter((v) => v !== 0)).toEqual([]);
   });
 
-  it("partido values are wins minus one", () => {
+  it("match values are wins minus one", () => {
     const v = unit(
       truco,
       new Table(30),
-      "partido",
+      "match",
       1,
       0,
       build(PRESETS[0]),
@@ -77,7 +77,7 @@ describe("duplicate units", () => {
 });
 
 describe("bots", () => {
-  it("every preset only plays legal moves through whole partidos", () => {
+  it("every preset only plays legal moves through whole matches", () => {
     for (const spec of PRESETS) {
       expect(() => runTask(task({ me: spec, opp: { family: "random" }, to: 50 }))).not.toThrow();
     }
@@ -86,7 +86,7 @@ describe("bots", () => {
   it("threshold sings envido from its threshold", () => {
     const bot = build({ family: "threshold", params: { envido_sing_threshold: 29 } });
     const d = new Duel().deal(
-      [c(7, "oro"), c(2, "oro"), c(4, "basto"), c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(7, "coin"), c(2, "coin"), c(4, "club"), c(3, "cup"), c(6, "cup"), c(4, "cup")],
       0,
       0,
       0,
@@ -97,7 +97,7 @@ describe("bots", () => {
 
 describe("catalog", () => {
   it("reads baselines, inline JSON and family:key=value specs", () => {
-    expect(resolve("prolijo")).toBe(PRESETS[0]);
+    expect(resolve("tidy")).toBe(PRESETS[0]);
     expect(resolve('{"family":"random"}')).toEqual({ family: "random" });
     expect(resolve("threshold:bluff=0.3,card_order=random").params).toEqual({
       bluff: 0.3,
@@ -107,8 +107,8 @@ describe("catalog", () => {
 });
 
 describe("rl", () => {
-  it("give partido chances that are symmetric and certain at the target", () => {
-    const W = partidoChances({ family: "odds" }, 2000, 1);
+  it("give match chances that are symmetric and certain at the target", () => {
+    const W = matchChances({ family: "odds" }, 2000, 1);
     const at = (a: number, b: number, m: number) => W[(a * 31 + b) * 2 + m];
     expect(at(30, 10, 0)).toBe(1);
     expect(at(10, 30, 1)).toBe(0);
@@ -134,7 +134,7 @@ describe("rl", () => {
   });
 });
 
-describe("rl on partidos", () => {
+describe("rl on matches", () => {
   it("widen a net without changing what it plays", () => {
     const net = new RlNet(4, undefined, 3);
     for (let i = 0; i < net.w.length; i++) net.w[i] = Math.cos(i);
@@ -148,7 +148,7 @@ describe("rl on partidos", () => {
     expect([...q]).toEqual([...p]);
   });
 
-  it("train on whole partidos with memory", () => {
+  it("train on whole matches with memory", () => {
     const t = new Trainer({
       hidden: 8,
       batch: 4,
@@ -159,31 +159,31 @@ describe("rl on partidos", () => {
       pool: [{ family: "random" }],
       selfShare: 0.5,
       leagueShare: 0,
-      partidos: true,
+      matches: true,
       memory: true,
     });
     expect(t.update().steps).toBeGreaterThan(0);
     expect(t.net.w.every(Number.isFinite)).toBe(true);
   });
 
-  it("credit each mano's decisions with its own change in the chance of the partido", () => {
-    // Three manos of 2, 0 and 1 decisions; my chance goes 0.5, 0.7, 0.4, then I win.
+  it("credit each hand's decisions with its own change in the chance of the match", () => {
+    // Three hands of 2, 0 and 1 decisions; my chance goes 0.5, 0.7, 0.4, then I win.
     const credited = (lambda: number) => {
       const steps = [{ ret: 1 }, { ret: 1 }, { ret: 1 }];
-      creditManos(steps, [0, 2, 2], [0.5, 0.7, 0.4], [0.7, 0.4, 1], lambda);
+      creditHands(steps, [0, 2, 2], [0.5, 0.7, 0.4], [0.7, 0.4, 1], lambda);
       return steps.map((s) => s.ret);
     };
     const [a, b, c] = credited(0);
-    expect(a).toBeCloseTo(0.4); // where the first mano left me: 2 x 0.7 - 1
+    expect(a).toBeCloseTo(0.4); // where the first hand left me: 2 x 0.7 - 1
     expect(b).toBeCloseTo(0.4);
-    expect(c).toBeCloseTo(1); // the last mano won the partido
+    expect(c).toBeCloseTo(1); // the last hand won the match
     for (const x of credited(1)) expect(x).toBeCloseTo(1); // the result, as without credit
-    // Half of the later manos' changes: 0.4 + 0.5 x (-0.6 + 0.5 x 1.2).
+    // Half of the later hands' changes: 0.4 + 0.5 x (-0.6 + 0.5 x 1.2).
     expect(credited(0.5)[0]).toBeCloseTo(0.4);
     expect(credited(0.9)[0]).toBeCloseTo(0.4 + 0.9 * (-0.6 + 0.9 * 1.2));
   });
 
-  it("train on whole partidos with per-mano credit, which needs the partido chances", () => {
+  it("train on whole matches with per-hand credit, which needs the match chances", () => {
     const t = new Trainer({
       hidden: 8,
       batch: 4,
@@ -194,16 +194,16 @@ describe("rl on partidos", () => {
       pool: [{ family: "random" }],
       selfShare: 0.5,
       leagueShare: 0,
-      partidos: true,
+      matches: true,
       credit: 0.5,
     });
     expect(() => t.update()).toThrow(/chances/);
-    t.W = partidoChances({ family: "random" }, 500, 1);
+    t.W = matchChances({ family: "random" }, 500, 1);
     expect(t.update().steps).toBeGreaterThan(0);
     expect(t.net.w.every(Number.isFinite)).toBe(true);
   });
 
-  it("train on random situations: sessions of manos at random scores against one rival", () => {
+  it("train on random situations: sessions of hands at random scores against one rival", () => {
     const o = {
       hidden: 8,
       batch: 6,
@@ -211,7 +211,7 @@ describe("rl on partidos", () => {
       lr: 0.003,
       entropy: 0.01,
       seed: 1,
-      pool: [{ family: "derecho", params: { warm: 4 } }],
+      pool: [{ family: "straight", params: { warm: 4 } }],
       selfShare: 0.3,
       leagueShare: 0,
       memory: true,
@@ -219,13 +219,13 @@ describe("rl on partidos", () => {
     };
     expect(() => new Trainer(o).update()).toThrow(/credit/);
     const t = new Trainer({ ...o, credit: 0.5 });
-    t.W = partidoChances({ family: "random" }, 500, 1);
+    t.W = matchChances({ family: "random" }, 500, 1);
     expect(t.update().steps).toBeGreaterThan(0);
-    expect(t.manos).toBe(30);
+    expect(t.hands).toBe(30);
     expect(t.net.w.every(Number.isFinite)).toBe(true);
   });
 
-  it("start manos at a random point, marked by an input the saved net drops", () => {
+  it("start hands at a random point, marked by an input the saved net drops", () => {
     const t = new Trainer({
       hidden: 8,
       batch: 6,
@@ -233,16 +233,16 @@ describe("rl on partidos", () => {
       lr: 0.003,
       entropy: 0.01,
       seed: 1,
-      pool: [{ family: "derecho", params: { warm: 4 } }],
+      pool: [{ family: "straight", params: { warm: 4 } }],
       selfShare: 0.3,
       leagueShare: 0,
       memory: true,
       recent: true,
-      partidos: true,
+      matches: true,
       credit: 0.5,
       scramble: 0.5,
     });
-    t.W = partidoChances({ family: "random" }, 500, 1);
+    t.W = matchChances({ family: "random" }, 500, 1);
     const { steps } = t.update();
     expect(t.visits.total).toBe(steps); // every decision trained on is counted, no random move is
     expect(t.net.inputs).toBe(49);
@@ -269,14 +269,14 @@ describe("rl on partidos", () => {
       selfShare: 0,
       leagueShare: 0,
       memory: true,
-      partidos: true,
+      matches: true,
       credit: 0.5,
     };
-    expect(() => new Trainer({ ...o, partidos: false, replay: 4 })).toThrow(/replay/);
+    expect(() => new Trainer({ ...o, matches: false, replay: 4 })).toThrow(/replay/);
     // From a random policy, forty short updates win clearly more against a bot that sings on
-    // anything: about 30% of the partidos first, over 45% by the end.
+    // anything: about 30% of the matches first, over 45% by the end.
     const t = new Trainer({ ...o, replay: 4 });
-    t.W = partidoChances(resolve("odds2-pool-1"), 5000, 1);
+    t.W = matchChances(resolve("odds2-pool-1"), 5000, 1);
     const won = (updates: number) => {
       let sum = 0;
       for (let i = 0; i < updates; i++) sum += t.update().mean;
@@ -290,7 +290,7 @@ describe("rl on partidos", () => {
 
   it("hash a situation from one seat only, and prefer to start in the rare ones", () => {
     const rng = new Rng(3);
-    const d = new Partido(30, 0).deal(rng);
+    const d = new Match(30, 0).deal(rng);
     const me = d.toAct;
     const key = situationKey(d, me, 25);
     expect(situationKey(d, me, 26)).toBe(key); // the same thing to decide on
@@ -344,10 +344,10 @@ describe("evolution strategies and prioritized opponents", () => {
       lr: 0.003,
       entropy: 0.01,
       seed: 1,
-      pool: [{ family: "random" }, { family: "pasivo" }],
+      pool: [{ family: "random" }, { family: "passive" }],
       selfShare: 0,
       leagueShare: 0,
-      partidos: true,
+      matches: true,
       pfsp: 2,
     });
     t.poolWins[0] = 0.2;
@@ -360,41 +360,41 @@ describe("evolution strategies and prioritized opponents", () => {
 });
 
 describe("the improvement loop", () => {
-  const W = partidoChances(resolve("odds2-pool-1"), 5_000, 1);
+  const W = matchChances(resolve("odds2-pool-1"), 5_000, 1);
 
-  it("measures the chances of the partido as played, for a bot that remembers its rival", () => {
+  it("measures the chances of the match as played, for a bot that remembers its rival", () => {
     // The champion remembers its rival. Measured with one instance in both seats it folded
-    // everything and 24-28 read 5%; played partidos give 14%.
-    const chances = partidoChances(resolve("champion"), 4_000, 1);
+    // everything and 24-28 read 5%; played matches give 14%.
+    const chances = matchChances(resolve("champion"), 4_000, 1);
     const i = (24 * 31 + 28) * 2;
     expect((chances[i] + chances[i + 1]) / 2).toBeGreaterThan(0.1);
   });
 
   it("measures them against a rival: a stronger bot has more than half from level", () => {
-    const chances = partidoChances(resolve("odds2-pool-1"), 10_000, 1, { family: "random" });
+    const chances = matchChances(resolve("odds2-pool-1"), 10_000, 1, { family: "random" });
     const level = (10 * 31 + 10) * 2;
     expect(chances[level]).toBeGreaterThan(0.8);
     expect(chances[level + 1]).toBeGreaterThan(0.8);
   });
 
   it("finds that a bot which folds everything loses by refusing, not by its cards", () => {
-    const r = findLeaks({ family: "pasivo" }, [resolve("mentiroso")], [W], {
-      manos: 3000,
+    const r = findLeaks({ family: "passive" }, [resolve("bluffer")], [W], {
+      hands: 3000,
       seed: 1,
     });
     expect(r.loss).toBeGreaterThan(0);
     expect(r.leaks[0].better).not.toBe("no quiero");
     expect(r.leaks[0].n * r.leaks[0].loss).toBeGreaterThan(r.leaks[1].n * r.leaks[1].loss);
-    expect(formatLeaks(r, "pasivo", 1).split("\n")).toHaveLength(5);
+    expect(formatLeaks(r, "passive", 1).split("\n")).toHaveLength(5);
   });
 
   const o = {
-    pool: [resolve("maniac"), resolve("derecho")],
-    slow: ["derecho"],
+    pool: [resolve("maniac"), resolve("straight")],
+    slow: ["straight"],
     updates: 1,
     batch: 4,
-    leakManos: 200,
-    chanceManos: 500,
+    leakHands: 200,
+    chanceHands: 500,
     ladder: [20],
     focus: 5,
     seed: 1,
@@ -408,7 +408,7 @@ describe("the improvement loop", () => {
     } as unknown as Pool;
     const crew = new Crew(2);
     try {
-      const r = await cycle(resolve("rl-faltero-clutch"), o, "candidate", pool, crew);
+      const r = await cycle(resolve("rl-falta-lover-clutch"), o, "candidate", pool, crew);
       expect(r.candidate.params?.clutch).toBe(1);
       expect(r.report.rows.map((x) => x.opp)).toEqual(["maniac"]);
     } finally {
@@ -434,7 +434,7 @@ describe("the improvement loop", () => {
     } as unknown as Pool;
     const crew = new Crew(1);
     try {
-      const r = await cycle(resolve("rl-faltero-clutch"), o, "candidate", pool, crew);
+      const r = await cycle(resolve("rl-falta-lover-clutch"), o, "candidate", pool, crew);
       expect(r.promote).toBe(promote);
       expect(r.why.startsWith("better")).toBe(promote);
     } finally {
@@ -444,8 +444,8 @@ describe("the improvement loop", () => {
 });
 
 describe("training on several threads", () => {
-  const champion = resolve("rl-faltero-clutch");
-  const W = partidoChances(resolve("odds2-pool-1"), 5_000, 1);
+  const champion = resolve("rl-falta-lover-clutch");
+  const W = matchChances(resolve("odds2-pool-1"), 5_000, 1);
   const o = {
     hidden: 32,
     batch: 8,
@@ -456,7 +456,7 @@ describe("training on several threads", () => {
     pool: [resolve("maniac"), resolve("sheriff")],
     selfShare: 0.1,
     leagueShare: 0.2,
-    partidos: true,
+    matches: true,
     memory: true,
     pfsp: 3,
     ema: 0.98,
@@ -490,7 +490,7 @@ describe("training on several threads", () => {
       expect(await crew.update()).toEqual(alone.update());
     }
     expect(crew.spec("a").params).toEqual(alone.spec("a").params);
-    expect(crew.t.manos).toBe(alone.manos);
+    expect(crew.t.hands).toBe(alone.hands);
     expect([...crew.t.poolWins]).toEqual([...alone.poolWins]);
   });
 
@@ -506,11 +506,11 @@ describe("training on several threads", () => {
     try {
       expect(await train(crew)).toBe(await train(local(2)));
       const [a, b] = await crew.chances(champion, [undefined, resolve("maniac")], 2_000, 1);
-      expect(a).toEqual(partidoChances(champion, 2_000, 1));
-      expect(b).toEqual(partidoChances(champion, 2_000, 1, resolve("maniac")));
+      expect(a).toEqual(matchChances(champion, 2_000, 1));
+      expect(b).toEqual(matchChances(champion, 2_000, 1, resolve("maniac")));
       const pool = [resolve("maniac")];
-      const leaks = await crew.leaks(champion, pool, [b], { manos: 2_000, seed: 1 });
-      expect(leaks.manos).toBeGreaterThanOrEqual(2_000);
+      const leaks = await crew.leaks(champion, pool, [b], { hands: 2_000, seed: 1 });
+      expect(leaks.hands).toBeGreaterThanOrEqual(2_000);
       expect(leaks.leaks.length).toBeGreaterThan(0);
     } finally {
       await crew.close();

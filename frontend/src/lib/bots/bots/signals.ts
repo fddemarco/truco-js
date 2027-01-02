@@ -1,6 +1,6 @@
 /**
- * What the rival's cantos say: a short code of the rival's truco and envido moves so far in
- * the mano, for the v2 win-chance tables. Truco: `t<highest level they sang>` plus `a` when
+ * What the rival's calls say: a short code of the rival's truco and envido moves so far in
+ * the hand, for the v2 win-chance tables. Truco: `t<highest level they sang>` plus `a` when
  * they accepted a truco. Envido: `e<their last envido call: E, R, F or ->` plus `a` when they
  * accepted one.
  */

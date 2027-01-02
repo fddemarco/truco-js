@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["numba>=0.61", "numpy>=2"]
 # ///
-"""Teach backgammon to the `dificil` bot, and write what it learned to
+"""Teach backgammon to the `hard` bot, and write what it learned to
 `backend/app/backgammon/network.py`.
 
     uv run tools/backgammon/train.py [--games 600000] [--hidden 80] [--seed 1]
@@ -37,7 +37,7 @@ MAX_PLAYS = 3000
 BAR = 25
 SCALE = 1000  # weights are kept as whole thousandths
 
-# A board is 52 small numbers: the mover's side and the rival's, each by its own points.
+# A board is 52 small numbers: the move's side and the rival's, each by its own points.
 
 
 @njit(cache=True)
@@ -87,7 +87,7 @@ def think(net, board, active, values, hidden, out):
 
 @njit(cache=True)
 def worth(out):
-    """The points a partida brings on average, from its five chances."""
+    """The points a game brings on average, from its five chances."""
     return 2 * out[0] - 1 + out[1] + out[2] - out[3] - out[4]
 
 
@@ -293,7 +293,7 @@ def train(net, games, rate, seed):
 
 @njit(cache=True, parallel=True)
 def duel(net, rival, games, seed):
-    """The points a partida `net` wins from `rival` on average."""
+    """The points a game `net` wins from `rival` on average."""
     totals = np.zeros(games)
     for g in prange(games):
         np.random.seed(seed + g)
@@ -332,7 +332,7 @@ def fresh(hidden, seed):
     )
 
 
-HEADER = '''"""What the `dificil` bot learned of backgammon by playing against itself: the weights
+HEADER = '''"""What the `hard` bot learned of backgammon by playing against itself: the weights
 of its network (`evaluate.py`), in thousandths. Written by `tools/backgammon/train.py`.
 """
 
@@ -354,7 +354,7 @@ def write(net):
 
 
 def check(rolls):
-    """The boards this file finds are the engine's, on boards of random partidas."""
+    """The boards this file finds are the engine's, on boards of random games."""
     sys.path.insert(0, str(ROOT / "backend"))
     from app.backgammon import board as engine
 
@@ -393,7 +393,7 @@ def main():
         points, error = duel(net, before, 4000, r * 10_000)
         print(
             f"{time.time() - began:6.0f} s, round {r + 1}/{rounds}, rate {rate:.4f}: "
-            f"{turns:.0f} turns a partida, {points:+.3f} ± {error:.3f} against the round before",
+            f"{turns:.0f} turns a game, {points:+.3f} ± {error:.3f} against the round before",
             flush=True,
         )
         before = tuple(part.copy() for part in net)

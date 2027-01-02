@@ -1,13 +1,13 @@
 // @vitest-environment node
-import { checkGame } from "@juegos/lab/conformance";
+import { checkGame } from "@games/lab/conformance";
 import { describe, expect, it } from "vitest";
 import { DeepNet, MOVES, Sparse } from "../bots/deep.ts";
 import { teamShape } from "../bots/teamdeep.ts";
 import { FALTA_ENVIDO, NO_QUIERO, QUIERO } from "../sim/actions.ts";
-import { Mesa } from "../sim/mesa.ts";
+import { TeamTable } from "../sim/teamTable.ts";
 import { Rng } from "../sim/rng.ts";
 import { DEFAULTS, widen, type Collected, type LossStats } from "./deep.ts";
-import { lineup, lineupOf, mesa } from "./mesaGame.ts";
+import { lineup, lineupOf, teamTable } from "./teamTableGame.ts";
 import { faltaShort, TeamDeepTrainer, TeamHand, type TeamDeepOptions } from "./teamDeep.ts";
 import { SHARED_HELD_OUT, SHARED_POOL, TEAM_HELD_OUT, TEAM_POOL } from "./teamRun.ts";
 
@@ -15,7 +15,7 @@ const shape = teamShape({ hidden: 8 });
 const options = (players: number, more: Partial<TeamDeepOptions> = {}): TeamDeepOptions => ({
   ...DEFAULTS,
   shape,
-  pool: ["local-sheriff@live", "local-prolijo+local-mentiroso"].map(lineup),
+  pool: ["local-sheriff@live", "local-tidy+local-bluffer"].map(lineup),
   players,
   share: false,
   layer: "live",
@@ -47,7 +47,7 @@ function hand(o: TeamDeepOptions, seed = 1): TeamHand {
 
 describe("the lab's adapter for truco with partners", () => {
   it("keeps the lab's contract", () => {
-    checkGame(mesa, lineup("local-sheriff@liar"), lineup("local-prolijo+local-mentiroso@live"), {
+    checkGame(teamTable, lineup("local-sheriff@liar"), lineup("local-tidy+local-bluffer@live"), {
       target: 15,
       units: 8,
     });
@@ -77,14 +77,14 @@ it("widens a net without changing how it plays", () => {
 it("counts how far a lost falta envido was from winning", () => {
   // Suits of ten cards: seat 0 holds 7 and 6 of the first (33), seat 1 has no pair.
   const play = (answer: number, singer: number) => {
-    const m = new Mesa().deal([6, 5, 20, 0, 11, 22, 1, 12, 23, 2, 13, 24], 4, singer, 0, 0);
+    const m = new TeamTable().deal([6, 5, 20, 0, 11, 22, 1, 12, 23, 2, 13, 24], 4, singer, 0, 0);
     m.apply(FALTA_ENVIDO);
     m.apply(answer);
     return m;
   };
   const m = play(QUIERO, 1);
   expect(m.envidoTeam).toBe(0);
-  const gap = Math.max(m.tantoOf(0), m.tantoOf(2)) - Math.max(m.tantoOf(1), m.tantoOf(3));
+  const gap = Math.max(m.tallyOf(0), m.tallyOf(2)) - Math.max(m.tallyOf(1), m.tallyOf(3));
   expect(gap).toBeGreaterThan(0);
   expect(faltaShort(m, 1)).toBeCloseTo(gap / 33);
   expect(faltaShort(m, 0)).toBe(0); // it won
@@ -109,7 +109,7 @@ it("learns from another net how much it likes each move", async () => {
 describe.each([4, 6])("training a team net, %i players", (players) => {
   it("prices every legal move of the decisions it replays, the same twice", () => {
     const collect = () =>
-      hand(options(players)).handle({ do: "collect", partidos: 6, wins: [0.5, 0.5] }) as Collected;
+      hand(options(players)).handle({ do: "collect", matches: 6, wins: [0.5, 0.5] }) as Collected;
     const a = collect();
     expect(a.steps).toBeGreaterThan(20);
     expect(a.squares).toBeGreaterThan(0);
@@ -133,7 +133,7 @@ describe("the team trainer", () => {
       expect(trainer.net.w).not.toEqual(before);
       // What it saves plays at the lab's table.
       const saved = lineupOf("saved", [trainer.spec("saved")]);
-      checkGame(mesa, saved, lineup("local-prolijo"), { target: 6, units: 2 });
+      checkGame(teamTable, saved, lineup("local-tidy"), { target: 6, units: 2 });
     } finally {
       await trainer.close();
     }

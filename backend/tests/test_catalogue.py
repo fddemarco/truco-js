@@ -67,7 +67,7 @@ from app.games.room_schemas import RoomCreate
 from app.openapi import TAGS
 from app.main import app
 
-room = RoomCreate.model_validate({"options": {"game": "ficticio", "format": "parejas"}})
+room = RoomCreate.model_validate({"options": {"game": "ficticio", "format": "pairs"}})
 seats = [{"kind": "human"}, {"kind": "bot"}]
 made = json.loads(LocalTables().request("POST", "/api/ficticio", body=json.dumps({"seats": seats})))
 paths = app.openapi()["paths"]

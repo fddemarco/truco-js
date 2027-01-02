@@ -14,15 +14,15 @@ const TAGLINE = { es: "Juegos de mesa", en: "Tabletop games" };
 
 // Google Play's screenshots, in their order: the screen, its colours and what it says.
 const SCREENS = [
-  ["uno", yellow, ink, "Juegos de mesa.<br>Las mentiras las ponés vos.", "Tabletop games.<br>You bring the lies."],
-  ["canto", red, cream, "Te cantó truco.<br>¿Tiene algo?", "They called truco.<br>Do they have it?"],
-  ["tres", sky, ink, "Mano a mano, en parejas<br>o de a seis", "One on one, in pairs<br>or three a side"],
-  ["senas", cream, ink, "Pasale la seña<br>a tu compañero", "Tell your partner<br>without a word"],
-  ["aprender", magenta, cream, "¿Nunca jugaste?<br>Empezá por las cartas", "Never played?<br>Start with the cards"],
+  ["one", yellow, ink, "Juegos de mesa.<br>Las mentiras las ponés vos.", "Tabletop games.<br>You bring the lies."],
+  ["call", red, cream, "Te cantó truco.<br>¿Tiene algo?", "They called truco.<br>Do they have it?"],
+  ["three", sky, ink, "Mano a mano, en parejas<br>o de a seis", "One on one, in pairs<br>or three a side"],
+  ["signals", cream, ink, "Pasale la seña<br>a tu compañero", "Tell your partner<br>without a word"],
+  ["learn", magenta, cream, "¿Nunca jugaste?<br>Empezá por las cartas", "Never played?<br>Start with the cards"],
   ["home", red, cream, "Contra bots,<br>aunque no haya señal", "Against bots,<br>even with no signal"],
 ]; // prettier-ignore
 /** For the listing once players have the story mode. */
-const STORY_SCREEN = ["nacional", sky, ink, "Modo historia: del barrio<br>al campeonato mundial", "Story mode: from the barrio<br>to the world championship"]; // prettier-ignore
+const STORY_SCREEN = ["national", sky, ink, "Modo historia: del barrio<br>al campeonato mundial", "Story mode: from the barrio<br>to the world championship"]; // prettier-ignore
 
 const screenshot = ([shot, back, front, es, en], lang, name) => ({
   name,
@@ -46,26 +46,26 @@ const banner = (lang) => ({
   h: 500,
   look: "night",
   html: `<div class="abs" style="left:82px;top:-240px;width:860px;height:860px;background:radial-gradient(circle,rgb(255 160 50/.34),transparent 68%)"></div>
-    ${figure("tiburon", 0)}${figure("maniaca", 704, "transform:scaleX(-1);")}
+    ${figure("shark", 0)}${figure("maniac", 704, "transform:scaleX(-1);")}
     ${logo("left:242px;top:58px;width:540px", true)}
     <div class="abs d" style="left:0;right:0;top:246px;text-align:center;font-size:60px;color:${cream};text-shadow:0 3px 0 #1a0d08">${TAGLINE[lang]}</div>
-    ${card("4-copa", 112, 384, 352, -13)}${card("1-espada", 112, 456, 336, 0)}${card("7-oro", 112, 528, 352, 13)}`,
+    ${card("4-cup", 112, 384, 352, -13)}${card("1-sword", 112, 456, 336, 0)}${card("7-coin", 112, 528, 352, 13)}`,
 });
 
 const foot = "left:64px;bottom:58px;width:250px";
 const CAST = [
-  ["tiburon", "Tiburón"],
-  ["maniaca", "Maníaca"],
-  ["roca", "Roca"],
-  ["novato", "Novato"],
-  ["calculadora", "Calculadora"],
-  ["fanfarron", "Fanfarrón"],
-  ["cabulera", "Cabulera"],
-  ["sombra", "Sombra"],
-  ["cazadora", "Cazadora"],
-  ["voltio", "Voltio"],
+  ["shark", "Tiburón"],
+  ["maniac", "Maníaca"],
+  ["rock", "Roca"],
+  ["rookie", "Novato"],
+  ["calculator", "Calculadora"],
+  ["braggart", "Fanfarrón"],
+  ["mystic", "Cabulera"],
+  ["shadow", "Sombra"],
+  ["huntress", "Cazadora"],
+  ["volt", "Voltio"],
 ];
-const SENAS = [
+const SIGNALS = [
   ["01", "Ancho de espadas", "Levantá las cejas"],
   ["02", "Ancho de bastos", "Guiñá el ojo derecho"],
   ["03", "Siete de espadas", "Llevá la boca a tu derecha"],
@@ -86,7 +86,7 @@ const pupil = (id, file, first, then) => ({
     .rays { inset: -400px; background: ${rays(1190, 740)}; transform: rotate(10deg); transform-origin: 1190px 740px; }
     img { position: absolute; width: 660px; left: 460px; top: 26px; }`,
   html: `<div class="abs half" style="top:0"><img src="${avatar(id, "base")}"><div class="abs d t" style="top:215px">${first}</div></div>
-    <div class="abs half low"><div class="abs rays"></div><img src="${avatar(`${id}_mundial`, "base")}">
+    <div class="abs half low"><div class="abs rays"></div><img src="${avatar(`${id}_world`, "base")}">
     <div class="abs d t" style="top:170px;color:${cream}">${then}</div>
     <div class="abs hand" style="left:60px;top:438px;font-size:54px;line-height:normal;color:${cream}">¿Podés hacerlo?</div>
     ${logo("left:60px;top:560px;width:250px", true)}</div>`,
@@ -94,25 +94,25 @@ const pupil = (id, file, first, then) => ({
 
 const POSTS = [
   {
-    name: "social/post-1-cara-de-poker.png",
+    name: "social/post-1-poker-face.png",
     css: `body { background: #93A6AD; color: ${ink}; }
       .half { left: 0; right: 0; height: 675px; overflow: hidden; }
       .low { top: 675px; background: ${red}; border-top: 12px solid ${ink}; }
       .rays { inset: -400px; background: ${rays(1157, 740)}; }
       .t { left: 60px; font-size: 126px; line-height: .95; }
       img { width: 660px; left: 427px; }`,
-    html: `<div class="abs half" style="top:0"><img class="abs" style="top:36px;filter:grayscale(1)" src="${avatar("roca", "base")}"></div>
+    html: `<div class="abs half" style="top:0"><img class="abs" style="top:36px;filter:grayscale(1)" src="${avatar("rock", "base")}"></div>
       <div class="abs t d" style="top:215px">Cara<br>de póker</div>
-      <div class="abs half low"><div class="abs rays"></div><img class="abs" style="top:26px" src="${avatar("roca", "sena_06")}"></div>
+      <div class="abs half low"><div class="abs rays"></div><img class="abs" style="top:26px" src="${avatar("rock", "signal_06")}"></div>
       <div class="abs t d" style="top:850px;color:${cream}">Cara<br>de truco</div>
       ${logo("left:64px;bottom:54px;width:250px", true)}`,
   },
   {
     name: "social/post-2-con-un-cuatro.png",
     css: `body { background: ${yellow}; color: ${ink}; }`,
-    // Eyebrows up is also the seña of the ancho de espadas.
+    // Eyebrows up is also the signal of the ancho of swords.
     html: `${dots(ink)}<div class="abs d" style="left:64px;top:70px;font-size:160px;line-height:.98">Con un cuatro<br>en la mano...</div>
-      <img class="abs" style="width:710px;left:416px;top:642px" src="${avatar("tiburon", "sena_01")}">
+      <img class="abs" style="width:710px;left:416px;top:642px" src="${avatar("shark", "signal_01")}">
       ${burst({ x: 372, y: 672, wide: 366, high: 245 })}${shout("¡Truco!", { x: 366, y: 672, size: 200 })}${logo("left:60px;bottom:84px;width:450px")}`,
   },
   {
@@ -127,7 +127,7 @@ const POSTS = [
       ${logo("left:80px;top:1040px;width:400px", true)}`,
   },
   {
-    name: "social/post-4-senas.png",
+    name: "social/post-4-signals.png",
     css: `body { background: ${cream}; color: ${ink}; }
       .g { left: 54px; right: 54px; top: 256px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 46px 20px; }
       .g div { text-align: center; }
@@ -136,18 +136,18 @@ const POSTS = [
       .g span { display: block; height: 110px; font-size: 30px; line-height: 1.2; }
       .g em { display: block; margin: 4px -20px 0; font-size: 26px; text-wrap: nowrap; }`,
     html: `${dots(ink, 0.1)}<div class="abs d" style="left:0;right:0;top:70px;text-align:center;font-size:120px">Las señas del truco</div>
-      <div class="abs g">${SENAS.map(([id, what, how]) => `<div><img src="${avatar("novato", `sena_${id}`)}"><b>${what}</b><span>${how}</span></div>`).join("")}</div>
+      <div class="abs g">${SIGNALS.map(([id, what, how]) => `<div><img src="${avatar("rookie", `signal_${id}`)}"><b>${what}</b><span>${how}</span></div>`).join("")}</div>
       ${logo(foot)}<div class="abs" style="right:64px;bottom:62px;font-weight:600;font-size:30px">Guardala para el asado</div>`,
   },
-  pupil("novato", "de-novato-a-campeon", "De<br>novato", "a campeón<br>mundial"),
-  pupil("novata", "de-novata-a-campeona", "De<br>novata", "a campeona<br>mundial"),
+  pupil("rookie", "rookie-to-champion", "De<br>novato", "a campeón<br>mundial"),
+  pupil("novice", "novice-to-champion", "De<br>novata", "a campeona<br>mundial"),
   {
-    name: "story-mode/nacional.png",
+    name: "story-mode/national.png",
     css: `body { background: ${yellow}; color: ${ink}; }
       .m { left: 75px; top: 276px; width: 930px; height: 930px; border: 9px solid ${ink}; border-radius: 44px; overflow: hidden; }
       .m img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.012); }`,
     html: `${dots(ink, 0.12)}<div class="abs d" style="left:0;right:0;top:44px;text-align:center;font-size:112px;line-height:.98">Cinco provincias.<br>Cinco trucos distintos.</div>
-      <div class="abs m"><img src="${url(raw("nacional-map", "es"))}"></div>${logo("left:390px;top:1240px;width:300px")}`,
+      <div class="abs m"><img src="${url(raw("national-map", "es"))}"></div>${logo("left:390px;top:1240px;width:300px")}`,
   },
 ];
 

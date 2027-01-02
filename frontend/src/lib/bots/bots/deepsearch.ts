@@ -5,7 +5,7 @@
  * policy toward the moves that came out better: p(a) x exp(eta x gain(a)), one step of mirror
  * descent (update-equivalent search, arXiv 2304.13138) and not the best move outright, since
  * the rival is only assumed to play like the net. `eta` 0 is the net alone. A move is worth the
- * chance of the partido at the mano's end (`chances`, between equals).
+ * chance of the match at the hand's end (`chances`, between equals).
  */
 
 import { isPlay } from "../sim/actions.ts";
@@ -16,7 +16,7 @@ import { register, type Bot, type Params } from "./bot.ts";
 import { actionOf, DeepBot, DeepNet, MOVES, shapeOf, SLOTS } from "./deep.ts";
 import { Observation, look } from "./obs.ts";
 
-/** A smooth stand-in for the chance of the partido between equals: each side's points left,
+/** A smooth stand-in for the chance of the match between equals: each side's points left,
  * a point weighing more near the end. */
 export function evenChance(mine: number, theirs: number, target: number): number {
   if (mine >= target) return 1;
@@ -91,7 +91,7 @@ export class DeepSearchBot implements Bot {
           );
       }
     }
-    // The memory last saw a rollout: show it the real mano again.
+    // The memory last saw a rollout: show it the real hand again.
     this.me.recall.see(obs);
     let pick = best;
     let top = -Infinity;
@@ -125,8 +125,8 @@ export class DeepSearchBot implements Bot {
         world.hand[i] = c;
       }
       if (!d.envidoDone || !d.envidoAccepted) return true;
-      const tanto = world.tantoOf(r);
-      if (d.said[r] >= 0 ? tanto === d.said[r] : tanto <= world.tantoOf(obs.seat)) return true;
+      const tally = world.tallyOf(r);
+      if (d.said[r] >= 0 ? tally === d.said[r] : tally <= world.tallyOf(obs.seat)) return true;
     }
     return false;
   }
@@ -134,7 +134,7 @@ export class DeepSearchBot implements Bot {
   /** How likely the net would have made the rival's moves with the cards in `world`. */
   private likelihood(r: number): number {
     const w = this.world;
-    const d = this.replay.deal(w.dealt, w.mano, w.scores[0], w.scores[1], w.target);
+    const d = this.replay.deal(w.dealt, w.opener, w.scores[0], w.scores[1], w.target);
     d.falta = w.falta;
     d.noEnvido = w.noEnvido;
     let weight = 1;

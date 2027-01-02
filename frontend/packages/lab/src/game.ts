@@ -27,7 +27,7 @@ export type MetricInfo = {
   /** `win`: +1 for a win, -1 for a loss, 0 for a draw (reported as a win rate).
    * `points`: any number, such as points per hand (reported as is). */
   kind: "win" | "points";
-  /** What the values count, for reports: "partidos won", "points per mano". */
+  /** What the values count, for reports: "matches won", "points per hand". */
   label: string;
 };
 
@@ -38,7 +38,7 @@ export interface LabGame<Agent = unknown> {
   readonly module: string;
   /** Games per duplicate unit, one per seat the candidate takes (2 for heads-up games). */
   readonly rotations: number;
-  /** The ways to score a unit, by name (`partido`, `mano`...). */
+  /** The ways to score a unit, by name (`match`, `hand`...). */
   readonly metrics: Readonly<Record<string, MetricInfo>>;
   /** A bot from its spec. Throws on an unknown family. */
   build(spec: Spec): Agent;

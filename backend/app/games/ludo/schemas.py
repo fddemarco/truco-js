@@ -7,13 +7,13 @@ from pydantic import BaseModel, Field
 
 from app.games.characters import Character, Marker
 from app.games.table_schemas import READ, EventView, GameSpeed, TableSeatView, TableView
-from app.ludo.board import META
+from app.ludo.board import GOAL
 from app.ludo.bots import LudoLevel
 from app.ludo.game import MAX_PLAYERS, MIN_PLAYERS
 
-MAX_FICHAS = 4
-Token = Annotated[int, Field(ge=0, lt=MAX_FICHAS)]
-Step = Annotated[int, Field(ge=0, le=META)]
+MAX_PIECES = 4
+Token = Annotated[int, Field(ge=0, lt=MAX_PIECES)]
+Step = Annotated[int, Field(ge=0, le=GOAL)]
 
 
 class LudoSeatSetup(BaseModel):
@@ -28,11 +28,11 @@ class LudoOptions(BaseModel):
     """How a ludo table plays, whoever sits at it."""
 
     game: Literal["ludo"] = "ludo"
-    fichas: Literal[2, 4] = 4  # tokens each: two make a shorter partida (L1.2)
-    barreras: bool = True  # two tokens together stop the rivals (L5.1)
-    premio: bool = True  # another roll for eating or getting home (L3.6)
+    pieces: Literal[2, 4] = 4  # tokens each: two make a shorter match (L1.2)
+    blockades: bool = True  # two tokens together stop the rivals (L5.1)
+    bonus: bool = True  # another roll for eating or getting home (L3.6)
     speed: GameSpeed = "normal"  # every table has it; nothing waits between hands here
-    # Assisted: each human seat's view carries a `hint`, the token a dificil bot would move.
+    # Assisted: each human seat's view carries a `hint`, the token a hard bot would move.
     assisted: bool = False
 
 
@@ -47,10 +47,10 @@ class LudoCreate(LudoOptions):
 
 
 class LudoPlay(BaseModel):
-    """`tirar` rolls the die. `mover` moves `token` (0 to 3) what it says. The table makes the
+    """`roll` rolls the die. `move` moves `token` (0 to 3) what it says. The table makes the
     move by itself when there is only one."""
 
-    kind: Literal["tirar", "mover"]
+    kind: Literal["roll", "move"]
     token: Token | None = None
     since: int | None = None  # the last step the client has (see LudoView.steps)
 
@@ -67,10 +67,10 @@ class LudoMoveView(BaseModel):
 
 class LudoSeatView(TableSeatView):
     arm: int  # 0 to 3, clockwise: the arm of the board it plays from, and its colour
-    # Each token's step: 0 in its casa, 1 on its salida, up to 51 on the track, 52 to 56 on
-    # its recta final and 57 on the meta.
+    # Each token's step: 0 in its home, 1 on its start, up to 51 on the track, 52 to 56 on
+    # its home stretch and 57 on the goal.
     tokens: list[Step]
-    home: int  # tokens on the meta
+    home: int  # tokens on the goal
 
 
 class LudoEventView(EventView):
@@ -95,23 +95,23 @@ class LudoStepView(BaseModel):
 
 class LudoView(TableView[LudoSeatView]):
     """The ludo table; everyone sees the same, but for `me` and the hint. `score` is the tokens
-    each seat has on the meta. Events: `reparto` (`seat` starts), `tirar` (`seat`, `die`,
-    `seed`), `tres_seises` (`seat` loses the turn), `pasar` (`seat` can't move), `mover`
-    (`seat`, `token`, `start`, `end`, `die`), `comer` (`seat` sent `target`'s `token` home from
-    its step `start`), `llegar` (`seat`'s `token` is on the meta) and `resultado` (`seat`
+    each seat has on the goal. Events: `deal` (`seat` starts), `roll` (`seat`, `die`,
+    `seed`), `three_sixes` (`seat` loses the turn), `pass` (`seat` can't move), `move`
+    (`seat`, `token`, `start`, `end`, `die`), `capture` (`seat` sent `target`'s `token` home from
+    its step `start`), `arrive` (`seat`'s `token` is on the goal) and `result` (`seat`
     won)."""
 
     game: Literal["ludo"] = "ludo"  # type: ignore[reportIncompatibleVariableOverride]
     events: list[LudoEventView] = []  # type: ignore[reportIncompatibleVariableOverride]
-    fichas: int
-    barreras: bool
-    premio: bool
+    pieces: int
+    blockades: bool
+    bonus: bool
     turn: int = 0  # turns finished
     die: int | None = None  # rolled and still to be moved; None: `to_act` has to roll
     sixes: int = 0  # in a row this turn: the third loses it
     moves: list[LudoMoveView] = []  # what `to_act` can do with the die
-    assisted: bool = False  # the partida gives hints
-    hint: int | None = None  # assisted: the token a dificil bot would move, on their turn
+    assisted: bool = False  # the match gives hints
+    hint: int | None = None  # assisted: the token a hard bot would move, on their turn
     winner: int | None = None
     ranking: list[int] = []  # once finished: the seats, best first
     finished: bool = False

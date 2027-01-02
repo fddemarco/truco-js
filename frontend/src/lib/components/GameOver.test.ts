@@ -6,23 +6,23 @@ import GameOver from "./GameOver.svelte";
 
 function summary(seat: number, changes: Partial<PlayerSummary> = {}): PlayerSummary {
   const cards = [
-    { number: 3, suit: "oro" },
-    { number: 7, suit: "copa" },
-    { number: 6, suit: "copa" },
+    { number: 3, suit: "coin" },
+    { number: 7, suit: "cup" },
+    { number: 6, suit: "cup" },
   ];
   return {
     seat,
     strength: 18,
-    best_hand: { value: 17, mano: 2, cards },
-    best_tanto: { value: 33, mano: 2, cards },
-    rondas: 4,
+    best_hand: { value: 17, hand_no: 2, cards },
+    best_tally: { value: 33, hand_no: 2, cards },
+    rounds: 4,
     envidos: 1,
-    truco_cantos: 2,
-    envido_cantos: 3,
+    truco_calls: 2,
+    envido_calls: 3,
     bluffs: 0,
     quieros: 5,
     no_quieros: 1,
-    mazos: 2,
+    decks: 2,
     points: 7,
     ...changes,
   } as PlayerSummary;
@@ -39,34 +39,34 @@ const view = {
     summary(0, { strength: 20, bluffs: 3 }),
     summary(1),
     summary(2),
-    summary(3, { rondas: 9 }),
+    summary(3, { rounds: 9 }),
   ],
-  result: { kind: "deportivo", winner: 0 },
+  result: { kind: "on_points", winner: 0 },
   stats: [
     {
       key: "strongest_hand",
       seat: 3,
       value: 37,
-      mano: 4,
+      hand_no: 4,
       cards: [
-        { number: 1, suit: "espada" },
-        { number: 1, suit: "basto" },
-        { number: 7, suit: "espada" },
+        { number: 1, suit: "sword" },
+        { number: 1, suit: "club" },
+        { number: 7, suit: "sword" },
       ],
     },
     {
-      key: "best_tanto",
+      key: "best_tally",
       seat: 1,
       value: 33,
-      mano: 2,
+      hand_no: 2,
       cards: [
-        { number: 3, suit: "oro" },
-        { number: 7, suit: "copa" },
-        { number: 6, suit: "copa" },
+        { number: 3, suit: "coin" },
+        { number: 7, suit: "cup" },
+        { number: 6, suit: "cup" },
       ],
     },
-    { key: "liar", seat: 0, value: 3, mano: null, cards: [] },
-    { key: "something_new", seat: 1, value: 1, mano: null, cards: [] },
+    { key: "liar", seat: 0, value: 3, hand_no: null, cards: [] },
+    { key: "something_new", seat: 1, value: 1, hand_no: null, cards: [] },
   ],
 } as unknown as GameView;
 
@@ -127,22 +127,22 @@ describe("GameOver", () => {
     expect(hand.querySelectorAll("img[alt='1 de espadas']")).toHaveLength(1);
   });
 
-  it("shows the cards of the best mano and those that make the best tanto, in every summary", () => {
+  it("shows the cards of the best hand and those that make the best tally, in every summary", () => {
     setup(0);
     const cards = (id: string) =>
       [...screen.getByTestId(id).querySelectorAll("img[alt*=' de ']")].map((el) =>
         el.getAttribute("alt"),
       );
     expect(cards("fact-strongest_hand")).toEqual(["1 de espadas", "1 de bastos", "7 de espadas"]);
-    expect(cards("fact-best_tanto")).toEqual(["7 de copas", "6 de copas"]);
+    expect(cards("fact-best_tally")).toEqual(["7 de copas", "6 de copas"]);
     // without a number: it is only in the tooltip's sentence
     const number = (id: string) => screen.getByTestId(id).querySelector(".font-mono");
     expect(number("fact-liar")?.textContent).toBe("3");
-    for (const id of ["fact-strongest_hand", "fact-best_tanto", "player-3-best_tanto"])
+    for (const id of ["fact-strongest_hand", "fact-best_tally", "player-3-best_tally"])
       expect(number(id)).toBeNull();
     expect(cards("player-3-strongest_hand")).toHaveLength(3);
-    expect(cards("team-1-best_tanto")).toHaveLength(2);
-    expect(cards("player-3-best_tanto")).toEqual(["7 de copas", "6 de copas"]);
+    expect(cards("team-1-best_tally")).toHaveLength(2);
+    expect(cards("player-3-best_tally")).toEqual(["7 de copas", "6 de copas"]);
   });
 
   it("keeps each fact's sentence as its tooltip", () => {
@@ -200,11 +200,11 @@ describe("GameOver", () => {
     setup(0);
     await fireEvent.click(screen.getByRole("tab", { name: "Los Teros" }));
     expect(shown()).toBe("team-1");
-    expect(screen.getByTestId("team-1-rondas").textContent).toContain("13"); // 4 + 9
+    expect(screen.getByTestId("team-1-rounds").textContent).toContain("13"); // 4 + 9
     expect(screen.getByTestId("team-1-mvp").textContent).toContain("14");
     await fireEvent.click(card("P3"));
     expect(shown()).toBe("player-3");
-    expect(screen.getByTestId("player-3-rondas").textContent).toContain("9");
+    expect(screen.getByTestId("player-3-rounds").textContent).toContain("9");
     expect(screen.getByTestId("player-3-loudest").querySelector(".font-mono")?.textContent).toBe(
       "5",
     );
@@ -241,7 +241,7 @@ describe("GameOver", () => {
 
   it("tells luck against the table, with its sign and its symbol", () => {
     setup(0, {
-      stats: [{ key: "luckiest", seat: 0, value: 20, mano: null, cards: [] }],
+      stats: [{ key: "luckiest", seat: 0, value: 20, hand_no: null, cards: [] }],
     } as Partial<GameView>);
     expect(screen.getByTestId("fact-luckiest").textContent).toContain("+1.5"); // 18.5 the table's
     const lucky = screen.getByTestId("player-0-luckiest");
@@ -257,8 +257,8 @@ describe("GameOver", () => {
     setup(0, {
       player_stats: view.player_stats.map((p, i) => ({ ...p, strength: strengths[i] })),
       stats: [
-        { key: "luckiest", seat: 0, value: 18.6, mano: null, cards: [] },
-        { key: "unluckiest", seat: 1, value: 18.3, mano: null, cards: [] },
+        { key: "luckiest", seat: 0, value: 18.6, hand_no: null, cards: [] },
+        { key: "unluckiest", seat: 1, value: 18.3, hand_no: null, cards: [] },
       ],
     } as Partial<GameView>);
     expect(screen.queryByTestId("fact-luckiest")).toBeNull();

@@ -1,7 +1,7 @@
 """Scoreboard constants and helpers (1.3–1.5)."""
 
 TARGET = 30
-MALAS_MAX = 15  # 0–15 malas, 16–30 buenas
+LOWER_HALF_MAX = 15  # 0–15 lower half, 16–30 upper half
 
 
 def capped(current: int, gained: int) -> int:

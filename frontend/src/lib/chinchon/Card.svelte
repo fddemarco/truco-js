@@ -2,10 +2,10 @@
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import type { Suit } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
-  import { isComodin, type Card } from "./types";
+  import { isJoker, type Card } from "./types";
 
-  // A chinchón card face: a Spanish card, or one of the two comodines. `wild` stars a plain
-  // card that plays as the comodín (conga's as de oros).
+  // A chinchón card face: a Spanish card, or one of the two jokers. `wild` stars a plain
+  // card that plays as the joker (conga's ace of coins).
   let {
     card,
     wild = false,
@@ -14,8 +14,8 @@
   }: { card: Card; wild?: boolean; class?: string; style?: string } = $props();
 </script>
 
-{#if isComodin(card)}
-  <PlayingCard comodin={card.number === 2 ? 2 : 1} class={className} {style} />
+{#if isJoker(card)}
+  <PlayingCard joker={card.number === 2 ? 2 : 1} class={className} {style} />
 {:else if wild}
   <span class="relative block {className}" {style}>
     <PlayingCard number={card.number} suit={card.suit as Suit} class="w-full" />

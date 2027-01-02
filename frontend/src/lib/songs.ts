@@ -5,6 +5,7 @@
  * is in the profile, so a new song is on for everyone. `audio.svelte.ts` plays them and
  * PlaylistSettings lists them.
  */
+import type { Label } from "$lib/i18n.svelte";
 import { byGame } from "$lib/byGame";
 import { GAMES } from "$lib/games";
 import { profile, updateProfile } from "$lib/profile.svelte";
@@ -29,7 +30,7 @@ export type PlaylistId = Category | typeof ALL;
 
 interface NamedSong {
   /** What it is called, the same in every language: a song's name, not a move of the game. */
-  title: string;
+  title: Label;
   category: Category;
   file: string;
 }
@@ -50,10 +51,10 @@ const music = byGame(
 
 /** What plays in the menus and the settings. */
 const LOUNGE: readonly Song[] = [
-  { title: "Puertas abiertas", file: "/audio/menu-1.ogg" },
-  { title: "Luces bajas", file: "/audio/menu-2.ogg" },
-  { title: "La última ronda", file: "/audio/menu-3.ogg" },
-  { title: "Trastienda", file: "/audio/settings.ogg" },
+  { title: { es: "Puertas abiertas", en: "Open Doors" }, file: "/audio/menu-1.ogg" },
+  { title: { es: "Luces bajas", en: "Low Lights" }, file: "/audio/menu-2.ogg" },
+  { title: { es: "La última ronda", en: "The Last Round" }, file: "/audio/menu-3.ogg" },
+  { title: { es: "Trastienda", en: "Back Room" }, file: "/audio/settings.ogg" },
 ].map((s) => ({ ...s, category: "lounge", game: null }));
 
 const written: readonly Song[] = [

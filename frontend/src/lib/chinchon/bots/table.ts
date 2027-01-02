@@ -1,31 +1,31 @@
 /**
  * Chinchón's browser bots at the table: the host's browser plays a bot seat from that seat's
- * view (`$lib/table/seatBots`), turned into the bots' `Obs` (the pozo and the cards others took
+ * view (`$lib/table/seatBots`), turned into the bots' `Obs` (the pile and the cards others took
  * from it are in every view: they were seen). The bot is the roster's by name.
  */
 import { api } from "$lib/api/client";
 import { log } from "$lib/log";
 import type { HostedBot, SeatBotPlayer } from "$lib/table/seatBots";
 import { specIn } from "$lib/table/roster";
-import { Rng, mix } from "@juegos/lab/rng";
+import { Rng, mix } from "@games/lab/rng";
 import { DISCARD, DRAW, type Move } from "../sim/game";
 import type { DeckSize } from "../sim/melds";
 import type { Card, ChinchonView } from "../types";
 import { BASELINES, build, type Bot, type Obs } from "./bots";
 import { ROSTER } from "./roster";
 
-const SUITS = ["espada", "basto", "oro", "copa"];
+const SUITS = ["sword", "club", "coin", "cup"];
 
-/** The sim's id of a card: suit x 12 + number - 1; 48 and 49 for the comodines. */
+/** The sim's id of a card: suit x 12 + number - 1; 48 and 49 for the jokers. */
 export const pieceId = (c: Card) =>
-  c.suit === "comodin" ? 47 + c.number : SUITS.indexOf(c.suit) * 12 + c.number - 1;
+  c.suit === "joker" ? 47 + c.number : SUITS.indexOf(c.suit) * 12 + c.number - 1;
 const ids = (cards: readonly Card[]) => cards.map(pieceId);
 
 /** What the view's seat knows, as the bots see it. */
 export function observeView(v: ChinchonView): Obs {
   const legal: Move[] = v.moves.map((m) =>
-    m.kind === "robar"
-      ? { kind: "robar", source: m.source ?? "mazo" }
+    m.kind === "draw"
+      ? { kind: "draw", source: m.source ?? "stock" }
       : { kind: m.kind, card: pieceId(m.card!) },
   );
   return {
@@ -33,14 +33,14 @@ export function observeView(v: ChinchonView): Obs {
       players: v.seats.length,
       deck: v.deck as DeckSize,
       limit: v.limit,
-      menosDiez: v.menos_diez,
-      reenganche: v.reenganche,
+      minusTen: v.minus_ten,
+      rejoin: v.rejoin,
     },
     seat: v.me ?? 0,
     seats: v.seats.filter((s) => !s.out).map((s) => s.seat),
-    phase: v.phase === "robar" ? DRAW : DISCARD,
+    phase: v.phase === "draw" ? DRAW : DISCARD,
     hand: ids(v.my_cards),
-    pozo: ids(v.pozo_cards),
+    pile: ids(v.pile_cards),
     known: v.known.map(ids),
     holding: v.seats.map((s) => s.cards),
     stock: v.stock,
@@ -54,7 +54,7 @@ const bots = new Map<string, Bot>();
 function botFor(name: string): Bot {
   let bot = bots.get(name);
   if (!bot) {
-    bot = build(specIn(ROSTER, name) ?? BASELINES[name] ?? BASELINES.dificil);
+    bot = build(specIn(ROSTER, name) ?? BASELINES[name] ?? BASELINES.hard);
     bots.set(name, bot);
   }
   return bot;
@@ -87,7 +87,7 @@ export const playChinchon: SeatBotPlayer<ChinchonView> = async (
 };
 
 type ChinchonPlayBody = {
-  kind: "robar" | "tirar" | "cortar";
-  source?: "mazo" | "pozo" | null;
-  card?: { number: number; suit: "espada" | "basto" | "oro" | "copa" | "comodin" } | null;
+  kind: "draw" | "discard" | "cut";
+  source?: "stock" | "pile" | null;
+  card?: { number: number; suit: "sword" | "club" | "coin" | "cup" | "joker" } | null;
 };

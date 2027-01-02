@@ -25,7 +25,7 @@
   } from "./types";
 
   // Burako's table, inside the table kit's shell: the other players across the top; on the felt
-  // the rivals' juegos, the mazo and the pozo (all of it in sight), and ours; the buttons and
+  // the rivals' melds, the stock and the pile (all of it in sight), and ours; the buttons and
   // this seat's rack at the bottom. You pick tiles in the rack and say what to do with them.
   let {
     view,
@@ -61,10 +61,10 @@
       ? view.seats
       : Array.from({ length: n - 1 }, (_, i) => view.seats[(me + 1 + i) % n]),
   );
-  const pairs = $derived(view.format === "parejas");
+  const pairs = $derived(view.format === "pairs");
   const teams = [0, 1];
   const teamOfMe = $derived(me !== null ? view.seats[me].team : null);
-  /** Whose juegos are in our place: a spectator sees the last team there. */
+  /** Whose melds are in our place: a spectator sees the last team there. */
   const near = $derived(teamOfMe ?? 1);
   const sideName = (team: number) => {
     if (teamOfMe === null || !pairs)
@@ -74,9 +74,9 @@
 
   let sending = $state(false); // a move is on its way: a second tap must not send another
   const myTurn = $derived(me !== null && view.to_act === me && !busy && !sending);
-  const drawing = $derived(myTurn && view.phase === "robar");
-  const playing = $derived(myTurn && view.phase === "jugar");
-  const handOver = $derived(view.phase === "terminada" || view.finished);
+  const drawing = $derived(myTurn && view.phase === "draw");
+  const playing = $derived(myTurn && view.phase === "play");
+  const handOver = $derived(view.phase === "over" || view.finished);
 
   const plan = new Plan(() => view);
   $effect(() => {
@@ -100,16 +100,14 @@
 
   // --- the moves ---
 
-  const pozo = $derived(view.pozo as Tile[]);
-  const canDraw = $derived(drawing && view.mazo > 0);
-  const canTake = $derived(drawing && pozo.length > 0);
+  const pile = $derived(view.pile as Tile[]);
+  const canDraw = $derived(drawing && view.stock > 0);
+  const canTake = $derived(drawing && pile.length > 0);
   const oneToThrow = $derived(plan.picked.length === 1 ? (plan.selected[0] ?? null) : null);
   const isBarred = $derived(
     oneToThrow !== null && !!view.barred && sameTile(oneToThrow, view.barred as Tile),
   );
-  const leftToThrow = $derived(
-    plan.hand.length > 1 || !plan.side?.muerto || plan.side.canastas > 0,
-  );
+  const leftToThrow = $derived(plan.hand.length > 1 || !plan.side?.pot || plan.side.canastas > 0);
   const canThrow = $derived(playing && oneToThrow !== null && !isBarred && leftToThrow);
   const canSwap = $derived(playing && view.can_swap);
   const enough = $derived(plan.target !== null && plan.leavesEnough(plan.target.meld));
@@ -124,7 +122,7 @@
     const tile = oneToThrow;
     if (canThrow && tile) void send(() => onThrow(tile));
   }
-  function tapPozo() {
+  function tapPile() {
     if (canThrow) throwTile();
     else if (canTake) void send(onTake);
   }
@@ -132,8 +130,8 @@
   // --- the rack ---
 
   let rackWidth = $state(0);
-  let pozoWidth = $state(0);
-  let pozoHeight = $state(0);
+  let pileWidth = $state(0);
+  let pileHeight = $state(0);
   let innerHeight = $state(0);
   let innerWidth = $state(0);
   const phone = $derived(innerWidth < 640);
@@ -152,11 +150,11 @@
       plan.hand.slice(i * spread.perRow, (i + 1) * spread.perRow),
     ),
   );
-  const pozoTile = $derived(
+  const pileTile = $derived(
     fit(
-      pozo.map(() => 1),
-      pozoWidth - 8,
-      pozoHeight - 8,
+      pile.map(() => 1),
+      pileWidth - 8,
+      pileHeight - 8,
       phone ? 34 : 52,
       0.08,
     ),
@@ -174,12 +172,12 @@
     return found;
   }
 
-  // Assisted mode: the server's hint for this turn, on the mazo, the pozo, a button or tiles.
+  // Assisted mode: the server's hint for this turn, on the stock, the pile, a button or tiles.
   const hint = $derived(myTurn ? (view.hint ?? null) : null);
   const hinted = $derived(
     hint
       ? keysOf([
-          // one juego at a time: that is how they go down, and the next hint has the next one
+          // one meld at a time: that is how they go down, and the next hint has the next one
           ...((hint.lays[0]?.tiles ?? []) as Tile[]),
           ...(hint.tile ? [hint.tile as Tile] : []),
         ])
@@ -216,8 +214,8 @@
   const said = (seat: number) => {
     if (thinking) return null;
     const kinds = events.filter((e) => e.seat === seat).map((e) => e.kind);
-    if (kinds.includes("cerrar")) return t("burako.said.close");
-    if (kinds.includes("muerto")) return t("burako.said.muerto");
+    if (kinds.includes("close")) return t("burako.said.close");
+    if (kinds.includes("pot")) return t("burako.said.pot");
     return kinds.includes("canasta") ? t("burako.said.canasta") : null;
   };
   const freshOf = (team: number) =>
@@ -226,7 +224,7 @@
       : events
           .filter(
             (e) =>
-              e.kind === "bajar" &&
+              e.kind === "lay" &&
               e.seat !== null &&
               e.seat !== undefined &&
               view.seats[e.seat].team === team,
@@ -320,7 +318,7 @@
     {/each}
   </section>
 
-  <!-- the felt: the rivals' juegos, the mazo and the pozo, ours -->
+  <!-- the felt: the rivals' melds, the stock and the pile, ours -->
   <section data-solid class="felt felt-inset relative min-h-0 flex-1 rounded-3xl">
     <div class="board">
       <div class="flex min-h-0 min-w-0" data-testid="rivals">
@@ -337,50 +335,50 @@
       <div class="piles">
         <button
           type="button"
-          class="mazo relative rounded-lg transition {canDraw
-            ? `ring-4 hover:-translate-y-1 ${isHint('robar') ? 'ring-emerald-300' : 'ring-amber-300'}`
+          class="stock relative rounded-lg transition {canDraw
+            ? `ring-4 hover:-translate-y-1 ${isHint('draw') ? 'ring-emerald-300' : 'ring-amber-300'}`
             : ''}"
           disabled={!canDraw}
-          aria-label={t("burako.mazoLabel", { n: view.mazo })}
-          data-testid="mazo"
+          aria-label={t("burako.stockLabel", { n: view.stock })}
+          data-testid="stock"
           onclick={() => void send(onDraw)}
         >
-          {@render bulb(isHint("robar"))}
-          <BurakoTile class="w-full {view.mazo ? '' : 'opacity-25'}" />
-          <span class="count">{view.mazo}</span>
-          <span class="name">{t("burako.mazo")}</span>
+          {@render bulb(isHint("draw"))}
+          <BurakoTile class="w-full {view.stock ? '' : 'opacity-25'}" />
+          <span class="count">{view.stock}</span>
+          <span class="name">{t("burako.stock")}</span>
         </button>
         <button
           type="button"
-          class="pozo relative rounded-xl transition {canTake
-            ? `ring-4 ${isHint('levantar') ? 'ring-emerald-300' : 'ring-amber-300'}`
+          class="pile relative rounded-xl transition {canTake
+            ? `ring-4 ${isHint('take') ? 'ring-emerald-300' : 'ring-amber-300'}`
             : canThrow
               ? 'ring-2 ring-amber-300/70'
               : ''}"
           disabled={!canTake && !canThrow}
-          aria-label={pozo.length
-            ? t("burako.pozoLabel", { n: pozo.length, tile: tileText(pozo[pozo.length - 1]) })
-            : t("burako.emptyPozo")}
-          data-testid="pozo"
-          onclick={tapPozo}
+          aria-label={pile.length
+            ? t("burako.pileLabel", { n: pile.length, tile: tileText(pile[pile.length - 1]) })
+            : t("burako.emptyPile")}
+          data-testid="pile"
+          onclick={tapPile}
         >
-          {@render bulb(isHint("levantar"))}
+          {@render bulb(isHint("take"))}
           <span
             class="absolute inset-0 overflow-hidden"
-            bind:clientWidth={pozoWidth}
-            bind:clientHeight={pozoHeight}
+            bind:clientWidth={pileWidth}
+            bind:clientHeight={pileHeight}
           >
-            <span class="flex flex-wrap content-start p-1" style="gap: {pozoTile * 0.08}px">
-              {#each pozo as tile, i (i)}
+            <span class="flex flex-wrap content-start p-1" style="gap: {pileTile * 0.08}px">
+              {#each pile as tile, i (i)}
                 <BurakoTile
                   {tile}
-                  class="shrink-0 {i === pozo.length - 1 ? 'pozo-in' : ''}"
-                  style="width: {pozoTile}px"
+                  class="shrink-0 {i === pile.length - 1 ? 'pile-in' : ''}"
+                  style="width: {pileTile}px"
                 />
               {/each}
             </span>
           </span>
-          <span class="name">{t("burako.pozo")}{pozo.length ? ` · ${pozo.length}` : ""}</span>
+          <span class="name">{t("burako.pile")}{pile.length ? ` · ${pile.length}` : ""}</span>
         </button>
       </div>
 
@@ -423,17 +421,16 @@
           class="btn act"
           disabled={!canLay}
           onclick={() => plan.target && lay(plan.target.meld)}
-          >{@render bulb(isHint("bajar"))}{t("burako.lay")}</button
+          >{@render bulb(isHint("lay"))}{t("burako.lay")}</button
         >
         <button class="btn act" disabled={!canThrow} onclick={throwTile}
-          >{@render bulb(isHint("tirar"))}{t("burako.throw")}</button
+          >{@render bulb(isHint("discard"))}{t("burako.throw")}</button
         >
         <button
           class="btn act text-xs"
           disabled={!canSwap}
           title={t("burako.swapHint")}
-          onclick={() => void send(onSwap)}
-          >{@render bulb(isHint("cambiar"))}{t("burako.swap")}</button
+          onclick={() => void send(onSwap)}>{@render bulb(isHint("swap"))}{t("burako.swap")}</button
         >
         <button
           class="btn act text-xs"
@@ -499,7 +496,7 @@
     height: clamp(3.75rem, 19cqh, 7rem);
     padding-bottom: 0.5rem;
   }
-  .mazo {
+  .stock {
     align-self: center;
     width: clamp(2.3rem, 10cqh, 4rem);
     flex-shrink: 0;
@@ -512,7 +509,7 @@
     font-variant-numeric: tabular-nums;
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
   }
-  .pozo {
+  .pile {
     flex: 1;
     min-width: 0;
     background: rgb(0 0 0 / 0.18);
@@ -544,7 +541,7 @@
       min-height: 0;
       gap: 1.1rem;
     }
-    .mazo {
+    .stock {
       width: clamp(2.6rem, 17cqh, 4.5rem);
     }
   }
@@ -586,17 +583,17 @@
     transform: translateY(-22%);
     box-shadow: 0 0 0 3px #fcd34d;
   }
-  :global(.pozo-in) {
-    animation: pozo-in calc(0.3s / var(--pace, 1)) ease-out;
+  :global(.pile-in) {
+    animation: pile-in calc(0.3s / var(--pace, 1)) ease-out;
   }
-  @keyframes pozo-in {
+  @keyframes pile-in {
     from {
       transform: translateY(-1rem) rotate(-6deg);
       opacity: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(.pozo-in) {
+    :global(.pile-in) {
       animation: none;
     }
     .mine {

@@ -1,10 +1,10 @@
 """Escoba's server bots, at three levels, each a pure function of the hand as one seat
 sees it (its cards, the table, what was lifted; never another seat's hand).
 
-- `facil`: a random legal move.
-- `normal`: takes what is worth the most (an escoba, the siete de oro, sevens and oros, the
+- `easy`: a random legal move.
+- `normal`: takes what is worth the most (an escoba, the seven of coins, sevens and coins, the
   most cards); when it can't take, drops its least useful card.
-- `dificil`: as `normal`, and never leaves the rival an escoba it can avoid: a table it
+- `hard`: as `normal`, and never leaves the rival an escoba it can avoid: a table it
   leaves summing 5 to 14 can be swept by one card, so it prefers a move that doesn't.
 """
 
@@ -12,25 +12,25 @@ import random
 from enum import StrEnum
 
 from app.cards import Suit
-from app.escoba.cards import SIETE_DE_ORO, Card, value
+from app.escoba.cards import SEVEN_OF_COINS, Card, value
 from app.escoba.game import FIFTEEN, Hand, Move
 
 
 class EscobaLevel(StrEnum):
-    FACIL = "facil"
+    EASY = "easy"
     NORMAL = "normal"
-    DIFICIL = "dificil"
+    HARD = "hard"
 
 
 def _card_worth(c: Card) -> float:
-    """How much a card counts towards the hand's points (E8): the siete de oro most, then
-    sevens (setenta), oros, sixes and aces (setenta), the rest one card each."""
+    """How much a card counts towards the hand's points (E8): the seven of coins most, then
+    sevens (seventy), coins, sixes and aces (seventy), the rest one card each."""
     worth = 1.0
-    if c == SIETE_DE_ORO:
+    if c == SEVEN_OF_COINS:
         worth += 6
     if c.number == 7:
         worth += 3
-    if c.suit == Suit.ORO:
+    if c.suit == Suit.COIN:
         worth += 1.5
     if c.number in (6, 1):
         worth += 1
@@ -67,8 +67,8 @@ def choose(hand: Hand, seat: int, level: EscobaLevel, rng: random.Random) -> Mov
     legal = hand.legal(seat)
     if not legal:
         raise ValueError(f"seat {seat} has no move")
-    if level == EscobaLevel.FACIL:
+    if level == EscobaLevel.EASY:
         return rng.choice(legal)
-    careful = level == EscobaLevel.DIFICIL
+    careful = level == EscobaLevel.HARD
     best = max(_score(hand, m, careful) for m in legal)
     return rng.choice([m for m in legal if _score(hand, m, careful) == best])

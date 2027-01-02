@@ -2,10 +2,10 @@
   import { t } from "$lib/i18n.svelte";
   import { edgeFor, faltaBreakEven } from "$lib/tutorial/theory";
   import {
-    partidoChance,
-    pTantoAtLeast,
+    matchChance,
+    pTallyAtLeast,
     scoreBreakEven,
-    tantoDistribution,
+    tallyDistribution,
   } from "$lib/tutorial/truco";
   import { percent, PERCENT_TICKS } from "./format";
   import Pick from "./Pick.svelte";
@@ -13,10 +13,10 @@
   import Slider from "./Slider.svelte";
   import Verdict from "./Verdict.svelte";
 
-  /** What the same canto asks for against a weaker or a stronger rival: a falta envido in the malas
-   * follows the chance of winning the partido, and a truco hardly moves. */
+  /** What the same call asks for against a weaker or a stronger rival: a falta envido in the lower half
+   * follows the chance of winning the match, and a truco hardly moves. */
   const SCORES = [0, 10, 14];
-  const dist = tantoDistribution();
+  const dist = tallyDistribution();
   let at = $state(1);
   let chance = $state(86);
 
@@ -24,14 +24,14 @@
   const edge = $derived(edgeFor(chance / 100, score));
   const falta = $derived(faltaBreakEven(score, score, edge));
   const truco = $derived(scoreBreakEven(score, score, 2, 1, edge));
-  /** The first tanto that wins that often being mano, where a tie is enough (11.6). */
-  const tanto = $derived(
-    Array.from({ length: 34 }, (_, i) => i).find((i) => 1 - pTantoAtLeast(dist, i + 1) >= falta) ??
+  /** The first tally that wins that often being hand, where a tie is enough (11.6). */
+  const tally = $derived(
+    Array.from({ length: 34 }, (_, i) => i).find((i) => 1 - pTallyAtLeast(dist, i + 1) >= falta) ??
       33,
   );
   const edges = Array.from({ length: 25 }, (_, i) => (i - 12) / 20);
   const curve = (bar: (edge: number) => number) =>
-    edges.map((e): Point => [partidoChance(score, score, e), bar(e)]);
+    edges.map((e): Point => [matchChance(score, score, e), bar(e)]);
   const even = $derived(faltaBreakEven(score, score));
 </script>
 
@@ -48,7 +48,7 @@
     lines={[
       {
         name: "Falta envido",
-        color: INK.canto,
+        color: INK.call,
         points: curve((e) => faltaBreakEven(score, score, e)),
       },
       {
@@ -59,7 +59,7 @@
     ]}
     marker={{ x: chance / 100 }}
     dots={[
-      { x: chance / 100, y: falta, color: INK.canto },
+      { x: chance / 100, y: falta, color: INK.call },
       { x: chance / 100, y: truco, color: INK.quiero },
     ]}
     points={[
@@ -79,8 +79,8 @@
       text={percent(chance / 100)}
       bind:value={chance}
     />
-    <Verdict move={t("learn.seminar.price.move", { bar: percent(falta) })} color={INK.canto}>
-      {t("learn.seminar.price.values", { tanto, truco: percent(truco) })}
+    <Verdict move={t("learn.seminar.price.move", { bar: percent(falta) })} color={INK.call}>
+      {t("learn.seminar.price.values", { tally, truco: percent(truco) })}
     </Verdict>
   </Plot>
 </div>

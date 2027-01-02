@@ -7,7 +7,7 @@ export default {
   order: 30,
   title: "settings.said",
   component: SpeedSettings,
-  props: { of: ["cantoMs", "senaMs"] },
+  props: { of: ["callMs", "signalMs"] },
   only: "truco",
-  defaults: timingDefaults("cantoMs", "senaMs"),
+  defaults: timingDefaults("callMs", "signalMs"),
 } satisfies SettingsBlock;

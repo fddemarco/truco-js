@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { avatarPortrait, CHARACTER_NAMES } from "$lib/avatar/avatar";
+  import { avatarPortrait } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
 

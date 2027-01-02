@@ -8,7 +8,7 @@
 <span
   class="inline-flex items-center gap-1 rounded-full bg-[#14252c] py-1 pr-3 pl-2 text-lg leading-none font-black whitespace-nowrap text-amber-300"
 >
-  <img src="/ui/fosforos.svg" alt="" class="-my-0.5 size-8" />
+  <img src="/ui/matchsticks.svg" alt="" class="-my-0.5 size-8" />
   <span aria-hidden="true">+{GIFT}</span><span class="sr-only"
     >{t("stickers.gift", { n: GIFT })}</span
   >

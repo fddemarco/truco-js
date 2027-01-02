@@ -27,7 +27,7 @@ Each thing's licence is written beside it, and the app shows them all at `/licen
 | --- | --- |
 | npm packages, fonts included | in each package; `frontend/scripts/licenses.mjs` collects them in every build |
 | Music, sounds and voices | `frontend/static/audio/LICENSES.md` |
-| The word game's dictionaries | `backend/app/palabras/words/LICENSES.md` |
+| The word game's dictionaries | `backend/app/wordboard/words/LICENSES.md` |
 | The rest: outlines, models, Android's libraries, Python | `frontend/licenses/` |
 
 The server's Python packages aren't given to anyone, so they aren't in the app's list. psycopg is LGPL, which asks nothing of a program that only uses it on a server.
@@ -35,7 +35,7 @@ The server's Python packages aren't given to anyone, so they aren't in the app's
 **To add something:**
 
 - **It needs a licence that lets a closed, paid app ship it.** No GPL, AGPL or "non-commercial", and nothing without a clear origin.
-- **Rules of a game:** anyone can use them, but not somebody's text. Read the sources, write the rules in our own words, and cite the sources in the reglamento ([why](adr/2026-12-27-trucos-rules-in-our-own-words.md)).
+- **Rules of a game:** anyone can use them, but not somebody's text. Read the sources, write the rules in our own words, and cite the sources in the rulebook ([why](adr/2026-12-27-trucos-rules-in-our-own-words.md)).
 - **An npm package:** nothing to write. If the build or `licenses.test.ts` refuses its licence, read it. Add it to `ALLOWED` in `licenses.mjs` only if it asks for no more than a notice, or, like the MPL, only covers its own files. Otherwise look for another package.
 - **Anything else:** a line in the file above that fits, in the same pull request.
 - **Something made with AI:** say with what. Its maker's terms have to let a paid app use it, and nobody may be told that a person made it.

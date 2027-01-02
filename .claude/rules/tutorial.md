@@ -19,11 +19,11 @@ Four tiers (basic, intermediate, advanced, champion) of levels, each level a car
 
 The paper about the bots (`lib/bots/notebook/research/2026-12-30-state-of-the-bots.md`) as the classes of a doctorate ([why](../../docs/ui-decisions/2027-01-01-a-doctorate-after-the-story.md)).
 
-- It opens with `story().final` (`open.ts`), and without the `story` flag it isn't on the path. Never say what the end of the story is: it is a secret. To try it: `/dev`, Historia, Terminada.
+- It opens with `story().final` (`open.ts`), and without the `story` flag it isn't on the path. Never say what the end of the story is: it is a secret. To try it: `/dev`, Historia, Over.
 - Its classes have a number and no card.
 - What can be worked out is a pure function of `theory.ts`. What was measured is in `paper.ts`, and `paper.test.ts` reads each number again from the paper's tables: change the paper first.
 - **It has rules of its own:** its formulas, the numbers measured and how the bots learnt belong in it, in up to 90 words a step. The rest of "Writing a lesson" holds: both languages, one chart per step, no tables, no arrows.
-- Each class ends in a thesis about truco that a player can use. It says no more than the paper shows: what was measured once, or in six partidos, says so.
+- Each class ends in a thesis about truco that a player can use. It says no more than the paper shows: what was measured once, or in six matches, says so.
 - A number in a text needs its check in `seminar.test.ts`.
 
 ## Charts (`components/tutorial/charts/`)
@@ -37,7 +37,7 @@ The paper about the bots (`lib/bots/notebook/research/2026-12-30-state-of-the-bo
 - A step says one thing: a title of a few words, two or three sentences, and a picture or one chart.
 - It teaches truco. How the app works, how a number was measured, and answers to what somebody asked while it was being built go in the docs, never in a lesson.
 - A claim about the rules cites its rule number in a comment beside it, and a number comes from `truco.ts` or `habits.json`.
-- A number is there only if the player can use it at the table: an odd, a point, a count to do in the head. Never one that boasts (partidos simulated, an Elo, the bot's win rate, the share of times it was seen doing something): say "casi siempre" or leave the sentence out.
+- A number is there only if the player can use it at the table: an odd, a point, a count to do in the head. Never one that boasts (matches simulated, an Elo, the bot's win rate, the share of times it was seen doing something): say "casi siempre" or leave the sentence out.
 - A quick count is a number to start from and what each step adds, not advice in other words. They are all in `thumbs.ts`, shown under their chart and together in the machete, and `thumbs.test.ts` holds each to the exact odds.
 - One chart per step, never a table, and no arrows in the text or on the buttons.
 - `content.test.ts` holds the lengths, the languages and the words that don't belong.

@@ -5,7 +5,7 @@
   import { unlocked } from "./notices.svelte";
 
   // An achievement just won comes down from the top of the window, over any page, and leaves by
-  // itself; several come one after the other. A tap goes to it in its page, where its fósforos
+  // itself; several come one after the other. A tap goes to it in its page, where its matchsticks
   // are collected, and the page says the rest.
   const SHOWN_MS = 3000;
   const first = $derived(unlocked.held ? undefined : unlocked.waiting[0]);

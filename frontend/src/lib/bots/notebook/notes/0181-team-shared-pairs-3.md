@@ -1,0 +1,33 @@
+# 0181 team-shared-pairs-3
+
+2026-12-29
+
+## Hypothesis
+
+With 128 units and its rivals drawn evenly, the net that sees its team's cards gains at least 1% over the held-out teams on the current champion, and beats it head to head.
+
+## Command
+
+```
+pnpm lab team deep --players 4 --init team-shared-pairs-2 --widen 128 --matches 1400000 --checks 4 --check-units 100 --price-every 12 --pool 'local-sheriff-table@oracle;local-thrifty-table@oracle;local-caller-table@oracle;local-bluffer-table@oracle;local-envido-lover-table@oracle;local-tidy-table@oracle;local-maniac-table@oracle;local-falta-lover-table@oracle;local-shover-table@oracle;local-quiet-table@oracle;local-sheriff-table@live;local-bluffer-table@live;local-shover-table@partner;reads-falta/90/local-sheriff-table@oracle;reads-falta/90/local-thrifty-table@oracle;reads-falta/90/local-caller-table@oracle;reads-falta/90/local-bluffer-table@oracle;reads-falta/90/local-envido-lover-table@oracle;reads-falta/90/local-tidy-table@oracle;reads-falta/90/local-maniac-table@oracle;reads-falta/90/local-falta-lover-table@oracle;reads-falta/90/local-shover-table@oracle;reads-falta/90/local-quiet-table@oracle;reads-falta/90/local-sheriff-table@live;reads-falta/90/local-bluffer-table@live;reads-falta/90/local-shover-table@partner;team-shared-pairs;team-shared-pairs-2;planner:samples=4,share=1;planner:samples=6,share=1' --seed 98 --state /mnt/project-files/bots-training/wide/team-shared-pairs-3.state.json --slug team-shared-pairs-3 --hypothesis 'With 128 units and its rivals drawn evenly, the net that sees its team'\''s cards gains at least 1% over the held-out teams on the current champion, and beats it head to head.'
+```
+
+## Results
+
+Gate: local-sheriff-table@oracle; checks: 100 duplicate match pairs per opponent, seed 7, over the training pool.
+
+| Minutes | Matches trained | Won in training | Entropy | Won over the pool | vs gate (paired) |
+| ------- | --------------- | --------------- | ------- | ----------------- | ---------------- |
+| 0       | 0               | 0.0%            | 0.00    | 86.6%             | +28.9% +/- 2.4   |
+| 25      | 350,000         | 86.6%           | 0.16    | 88.0%             | +30.3% +/- 2.3   |
+| 49      | 700,000         | 87.4%           | 0.17    | 88.8%             | +31.1% +/- 2.1   |
+| 73      | 1,050,000       | 88.5%           | 0.19    | 90.1%             | +32.4% +/- 2.2   |
+| 98      | 1,400,000       | 90.7%           | 0.20    | 91.3%             | +33.7% +/- 2.3   |
+
+6039 s.
+
+## Verdict
+
+Verdict: keep
+
+Over the 2 v 2 champion that shares cards: +3.9% +/- 0.7 over the held-out teams and 69.5% head to head (note 0184).

@@ -20,11 +20,11 @@ let nextId = 1;
 /** One beat per step: how long it stays on screen depends on what happened. */
 export function stepBeat(step: DominoStepView, me: number | null): DominoBeat {
   const at = timesOf("domino", TIMES);
-  const kind = step.events[0]?.kind ?? "reparto";
+  const kind = step.events[0]?.kind ?? "deal";
   // Nobody thinks before a pass: there is nothing else to do.
-  const think = kind === "jugar" && step.seat !== me ? at.think : 0;
-  let ms = { jugar: at.play, robar: at.draw, pasar: at.pass }[kind] ?? at.deal;
-  if (step.events.some((e) => e.kind === "fin_mano")) ms = at.end;
+  const think = kind === "play" && step.seat !== me ? at.think : 0;
+  let ms = { play: at.play, draw: at.draw, pass: at.pass }[kind] ?? at.deal;
+  if (step.events.some((e) => e.kind === "hand_end")) ms = at.end;
   return {
     id: nextId++,
     seat: step.seat ?? null,
@@ -49,22 +49,22 @@ export class DominoSession extends TableSession<DominoView, DominoBeat> {
 
   protected override land(b: DominoBeat): void {
     super.land(b);
-    if (b.kind === "jugar" || b.kind === "robar") sound("card");
-    else if (b.kind === "reparto") sound("shuffle");
+    if (b.kind === "play" || b.kind === "draw") sound("card");
+    else if (b.kind === "deal") sound("shuffle");
   }
 
   /** Put a tile of this seat's hand at one end of the line. */
   play(tile: Tile, side: Side): Promise<void> {
-    return this.move({ kind: "jugar", tile: { a: tile.a, b: tile.b }, side });
+    return this.move({ kind: "play", tile: { a: tile.a, b: tile.b }, side });
   }
 
-  /** Draw a tile from the pozo. */
+  /** Draw a tile from the boneyard. */
   draw(): Promise<void> {
-    return this.move({ kind: "robar" });
+    return this.move({ kind: "draw" });
   }
 
   private async move(
-    move: { kind: "jugar"; tile: Tile; side: Side } | { kind: "robar" },
+    move: { kind: "play"; tile: Tile; side: Side } | { kind: "draw" },
   ): Promise<void> {
     const token = this.token;
     if (!token) return;

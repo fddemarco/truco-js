@@ -22,7 +22,7 @@ def test_requests_and_game_actions_are_logged_with_their_context(client):
     with capture_logs() as logs:
         res = client.post(
             "/api/games",
-            json={"seats": [{"kind": "human"}] + [{"kind": "bot", "bot_preset": "prolijo"}] * 5},
+            json={"seats": [{"kind": "human"}] + [{"kind": "bot", "bot_preset": "tidy"}] * 5},
             headers={"X-Request-ID": "req-1"},
         )
     game = res.json()["id"]
@@ -36,7 +36,7 @@ def test_requests_and_game_actions_are_logged_with_their_context(client):
 def test_rejected_moves_are_logged_as_warnings(client):
     game = client.post(
         "/api/games",
-        json={"seats": [{"kind": "human"}] + [{"kind": "bot", "bot_preset": "prolijo"}] * 5},
+        json={"seats": [{"kind": "human"}] + [{"kind": "bot", "bot_preset": "tidy"}] * 5},
     ).json()["id"]
     token = client.post(f"/api/games/{game}/join", json={"seat": 0}).json()["token"]
     with capture_logs() as logs:

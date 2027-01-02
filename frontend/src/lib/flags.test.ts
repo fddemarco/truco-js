@@ -12,7 +12,7 @@ const all = (on: boolean): Published => ({
   features: Object.fromEntries(FLAG_NAMES.map((name) => [name, { site: on, app: on }])),
   games: { truco: "ready" },
   times: {},
-  voices: { roca: [on ? "finished" : "patience"] },
+  voices: { rock: [on ? "finished" : "patience"] },
 });
 const everything: Draft = { ...all(true), games: { escoba: "ready" }, times: {} };
 const look = (as: Audience, draft: Draft = emptyDraft()) => ({ as, draft });
@@ -26,7 +26,7 @@ describe("the flags of a build", () => {
     expect(resolve(user, all(false), look("site", everything))).toEqual({
       flags: inFlags(() => false),
       games: { truco: "ready" },
-      voices: { roca: ["patience"] },
+      voices: { rock: ["patience"] },
     });
   });
 
@@ -45,7 +45,7 @@ describe("the flags of a build", () => {
     const { flags, games, voices } = resolve(site, all(false), look("app", everything));
     expect(flags).toEqual(inFlags((flag) => !flag.notInApp));
     expect(games).toEqual({ escoba: "ready", truco: "ready" });
-    expect(voices).toEqual({ roca: ["finished"] });
+    expect(voices).toEqual({ rock: ["finished"] });
   });
 
   it("are off for everyone once deprecated", () => {

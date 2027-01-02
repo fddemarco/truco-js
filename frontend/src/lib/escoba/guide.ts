@@ -1,6 +1,6 @@
 /** Escoba de 15 for someone new: the controls and examples counted by rules.ts. */
 import { cards, l, litIn, only, type Guide } from "$lib/guide/guide";
-import { captures, setenta, sum, sweeps, value } from "./rules";
+import { captures, seventy, sum, sweeps, value } from "./rules";
 
 const TABLE = l("En la mesa", "On the table");
 const PLAYED = l("Tu carta", "Your card");
@@ -50,7 +50,7 @@ export const ESCOBA_GUIDE: Guide = {
       title: l("Cuánto vale cada carta", "What each card is worth"),
       body: l(
         "Del 1 al 7, su número. Ojo con las figuras: la sota (10) vale **8**, el caballo (11) **9** y el rey (12) **10**.",
-        "From 1 to 7, its number. Mind the face cards: the sota (10) is worth **8**, the caballo (11) **9** and the rey (12) **10**.",
+        "From 1 to 7, its number. Mind the face cards: the jack (10) is worth **8**, the knight (11) **9** and the king (12) **10**.",
       ),
       rows: [{ cards: all, notes: all.map(value) }],
     },
@@ -85,27 +85,27 @@ export const ESCOBA_GUIDE: Guide = {
       title: l("Los puntos", "The points"),
       body: l(
         "Cuando se acaba el mazo, cada uno cuenta su pila. Si empatan, ese punto no es de nadie. Gana la partida el que llega al puntaje elegido: 15, 21 o 30.",
-        "When the mazo runs out, everyone counts their pile. On a tie, nobody gets that point. Whoever reaches the score you chose, 15, 21 or 30, wins the game.",
+        "When the stock runs out, everyone counts their pile. On a tie, nobody gets that point. Whoever reaches the score you chose, 15, 21 or 30, wins the game.",
       ),
       lines: [
         { label: l("Tener más cartas", "Most cards"), value: 1 },
-        { label: l("Tener más oros", "Most oros"), value: 1 },
-        { label: l("El siete de oros", "The siete de oros"), value: 1 },
-        { label: l("La mejor setenta", "The best setenta"), value: 1 },
+        { label: l("Tener más oros", "Most coins"), value: 1 },
+        { label: l("El siete de oros", "The seven of coins"), value: 1 },
+        { label: l("La mejor setenta", "The best seventy"), value: 1 },
         { label: l("Cada escoba", "Each escoba"), value: 1 },
       ],
     },
     {
-      title: l("La setenta", "The setenta"),
+      title: l("La setenta", "The seventy"),
       body: l(
         "Se toma tu mejor carta **de cada palo**, con otros valores: el 7 es la mejor, después el 6 y el as. Por eso conviene juntar sietes.",
-        "It takes your best card **of each suit**, with other values: the 7 is the best, then the 6 and the as. That is why sevens are worth gathering.",
+        "It takes your best card **of each suit**, with other values: the 7 is the best, then the 6 and the ace. That is why sevens are worth gathering.",
       ),
       rows: [{ cards: best, notes: best.map((c) => WORTH[c.number]) }],
-      result: l(`Tu setenta: ${setenta(best)}`, `Your setenta: ${setenta(best)}`),
+      result: l(`Tu setenta: ${seventy(best)}`, `Your seventy: ${seventy(best)}`),
     },
   ],
 };
-if (setenta(best) !== best.reduce((n, c) => n + WORTH[c.number], 0)) throw new Error("setenta");
+if (seventy(best) !== best.reduce((n, c) => n + WORTH[c.number], 0)) throw new Error("seventy");
 
 export default ESCOBA_GUIDE;

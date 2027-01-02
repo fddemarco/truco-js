@@ -66,7 +66,7 @@ const drawing = `
 
 export default {
   id: "chameleon",
-  name: "Neón",
+  name: { es: "Neón", en: "Neon" },
   draw: () => drawing,
   head: { x: 208, half: 56, eyes: 114 },
   paw: paw(SKIN),

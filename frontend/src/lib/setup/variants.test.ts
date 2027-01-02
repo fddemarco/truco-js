@@ -16,15 +16,15 @@ describe("truco's versions", () => {
     const set = withVersion(DEFAULT_SCORING, id);
     expect(versionOf(set)).toBe(id);
     expect(versionOf(parseScoring(JSON.parse(JSON.stringify(set))))).toBe(id);
-    expect(withVersion(set, "reglamento")).toEqual(DEFAULT_SCORING);
+    expect(withVersion(set, "rulebook")).toEqual(DEFAULT_SCORING);
   });
 
-  it("the reglamento sends nothing", () => {
-    expect(scoringSetup(withVersion(DEFAULT_SCORING, "reglamento"))).toBeNull();
+  it("the rulebook sends nothing", () => {
+    expect(scoringSetup(withVersion(DEFAULT_SCORING, "rulebook"))).toBeNull();
     expect(scoringSetup(withVersion(DEFAULT_SCORING, "cordobes"))).toMatchObject({ flor: true });
   });
 
-  it("keep the partido's length, but for the Bonaerense's 40", () => {
+  it("keep the match's length, but for the Bonaerense's 40", () => {
     const short = { ...DEFAULT_SCORING, target: 15 };
     expect(withVersion(short, "cordobes").target).toBe(15);
     const forty = withVersion(short, "bonaerense");
@@ -33,7 +33,7 @@ describe("truco's versions", () => {
     expect(withVersion(forty, "cordobes").target).toBe(30);
   });
 
-  it("a canto's points changed by hand make it a mix", () => {
+  it("a call's points changed by hand make it a mix", () => {
     const set = withVersion(DEFAULT_SCORING, "tucumano");
     const chains = setChain(set.chains, ["truco"], { quiero: 3 });
     expect(versionOf({ ...set, chains })).toBeNull();
@@ -42,18 +42,18 @@ describe("truco's versions", () => {
 });
 
 describe("the pica-pica by difference", () => {
-  const set = { ...DEFAULT_SCORING, pica_pica: "diferencia" as const };
+  const set = { ...DEFAULT_SCORING, pica_pica: "difference" as const };
 
   it("is a variant of no version, sent and kept", () => {
-    expect(variantsOf(set)).toEqual(["diferencia"]);
+    expect(variantsOf(set)).toEqual(["difference"]);
     expect(versionOf(set)).toBeNull();
-    expect(scoringSetup(set)).toMatchObject({ pica_pica: "diferencia" });
+    expect(scoringSetup(set)).toMatchObject({ pica_pica: "difference" });
     expect(parseScoring(JSON.parse(JSON.stringify(set)))).toEqual(set);
-    expect(withVersion(set, "reglamento")).toEqual(DEFAULT_SCORING);
+    expect(withVersion(set, "rulebook")).toEqual(DEFAULT_SCORING);
   });
 
   it("is off for anything else stored", () => {
-    expect(parseScoring({ pica_pica: "otra" }).pica_pica).toBe("suma");
+    expect(parseScoring({ pica_pica: "otra" }).pica_pica).toBe("sum");
   });
 });
 

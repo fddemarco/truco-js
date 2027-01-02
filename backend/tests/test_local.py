@@ -11,7 +11,7 @@ import pytest
 
 from app.games import local
 from app.games.local import LocalTables
-from app.games.schemas import TrainingMano
+from app.games.schemas import TrainingHand
 from tests.test_games_api import BOT, HUMAN, pick
 
 CLIENT_BOT = {"kind": "client_bot", "client_bot": "rl-maniac2-mem"}
@@ -50,18 +50,18 @@ def h(token):
 
 @pytest.fixture
 def browser(monkeypatch) -> Browser:
-    # The table's wait between manos is always over: every request deals when due.
+    # The table's wait between hands is always over: every request deals when due.
     monkeypatch.setattr(local, "now_ms", lambda: 10**15)
     return Browser()
 
 
-def create(browser, seats, fmt="reglamento", mode="strict", **extra) -> Res:
+def create(browser, seats, fmt="rulebook", mode="strict", **extra) -> Res:
     return browser.post(
         "/api/games", json_body={"mode": mode, "format": fmt, "seats": seats, **extra}
     )
 
 
-def start(browser, seats, fmt="reglamento", mode="strict") -> tuple[str, str]:
+def start(browser, seats, fmt="rulebook", mode="strict") -> tuple[str, str]:
     res = create(browser, seats, fmt, mode)
     assert res.status_code == 201, res.text
     game = res.json()["id"]
@@ -81,18 +81,18 @@ def play_until_the_end(browser, game, token) -> dict:
         res = browser.post(f"/api/games/{game}/act", h(token), {"action": pick(v["actions"])})
         assert res.status_code == 200, res.text
         v = res.json()
-    raise AssertionError("the partido didn't end")
+    raise AssertionError("the match didn't end")
 
 
 @pytest.mark.parametrize(
     ("fmt", "players", "mode"),
     [
-        ("reglamento", 6, "strict"),
+        ("rulebook", 6, "strict"),
         ("pica_pica", 2, "strict"),
-        ("parejas", 4, "interactive"),
+        ("pairs", 4, "interactive"),
     ],
 )
-def test_a_partido_against_bots_plays_to_the_end_offline(browser, fmt, players, mode):
+def test_a_match_against_bots_plays_to_the_end_offline(browser, fmt, players, mode):
     game, token = start(browser, [HUMAN] + [BOT] * (players - 1), fmt, mode)
     assert game.startswith(local.PREFIX)
     end = play_until_the_end(browser, game, token)
@@ -201,7 +201,7 @@ def test_the_browser_loads_only_the_games_it_plays():
 import json, sys
 from app.games.catalogue import GAMES
 from app.games.local import LocalTables
-from app.games.schemas import TrainingMano
+from app.games.schemas import TrainingHand
 
 def loaded():
     return sorted(g for g in GAMES if f"app.games.{g}.entry" in sys.modules)
@@ -227,7 +227,7 @@ print(json.dumps([made["status"], steps, made["body"]["id"], saved]))
     again = """
 import json, sys
 from app.games.local import LocalTables
-from app.games.schemas import TrainingMano
+from app.games.schemas import TrainingHand
 tables = LocalTables()
 game, data = sys.argv[1:]
 ok = tables.restore(game, data)
@@ -270,8 +270,8 @@ print("\\n".join(sorted(m.__file__ for n, m in sys.modules.items() if n.startswi
 
 def test_a_game_saved_with_the_record_it_used_to_keep_still_loads(browser):
     game, token = start(browser, [HUMAN, BOT], "pica_pica")
-    mano = TrainingMano.model_construct(dealer=0, cards=[[0, 1, 2], [3, 4, 5]], steps=[(1, 3)])
-    browser.tables.games[game].sim_record = [mano]
+    hand = TrainingHand.model_construct(dealer=0, cards=[[0, 1, 2], [3, 4, 5]], steps=[(1, 3)])
+    browser.tables.games[game].sim_record = [hand]
     saved = browser.tables.dump(game)
     reloaded = Browser()
     assert reloaded.tables.restore(game, saved)

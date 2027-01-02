@@ -1,11 +1,12 @@
 /** Every pet, by its id: each one registers itself with its file in `pets/`. */
+import type { Label } from "$lib/i18n.svelte";
 import type { Manner } from "./acts";
 import type { Pet } from "./visits";
 
 export interface Rig {
   /** The name of its file, and its class on the drawing: `.mascot.<id>`. */
   id: Pet;
-  name: string;
+  name: Label;
   /** `game`: whose matchbox she brings. Only the cat has one. */
   draw: (game?: string) => string;
   /**

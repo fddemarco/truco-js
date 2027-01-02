@@ -4,14 +4,14 @@ import { patch } from "../../../scripts/face-patch.ts";
 import { avatarSrc } from "./avatar";
 import { behind } from "./face";
 
-it("puts the neutral face behind a seña, only in the app", () => {
-  const sena = avatarSrc("roca", "sena_02");
-  expect(behind("roca", sena, true)).toContain("/avatars/roca/base.webp");
-  expect(behind("roca", avatarSrc("roca"), true)).toBeUndefined();
-  expect(behind("roca", sena, false)).toBeUndefined();
+it("puts the neutral face behind a signal, only in the app", () => {
+  const signal = avatarSrc("rock", "signal_02");
+  expect(behind("rock", signal, true)).toContain("/avatars/rock/base.webp");
+  expect(behind("rock", avatarSrc("rock"), true)).toBeUndefined();
+  expect(behind("rock", signal, false)).toBeUndefined();
 });
 
-it("keeps of a seña what changes, whole, and covers what was there", async () => {
+it("keeps of a signal what changes, whole, and covers what was there", async () => {
   const SIDE = 384;
   const face = (row: number) => {
     const all = Buffer.alloc(SIDE * SIDE * 4, 255);
