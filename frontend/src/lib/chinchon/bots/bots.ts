@@ -55,6 +55,13 @@ export type Obs = {
   legal: Move[];
 };
 
+/** All the chance that the server's levels take. */
+type Dice = Pick<Rng, "next">;
+interface LevelBot {
+  readonly name: string;
+  decide(obs: Obs, rng: Dice): number;
+}
+
 export interface Bot {
   readonly name: string;
   /** The index of the chosen move in `obs.legal`. */
@@ -128,7 +135,7 @@ function potential(cards: readonly number[], numbers: Order): number {
   return found;
 }
 
-function server(name: string, p?: Params): Bot {
+function server(name: string, p?: Params): LevelBot {
   const level = String(p?.level ?? "hard");
   if (!["easy", "normal", "hard"].includes(level)) throw new Error(`unknown level ${level}`);
   return {
@@ -187,6 +194,13 @@ function server(name: string, p?: Params): Bot {
     },
   };
 }
+
+/** The bots that play at the table itself, by level. */
+export const LEVELS: Record<"easy" | "normal" | "hard", LevelBot> = {
+  easy: server("easy", { level: "easy" }),
+  normal: server("normal", { level: "normal" }),
+  hard: server("hard", { level: "hard" }),
+};
 
 // --- heur: loose points against outs ---------------------------------------------------------
 

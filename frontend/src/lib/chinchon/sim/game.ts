@@ -1,5 +1,5 @@
 /**
- * Chinchón for the bots and the lab: a port of `backend/app/chinchon/game.py` (the spec) on
+ * Chinchón's rules, for the table (`../engine/`), the bots and the lab: a port of `backend/app/chinchon/game.py` (the spec) on
  * the card ids of `melds.ts`. Kept equal to the Python engine by `sim.test.ts`, which replays
  * the games `make golden` records. Plain Node TypeScript: relative imports only.
  *
@@ -58,7 +58,6 @@ export class Hand {
   readonly numbers: Order;
   readonly seats: number[];
   readonly dealer: number;
-  readonly shuffle: Shuffle;
   stock: number[];
   pile: number[];
   /** Each seat's cards; empty for a seat out of the game. */
@@ -79,18 +78,11 @@ export class Hand {
   points: (number | null)[];
 
   /** `deck` is the shuffled deck, dealt from its end like the backend's. */
-  constructor(
-    config: Config,
-    seats: number[],
-    dealer: number,
-    shuffled: readonly number[],
-    shuffle: Shuffle,
-  ) {
+  constructor(config: Config, seats: number[], dealer: number, shuffled: readonly number[]) {
     this.config = config;
     this.numbers = order(config.deck);
     this.seats = seats;
     this.dealer = dealer;
-    this.shuffle = shuffle;
     this.stock = [...shuffled];
     this.hands = Array.from({ length: config.players }, () => []);
     this.known = Array.from({ length: config.players }, () => []);
@@ -149,11 +141,12 @@ export class Hand {
     return moves;
   }
 
-  play(seat: number, move: Move): void {
+  /** `shuffle`: how the pile is shuffled if it has to be the stock again. */
+  play(seat: number, move: Move, shuffle: Shuffle): void {
     if (this.finished) throw new Error("the hand is over");
     if (seat !== this.toAct) throw new Error("not your turn");
     if (move.kind === "draw") this.draw(seat, move.source);
-    else if (move.kind === "discard") this.throw(seat, move.card);
+    else if (move.kind === "discard") this.throw(seat, move.card, shuffle);
     else this.cut(seat, move.card);
   }
 
@@ -174,16 +167,16 @@ export class Hand {
   }
 
   /** The pile but its top card, shuffled, becomes the stock, once (C7.4). */
-  private rebuild(): boolean {
+  private rebuild(shuffle: Shuffle): boolean {
     if (this.rebuilt || this.pile.length < 2) return false;
     this.rebuilt = true;
     this.stock = this.pile.slice(0, -1);
     this.pile = this.pile.slice(-1);
-    this.shuffle(this.stock);
+    shuffle(this.stock);
     return true;
   }
 
-  private throw(seat: number, card: number): void {
+  private throw(seat: number, card: number, shuffle: Shuffle): void {
     if (this.phase !== DISCARD) throw new Error("draw a card first");
     const hand = this.hands[seat];
     const i = hand.indexOf(card);
@@ -196,7 +189,7 @@ export class Hand {
     this.taken = -1;
     this.phase = DRAW;
     this.toAct = this.after(seat);
-    if (!this.stock.length && !this.rebuild()) this.close(-1); // the stock ran out again (C7.4)
+    if (!this.stock.length && !this.rebuild(shuffle)) this.close(-1); // the stock ran out again (C7.4)
   }
 
   private cut(seat: number, card: number): void {
@@ -243,6 +236,8 @@ export class Match {
   out = new Set<number>();
   rejoined = new Set<number>();
   hand: Hand | null = null;
+  /** How many were dealt. */
+  hands = 0;
   winner = -1;
   private closed = false;
 
@@ -265,28 +260,30 @@ export class Match {
 
   /** The next hand on a shuffled deck (a permutation of `newDeck(config)`); the next seat still
    * in deals (C3.2). */
-  deal(shuffled: readonly number[], shuffle: Shuffle): Hand {
+  deal(shuffled: readonly number[]): Hand {
     if (this.finished) throw new Error("the match is over");
     const seats = this.seatsIn;
     if (this.hand) {
       if (!this.hand.finished) throw new Error("the hand is still being played");
       this.dealer = seats.find((s) => s > this.dealer) ?? seats[0];
     } else if (this.out.has(this.dealer)) this.dealer = seats[0];
-    this.hand = new Hand(this.config, seats, this.dealer, shuffled, shuffle);
+    this.hand = new Hand(this.config, seats, this.dealer, shuffled);
+    this.hands++;
     this.closed = false;
     return this.hand;
   }
 
-  /** Add a finished hand's count: who is out, who rejoins, who won (C7 to C9). */
-  close(): void {
+  /** Add a finished hand's count: who is out, who rejoins, who won (C7 to C9). Answers who passed
+   * the limit in it, and which of them came back. */
+  close(): { busted: number[]; back: number[] } {
     const hand = this.hand;
     if (!hand || !hand.finished) throw new Error("no finished hand to close");
-    if (this.closed) return;
+    if (this.closed) return { busted: [], back: [] };
     this.closed = true;
     for (const s of hand.seats) this.scores[s] += hand.points[s]!;
     if (hand.chinchon && hand.cutter >= 0) {
       this.winner = hand.cutter; // (C7.3)
-      return;
+      return { busted: [], back: [] };
     }
     const before = this.seatsIn;
     const busted = before.filter((s) => this.scores[s] > this.config.limit); // (C8.1)
@@ -297,8 +294,9 @@ export class Match {
       const low = Math.min(...before.map((s) => this.scores[s]));
       const tied = before.filter((s) => this.scores[s] === low);
       this.winner = tied.includes(hand.cutter) ? hand.cutter : tied[0];
-      return;
+      return { busted, back: [] };
     }
+    const back: number[] = [];
     if (this.config.rejoin && left.length >= 2) {
       // (C8.2)
       const top = Math.max(...left.map((s) => this.scores[s]));
@@ -307,9 +305,11 @@ export class Match {
         this.rejoined.add(s);
         this.out.delete(s);
         this.scores[s] = top;
+        back.push(s);
       }
     }
     if (this.seatsIn.length === 1) this.winner = this.seatsIn[0]; // (C9.1)
+    return { busted, back };
   }
 }
 

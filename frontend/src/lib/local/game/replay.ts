@@ -99,8 +99,10 @@ export function playsAsPython(entry: OfflineGame, recorded: string): void {
   describe(`${entry.id}'s engine plays as the Python one`, () => {
     afterEach(() => withLuck());
 
-    it.each(matches.map((g) => [g.seed, g] as const))("match %i", (_, golden) =>
-      replay(entry, golden, 7),
+    it.each(matches.map((g) => [g.seed, g] as const))(
+      "match %i",
+      (_, golden) => replay(entry, golden, 7),
+      30_000, // a long match takes seconds
     );
   });
 }

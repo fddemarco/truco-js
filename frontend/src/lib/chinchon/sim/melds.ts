@@ -17,6 +17,19 @@ export const MAX_GROUP = 4; // (C5.3)
 export const isJoker = (c: number) => c >= 48;
 export const numberOf = (c: number) => (c % 12) + 1;
 export const suitOf = (c: number) => (c / 12) | 0;
+
+const SUITS = ["sword", "club", "coin", "cup"] as const;
+/** A card as the API says it: a joker is of the suit `joker`, with the number 1 or 2. */
+export const cardOf = (c: number) =>
+  isJoker(c)
+    ? { number: c - 47, suit: "joker" as const }
+    : { number: numberOf(c), suit: SUITS[suitOf(c)] };
+/** And back. */
+export const pieceId = (c: { number: number; suit: string }) =>
+  c.suit === "joker"
+    ? 47 + c.number
+    : (SUITS as readonly string[]).indexOf(c.suit) * 12 + c.number - 1;
+
 /** What a card left in hand adds up (C1.3). */
 export const points = (c: number) => (isJoker(c) ? JOKER_POINTS : numberOf(c));
 
@@ -41,7 +54,7 @@ export function deck(size: DeckSize): number[] {
 }
 
 // The backend sorts a hand by (number, suit's name, joker index), jokers first.
-const SUIT_NAME_RANK = [2, 0, 3, 1]; // sword, club, coin, cup -> alphabetical
+const SUIT_NAME_RANK = [3, 0, 1, 2]; // sword, club, coin, cup -> alphabetical
 const sortKey = (c: number) =>
   isJoker(c) ? c - 47 : numberOf(c) * 10 + SUIT_NAME_RANK[suitOf(c)] + 3;
 export const byKey = (a: number, b: number) => sortKey(a) - sortKey(b);
