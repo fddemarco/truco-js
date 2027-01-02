@@ -39,17 +39,16 @@ export const ROAD: Shot[] = [
   { id: "blank", says: ["notary", "notary"], enter: "push", tall: [0.45, 0.45] },
   { id: "yard", says: [null, "rock"], music: "asado", enter: "iris", tall: [0.55, 0.05], slow: 6 },
   { id: "hesitates", says: [null, "rock"], enter: "push", tall: [0.95, 0.3], slow: 3 },
-  // Its three panels are in the middle, where a phone sees them whole.
+  // Its four panels are in the middle, where a phone sees them whole.
   { id: "tells", says: [null, null, null], enter: "fade", tall: [0.5, 0.5] },
   {
     id: "ancho",
-    says: [null, null, "rock"],
+    says: [null, null, "rock", null],
     music: "silence",
     enter: "flash",
     tall: [0.25, 0.8],
     slow: 6,
   },
-  { id: "bell", says: [null, null, null], music: "match", enter: "fade", tall: [0.05, 0.4] },
   {
     id: "rivals",
     says: [null, null],
@@ -90,10 +89,10 @@ export const ROAD: Shot[] = [
   },
   {
     id: "doorstep",
-    says: ["rock", null, "rock", null],
-    music: "match",
+    says: ["rock", null],
     enter: "fade",
-    tall: [0.3, 0.75],
-    slow: 8,
+    tall: [0.3, 0.85],
+    slow: 6,
   },
+  { id: "bell", says: [null, "rock", null], music: "match", enter: "flash", tall: [0.05, 0.4] },
 ];
