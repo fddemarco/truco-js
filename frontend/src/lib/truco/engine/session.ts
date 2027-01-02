@@ -7,7 +7,14 @@
  */
 import type { BotSettings, BotState, GameView, Schemas } from "$lib/api/client";
 import { choice, luck, sample } from "../../local/game/luck.ts";
-import { forbidden, GameError, invalid, TableGame, type Seat } from "../../local/game/platform.ts";
+import {
+  forbidden,
+  GameError,
+  invalid,
+  TableGame,
+  toStepView,
+  type Seat,
+} from "../../local/game/platform.ts";
 import { saved } from "../../local/game/saved.ts";
 import { TEAM_LABELS } from "../teams.ts";
 import {
@@ -29,9 +36,9 @@ import { roundWinner, type Play } from "./rounds.ts";
 import { byDifference, PICA_PICA_FALTA_ENVIDO } from "./scoring.ts";
 import { seatsAcross, teamOf } from "./seats.ts";
 import { BAD_CARD, MatchLog } from "./stats.ts";
-import { buildView, MAX_EVENTS, toStepView } from "./views.ts";
+import { buildView, MAX_EVENTS } from "./views.ts";
 
-type Settings = Required<BotSettings>;
+export type Settings = Required<BotSettings>;
 type Deals = Schemas["FixedDeals"];
 export type TrucoSeat = Seat<Settings>;
 
@@ -300,10 +307,6 @@ export class TrucoTable extends TableGame<GameView, Settings> {
     if (look !== null && seatsAcross(seat, this.seats.length).includes(look))
       this.seats[seat].look = look;
     return seat;
-  }
-
-  online(seat: number, now: number): boolean {
-    return this.isOnline(this.seats[seat], now);
   }
 
   get canDeal(): boolean {

@@ -44,7 +44,7 @@ make dev
 Locally, the database is SQLite in `data/app.sqlite` (created and migrated on first use), and logs go to `data/logs/app.jsonl`. Settings are environment variables, documented in [.env.example](.env.example).
 
 - **Play online on your network:** `HOST=0.0.0.0 make dev`, turn on online games in `/dev` in each browser, then share `http://<this machine>:5173`.
-- **Offline games:** a game where you're the only human (or everyone plays on this device) runs in the browser, with no server or database, and keeps working without a connection once the page has loaded. Truco's engine is in TypeScript; for the other games, `pnpm dev`/`pnpm build` put Pyodide into `frontend/static/pyodide/`.
+- **Offline games:** a game where you're the only human (or everyone plays on this device) runs in the browser, with no server or database, and keeps working without a connection once the page has loaded. The games with a `frontend/src/lib/<game>/offline.ts` have their engine in TypeScript; for the others, `pnpm dev`/`pnpm build` put Pyodide into `frontend/static/pyodide/`.
 - **On a phone:** install it from the browser (Chrome's _Install_ / _Add to Home screen_, or Safari's _Share → Add to Home Screen_; the games hub offers it) and it opens full screen from its own icon. In the browser, the full-screen button in the homes' corners and the table menu hides the bars on Android.
 - **Voice calls lab:** run `cd frontend && pnpm vosk-model` once to fetch the speech model.
 - **Start over:** `make clean` deletes `data/` (the database, running games and logs).

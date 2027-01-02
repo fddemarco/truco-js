@@ -1,11 +1,11 @@
 /** Turns a request to create a truco game into its table, or says why it can't be played. */
 import type { Schemas, SeatSetup } from "$lib/api/client";
-import { CHARACTER_LABELS } from "../../avatar/avatar.ts";
-import { assignCharacters, invalid } from "../../local/game/platform.ts";
+import { invalid } from "../../local/game/platform.ts";
+import { seatsOf } from "../../local/game/seats.ts";
 import { PRESETS } from "./bots.ts";
 import { isMixed, playersOf, type Config } from "./config.ts";
 import { RULEBOOK, scoringError, type Scoring } from "./scoring.ts";
-import { TrucoTable, type TrucoSeat } from "./session.ts";
+import { TrucoTable, type Settings } from "./session.ts";
 
 type Create = Schemas["GameCreate"];
 
@@ -16,7 +16,7 @@ export function createTable(id: string, body: Create): TrucoTable {
   return new TrucoTable(
     id,
     config,
-    seatsOf(body.seats),
+    seatsOf(body.seats, botOf),
     body.speed ?? "normal",
     names,
     dealsOf(body),
@@ -41,32 +41,10 @@ function configOf({ mode = "strict", format = "rulebook", scoring }: Create): Co
   return { mode, format, scoring: all };
 }
 
-function seatsOf(setups: SeatSetup[]): TrucoSeat[] {
-  const bots = setups.map((setup) => {
-    if (setup.kind !== "bot") return null;
-    const preset = PRESETS.find((p) => p.key === (setup.bot_preset || PRESETS[0].key));
-    if (!preset) throw invalid(`Unknown bot preset ${setup.bot_preset}`);
-    return preset.settings as TrucoSeat["bot"];
-  });
-  const characters = assignCharacters(setups.map((s) => s.character));
-  return setups.map((setup, i) => {
-    const { kind, client_bot } = setup;
-    if (kind === "client_bot" && !client_bot)
-      throw invalid("a client_bot seat needs its client_bot name");
-    const human = kind === "human";
-    const unnamed = human ? `Jugador ${i + 1}` : CHARACTER_LABELS[characters[i]].en;
-    return {
-      kind: human ? "human" : "bot",
-      name: setup.name?.trim() || unnamed,
-      character: characters[i],
-      marker: human ? null : (setup.marker ?? null),
-      bot: bots[i],
-      client_bot: kind === "client_bot" ? client_bot! : null,
-      token: null,
-      last_seen_ms: 0,
-      look: null,
-    };
-  });
+function botOf({ bot_preset }: SeatSetup): Settings {
+  const preset = PRESETS.find((p) => p.key === (bot_preset || PRESETS[0].key));
+  if (!preset) throw invalid(`Unknown bot preset ${bot_preset}`);
+  return preset.settings as Settings;
 }
 
 /** The cards of a lesson, where nobody else plays against a deal they don't know is fixed. */

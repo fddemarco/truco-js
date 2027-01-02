@@ -1,6 +1,6 @@
 /**
- * Escoba de 15 for the bots and the lab: a port of `backend/app/escoba/game.py` (the spec)
- * on the truco sim's card ids (`lib/bots/sim/cards.ts`: suit x 10 + number index, the
+ * Escoba de 15's rules, for the table (`../engine/`), the bots and the lab: a port of
+ * `backend/app/escoba/game.py` on the truco sim's card ids (`lib/bots/sim/cards.ts`: suit x 10 + number index, the
  * backend's deck order). Kept equal to the Python engine by `sim.test.ts`, which replays the
  * games `make golden` records. Plain Node TypeScript: relative imports only.
  *
@@ -34,6 +34,8 @@ for (let id = 0; id < DECK_SIZE; id++) {
   SEVENTY[id] = SEVENTY_BY_NUMBER[n] ?? 10;
 }
 
+export const tableSum = (cards: readonly number[]) => cards.reduce((s, c) => s + VALUE[c], 0);
+
 /** Play `card`, lifting the table cards in `take` (empty: it stays on the table). */
 export type Move = { card: number; take: number[] };
 
@@ -51,16 +53,18 @@ export type Count = {
 export type Seating = { players: number; teams: number };
 export const teamOf = (s: Seating, seat: number) => (s.teams === s.players ? seat : seat % s.teams);
 
-/** Every set of table cards that makes 15 with `card` (E5.2), fewest cards first. */
+/** Every set of table cards that makes 15 with `card` (E5.2): fewest cards first, and then those
+ * with the cards that were on the table before. */
 export function captures(card: number, table: readonly number[]): number[][] {
   const need = FIFTEEN - VALUE[card];
   const found: number[][] = [];
   const n = table.length;
-  for (let mask = 1; mask < 1 << n; mask++) {
+  // The first card is the highest bit, so the sets with it come before the ones without.
+  for (let mask = (1 << n) - 1; mask > 0; mask--) {
     let sum = 0;
-    for (let i = 0; i < n; i++) if (mask & (1 << i)) sum += VALUE[table[i]];
+    for (let i = 0; i < n; i++) if (mask & (1 << (n - 1 - i))) sum += VALUE[table[i]];
     if (sum !== need) continue;
-    found.push(table.filter((_, i) => mask & (1 << i)));
+    found.push(table.filter((_, i) => mask & (1 << (n - 1 - i))));
   }
   return found.sort((a, b) => a.length - b.length);
 }
@@ -149,8 +153,7 @@ export class Hand {
 
   /** The dealer lifts a table of 15 (an escoba) or of 30 (no escoba) (E4). */
   private openingCards(): void {
-    let total = 0;
-    for (const c of this.table) total += VALUE[c];
+    const total = tableSum(this.table);
     if (total !== FIFTEEN && total !== 2 * FIFTEEN) return;
     const team = teamOf(this.seating, this.dealer);
     this.piles[team].push(...this.table);
