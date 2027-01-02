@@ -159,6 +159,30 @@ describe("music", () => {
     vi.useRealTimers();
   });
 
+  it("plays one scene's music at a time, and the same piece goes on between them", async () => {
+    vi.useFakeTimers();
+    const audio = await freshAudio();
+    const sounding = () => FakeAudio.made.filter((a) => !a.paused).map((a) => a.src);
+    const invitation = audio.scoreScene();
+    invitation.play("/audio/story/roca.ogg", "/audio/story/rain.ogg");
+    const lesson = audio.scoreScene();
+    lesson.play("/audio/story/roca.ogg", null);
+    vi.advanceTimersByTime(2_000);
+    expect(FakeAudio.made).toHaveLength(2); // Roca's music didn't start again
+    expect(sounding()).toEqual(["/audio/story/roca.ogg"]);
+    lesson.play("/audio/story/club.ogg", null);
+    invitation.play("/audio/story/roca.ogg", null); // behind: it waits
+    vi.advanceTimersByTime(2_000);
+    expect(sounding()).toEqual(["/audio/story/club.ogg"]);
+    lesson.stop();
+    vi.advanceTimersByTime(2_000);
+    expect(sounding()).toEqual(["/audio/story/roca.ogg"]);
+    invitation.stop();
+    vi.advanceTimersByTime(2_000);
+    expect(sounding()).toEqual([]);
+    vi.useRealTimers();
+  });
+
   describe("a scene's piece near its end", () => {
     const CLUB = "/audio/story/club.ogg";
     beforeEach(() => void vi.useFakeTimers());

@@ -101,8 +101,9 @@ const remember = () => {
   if (nowPlaying.song) before = [...before.slice(-49), nowPlaying.song];
 };
 
-/** How many scenes with music of their own are on screen (`scoreScene`): the songs wait. */
-let scenes = 0;
+/** What each scene with music of its own on screen wants (`scoreScene`), the last one in front:
+ * only that one sounds, and the songs wait. */
+const scenes: { music: string | null; around: string | null }[] = [];
 /** How much of the songs is heard, 0 to 1: they fade as a scene comes and goes. */
 let share = 1;
 let sharing: ReturnType<typeof setInterval> | undefined;
@@ -164,7 +165,7 @@ function load(song: Song | null) {
   if (!music) return; // before the music starts there is nothing to load: startMusic does it
   if (!song) return music.pause();
   music.src = song.file;
-  if (audible() && !held && !scenes) music.play().catch(() => {});
+  if (audible() && !held && !scenes.length) music.play().catch(() => {});
 }
 
 /** Move the playlist to its next song. */
@@ -245,7 +246,7 @@ export function setPlaylist(page: string | null): void {
  * gesture until it resolves true.
  */
 export async function startMusic(): Promise<boolean> {
-  if (typeof Audio === "undefined" || !nowPlaying.song || !audible() || held || scenes)
+  if (typeof Audio === "undefined" || !nowPlaying.song || !audible() || held || scenes.length)
     return false;
   try {
     await start().play();
@@ -264,7 +265,7 @@ export function syncMusicVolume(): void {
   if (!music) return;
   music.volume = loud();
   if (!v) music.pause();
-  else if (music.paused && !held && !scenes && untrack(() => nowPlaying.song))
+  else if (music.paused && !held && !scenes.length && untrack(() => nowPlaying.song))
     music.play().catch(() => {});
 }
 
@@ -275,7 +276,7 @@ export function syncMusicVolume(): void {
 export function quietWhenHidden(): () => void {
   let sounding = false;
   const change = () => {
-    if (!document.hidden) return void (sounding && !scenes && music?.play().catch(() => {}));
+    if (!document.hidden) return void (sounding && !scenes.length && music?.play().catch(() => {}));
     sounding = !!music && !music.paused;
     music?.pause();
   };
@@ -288,7 +289,7 @@ export function hushMusic(): () => void {
   if (!music || music.paused) return () => {};
   music.pause();
   return () => {
-    if (audible() && !held && !scenes) music?.play().catch(() => {});
+    if (audible() && !held && !scenes.length) music?.play().catch(() => {});
   };
 }
 
@@ -388,17 +389,25 @@ export interface SceneScore {
   play(music: string | null, around: string | null): void;
   stop(): void;
 }
+const sceneMusic = new Loop(1);
+const sceneAround = new Loop(0.8, true);
+function playScene() {
+  const front = scenes.at(-1);
+  sceneMusic.play(front?.music ?? null);
+  sceneAround.play(front?.around ?? null);
+}
 /**
  * The music of something that is told (the story's comics), at the music's volume, in the place
- * of the playlist, which fades out and comes back when it stops. Call `play` again on each gesture: a browser may
- * refuse the first one.
+ * of the playlist, which fades out and comes back when it stops. A scene over another is the one
+ * heard, and the same piece goes on between them. Call `play` again on each gesture: a browser
+ * may refuse the first one.
  */
 export function scoreScene(): SceneScore {
   if (typeof Audio === "undefined") return { play() {}, stop() {} };
-  const music = new Loop(1);
-  const around = new Loop(0.8, true);
-  if (!scenes++) fadeSongs(0);
-  const sync = () => [music, around].forEach((loop) => loop.sync());
+  const scene: (typeof scenes)[number] = { music: null, around: null };
+  if (!scenes.length) fadeSongs(0);
+  scenes.push(scene);
+  const sync = () => [sceneMusic, sceneAround].forEach((loop) => loop.sync());
   const settings = $effect.root(() => {
     $effect(() => {
       void [profile.muted, profile.musicVolume];
@@ -407,16 +416,16 @@ export function scoreScene(): SceneScore {
   });
   document.addEventListener("visibilitychange", sync);
   return {
-    play(song, noise) {
-      music.play(song);
-      around.play(noise);
+    play(music, around) {
+      Object.assign(scene, { music, around });
+      playScene();
     },
     stop() {
       settings();
       document.removeEventListener("visibilitychange", sync);
-      music.stop();
-      around.stop();
-      if (--scenes) return; // one inside another: the songs wait for both
+      scenes.splice(scenes.indexOf(scene), 1);
+      playScene();
+      if (scenes.length) return;
       fadeSongs(1);
       void startMusic();
     },
