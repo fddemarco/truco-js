@@ -124,7 +124,6 @@ export function tellsAt(game: TrucoSession): Tells | null {
     },
     mirrors: rival?.mirrors,
     hand: (seat) => game.botHand(seat),
-    release: () => void game.refresh(),
   });
 }
 

@@ -12,6 +12,7 @@
   import { profile, updateProfile } from "$lib/profile.svelte";
   import { dealFriendly, practiceFor } from "./match";
   import ClassScene from "./ClassScene.svelte";
+  import SkipButton from "./SkipButton.svelte";
   import SpeechBox from "./SpeechBox.svelte";
   import StoryMap from "./StoryMap.svelte";
   import { comicsOf, decline, startLeague, story, tierOf } from "./story.svelte";
@@ -108,9 +109,12 @@
   {@attach (el) => el.showModal()}
 >
   <div class="top">
-    <a class="quiet" href="/truco" onclick={(event) => event.stopPropagation()}
-      >{t("truco.story.invite.leave")}</a
-    >
+    <!-- Only where a tap doesn't go on: there it is the way out. -->
+    {#if choosing}
+      <a class="quiet" href="/truco" onclick={(event) => event.stopPropagation()}
+        >{t("truco.story.invite.leave")}</a
+      >
+    {/if}
     <button
       type="button"
       class="quiet ml-auto"
@@ -121,16 +125,6 @@
         updateProfile({ muted: !profile.muted });
       }}><Icon name={profile.muted ? "mute" : "sound"} class="h-5 w-5" /></button
     >
-    {#if !choosing}
-      <button
-        type="button"
-        class="quiet"
-        onclick={(event) => {
-          event.stopPropagation();
-          skip();
-        }}>{t("truco.comic.skip")}</button
-      >
-    {/if}
   </div>
   <div class="room">
     {#if part === "format"}
@@ -142,57 +136,60 @@
     {/if}
   </div>
   <div class="foot">
-    {#key text}<SpeechBox bind:this={box} who="rock" {text} whole={calm} />{/key}
+    {#key text}<SpeechBox bind:this={box} who="rock" {text} whole={calm} asks={choosing} />{/key}
     {#if error}<p class="font-semibold text-red-300" role="alert">{error}</p>{/if}
-    <!-- The same room for one button or three: the picture doesn't change its size. -->
-    <div class="buttons">
-      {#if !choosing}
-        <!-- svelte-ignore a11y_autofocus -->
-        <button type="button" class="btn btn-primary" autofocus
-          >{t(last ? "truco.comic.end" : "truco.comic.next")}</button
-        >
-      {:else if part === "no"}
-        <button type="button" class="btn" disabled={busy} onclick={friendly}
-          >{t("truco.story.invite.friendly", { name: pupil })}</button
-        >
-        <button
-          type="button"
-          class="btn"
-          onclick={(event) => {
-            event.stopPropagation();
-            studying = true;
-          }}>{t("truco.story.invite.classes")}</button
-        >
-        <button
-          type="button"
-          class="btn btn-primary"
-          disabled={busy}
-          onclick={(event) => {
-            event.stopPropagation();
-            say("format");
-          }}>{t("truco.story.invite.changed")}</button
-        >
-      {:else}
-        <button
-          type="button"
-          class="btn"
-          onclick={(event) => {
-            event.stopPropagation();
-            decline();
-            say("no");
-          }}>{t("truco.story.invite.no")}</button
-        >
-        <button
-          type="button"
-          class="btn btn-primary"
-          onclick={(event) => {
-            event.stopPropagation();
-            say("format");
-          }}>{t("truco.story.invite.yes")}</button
-        >
-      {/if}
-    </div>
+    {#if !choosing}
+      <!-- svelte-ignore a11y_autofocus -->
+      <button type="button" class="sr-only" autofocus
+        >{t(last ? "truco.comic.end" : "truco.comic.next")}</button
+      >
+    {:else}
+      <!-- Over the picture, as the options of a question: nothing changes its size when they come. -->
+      <div class="buttons">
+        {#if part === "no"}
+          <button type="button" class="btn" disabled={busy} onclick={friendly}
+            >{t("truco.story.invite.friendly", { name: pupil })}</button
+          >
+          <button
+            type="button"
+            class="btn"
+            onclick={(event) => {
+              event.stopPropagation();
+              studying = true;
+            }}>{t("truco.story.invite.classes")}</button
+          >
+          <button
+            type="button"
+            class="btn btn-primary"
+            disabled={busy}
+            onclick={(event) => {
+              event.stopPropagation();
+              say("format");
+            }}>{t("truco.story.invite.changed")}</button
+          >
+        {:else}
+          <button
+            type="button"
+            class="btn"
+            onclick={(event) => {
+              event.stopPropagation();
+              decline();
+              say("no");
+            }}>{t("truco.story.invite.no")}</button
+          >
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick={(event) => {
+              event.stopPropagation();
+              say("format");
+            }}>{t("truco.story.invite.yes")}</button
+          >
+        {/if}
+      </div>
+    {/if}
   </div>
+  <SkipButton onSkip={skip} away={choosing} />
 </dialog>
 {#if studying}<ClassScene {id} onDone={() => (studying = false)} />{/if}
 
@@ -207,6 +204,7 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
       env(safe-area-inset-left);
     background: #0d0a0a;
+    cursor: pointer;
     user-select: none;
   }
   .top {
@@ -241,17 +239,21 @@
     width: min(94cqw, 100cqh - 3rem);
   }
   .foot {
-    display: grid;
+    position: relative;
     width: min(100%, 60rem);
     flex: none;
     align-self: center;
-    gap: 0.75rem;
-    padding: 0.4rem 0.75rem 0.75rem;
+    padding: 0.4rem 0.75rem 0.9rem;
   }
   .buttons {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 100%;
+    left: 0.75rem;
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
+    margin-bottom: 0.9rem;
     gap: 0.6rem;
   }
   .buttons .btn {
@@ -261,10 +263,6 @@
     font-size: 1.05rem;
   }
   @media (max-width: 639px) {
-    .buttons {
-      min-height: 6.6rem;
-      align-content: flex-start;
-    }
     .buttons .btn {
       flex: 1 1 40%;
     }

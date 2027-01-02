@@ -54,6 +54,9 @@ describe("a rival's tells", () => {
   });
 
   it("go by the bot's level outside the story", () => {
+    const times = TIER_IDS.map((id) => TIERS[id].tells.ms);
+    expect(times).toEqual(times.toSorted((a, b) => b - a)); // harder to read in each league
+    expect([times[0], times.at(-1)]).toEqual([1000, 500]);
     expect(tellsOf("deep-32-long~50")).toBe(TIERS.neighborhood.tells);
     expect(tellsOf("team:champion~10")).toBe(TIERS.national.tells);
     expect(tellsOf("sheriff")).toBe(TIERS.world.tells);

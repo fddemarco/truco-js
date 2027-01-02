@@ -25,7 +25,8 @@
   import StoryMap from "./StoryMap.svelte";
   import { TIER_IDS, TIERS, type TierId } from "./tiers";
 
-  // The story's screen: the map of a league, and the league beside it (under it on a phone).
+  // The story's screen: a league, and its map beside it (under it on a phone), because
+  // what the player comes for is the next match.
   let { id }: { id: TierId } = $props();
 
   const me = $derived({ name: nameAs(look()), character: look() });
@@ -102,12 +103,12 @@
         </nav>
       {/if}
       <div class="grid items-start gap-5 md:grid-cols-2">
-        <StoryMap {id} {me} waiting={left > 0} />
         <!-- A league is another one each time: nothing of the last stays. -->
         {#key id}
           {#if lessonDue(id)}<LessonCard now={toTable} onStuck={() => (toTable = false)} />
           {:else}<LeaguePage {id} {me} {left} />{/if}
         {/key}
+        <StoryMap {id} {me} waiting={left > 0} />
       </div>
     </div>
   </div>
