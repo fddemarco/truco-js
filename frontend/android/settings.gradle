@@ -1,3 +1,12 @@
+// Maven Central answers 429 (too many requests) to GitHub's machines, which share their addresses, and
+// Gradle then gives up. Google's mirror of it is asked first, in every module and in the plugins'
+// own, and Maven Central only for what the mirror doesn't have.
+gradle.beforeProject { project ->
+    def mirror = { maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' } }
+    project.buildscript.repositories mirror
+    project.repositories mirror
+}
+
 include ':app'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
