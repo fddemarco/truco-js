@@ -7,7 +7,7 @@ onlyBuiltDependencies: # pnpm 10
 # Patched versions of transitive dependencies with advisories (pnpm audit):
 # ws via pyodide (its Node path only), uuid via vosk-browser (bundled, not imported).
 overrides:
-  ws@>=8.0.0 <8.23.0: ^8.23.0
+  ws@>=8.0.0 <8.23.4: ^8.23.4
   uuid@<11.1.1: ^11.1.1
 
 packages:
