@@ -84,9 +84,12 @@ import importlib
 for name in ${JSON.stringify(STDLIB)}:
     importlib.import_module(name)`);
 
-/** A Python that has started and imported these games (backend/browser/boot.py), or every one. */
+/**
+ * A Python that has started and imported these games (backend/browser/boot.py), or every one.
+ * An `env` that is there but undefined breaks Pyodide: it is left out instead.
+ */
 async function started(code, games, env) {
-  const py = await loadPyodide({ indexURL: dist, _makeSnapshot: true, env });
+  const py = await loadPyodide({ indexURL: dist, _makeSnapshot: true, ...(env && { env }) });
   for (const [path, data] of code) {
     py.FS.mkdirTree(dirname(path));
     py.FS.writeFile(path, data);
