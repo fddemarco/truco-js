@@ -376,13 +376,13 @@ describe("who watches the table", () => {
     saveHostedBots("g1", { 1: { token: "b", name: "x" } });
     const game = new TableSession("g1", () => {});
     const plays = botPlays.mock.calls.length;
-    const heard = vi.fn(() => expect(botPlays.mock.calls).toHaveLength(plays));
-    game.watches = heard;
+    const before: number[] = []; // the bot's moves at each news: its own brings another
+    game.watches = () => before.push(botPlays.mock.calls.length);
     botPlays.mockResolvedValueOnce(0);
     GET.mockResolvedValue(ok(view({ version: 2, to_act: 0 })));
     game.show(view({ to_act: 1 }));
-    expect(heard).toHaveBeenCalledOnce();
-    await vi.waitFor(() => expect(botPlays.mock.calls).toHaveLength(plays + 1));
+    expect(before).toEqual([plays]);
+    await vi.waitFor(() => expect(before).toEqual([plays, plays + 1]));
   });
 });
 
