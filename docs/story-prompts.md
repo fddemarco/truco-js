@@ -37,6 +37,8 @@ Write sentences, not keywords, in this order:
 - **Keep the important part in the middle:** on a phone the sides are cut, and the camera goes across.
 - **The style picture gives only the way of drawing:** say “not its people, its place or its light”, and use one of outdoors for the scenes outdoors.
 - **A place needs its country and its time:** “a small country town” with hats and boots came out as the Wild West. Say what its houses, its street and its clothes are like.
+- **Say that each character appears only once,** and give strangers clothes of several colours: without it the yard of chapter 2 had two Rookies, and its four strangers were all in grey.
+- **Somebody outside a door** has to have their feet on the ground beyond its frame. “Just outside the door” came out as inside it.
 - **Three moments in one picture** (6.3a) come out badly: ask for three pictures from the same angle, by editing the first.
 
 ## Our drawing style

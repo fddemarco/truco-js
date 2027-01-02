@@ -267,7 +267,7 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 - **Rock’s bench:** against the trunk, apart from the tables, in front of the door. On it, his mate, his thermos and the suit bag laid flat.
 - **The air:** white fluff from the trees floats in every drawing of the day. It is what makes people itch.
 - **People:** strangers of all ages in plain clothes. **The first rival:** a thin man with a thin moustache. **The one who itches:** very big and friendly, with a round red nose and braces. **The last one:** an old lady, small and very straight, with a grey cardigan, a pearl earring and her hands folded.
-- **How we see it:** 3.1 from the near corner, as in 3.8, with the whole yard ahead. 3.2 very near his hand. 3.3 four faces, in slices. 3.4 very near his nose. 3.5 low, over the table, with the card huge. 3.6 from your eyes. 3.7 from the side, with Rock behind you two. 3.8 from under the bell. 5.1 from the door, as Notary saw him. 5.2 from the tables, near you. 5.3 from the grill, over its embers. 5.4 from the front, very near the bench.
+- **How we see it:** 3.1 from the near corner, as in 3.8, with the whole yard ahead. 3.2 very near his hand. 3.3 four faces, in slices. 3.4 very near his nose. 3.5 low, over the table, with the card huge. 3.6 from your eyes. 3.7 from the side, with Rock behind you two. 3.8 from under the bell. 5.1 from the tables, near the bench. 5.2 the same, by night. 5.3 a little lower, with the glow of the embers from the right. 5.4 from the front, very near the bench.
 
 ### What happens in each drawing
 
@@ -295,7 +295,7 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 | 4.4 | `silence` | The same table as in 4.1. All four look at the door. Notary’s pen has stopped in the air, and Minstrel’s hand is flat on his strings. |  | Nadie dice nada.<br>A Escribana, la lapicera se le queda en el aire. | NEW, KEY, MOTIF |
 | 4.5 | `beret` | From behind the two of them: Rock, small in the bright door, touches his beret. Pilgrim holds Notary’s arm. |  | Roca se toca la boina. Ellas no se acercan.<br>**Promesera:** Dejalo. Si quiere hablar, sabe dónde estamos. | DONE, KEY, MOTIF |
 | 4.6 | `writes` | Very near: Notary writes on the line, and her other hand covers it. |  | Escribana completa el renglón.<br>No te deja ver qué puso. | NEW, KEY, MOTIF |
-| 5.1 | `gone` | From the door, in the last light: his bench with nobody on it. The mate still steams, next to the suit bag. |  | Cuando volvés a mirar, la puerta está vacía.<br>Dejó el mate por la mitad. Y la funda, que no suelta nunca. | NEW, KEY, MOTIF |
+| 5.1 | `gone` | In the last light, his bench with nobody on it. The mate still steams, next to the suit bag. |  | Cuando volvés a mirar, la puerta está vacía.<br>Dejó el mate por la mitad. Y la funda, que no suelta nunca. | NEW, KEY, MOTIF |
 | 5.2 | `bag` | Night. You sit on the bench beside the suit bag. Its zip is a hand away from yours. |  | Todo el día, la boina ni se la tocó. Hasta que lo miraron.<br>Podrías abrir la funda. No la abrís. | NEW ×2, KEY, MOTIF |
 | 5.3 | `cardigan` | Very late, with embers in the grill. You sleep on the bench with your arms around the suit bag. Rock, in his shirt, puts his cardigan over you. |  |  | NEW ×2, KEY |
 | 5.4 | `mate` | Early morning, the same bench. You wake up under the cardigan. He sits next to you and pours a mate, looking ahead. |  | **Roca:** Se enfrió el mate. Hice otro.<br>No explica nada. Vos no preguntás. | NEW ×2, KEY |
