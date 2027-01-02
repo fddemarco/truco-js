@@ -24,6 +24,8 @@ class FakeAudio {
   static allowed = true;
   volume = 1;
   paused = true;
+  currentTime = 0;
+  duration = NaN;
   preload = "auto";
   loaded: string[] = [];
   listeners: Record<string, () => void> = {};
@@ -110,10 +112,14 @@ describe("music", () => {
     const [playlist] = FakeAudio.made;
     const scene = audio.scoreScene();
     scene.play("/audio/story/club.ogg", null);
-    expect(playlist.paused).toBe(true);
+    vi.advanceTimersByTime(600);
+    expect(playlist.paused).toBe(false); // it fades out
+    expect(playlist.volume).toBeCloseTo(audio.profile.musicVolume / 2);
+    vi.advanceTimersByTime(600);
+    expect(playlist).toMatchObject({ paused: true, volume: 0 });
     expect(await audio.startMusic()).toBe(false); // a gesture doesn't bring it back
     const [, club] = FakeAudio.made;
-    expect(club).toMatchObject({ paused: false, loop: true, volume: 0 });
+    expect(club).toMatchObject({ paused: false, loop: true, volume: expect.any(Number) });
     vi.advanceTimersByTime(2_000);
     expect(club.volume).toBeCloseTo(audio.profile.musicVolume);
     scene.play("/audio/story/club.ogg", "/audio/story/rain.ogg");
@@ -122,9 +128,119 @@ describe("music", () => {
     vi.advanceTimersByTime(2_000);
     expect(FakeAudio.made.map((a) => a.paused)).toEqual([true, true, true, false]);
     scene.stop();
+    expect(playlist).toMatchObject({ paused: false, volume: 0 }); // and back in
+    vi.advanceTimersByTime(600);
+    expect(playlist.volume).toBeCloseTo(audio.profile.musicVolume / 2);
     vi.advanceTimersByTime(2_000);
+    expect(playlist.volume).toBeCloseTo(audio.profile.musicVolume);
     expect(FakeAudio.made.map((a) => a.paused)).toEqual([false, true, true, true]);
     vi.useRealTimers();
+  });
+
+  it("keeps the playlist silent from one scene to the next, and under one inside another", async () => {
+    vi.useFakeTimers();
+    const audio = await freshAudio();
+    audio.setPlaylist("menu");
+    await audio.startMusic();
+    const [playlist] = FakeAudio.made;
+    const first = audio.scoreScene();
+    vi.advanceTimersByTime(2_000);
+    first.stop();
+    const second = audio.scoreScene();
+    expect(playlist.paused).toBe(true);
+    const inside = audio.scoreScene();
+    inside.stop();
+    vi.advanceTimersByTime(2_000);
+    expect(playlist).toMatchObject({ paused: true, volume: 0 });
+    second.stop();
+    vi.advanceTimersByTime(2_000);
+    expect(playlist.paused).toBe(false);
+    expect(playlist.volume).toBeCloseTo(audio.profile.musicVolume);
+    vi.useRealTimers();
+  });
+
+  it("plays one scene's music at a time, and the same piece goes on between them", async () => {
+    vi.useFakeTimers();
+    const audio = await freshAudio();
+    const sounding = () => FakeAudio.made.filter((a) => !a.paused).map((a) => a.src);
+    const invitation = audio.scoreScene();
+    invitation.play("/audio/story/roca.ogg", "/audio/story/rain.ogg");
+    const lesson = audio.scoreScene();
+    lesson.play("/audio/story/roca.ogg", null);
+    vi.advanceTimersByTime(2_000);
+    expect(FakeAudio.made).toHaveLength(2); // Roca's music didn't start again
+    expect(sounding()).toEqual(["/audio/story/roca.ogg"]);
+    lesson.play("/audio/story/club.ogg", null);
+    invitation.play("/audio/story/roca.ogg", null); // behind: it waits
+    vi.advanceTimersByTime(2_000);
+    expect(sounding()).toEqual(["/audio/story/club.ogg"]);
+    lesson.stop();
+    vi.advanceTimersByTime(2_000);
+    expect(sounding()).toEqual(["/audio/story/roca.ogg"]);
+    invitation.stop();
+    vi.advanceTimersByTime(2_000);
+    expect(sounding()).toEqual([]);
+    vi.useRealTimers();
+  });
+
+  describe("a scene's piece near its end", () => {
+    const CLUB = "/audio/story/club.ogg";
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    async function nearItsEnd() {
+      const audio = await freshAudio();
+      const scene = audio.scoreScene();
+      scene.play(CLUB, "/audio/story/rain.ogg");
+      vi.advanceTimersByTime(2_000);
+      const [club, rain] = FakeAudio.made;
+      Object.assign(club, { duration: 40, currentTime: 20 });
+      club.listeners.timeupdate();
+      expect(FakeAudio.made).toHaveLength(2);
+      club.currentTime = 36.5;
+      return { ...audio, scene, club, rain };
+    }
+
+    it("crosses with its next round, and the rain goes round by itself", async () => {
+      const { scene, club, rain, profile } = await nearItsEnd();
+      club.listeners.timeupdate();
+      club.listeners.timeupdate(); // only one comes in
+      await vi.advanceTimersByTimeAsync(600);
+      const [, , next] = FakeAudio.made;
+      expect(FakeAudio.made).toHaveLength(3);
+      expect(next).toMatchObject({ src: CLUB, paused: false });
+      for (const { volume } of [club, next]) {
+        expect(volume).toBeGreaterThan(0);
+        expect(volume).toBeLessThan(profile.musicVolume);
+      }
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(club.paused).toBe(true);
+      expect(next.volume).toBeCloseTo(profile.musicVolume);
+      expect(rain.listeners.timeupdate).toBeUndefined();
+      Object.assign(next, { duration: 40, currentTime: 37 });
+      next.listeners.timeupdate(); // and round again
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(FakeAudio.made.map((a) => a.paused)).toEqual([true, false, true, false]);
+      scene.stop();
+    });
+
+    it("is left to the browser's loop where a new round isn't allowed", async () => {
+      const { scene, club, profile } = await nearItsEnd();
+      FakeAudio.allowed = false;
+      club.listeners.timeupdate();
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(club).toMatchObject({ paused: false, loop: true });
+      expect(club.volume).toBeCloseTo(profile.musicVolume);
+      scene.stop();
+    });
+
+    it("doesn't come back if the scene ends meanwhile", async () => {
+      const { scene, club } = await nearItsEnd();
+      club.listeners.timeupdate();
+      scene.stop();
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(FakeAudio.made.every((a) => a.paused)).toBe(true);
+    });
   });
 
   const withMusic = GAMES.filter((g) => playlistOf(g.id));
