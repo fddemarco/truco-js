@@ -34,13 +34,15 @@ The decision logs and the bot lab's notes are history: true on their date, not k
 
 ```
 UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon)   only with the `online` flag, off today: not deployed
- ├─ games where everyone is on this device: the same Python, in the browser (Pyodide)
+ ├─ truco on this device: its engine in TypeScript, in the browser
+ ├─ the other games on this device: the same Python, in the browser (Pyodide)
  └─ client-side bots and one-player games: TypeScript, in the browser
 ```
 
 - **The API is stateless** (made for Vercel serverless functions): each request loads the game and saves it, and clients poll.
   No background threads, in-process caches of game state, streams or local-disk state.
 - **The engines and `app/games/` run in the browser too:** they never import FastAPI, SQLModel or the database.
+- **The games are moving to TypeScript**, one at a time: one with a `lib/<id>/offline.ts` has moved. Truco's table in Python is frozen (ADR `2027-01-02-trucos-table-is-in-typescript.md`).
 - **An online game starts as a room** at the game's own link (ADR 0011, 0012).
 - **Truco has two rule modes:** strict (tight rules, for bots) and interactive (a real table, with the engine as referee).
   Each is played in five formats: `rulebook` and `full_table` (3 v 3), `pairs_pica_pica` and `pairs` (2 v 2), `pica_pica` (1 v 1).
@@ -69,8 +71,8 @@ UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon)   only
 - `make test` (`test-api`, `test-web`), `make lint`, `make fmt`, `make coverage` (with CI's floors).
 - CI runs only the tests that a change can affect, and a release runs them all. `tools/affected.py` picks them by their imports: its header says what a test must do when what it needs isn't an import.
 - `make gen-api`: the frontend's API types. `make migration m="..."` and `make migrate`: the database.
-- `make golden`: record the games the TypeScript sims must replay, after changing the engine of truco, escoba or chinchón. `make shop-prices`: after changing what something costs or pays in matchsticks.
+- `make golden`: record the games the TypeScript ports must replay, after changing the engine of truco, escoba or chinchón. `make shop-prices`: after changing what something costs or pays in matchsticks.
 - Logs: `data/logs/app.jsonl` (JSON lines, backend and browser). `data/` is local and gitignored; `make clean` deletes it.
-- A bug report (table menu > Report de debug, in the developer build): `cd backend && uv run python -m app.games.inspect report.json [--view SEAT | --logs]`.
+- A bug report (table menu > Report de debug, in the developer build): `cd backend && uv run python -m app.games.inspect report.json [--view SEAT | --logs]`. Truco's state: `cd frontend && pnpm inspect-report report.json`.
 - What only one part needs (bot labs, art, music, words...) is in its rule file. The offline tools are listed in `docs/experiments.md`.
 - Skills: `run-dev`, `add-endpoint`, `add-page`, `bot-lab`.

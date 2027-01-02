@@ -54,7 +54,7 @@
   let score: ReturnType<typeof scoreScene> | null = null;
   const sound = () => score?.play("/audio/story/rock.ogg", null);
   onMount(() => {
-    warmLocalTable();
+    warmLocalTable("truco");
     score = scoreScene();
     sound();
     return () => score?.stop();

@@ -13,6 +13,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
+import { needsPython } from "./left-out.ts";
 import { shrink } from "./shrink-app.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,7 +22,7 @@ const out = join(root, "build-app");
 // /dev (src/lib/flags.ts).
 const developer = process.argv.includes("--developer");
 /** Megabytes of web files in the app, as its package compresses them. */
-const LIMIT = 30;
+const LIMIT = 23;
 const env = { ...process.env, VITE_EDITION: "app", VITE_BUILD: developer ? "developer" : "user" };
 
 function run(...command) {
@@ -71,6 +72,8 @@ if (!developer) {
       if (!told.includes(`/audio/victory/${file}`)) rmSync(join(out, "audio", "victory", file));
   }
 }
+const python = needsPython(lib, new Set(shut));
+if (!python) rmSync(join(out, "pyodide"), { recursive: true, force: true });
 for (const file of ["models", "service-worker.js", "manifest.webmanifest", "icons"])
   rmSync(join(out, file), { recursive: true, force: true });
 // The formulas' fonts, for browsers older than any that opens the app: they all read woff2.
@@ -100,7 +103,7 @@ writeFileSync(
 <p>To play, update <b>Android System WebView</b> and <b>Chrome</b> on Google Play.</p>
 <p><a href="/" style="color:#ffc52e">Volver a try · Try again</a></p>`,
 );
-await shrink(out, developer ? null : ids.filter((id) => !shut.includes(id)));
+await shrink(out, { python, games: developer ? null : ids.filter((id) => !shut.includes(id)) });
 
 // As the package compresses them. WebP and PNG go as they are: Android's StickersProvider reads them.
 const sizes = {};

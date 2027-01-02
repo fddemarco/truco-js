@@ -73,7 +73,7 @@
   let asking = $state(false);
 
   onMount(() => {
-    warmLocalTable();
+    warmLocalTable("truco");
     void lookBack().then((how) => (gone = how === "gone"));
     void catchUp(id);
   });

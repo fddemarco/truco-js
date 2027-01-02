@@ -1,76 +1,68 @@
 /**
  * The app on a phone, with a game of truco where the cards, the score and who plays are chosen.
- * The engine runs in the browser, so the page is given a copy of two of its files that take a
- * `stage`; nothing of this is in the app. When one of them changes, `STAGED` says what to look at.
+ * The engine runs in the browser, so the page is given a copy of the file that registers it
+ * that takes a `stage`; nothing of this is in the app.
  */
 import { SITE, sleep } from "./kit.mjs";
 
-/** Each file of the engine, and the text in it that gives way to another. */
-const STAGED = {
-  "truco/match.py": [
-    [
-      "class Match:\n",
-      `import base64 as _b64, json as _json
-STAGE = _json.loads(_b64.b64decode("%STAGE%"))
+/** What registers the engine, and the text in it that gives way to another. */
+const ENGINE = "truco/offline.ts";
+const CREATE = "create: createTable";
 
+/** In the page: the table with what `stage` says, and its next deals. */
+function dress(table, stage, labels) {
+  const SUITS = { e: "sword", b: "club", o: "coin", c: "cup" };
+  const card = (text) => ({
+    number: Number(text.slice(0, -1)),
+    suit: SUITS[text.at(-1)],
+  });
+  const { match, seats } = table;
+  if (stage.teams) table.teamNames = stage.teams;
+  if (stage.score) match.score = stage.score;
+  match.dealer = stage.dealer ?? match.dealer;
+  (stage.who ?? []).forEach((who, i) => {
+    seats[i].character = who;
+    if (seats[i].kind === "bot")
+      Object.assign(seats[i], { name: labels[who].en, marker: null });
+  });
+  const deals = [...(stage.deals ?? [])];
+  // On the prototype: what a game has of its own is saved with it, and a function can't be.
+  const proto = Object.getPrototypeOf(match);
+  const deal = proto.deal;
+  proto.deal = function (fixed) {
+    const next = deals.shift();
+    if (!next) return deal.call(this, fixed);
+    const key = (c) => `${c.number} ${c.suit}`;
+    const want = Object.entries(next).map(([seat, cards]) => [
+      Number(seat),
+      cards.map(card),
+    ]);
+    const taken = new Set(want.flatMap(([, cards]) => cards.map(key)));
+    const rest = Object.values(SUITS)
+      .flatMap((suit) =>
+        [1, 2, 3, 4, 5, 6, 7, 10, 11, 12].map((number) => ({ number, suit })),
+      )
+      .filter((c) => !taken.has(key(c)))
+      .map((c) => [Math.random(), c])
+      .sort((a, b) => a[0] - b[0])
+      .map(([, c]) => c);
+    const hands = new Map(want);
+    return deal.call(
+      this,
+      new Map(seats.map((_, s) => [s, hands.get(s) ?? rest.splice(0, 3)])),
+    );
+  };
+  return table;
+}
 
-def _staged(text):
-    from app.truco.cards import Suit
-    suits = {"e": Suit.SWORD, "b": Suit.CLUB, "o": Suit.COIN, "c": Suit.CUP}
-    return Card(int(text[:-1]), suits[text[-1]])
-
-
-class Match:
-`,
-    ],
-    [
-      "        self.score = [0, 0]\n",
-      `        self.score = list(STAGE.get("score", [0, 0]))
-        self.dealer = STAGE.get("dealer", self.dealer)
-        self.staged = [dict(d) for d in STAGE.get("deals", [])]
-`,
-    ],
-    [
-      "                    cards[s].append(deck.pop())\n",
-      `                    cards[s].append(deck.pop())
-            if self.staged:
-                want = {int(k): [_staged(c) for c in v] for k, v in self.staged.pop(0).items()}
-                taken = {c for hand in want.values() for c in hand}
-                deck = [c for c in shuffled_deck(self.rng) if c not in taken]
-                for s in order:
-                    cards[s] = want.get(s) or [deck.pop() for _ in range(3)]
-`,
-    ],
-  ],
-  "games/session.py": [
-    [
-      "        self.match = Match(rng=self.rng, config=config)\n",
-      `        from app.games.characters import CHARACTER_NAMES, Character
-        from app.truco.match import STAGE
-
-        if "teams" in STAGE:
-            self.team_names = tuple(STAGE["teams"])
-        for seat, who in zip(self.seats, STAGE.get("who", [])):
-            seat.character = Character(who)
-            if seat.kind == "bot":
-                seat.name = CHARACTER_NAMES[seat.character]
-                seat.marker = None
-        self.match = Match(rng=self.rng, config=config)
-`,
-    ],
-  ],
-};
-
-/** The file as the page gets it: vite serves it as a module with its text, `export default "..."`. */
-function staged(name, module, stage) {
-  const [literal] = module.match(/"(?:[^"\\]|\\.)*"/s) ?? [];
-  let text = JSON.parse(literal);
-  for (const [from, to] of STAGED[name]) {
-    if (text.split(from).length !== 2) throw Error(`${name} changed: no single ${from.trim()}`);
-    text = text.replace(from, () => to);
-  }
-  text = text.replace("%STAGE%", Buffer.from(JSON.stringify(stage)).toString("base64"));
-  return `export default ${JSON.stringify(text)}`;
+/** The module as the page gets it. */
+function staged(text, stage) {
+  if (text.split(CREATE).length !== 2)
+    throw Error(`${ENGINE} changed: no single ${CREATE}`);
+  const made = `dress(createTable(id, body), ${JSON.stringify(stage)}, CHARACTER_LABELS)`;
+  return `import { CHARACTER_LABELS } from "/src/lib/avatar/avatar.ts";
+${dress}
+${text.replace(CREATE, () => `create: (id, body) => ${made}`)}`;
 }
 
 /**
@@ -79,7 +71,10 @@ function staged(name, module, stage) {
  *    seven of swords), by seat.
  *  - `keep`: what else is in its localStorage.
  */
-export async function phone(browser, { lang = "es", scale = 3, profile = {}, stage, keep = {} }) {
+export async function phone(
+  browser,
+  { lang = "es", scale = 3, profile = {}, stage, keep = {} },
+) {
   const context = await browser.newContext({
     viewport: { width: 412, height: 732 },
     deviceScaleFactor: scale,
@@ -88,14 +83,16 @@ export async function phone(browser, { lang = "es", scale = 3, profile = {}, sta
     locale: lang === "es" ? "es-AR" : "en-US",
   });
   if (stage)
-    for (const name of Object.keys(STAGED))
-      await context.route(
-        (url) => url.pathname.endsWith(name),
-        async (route) => {
-          const response = await route.fetch();
-          await route.fulfill({ response, body: staged(name, await response.text(), stage) });
-        },
-      );
+    await context.route(
+      (url) => url.pathname.endsWith(ENGINE),
+      async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          body: staged(await response.text(), stage),
+        });
+      },
+    );
   const me = {
     name: lang === "es" ? "Vos" : "You",
     character: "huntress",
@@ -103,14 +100,22 @@ export async function phone(browser, { lang = "es", scale = 3, profile = {}, sta
     cheers: false,
     ...profile,
   };
-  const kept = { profile: JSON.stringify(me), locale: lang, theme: "night", ...keep };
+  const kept = {
+    profile: JSON.stringify(me),
+    locale: lang,
+    theme: "night",
+    ...keep,
+  };
   await context.addInitScript((kept) => {
     if (sessionStorage.getItem("staged")) return;
     sessionStorage.setItem("staged", "1");
-    for (const [key, value] of Object.entries(kept)) localStorage.setItem(key, value);
+    for (const [key, value] of Object.entries(kept))
+      localStorage.setItem(key, value);
   }, kept);
   const page = await context.newPage();
-  page.on("pageerror", (error) => console.log("  in the page:", error.message.slice(0, 200)));
+  page.on("pageerror", (error) =>
+    console.log("  in the page:", error.message.slice(0, 200)),
+  );
   return page;
 }
 
@@ -138,7 +143,9 @@ export const legal = (page) =>
 export const press = (page, name) =>
   page.evaluate((name) => {
     const button = [...document.querySelectorAll(".panel button.move")].find(
-      (b) => !b.disabled && (b.getAttribute("aria-label") || b.textContent.trim()) === name,
+      (b) =>
+        !b.disabled &&
+        (b.getAttribute("aria-label") || b.textContent.trim()) === name,
     );
     button?.click();
   }, name);
@@ -146,7 +153,9 @@ export const press = (page, name) =>
 /** Whether what is asked is an envido, and not a truco. */
 export const askedEnvido = (page) =>
   page.evaluate(() =>
-    /envido/i.test(document.querySelector(".border-amber-400")?.textContent ?? ""),
+    /envido/i.test(
+      document.querySelector(".border-amber-400")?.textContent ?? "",
+    ),
   );
 
 /** Waits until `ready` of what is legal is true. */

@@ -1,7 +1,7 @@
 /** The characters' and the signals' names in the player's language. */
 import type { TableView } from "$lib/table/types";
 import { i18n, localized } from "$lib/i18n.svelte";
-import { TEAM_LABELS } from "$lib/teams";
+import { TEAM_LABELS } from "$lib/truco/teams";
 import { CHARACTER_LABELS, SIGNAL_LABELS, type Character } from "./avatar";
 
 export const CHARACTER_NAMES = localized(CHARACTER_LABELS);

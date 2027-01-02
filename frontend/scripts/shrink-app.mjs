@@ -8,7 +8,7 @@
  *   ($lib/avatar/face.ts puts one on the other).
  * - The stickers: WebP still, which is all that WhatsApp takes, with more compression.
  * - Music and sounds: Opus at a low rate (needs ffmpeg).
- * - The engine: one pack, with the games that the app has (pyodide.mjs).
+ * - Python, if a game of the app needs it: one pack, with those games (pyodide.mjs).
  */
 import { spawn } from "node:child_process";
 import { readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -87,13 +87,13 @@ function jobFor(path, file) {
   return () => picture(file, undefined, top === "cards" ? 40 : 45);
 }
 
-/** All of it, `games` being those of the app (null: every one). */
-export async function shrink(out, games) {
+/** All of it, `games` being those of the app (null: every one), and `python` whether any needs it. */
+export async function shrink(out, { python, games }) {
   sharp.concurrency(1);
   const jobs = readdirSync(out, { recursive: true, encoding: "utf8" })
     .map((path) => jobFor(path, join(out, path)))
     .filter(Boolean);
-  jobs.unshift(() => packEngine(join(out, "pyodide"), games));
+  if (python) jobs.unshift(() => packEngine(join(out, "pyodide"), games));
   const work = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) await job();
   };

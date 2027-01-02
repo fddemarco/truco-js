@@ -26,6 +26,8 @@ on:
       - "frontend/src/lib/published.json"
       - "frontend/src/lib/shop/**"
       - "frontend/src/lib/stickers/**"
+      - "frontend/src/lib/truco/engine/**"
+      - "frontend/src/lib/*/offline.ts"
       - "frontend/static/stickers/**"
       - "frontend/vite.config.ts"
   workflow_dispatch:

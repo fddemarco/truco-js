@@ -30,8 +30,8 @@
     shut?: string | null;
   } = $props();
 
-  // The offline table's engine takes seconds to start: by the time a table is set up, it is on.
-  onMount(warmLocalTable);
+  // The offline table's engine may take seconds to start: by the time a table is set up, it is on.
+  onMount(() => warmLocalTable(game.id));
 
   /** The game left halfway on this device comes before starting another. */
   const left = $derived(wayBack(game.id));

@@ -22,7 +22,7 @@
   let busy = $state(false);
   let error = $state<string | null>(null);
 
-  onMount(warmLocalTable);
+  onMount(() => warmLocalTable("truco"));
   $effect(() => {
     // Only once: if the table can't be dealt, trying again is for the player to ask.
     if (now) untrack(() => void play());

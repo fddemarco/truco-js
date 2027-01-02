@@ -1,6 +1,7 @@
 ---
 paths:
   - "backend/app/truco/**"
+  - "frontend/src/lib/truco/engine/**"
   - "backend/app/bots/**"
   - "backend/tests/truco/**"
   - "backend/tests/bots/**"
@@ -12,6 +13,10 @@ paths:
 
 The spec is `docs/rulebook-truco.md`; the code cites its numbers, so a rule never changes number (docs/adr/2026-12-27-trucos-rules-in-our-own-words.md).
 Who may act in each phase: `docs/state-machine.md`. The variants (flor, falta envido...): `docs/truco-variants.md`.
+
+**There are two engines, and they have to be equal:** `frontend/src/lib/truco/engine/`, which plays on this device, and the Python one, frozen, for online play (`docs/adr/2027-01-02-trucos-table-is-in-typescript.md`).
+A rule changes in both: Python first, `make golden`, and then the TypeScript until `golden.test.ts` replays every table. To see what differs: `experiments/golden_tables.py --full DIR`, and `GOLDEN=DIR pnpm vitest run golden.test.ts`.
+The names below are Python's; the TypeScript ones are the same in camelCase, in `contest.ts`, `picaPica.ts` and `match.ts`.
 
 ## The table
 

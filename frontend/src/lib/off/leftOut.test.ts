@@ -5,6 +5,7 @@ import { expect, it } from "vitest";
 import {
   closedGames,
   LEFT_OUT,
+  needsPython,
   notFound,
   offFor,
   shutPages,
@@ -53,6 +54,12 @@ it("leaves the games the app can't open out of its globs, but for an announced o
   // The dictionaries' glob starts at their folder, so the exclusion has to name it.
   const words = notFound(lib, new Map([["wordboard", false]]), join(lib, "local"));
   expect(words).toContain("!../../../../backend/app/wordboard/words/**");
+});
+
+it("has Python only while an open game needs it", () => {
+  const shut = (games: Record<string, string>) => closedGames(lib, games);
+  expect(needsPython(lib, shut({ truco: "ready", pig: "soon" }))).toBe(false);
+  expect(needsPython(lib, shut({ truco: "ready", pig: "ready" }))).toBe(true);
 });
 
 it("adds them to a glob, whichever way it is written", () => {
