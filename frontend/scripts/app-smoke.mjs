@@ -90,7 +90,7 @@ const purchases = await run(
 if (!purchases) throw new Error("the plugin for Google Play's payments isn't in the app");
 
 await run("location.href = '/stickers'");
-await press("button", "Add a WhatsApp");
+await press("button", "Agregar a WhatsApp");
 if (await run("Capacitor.isNativePlatform()")) {
   // An emulator has no WhatsApp: the plugin says so, which takes it being there.
   const alert = await until("WhatsApp's answer", () =>
@@ -115,7 +115,7 @@ if (await run("Capacitor.isNativePlatform()")) {
 }
 shoot("3-stickers");
 
-// The first game is the story's, which starts at once: its comic, and Rock's table. Match local opens after them.
+// The first game is the story's, which starts at once: its comic, and Rock's table. Local matches open after them.
 await run("location.href = '/truco/story'");
 await press("button", "Saltar");
 await until("Rock's table", () => run("location.pathname.startsWith('/play/local.')"));
