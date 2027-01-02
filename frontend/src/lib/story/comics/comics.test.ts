@@ -162,7 +162,7 @@ describe("the comics", () => {
   it("close the curtain on each chapter, and on the whole story in the last one", async () => {
     for (const [comic, words, leave] of [
       ["teacher", "Fin del capítulo 1", "A jugar"],
-      ["equals", "Fin", "Volver al mapa"],
+      ["equals", "Fin", "Volver a la historia"],
     ] as const) {
       const onDone = vi.fn();
       const { unmount } = render(Comic, { comic, onDone });

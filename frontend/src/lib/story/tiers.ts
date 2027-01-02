@@ -22,7 +22,7 @@ export interface Rival {
   character: Character;
   /** The flower of their land that they are called after: the National's five Flores. */
   flower?: Label;
-  /** Where the match is played, if the player travels there. Its point on the map is in `places.json`. */
+  /** Where the match is played, if the player travels there. */
   place?: Label;
   /** Who plays for them: a key of `botSpec` ($lib/bots/roster). `~50` is a level ($lib/bots/levels). */
   bot: string;
@@ -49,7 +49,7 @@ export interface Tier {
   /** What each match's version of truco is drawn from (`versionFor`), instead of the rival's. */
   versions?: readonly VersionId[];
   /** The minutes the player waits, unless they pay ($lib/story/waits): `trip`, to each rival after
-   * the first (none where the league is played in one town), and `rest`, until the league starts once another has ended. */
+   * the first (none where nobody travels), and `rest`, until the league starts once another has ended. */
   trip: number;
   rest: number;
   /** What opens once the league is won, where there is a champion to challenge: the last rival. */

@@ -534,10 +534,10 @@ How alike the two of you have become.
 | 3.6 | `glasses` | Another. Calculator’s cards are reflected in her glasses. You look away. |  | En los anteojos de Calculadora se reflejan sus cartas.<br>Mirás para otro lado. | NEW ×2, KEY |
 | 3.6a | `lamps` | The lamps go out row by row, until only one table is lit. The players look up. |  | Las luces se apagan, fila por fila. Queda una sola mesa. | NEW, TRANSITION |
 | 4.1 | `four` | Half a page: the first four, a slice each. |  | Fanfarrón, Maníaca, Cazadora y Cabulera. | NEW, KEY |
-| 4.1a | `champion` | Half a page: the other four, and Shark the last. |  | Sombra, Calculadora y Voltio. Y el último, Tiburón.<br>Cada uno te espera en su ciudad. Y Roca, en la puerta. | NEW, KEY |
+| 4.1a | `champion` | Half a page: the other four, and Shark the last. |  | Sombra, Calculadora y Voltio. Y el último, Tiburón. | NEW, KEY |
 
 Rock’s class of the World comes after 1.3, in the dark of the plane (`teaches`).
-The hall is where the World opens, and each rival then waits in their own city, as on the map: the last line says so.
+The World is played in this hall.
 
 ## Chapter 5: 29 a 3
 

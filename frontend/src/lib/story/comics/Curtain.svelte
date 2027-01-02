@@ -110,7 +110,7 @@
   <!-- svelte-ignore a11y_autofocus -->
   <button type="button" class="btn btn-primary" autofocus
     >{t(
-      !closes || !ended ? "truco.comic.next" : last ? "truco.comic.toMap" : "truco.comic.end",
+      !closes || !ended ? "truco.comic.next" : last ? "truco.comic.toStory" : "truco.comic.end",
     )}</button
   >
 </div>

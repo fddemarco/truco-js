@@ -66,8 +66,8 @@ describe("the story's start", () => {
   });
 });
 
-describe("the map", () => {
-  it("only shows the leagues already open", () => {
+describe("the leagues", () => {
+  it("are only shown once open", () => {
     setStory({ hero: "rookie", won: ["neighborhood"], read: ["road"] });
     render(StoryPage, { id: "provincial" });
     expect(screen.getByTestId("tier-neighborhood").getAttribute("href")).toBe(
@@ -77,7 +77,7 @@ describe("the map", () => {
     expect(screen.queryByTestId("tier-national")).toBeNull();
   });
 
-  it("has no flags before the World", () => {
+  it("have no flags before the World", () => {
     setStory({ hero: "rookie", won: ["neighborhood", "provincial", "national"] });
     startLeague("national", 1);
     startLeague("world", 1);
@@ -86,25 +86,6 @@ describe("the map", () => {
     national.unmount();
     const { container } = render(StoryPage, { id: "world" });
     expect(container.querySelectorAll('img[src*="/flags/"]').length).toBeGreaterThan(0);
-  });
-
-  it("has each rival in their place, and how it went", async () => {
-    startLeague("neighborhood", 1);
-    sit({ id: "a", tier: "neighborhood", kind: "match", rival: 1 });
-    await finish("a", [15, 9]);
-    render(StoryPage, { id: "neighborhood" });
-    expect(screen.getByRole("img", { name: "Novata, La plaza: le ganaste" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Chispita, La canchita" })).toBeTruthy();
-  });
-
-  it("is only the town, where a league is played in one", () => {
-    setStory({ hero: "rookie", won: ["neighborhood"], read: ["road"] });
-    startLeague("provincial", 1);
-    render(StoryPage, { id: "provincial" });
-    const map = within(screen.getByTestId("story-map"));
-    expect(map.getByTestId("story-town")).toBeTruthy();
-    expect(map.queryByTestId("story-player")).toBeNull();
-    expect(map.queryAllByRole("listitem")).toHaveLength(0);
   });
 });
 
@@ -123,10 +104,10 @@ describe("what comes before the first league", () => {
       await fireEvent.click(screen.getByTestId("story-invitation"));
   }
 
-  it("never shows the map before a comic, or between one and Rock's table", async () => {
+  it("never shows the league before a comic, or between one and Rock's table", async () => {
     vi.mocked(createTable).mockReturnValue(new Promise(() => {}));
     render(StoryPage, { id: "neighborhood" });
-    expect(screen.queryByTestId("story-map")).toBeNull();
+    expect(screen.queryByTestId("story-page")).toBeNull();
     await fireEvent.click(button("Saltar"));
     expect(screen.getByTestId("story-cover")).toBeTruthy();
   });
@@ -142,7 +123,7 @@ describe("what comes before the first league", () => {
   it("is Rock's invitation: yes, and he explains the league and it starts", async () => {
     setStory(invited);
     render(StoryPage, { id: "neighborhood" });
-    expect(screen.queryByTestId("story-map")).toBeNull();
+    expect(screen.queryByTestId("story-page")).toBeNull();
     await hear("¡Quiero!");
     await fireEvent.click(inDialog("¡Quiero!"));
     expect(screen.getByText(/Son 3 rivales/, { selector: ".sr-only" })).toBeTruthy();
@@ -194,12 +175,10 @@ describe("a trip", () => {
     render(StoryPage, { id: "neighborhood" });
     expect(screen.queryByRole("button", { name: "Jugar" })).toBeNull();
     expect(screen.getByTestId("story-wait").textContent).toMatch(/En viaje a\s*La canchita/);
-    expect(screen.getByTestId("story-trip")).toBeTruthy();
     expect(screen.getByRole("timer").textContent?.trim()).toMatch(/^(1:00|0:59)$/);
     await fireEvent.click(screen.getByRole("button", { name: /Llegar ya/ }));
     expect(purse.matchsticks).toBe(0);
     expect(button("Jugar")).toBeTruthy();
-    expect(screen.queryByTestId("story-trip")).toBeNull();
   });
 
   it("can't be paid without enough matchsticks", () => {
@@ -367,7 +346,7 @@ describe("a league's page", () => {
 
     // Chapter 6 ends the story, and then the page says what was won.
     render(StoryPage, { id: "world" });
-    expect(screen.queryByTestId("story-map")).toBeNull();
+    expect(screen.queryByTestId("story-page")).toBeNull();
     await fireEvent.click(button("Saltar"));
     expect(screen.getByText("Le ganaste al verdadero campeón.")).toBeTruthy();
     expect(screen.getByRole("link", { name: /doctorado/ }).getAttribute("href")).toBe(

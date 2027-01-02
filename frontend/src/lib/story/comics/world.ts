@@ -117,5 +117,5 @@ export const WORLD: Shot[] = [
     slow: 7,
   },
   { id: "four", says: [null], enter: "flash", tall: [0, 1], slow: 5 },
-  { id: "champion", says: [null, null], enter: "flash", tall: [0, 1], slow: 5 },
+  { id: "champion", says: [null], enter: "flash", tall: [0, 1], slow: 5 },
 ];

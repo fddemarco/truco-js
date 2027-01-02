@@ -11,7 +11,7 @@ const messages = gameMessages({
     "truco.comic.mute": "Sin sonido",
     "truco.comic.end": "A jugar",
     "truco.comic.theEnd": "Fin",
-    "truco.comic.toMap": "Volver al mapa",
+    "truco.comic.toStory": "Volver a la historia",
     "truco.comic.chapter": "Capítulo {n}",
     "truco.comic.chapter.1": "Un cuatro",
     "truco.comic.chapter.2": "Rumbo al Provincial",
@@ -391,7 +391,6 @@ const messages = gameMessages({
     "truco.comic.world.four.alt":
       "Fanfarrón, Maníaca, Cazadora y Cabulera, de brazos cruzados bajo la luz.",
     "truco.comic.world.champion.0": "Sombra, Calculadora y Voltio. Y el último, Tiburón.",
-    "truco.comic.world.champion.1": "Cada uno te espera en su ciudad. Y Roca, en la puerta.",
     "truco.comic.world.champion.alt":
       "Sombra, Calculadora, Voltio y Tiburón, de brazos cruzados bajo la luz.",
     "truco.comic.truth.stands.0": "La última mano del Mundial. Nadie respira.",
@@ -796,9 +795,6 @@ const messages = gameMessages({
     "truco.story.provincial.area": "Provincia",
     "truco.story.national.area": "País",
     "truco.story.world.area": "Mundo",
-    "truco.story.map": "Mapa: {league}",
-    "truco.story.map.won": "le ganaste",
-    "truco.story.map.lost": "te ganó",
     "truco.story.travelling": "En viaje a",
     "truco.story.resting": "Empieza en",
     "truco.lesson.dealing": "Roca reparte…",
@@ -883,7 +879,7 @@ const messages = gameMessages({
     "truco.comic.mute": "Mute",
     "truco.comic.end": "Let's play",
     "truco.comic.theEnd": "The end",
-    "truco.comic.toMap": "Back to the map",
+    "truco.comic.toStory": "Back to the story",
     "truco.comic.chapter": "Chapter {n}",
     "truco.comic.chapter.1": "A four",
     "truco.comic.chapter.2": "On to the Provincial",
@@ -1282,8 +1278,6 @@ const messages = gameMessages({
     "truco.comic.world.four.alt":
       "Braggart, Maniac, Huntress and Mystic, with folded arms under the light.",
     "truco.comic.world.champion.0": "Shadow, Calculator and Volt. And the last one, Shark.",
-    "truco.comic.world.champion.1":
-      "Each of them is waiting in their own city. And Rock, at the door.",
     "truco.comic.world.champion.alt":
       "Shadow, Calculator, Volt and Shark, with folded arms under the light.",
     "truco.comic.truth.stands.0": "The last hand of the World. Nobody breathes.",
@@ -1707,9 +1701,6 @@ const messages = gameMessages({
     "truco.story.provincial.area": "Province",
     "truco.story.national.area": "Country",
     "truco.story.world.area": "World",
-    "truco.story.map": "Map: {league}",
-    "truco.story.map.won": "you won",
-    "truco.story.map.lost": "you lost",
     "truco.story.travelling": "On the way to",
     "truco.story.resting": "Starts in",
     "truco.lesson.dealing": "Rock is dealing…",

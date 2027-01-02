@@ -22,10 +22,9 @@
     story,
     waitLeft,
   } from "./story.svelte";
-  import StoryMap from "./StoryMap.svelte";
   import { TIER_IDS, TIERS, type TierId } from "./tiers";
 
-  // The story's screen: the map of a league, and the league beside it (under it on a phone).
+  // The story's screen: a league, under the names of the ones already open.
   let { id }: { id: TierId } = $props();
 
   const me = $derived({ name: nameAs(look()), character: look() });
@@ -68,11 +67,11 @@
     />
   {/key}
 {:else if inviting}
-  <Invitation {me} />
+  <Invitation />
 {:else if classDue(id)}
   <ClassScene {id} onDone={() => hadClass(id)} />
 {:else}
-  <div class="theme-table mx-auto max-w-6xl">
+  <div class="theme-table mx-auto max-w-2xl" data-testid="story-page">
     <div class="table-panel space-y-4 rounded-2xl p-4 sm:p-6">
       <PageHeader
         title={t(`truco.story.${id}`)}
@@ -101,14 +100,11 @@
           </ol>
         </nav>
       {/if}
-      <div class="grid items-start gap-5 md:grid-cols-2">
-        <StoryMap {id} {me} waiting={left > 0} />
-        <!-- A league is another one each time: nothing of the last stays. -->
-        {#key id}
-          {#if lessonDue(id)}<LessonCard now={toTable} onStuck={() => (toTable = false)} />
-          {:else}<LeaguePage {id} {me} {left} />{/if}
-        {/key}
-      </div>
+      <!-- A league is another one each time: nothing of the last stays. -->
+      {#key id}
+        {#if lessonDue(id)}<LessonCard now={toTable} onStuck={() => (toTable = false)} />
+        {:else}<LeaguePage {id} {me} {left} />{/if}
+      {/key}
     </div>
   </div>
   {#if toTable}
