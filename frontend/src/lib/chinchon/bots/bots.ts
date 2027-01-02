@@ -16,10 +16,9 @@
  */
 
 import type { Rng } from "@games/lab/rng";
-import { DISCARD, DRAW, MAX_CUT, type Config, type Hand, type Move } from "../sim/game.ts";
+import { DISCARD, DRAW, MAX_CUT, newDeck, type Config, type Hand, type Move } from "../sim/game.ts";
 import {
   arrange,
-  deck,
   isJoker,
   isRun,
   isMeld,
@@ -54,6 +53,13 @@ export type Obs = {
   scores: number[];
   legal: Move[];
 };
+
+/** All the chance that the table's own bots take. */
+export type Dice = Pick<Rng, "next" | "int">;
+export interface LevelBot {
+  readonly name: string;
+  decide(obs: Obs, rng: Dice): number;
+}
 
 export interface Bot {
   readonly name: string;
@@ -95,7 +101,7 @@ const loose = (cards: readonly number[], numbers: Order) => arrange(cards, numbe
 /** The cards this seat hasn't seen: not in its hand, the pile or known to be in another's. */
 export function unseen(o: Obs): number[] {
   const seen = new Set<number>([...o.hand, ...o.pile, ...o.known.flat()]);
-  return deck(o.config.deck).filter((c) => !seen.has(c));
+  return newDeck(o.config).filter((c) => !seen.has(c));
 }
 
 const indexOf = (o: Obs, test: (m: Move) => boolean) => {
@@ -128,7 +134,7 @@ function potential(cards: readonly number[], numbers: Order): number {
   return found;
 }
 
-function server(name: string, p?: Params): Bot {
+function server(name: string, p?: Params): LevelBot {
   const level = String(p?.level ?? "hard");
   if (!["easy", "normal", "hard"].includes(level)) throw new Error(`unknown level ${level}`);
   return {
@@ -187,6 +193,13 @@ function server(name: string, p?: Params): Bot {
     },
   };
 }
+
+/** The bots that play at the table itself, by level. */
+export const LEVELS: Record<"easy" | "normal" | "hard", LevelBot> = {
+  easy: server("easy", { level: "easy" }),
+  normal: server("normal", { level: "normal" }),
+  hard: server("hard", { level: "hard" }),
+};
 
 // --- heur: loose points against outs ---------------------------------------------------------
 
@@ -283,7 +296,7 @@ function heur(name: string, p?: Params): Bot {
           if (isJoker(c) || c === banned) continue;
           let v = value(without(cards, c), pool, o, w);
           if (next !== o.seat && feeds(c, o.known[next], numbers)) v -= w.feed;
-          v += points(c) * 1e-3; // on a tie, the higher card goes
+          v += points(c) / 1000; // on a tie, the higher card goes
           if (v > best) [card, best] = [c, v];
         }
         return [card, best];

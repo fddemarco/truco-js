@@ -4,7 +4,7 @@
  * waits for its cards, which takes the offline engine and every file being where the app looks for them.
  * `node scripts/app-smoke.mjs <http://localhost:9222> [folder for the screenshots]`: the address is
  * the WebView's debugger, which a debug build opens and `adb forward` brings here
- * (.github/workflows/android.yml).
+ * (.github/workflows/android-release.yml).
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -119,7 +119,9 @@ shoot("3-stickers");
 await run("location.href = '/truco/story'");
 await press("button", "Saltar");
 await until("Rock's table", () => run("location.pathname.startsWith('/play/local.')"));
-await press("button", "Ya sé jugar");
+// The same button at the table and in the comic after it: the table has to be gone between the two.
+await press("button", "Saltar");
+await until("the rest of the comic", () => run("!location.pathname.startsWith('/play/local.')"));
 await press("button", "Saltar");
 await until("the end of the comic", () =>
   run("JSON.parse(localStorage.getItem('story')).read.includes('teacher')"),

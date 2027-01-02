@@ -1,5 +1,5 @@
 /**
- * Chinchón for the bots and the lab: a port of `backend/app/chinchon/game.py` (the spec) on
+ * Chinchón's rules, for the table (`../engine/`), the bots and the lab: a port of `backend/app/chinchon/game.py` (the spec) on
  * the card ids of `melds.ts`. Kept equal to the Python engine by `sim.test.ts`, which replays
  * the games `make golden` records. Plain Node TypeScript: relative imports only.
  *
@@ -29,6 +29,8 @@ export type Config = {
   limit: number;
   minusTen: boolean;
   rejoin: boolean;
+  /** Played with conga's jokers (K1.1). */
+  congaJokers?: boolean;
 };
 export const DEFAULT_CONFIG: Config = {
   players: 2,
@@ -52,13 +54,13 @@ export const OVER = 2;
 /** Shuffles cards in place: the rebuilt stock (C7.4). */
 export type Shuffle = (cards: number[]) => void;
 
-/** One hand, from the deal to the count (C3 to C7), among the seats still in. */
+/** One hand, from the deal to the count (C3 to C7), among the seats still in. Conga's
+ * (`lib/conga/engine/game.ts`) changes how it opens, who may cut and when cards are laid off. */
 export class Hand {
   readonly config: Config;
   readonly numbers: Order;
   readonly seats: number[];
   readonly dealer: number;
-  readonly shuffle: Shuffle;
   stock: number[];
   pile: number[];
   /** Each seat's cards; empty for a seat out of the game. */
@@ -79,18 +81,11 @@ export class Hand {
   points: (number | null)[];
 
   /** `deck` is the shuffled deck, dealt from its end like the backend's. */
-  constructor(
-    config: Config,
-    seats: number[],
-    dealer: number,
-    shuffled: readonly number[],
-    shuffle: Shuffle,
-  ) {
+  constructor(config: Config, seats: number[], dealer: number, shuffled: readonly number[]) {
     this.config = config;
     this.numbers = order(config.deck);
     this.seats = seats;
     this.dealer = dealer;
-    this.shuffle = shuffle;
     this.stock = [...shuffled];
     this.hands = Array.from({ length: config.players }, () => []);
     this.known = Array.from({ length: config.players }, () => []);
@@ -102,8 +97,19 @@ export class Hand {
       seat = this.after(seat); // one at a time (C3.1)
       this.hands[seat].push(this.stock.pop()!);
     }
-    this.pile = [this.stock.pop()!];
+    this.pile = [];
     this.toAct = this.after(dealer);
+    this.open();
+  }
+
+  /** The first pile (C3.1). */
+  protected open(): void {
+    this.pile.push(this.stock.pop()!);
+  }
+
+  /** Whether cards may be laid off on the others' melds (C6.3). */
+  protected get laysOff(): boolean {
+    return true;
   }
 
   /** The next seat still in the game (C3.3). */
@@ -149,11 +155,12 @@ export class Hand {
     return moves;
   }
 
-  play(seat: number, move: Move): void {
+  /** `shuffle`: how the pile is shuffled if it has to be the stock again. */
+  play(seat: number, move: Move, shuffle: Shuffle): void {
     if (this.finished) throw new Error("the hand is over");
     if (seat !== this.toAct) throw new Error("not your turn");
     if (move.kind === "draw") this.draw(seat, move.source);
-    else if (move.kind === "discard") this.throw(seat, move.card);
+    else if (move.kind === "discard") this.throw(seat, move.card, shuffle);
     else this.cut(seat, move.card);
   }
 
@@ -174,16 +181,16 @@ export class Hand {
   }
 
   /** The pile but its top card, shuffled, becomes the stock, once (C7.4). */
-  private rebuild(): boolean {
+  private rebuild(shuffle: Shuffle): boolean {
     if (this.rebuilt || this.pile.length < 2) return false;
     this.rebuilt = true;
     this.stock = this.pile.slice(0, -1);
     this.pile = this.pile.slice(-1);
-    this.shuffle(this.stock);
+    shuffle(this.stock);
     return true;
   }
 
-  private throw(seat: number, card: number): void {
+  private throw(seat: number, card: number, shuffle: Shuffle): void {
     if (this.phase !== DISCARD) throw new Error("draw a card first");
     const hand = this.hands[seat];
     const i = hand.indexOf(card);
@@ -196,7 +203,7 @@ export class Hand {
     this.taken = -1;
     this.phase = DRAW;
     this.toAct = this.after(seat);
-    if (!this.stock.length && !this.rebuild()) this.close(-1); // the stock ran out again (C7.4)
+    if (!this.stock.length && !this.rebuild(shuffle)) this.close(-1); // the stock ran out again (C7.4)
   }
 
   private cut(seat: number, card: number): void {
@@ -223,7 +230,8 @@ export class Hand {
     const table = cutter >= 0 ? this.laid[cutter]!.melds.map((m) => [...m]) : [];
     let seat = cutter >= 0 ? this.after(cutter) : this.toAct;
     for (let i = 0; i < this.seats.length; i++) {
-      if (seat !== cutter) this.laid[seat] = layDown(this.hands[seat], table, this.numbers);
+      if (seat !== cutter)
+        this.laid[seat] = layDown(this.hands[seat], this.laysOff ? table : [], this.numbers);
       seat = this.after(seat);
     }
     for (const s of this.seats) this.points[s] = this.laid[s]!.points;
@@ -243,6 +251,8 @@ export class Match {
   out = new Set<number>();
   rejoined = new Set<number>();
   hand: Hand | null = null;
+  /** How many were dealt. */
+  hands = 0;
   winner = -1;
   private closed = false;
 
@@ -265,28 +275,34 @@ export class Match {
 
   /** The next hand on a shuffled deck (a permutation of `newDeck(config)`); the next seat still
    * in deals (C3.2). */
-  deal(shuffled: readonly number[], shuffle: Shuffle): Hand {
+  deal(shuffled: readonly number[]): Hand {
     if (this.finished) throw new Error("the match is over");
     const seats = this.seatsIn;
     if (this.hand) {
       if (!this.hand.finished) throw new Error("the hand is still being played");
       this.dealer = seats.find((s) => s > this.dealer) ?? seats[0];
     } else if (this.out.has(this.dealer)) this.dealer = seats[0];
-    this.hand = new Hand(this.config, seats, this.dealer, shuffled, shuffle);
+    this.hand = this.newHand(seats, shuffled);
+    this.hands++;
     this.closed = false;
     return this.hand;
   }
 
-  /** Add a finished hand's count: who is out, who rejoins, who won (C7 to C9). */
-  close(): void {
+  protected newHand(seats: number[], shuffled: readonly number[]): Hand {
+    return new Hand(this.config, seats, this.dealer, shuffled);
+  }
+
+  /** Add a finished hand's count: who is out, who rejoins, who won (C7 to C9). Answers who passed
+   * the limit in it, and which of them came back. */
+  close(): { busted: number[]; back: number[] } {
     const hand = this.hand;
     if (!hand || !hand.finished) throw new Error("no finished hand to close");
-    if (this.closed) return;
+    if (this.closed) return { busted: [], back: [] };
     this.closed = true;
     for (const s of hand.seats) this.scores[s] += hand.points[s]!;
     if (hand.chinchon && hand.cutter >= 0) {
       this.winner = hand.cutter; // (C7.3)
-      return;
+      return { busted: [], back: [] };
     }
     const before = this.seatsIn;
     const busted = before.filter((s) => this.scores[s] > this.config.limit); // (C8.1)
@@ -297,8 +313,9 @@ export class Match {
       const low = Math.min(...before.map((s) => this.scores[s]));
       const tied = before.filter((s) => this.scores[s] === low);
       this.winner = tied.includes(hand.cutter) ? hand.cutter : tied[0];
-      return;
+      return { busted, back: [] };
     }
+    const back: number[] = [];
     if (this.config.rejoin && left.length >= 2) {
       // (C8.2)
       const top = Math.max(...left.map((s) => this.scores[s]));
@@ -307,11 +324,13 @@ export class Match {
         this.rejoined.add(s);
         this.out.delete(s);
         this.scores[s] = top;
+        back.push(s);
       }
     }
     if (this.seatsIn.length === 1) this.winner = this.seatsIn[0]; // (C9.1)
+    return { busted, back };
   }
 }
 
 /** The cards of the config's deck, in the backend's order. */
-export const newDeck = (config: Config) => deck(config.deck);
+export const newDeck = (config: Config) => deck(config.deck, config.congaJokers);

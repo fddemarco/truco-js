@@ -2,16 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "@games/lab/rng";
 import { Hand, newDeck, type Config } from "../sim/game";
-import { isJoker, numberOf, suitOf } from "../sim/melds";
+import { cardOf as card, pieceId } from "../sim/melds";
 import type { ChinchonView } from "../types";
 import { observe } from "./bots";
-import { decide, observeView, pieceId } from "./table";
-
-const SUITS = ["sword", "club", "coin", "cup"];
-const card = (id: number) =>
-  isJoker(id)
-    ? { number: id - 47, suit: "joker" }
-    : { number: numberOf(id), suit: SUITS[suitOf(id)] };
+import { decide, observeView } from "./table";
 
 const CONFIG: Config = { players: 3, deck: 50, limit: 100, minusTen: true, rejoin: false };
 
@@ -51,21 +45,21 @@ describe("chinchón's bots at the table", () => {
   it("see in a seat's view what they see in the sim", () => {
     const deck = newDeck(CONFIG);
     new Rng(2).shuffle(deck);
-    const hand = new Hand(CONFIG, [0, 1, 2], 2, deck, () => {});
+    const hand = new Hand(CONFIG, [0, 1, 2], 2, deck);
     const rng = new Rng(5);
     for (let i = 0; i < 30 && !hand.finished; i++) {
       const seat = hand.toAct;
       expect(observeView(viewOf(hand, seat, [4, 0, 9]))).toEqual(observe(hand, seat, [4, 0, 9]));
       const legal = hand.legal(seat).filter((m) => m.kind !== "cut");
-      hand.play(seat, legal[rng.int(legal.length)]);
+      hand.play(seat, legal[rng.int(legal.length)], () => {});
     }
   });
 
   it("pick one of the view's moves, falling back to hard for a bot no longer rated", () => {
     const deck = newDeck(CONFIG);
     new Rng(8).shuffle(deck);
-    const hand = new Hand(CONFIG, [0, 1, 2], 0, deck, () => {});
-    hand.play(hand.toAct, { kind: "draw", source: "pile" });
+    const hand = new Hand(CONFIG, [0, 1, 2], 0, deck);
+    hand.play(hand.toAct, { kind: "draw", source: "pile" }, () => {});
     const view = viewOf(hand, hand.toAct, [0, 0, 0]);
     for (const name of ["heur", "gone"]) expect(view.moves[decide(view, name)]).toBeDefined();
   });

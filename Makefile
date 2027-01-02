@@ -57,6 +57,8 @@ golden: ## Record seeded Python games for the TS ports' parity tests (the bots' 
 	cd backend && uv run python ../experiments/golden_card_games.py
 	cd backend && PYTHONPATH=.. uv run python -m experiments.golden_truco_tables
 	cd backend && PYTHONPATH=.. uv run python -m experiments.golden_escoba_tables
+	cd backend && PYTHONPATH=.. uv run python -m experiments.golden_chinchon_tables
+	cd backend && PYTHONPATH=.. uv run python -m experiments.golden_conga_tables
 
 shop-prices: ## Write what the shop's things cost and what gifts pay for the server (backend/app/accounts/prices.json)
 	cd frontend && pnpm exec vitest run src/lib/shop/prices.test.ts -u

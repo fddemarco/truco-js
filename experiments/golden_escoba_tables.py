@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from experiments.golden_tables import CHARACTERS, Table, main
+from experiments.golden_tables import Table, main
 
 FORMATS = {"pairs": 4, "heads_up": 2, "three": 3, "four": 4}
 
@@ -15,16 +15,7 @@ class EscobaTable(Table):
         pick = self.pick
         fmt = pick.choice(list(FORMATS))
         kinds = self.kinds(FORMATS[fmt], pick.choice([1, 1, 2, FORMATS[fmt]]))
-        seats: list[dict[str, Any]] = []
-        for i, kind in enumerate(kinds):
-            seat: dict[str, Any] = {"kind": kind, "character": pick.choice(CHARACTERS)}
-            if pick.random() < 0.5:
-                seat["name"] = f" J{i} "
-            if kind == "bot":
-                seat |= {"level": pick.choice(["easy", "normal", "hard"]), "marker": "star"}
-            if kind == "client_bot":
-                seat["client_bot"] = "heur"
-            seats.append(seat)
+        seats = self.seats(kinds)
         body: dict[str, Any] = {"format": fmt, "seats": seats}
         body["speed"] = pick.choice(["normal", "fast", "instant"])
         if pick.random() < 0.8:

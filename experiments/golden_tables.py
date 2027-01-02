@@ -169,6 +169,21 @@ class Table:
         self.pick.shuffle(kinds)
         return kinds
 
+    def seats(self, kinds: list[str]) -> list[dict[str, Any]]:
+        """What a request says of each, for the games whose bots have a level."""
+        pick = self.pick
+        seats: list[dict[str, Any]] = []
+        for i, kind in enumerate(kinds):
+            seat: dict[str, Any] = {"kind": kind, "character": pick.choice(CHARACTERS)}
+            if pick.random() < 0.5:
+                seat["name"] = f" J{i} "
+            if kind == "bot":
+                seat |= {"level": pick.choice(["easy", "normal", "hard"]), "marker": "star"}
+            if kind == "client_bot":
+                seat["client_bot"] = "heur"
+            seats.append(seat)
+        return seats
+
     def made(self, made: dict[str, Any], kinds: list[str]) -> None:
         self.id, self.host = made["id"], made["host_token"]
         self.table: Any = self.tables.games[self.id]

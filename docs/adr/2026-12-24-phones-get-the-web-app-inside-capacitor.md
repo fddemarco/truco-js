@@ -14,7 +14,7 @@ Selling digital goods on Android needs Google Play's own payments.
 `frontend/android/` is a Capacitor 8 project that carries the built web app (`build-app/`) and opens it in the phone's WebView.
 Nothing is downloaded: the engine, the art and the music are in the app, and there is no server to fall back to.
 Purchases go through `@capgo/native-purchases` (Google Play Billing).
-GitHub Actions builds it (`android.yml`), and tries it in an emulator; the signed bundle is made by hand (`android-release.yml`).
+GitHub Actions builds it, tries it in an emulator and makes the signed bundle, all run by hand (`android-release.yml`).
 
 The app's id is `app.ignitro`. Google Play never lets it change once a version is uploaded.
 

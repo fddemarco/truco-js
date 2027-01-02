@@ -53,7 +53,8 @@ class Table implements LabTable<Bot> {
       const deck = newDeck(this.config);
       this.deal.seed(mix(seed, unit, DEAL, h)).shuffle(deck);
       this.rebuild.seed(mix(seed, unit, rotation, REBUILD, h));
-      const hand = match.deal(deck, (cards) => this.rebuild.shuffle(cards));
+      const rebuild = (cards: number[]) => this.rebuild.shuffle(cards);
+      const hand = match.deal(deck);
       for (let moves = 0; !hand.finished; moves++) {
         if (moves >= MAX_MOVES) return 0;
         const seat = hand.toAct;
@@ -63,7 +64,7 @@ class Table implements LabTable<Bot> {
         if (seat === rotation) clock.record(performance.now() - t);
         const move = obs.legal[i];
         if (!move) throw new Error(`${seats[seat].name} chose move ${i} of ${obs.legal.length}`);
-        hand.play(seat, move);
+        hand.play(seat, move, rebuild);
       }
       match.close();
     }
