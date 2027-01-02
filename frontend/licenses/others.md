@@ -3,7 +3,6 @@
 ## Drawn into the art
 
 - **Noto Serif TC** (Google and Adobe), under the SIL Open Font License 1.1: the Chinese characters of the mahjong tiles are its outlines.
-- **Natural Earth** (<https://www.naturalearthdata.com>), in the public domain: the outlines of the story mode's maps.
 
 ## In the app for Android
 

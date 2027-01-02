@@ -111,12 +111,12 @@ describe("Rock's classes", () => {
     setStory({ hero: "novice", won: ["neighborhood", "provincial", "national"] });
     render(StoryPage, { id: "world" });
     expect(screen.getByTestId("class-scene")).toBeTruthy();
-    expect(screen.queryByTestId("story-map")).toBeNull();
+    expect(screen.queryByTestId("story-page")).toBeNull();
     await fireEvent(screen.getByTestId("class-scene"), new Event("cancel"));
-    expect(screen.getByTestId("story-map")).toBeTruthy();
+    expect(screen.getByTestId("story-page")).toBeTruthy();
     expect(parseStory(localStorage.getItem("story")).classes).toEqual(["world"]);
     expect(story().classes).toEqual(["world"]);
-    await fireEvent.click(screen.getByRole("button", { name: "Los partidos a treinta" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Las clásicas" }));
     expect(screen.getByTestId("class-scene")).toBeTruthy();
   });
 });

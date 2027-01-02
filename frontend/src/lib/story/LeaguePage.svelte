@@ -100,7 +100,7 @@
     <StoryWait
       {id}
       {left}
-      place={isTravelling(id) ? tier.rivals[rival - 1].place[i18n.locale] : null}
+      place={isTravelling(id) ? (tier.rivals[rival - 1].place?.[i18n.locale] ?? null) : null}
     />
   {:else if table && !here}
     <p class="text-amber-100">

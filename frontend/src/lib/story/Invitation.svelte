@@ -5,7 +5,6 @@
   import { goto } from "$app/navigation";
   import { scoreScene } from "$lib/audio.svelte";
   import { artUrl } from "$lib/art";
-  import type { Character } from "$lib/avatar/avatar";
   import Icon from "$lib/components/Icon.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { warmLocalTable } from "$lib/local/localTable";
@@ -14,15 +13,12 @@
   import ClassScene from "./ClassScene.svelte";
   import SkipButton from "./SkipButton.svelte";
   import SpeechBox from "./SpeechBox.svelte";
-  import StoryMap from "./StoryMap.svelte";
   import { comicsOf, decline, startLeague, story, tierOf } from "./story.svelte";
   import { TIER_IDS } from "./tiers";
 
-  // What joins the comic to the map: Rock invites the player to the first league. Whoever says yes
-  // hears how it is played, over its map, and starts it. Whoever says no can play his other pupil
+  // What joins the comic to the league: Rock invites the player to the first league. Whoever says yes
+  // hears how it is played, and starts it. Whoever says no can play his other pupil
   // or have his class, and finds him asking again the next time.
-  let { me }: { me: { name: string; character: Character } } = $props();
-
   const id = TIER_IDS[0];
   const tier = tierOf(id);
   const pupil = CHARACTER_NAMES[tier.rivals[0].character];
@@ -127,13 +123,7 @@
     >
   </div>
   <div class="room">
-    {#if part === "format"}
-      <div class="map" inert in:fade={{ duration: calm ? 0 : 450 }}>
-        <StoryMap {id} {me} waiting={false} />
-      </div>
-    {:else}
-      <img src={artUrl("/comics/opening/alone.webp")} alt="" draggable="false" />
-    {/if}
+    <img src={artUrl("/comics/opening/alone.webp")} alt="" draggable="false" />
   </div>
   <div class="foot">
     {#key text}<SpeechBox bind:this={box} who="rock" {text} whole={calm} asks={choosing} />{/key}
@@ -233,10 +223,6 @@
     width: min(100cqw, 179.17cqh);
     height: min(100cqh, max(55.81cqw, min(100cqh, 90.9cqw)));
     object-fit: cover;
-  }
-  /* The map is square, over a line with a name. */
-  .map {
-    width: min(94cqw, 100cqh - 3rem);
   }
   .foot {
     position: relative;

@@ -314,7 +314,7 @@ const journey: Song = {
   ];
 }
 
-/** The asado under the ombú: a chacarera, with a bombo and a fiddle. */
+/** The yard of the quick matches: a chacarera, with a bombo and a fiddle. */
 const asado: Song = {
   tempo: 112,
   bar: 3,

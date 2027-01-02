@@ -110,7 +110,7 @@
   <!-- svelte-ignore a11y_autofocus -->
   <button type="button" class="sr-only" autofocus
     >{t(
-      !closes || !ended ? "truco.comic.next" : last ? "truco.comic.toMap" : "truco.comic.end",
+      !closes || !ended ? "truco.comic.next" : last ? "truco.comic.toStory" : "truco.comic.end",
     )}</button
   >
   {#if ended || calm}<span class="more" aria-hidden="true"></span>{/if}

@@ -18,7 +18,10 @@ const SIX_HANDS = {
 };
 const dealt = (page) => until(page, (now) => now.cards.length === 3);
 const play = (page, n) =>
-  page.locator(".hand button:not([disabled])").nth(n).dblclick({ timeout: 4000 });
+  page
+    .locator(".hand button:not([disabled])")
+    .nth(n)
+    .dblclick({ timeout: 4000 });
 
 /** A bot that calls truco with this hand, before the player has a second card to play. */
 async function called(page) {
@@ -101,7 +104,13 @@ const APP = {
     return page;
   },
   async signals(open) {
-    const page = await open({ score: [18, 21], dealer: 0, who: six, teams, deals: [SIX_HANDS] });
+    const page = await open({
+      score: [18, 21],
+      dealer: 0,
+      who: six,
+      teams,
+      deals: [SIX_HANDS],
+    });
     await start(page, "3 v 3");
     await dealt(page);
     await page.getByRole("button", { name: "Señas" }).first().click();
@@ -124,7 +133,12 @@ const APP = {
 /** The story mode is behind a flag that only the developer's build can turn on. Three rivals of
  *  the National are beaten, and the player is halfway to the fourth. */
 async function national(browser, lang) {
-  const won = (b, x, y, points, against) => ({ a: 0, b, won: [x, y], points: [points, against] });
+  const won = (b, x, y, points, against) => ({
+    a: 0,
+    b,
+    won: [x, y],
+    points: [points, against],
+  });
   const story = {
     hero: "rookie",
     won: ["neighborhood", "provincial"],
@@ -132,7 +146,11 @@ async function national(browser, lang) {
     leagues: {
       national: {
         seed: 7,
-        matches: [won(1, 2, 0, 60, 41), won(2, 2, 1, 81, 74), won(3, 2, 0, 63, 48)],
+        matches: [
+          won(1, 2, 0, 60, 41),
+          won(2, 2, 1, 81, 74),
+          won(3, 2, 0, 63, 48),
+        ],
         playoff: [],
       },
     },
@@ -151,7 +169,7 @@ async function national(browser, lang) {
     },
   });
   await page.goto(`${SITE}/truco/story/national`);
-  await page.getByTestId("story-map").waitFor({ timeout: 60_000 });
+  await page.getByTestId("story-page").waitFor({ timeout: 60_000 });
   await sleep(6000);
   await page.screenshot({ path: raw("national", lang) });
   await page.locator(".map").screenshot({ path: raw("national-map", lang) });
@@ -167,7 +185,9 @@ await browsing(async (browser) => {
   if (jobs.length)
     await served({ app: true }, () =>
       each(jobs, 4, async ([name, lang]) => {
-        const page = await APP[name]((stage) => phone(browser, { lang, stage }));
+        const page = await APP[name]((stage) =>
+          phone(browser, { lang, stage }),
+        );
         await page.screenshot({ path: raw(name, lang) });
         await page.context().close();
         console.log(name, lang);

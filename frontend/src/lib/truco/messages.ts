@@ -10,7 +10,7 @@ const messages = gameMessages({
     "truco.comic.mute": "Sin sonido",
     "truco.comic.end": "A jugar",
     "truco.comic.theEnd": "Fin",
-    "truco.comic.toMap": "Volver al mapa",
+    "truco.comic.toStory": "Volver a la historia",
     "truco.comic.chapter": "Capítulo {n}",
     "truco.comic.chapter.1": "Un cuatro",
     "truco.comic.chapter.2": "Rumbo al Provincial",
@@ -48,7 +48,7 @@ const messages = gameMessages({
     "truco.comic.opening.alone.0": "Un mate, un mazo y una silla que nadie usa.",
     "truco.comic.opening.alone.1": "Hace años que Roca juega solo.",
     "truco.comic.opening.deals.0": "Te sentás igual. Él ceba un mate y reparte, sin mirarte.",
-    "truco.comic.opening.deals.1": "A treinta.",
+    "truco.comic.opening.deals.1": "Una clásica.",
     "truco.comic.opening.accepts.0": "Primera mano. Te canta de todo, y a todo le decís que sí.",
     "truco.comic.opening.accepts.1": "Gana el envido y el vale cuatro. Once tantos de un saque.",
     "truco.comic.opening.loses.0": "Dos manos más, y la mesa se llena de fósforos. Todos de él.",
@@ -85,13 +85,10 @@ const messages = gameMessages({
     "truco.comic.teacher.umbrella.1": "¿Y a mí no me enseña?",
     "truco.comic.teacher.street.0": "Saliste a buscar una partida.",
     "truco.comic.teacher.street.1": "Y encontraste un maestro.",
-    "truco.comic.road.quiero": "¡QUIERO!",
     "truco.comic.road.station.0": "Ganaste la liga del barrio. La próxima se juega lejos.",
     "truco.comic.road.station.1": "¡Traigan algo rico!",
     "truco.comic.road.station.alt":
       "Amanece en la terminal. Subís al micro con Roca, y una chica los saluda.",
-    "truco.comic.road.leaves.0": "Atrás quedan las últimas casas. Adelante, puro campo.",
-    "truco.comic.road.leaves.alt": "Un micro chiquito en una ruta recta, entre campos y vacas.",
     "truco.comic.road.suitcase.0": "Horas de viaje, una valija de mesa y un mazo.",
     "truco.comic.road.suitcase.1": "Los tantos van en el vidrio empañado. Todos de Roca.",
     "truco.comic.road.suitcase.2":
@@ -101,67 +98,78 @@ const messages = gameMessages({
     "truco.comic.road.reflection.0": "Practicás en el reflejo: cara seria y labio quieto.",
     "truco.comic.road.reflection.1": "Con un dedo se puede. Sin el dedo, todavía no.",
     "truco.comic.road.reflection.alt": "Tu reflejo en la ventanilla, con un dedo sobre el labio.",
-    "truco.comic.road.crossing.0": "Es acá.",
-    "truco.comic.road.crossing.1": "Acá no hay nada.",
-    "truco.comic.road.crossing.alt":
-      "El micro se va y los deja en un cruce de caminos de tierra, al atardecer.",
-    "truco.comic.road.walk.0": "Donde hay humo, hay asado. Y donde hay asado, hay truco.",
-    "truco.comic.road.walk.alt": "Caminan hacia un ombú enorme, con humo y luces abajo.",
-    "truco.comic.road.ombu.0": "Una mesa larga, un ombú y fósforos para los tantos.",
-    "truco.comic.road.ombu.1": "Nadie pregunta quiénes son. Preguntan si tienen hambre.",
-    "truco.comic.road.ombu.alt":
-      "De noche, los vecinos comen en una mesa larga bajo el ombú, al lado de un asado.",
-    "truco.comic.road.bench.0": "Siéntense, que ya reparto.",
-    "truco.comic.road.bench.1": "Yo miro.",
-    "truco.comic.road.bench.alt": "Te hacen lugar en el banco. Payador reparte, y Roca toma mate.",
-    "truco.comic.road.hesitates.0": "Payador te canta truco. Pero la mano se le queda en el aire.",
-    "truco.comic.road.hesitates.1": "Dudó.",
-    "truco.comic.road.hesitates.alt":
-      "Payador duda con una carta en la mano. Roca te habla al oído.",
-    "truco.comic.road.caught.0": "Vos también lo viste.",
-    "truco.comic.road.caught.1": "Tenía un cinco. Y vos cerrás un cuadrado.",
-    "truco.comic.road.caught.alt":
-      "Payador muestra un cinco de copas, y vos ponés el fósforo que cierra un cuadrado.",
-    "truco.comic.road.scratches.0": "Ahora canta Baqueano, y se rasca la barba.",
-    "truco.comic.road.scratches.1": "Otro que duda. Ya aprendiste. Querés.",
-    "truco.comic.road.scratches.alt": "Baqueano se rasca la barba, y vos sonreís.",
-    "truco.comic.road.ancho.0": "El ancho de bastos.",
-    "truco.comic.road.ancho.1": "Vuelan los fósforos, y tu sonrisa también.",
-    "truco.comic.road.ancho.alt":
-      "Baqueano golpea la mesa con el ancho de bastos, y los fósforos saltan.",
-    "truco.comic.road.itches.0": "Me pica.",
-    "truco.comic.road.itches.1": "A veces, una picazón es una picazón.",
-    "truco.comic.road.itches.alt": "Baqueano se encoge de hombros, y vos te quedás de piedra.",
-    "truco.comic.road.cardigan.0": "De la mesa quedan las brasas. Te dormís sin darte cuenta.",
-    "truco.comic.road.cardigan.1":
-      "A la mañana, el saco de Roca te tapa. Él dice que no sabe nada.",
-    "truco.comic.road.cardigan.alt":
-      "Dormís en el banco, sobre la valija, y Roca te tapa con su saco.",
     "truco.comic.road.town.0": "El pueblo entero está en la calle, y todos hablan de lo mismo.",
     "truco.comic.road.town.alt":
       "La calle de un pueblo con banderines, de mañana. Al fondo, la municipalidad, blanca y alta.",
-    "truco.comic.road.queue.0": "La inscripción del Provincial. Hay cola desde temprano.",
+    "truco.comic.road.queue.0": "Ciento doce anotados. Cinco lugares.",
+    "truco.comic.road.queue.1": "Andá vos. Yo miro desde acá.",
     "truco.comic.road.queue.alt": "Vos y Roca hacen la cola frente a un edificio que dice Ignitro.",
-    "truco.comic.road.stamp.0": "El que sigue.",
-    "truco.comic.road.stamp.1": "Mira hacia la puerta, y el sello se le queda quieto.",
-    "truco.comic.road.stamp.2": "No te mira a vos.",
-    "truco.comic.road.stamp.alt":
-      "Escribana, en su escritorio, mira hacia la puerta con sorpresa. A su lado, Promesera se pone triste.",
-    "truco.comic.road.beret.0": "Roca se toca la boina. Ellas no se acercan.",
-    "truco.comic.road.beret.1": "Dejalo. Si quiere hablar, sabe dónde estamos.",
+    "truco.comic.road.asks.0": "¿Nombre?",
+    "truco.comic.road.asks.1": "¿Barrio?",
+    "truco.comic.road.asks.2": "¿Quién te enseñó?",
+    "truco.comic.road.asks.alt":
+      "Escribana, en su escritorio, con la lapicera lista. No levanta la vista.",
+    "truco.comic.road.tree.0": "Lo buscás con la mirada.",
+    "truco.comic.road.tree.1": "Roca está muy ocupado mirando un árbol.",
+    "truco.comic.road.tree.alt":
+      "Escribana escribe y vos mirás para atrás. Afuera, Roca estudia el tronco de un árbol.",
+    "truco.comic.road.blank.0": "En blanco, entonces. Por ahora.",
+    "truco.comic.road.blank.1": "Partidas rápidas. El que pierde dos, se vuelve a casa.",
+    "truco.comic.road.blank.alt":
+      "Un sello cae sobre la ficha. Todos los renglones están escritos, menos el último.",
+    "truco.comic.road.yard.0":
+      "Ciento doce no entran en el salón. Las rápidas se juegan en el patio.",
+    "truco.comic.road.yard.1": "Acá sí.",
+    "truco.comic.road.yard.alt":
+      "Un patio lleno de mesas de truco. Roca se sienta en un banco, al lado de la funda.",
+    "truco.comic.road.hesitates.0": "Tu primer rival canta truco. La mano se le queda en el aire.",
+    "truco.comic.road.hesitates.1": "Dudó.",
+    "truco.comic.road.hesitates.alt":
+      "Una mano frena en el aire con una carta. Roca te habla al oído.",
+    "truco.comic.road.tells.0": "Tenía un cinco. Y ahora los ves en todos lados.",
+    "truco.comic.road.tells.1": "Uno tose. Querés. Otra parpadea. Querés.",
+    "truco.comic.road.tells.2": "Tres partidas, tres ganadas.",
+    "truco.comic.road.tells.alt":
+      "Cuatro caras con sus cartas: uno tose, otra parpadea, uno se acomoda la gorra y otro traga saliva.",
+    "truco.comic.road.ancho.0": "El de la gorra se la acomoda, y vos ya ni lo pensás.",
+    "truco.comic.road.ancho.1": "El ancho de bastos. «Es la gorra», dice. «Me pica.»",
+    "truco.comic.road.ancho.2": "A veces, una picazón es una picazón.",
+    "truco.comic.road.ancho.3": "Una picazón pica siempre. Una mentira, solo cuando cantan.",
+    "truco.comic.road.ancho.alt":
+      "Un hombre se rasca bajo la gorra. En la mesa está su ancho de bastos, y se te cae la cara.",
+    "truco.comic.road.rivals.0":
+      "Con eso te alcanza. Cuatro ya están en la mesa, y el quinto lugar es tuyo.",
+    "truco.comic.road.rivals.1": "Payador, Baqueano, Escribana y Promesera.",
+    "truco.comic.road.rivals.alt": "Los cuatro rivales, detrás de una mesa con paño verde.",
+    "truco.comic.road.again.0": "Falta un dato. ¿Quién te enseñó?",
+    "truco.comic.road.again.alt":
+      "La lapicera de Escribana, apoyada en el renglón vacío de tu ficha.",
+    "truco.comic.road.proud.0": "Esta vez no queda en blanco.",
+    "truco.comic.road.proud.1": "Señalás la puerta, con orgullo.",
+    "truco.comic.road.proud.alt": "Con una sonrisa enorme, señalás hacia la puerta.",
+    "truco.comic.road.beret.0": "Nadie dice nada.",
+    "truco.comic.road.beret.1": "Roca se toca la boina. Ellas no se acercan.",
+    "truco.comic.road.beret.2": "Dejalo. Si quiere hablar, sabe dónde estamos.",
     "truco.comic.road.beret.alt":
       "Roca saluda desde la puerta. Promesera sostiene a Escribana del brazo.",
-    "truco.comic.road.grill.0": "Vamos, que se enfría.",
-    "truco.comic.road.grill.1": "En todo el viaje no caminó tan rápido.",
-    "truco.comic.road.grill.alt": "Roca va apurado hacia la parrilla, y vos mirás para atrás.",
-    "truco.comic.road.choripan.0": "Lo conocen. Y él las conoce.",
-    "truco.comic.road.choripan.1": "Está bueno el chori.",
-    "truco.comic.road.choripan.alt": "Roca come un choripán, y vos lo mirás de reojo.",
-    "truco.comic.road.bell.0": "La campana. Las preguntas quedan para después.",
-    "truco.comic.road.bell.alt": "Una mano toca una campana, y todos se levantan de la mesa.",
-    "truco.comic.road.rivals.0": "Payador, Baqueano, Escribana y Promesera.",
-    "truco.comic.road.rivals.1": "Ahora, a treinta.",
-    "truco.comic.road.rivals.alt": "Los cuatro rivales, detrás de una mesa con paño verde.",
+    "truco.comic.road.gone.0": "Cuando volvés a mirar, la puerta está vacía.",
+    "truco.comic.road.gone.1": "Dejó el mate por la mitad. Y la funda, que no suelta nunca.",
+    "truco.comic.road.gone.alt":
+      "Atardece en el patio. En el banco quedaron un mate y una funda larga, y no hay nadie.",
+    "truco.comic.road.bag.0": "Todo el día, la boina ni se la tocó. Hasta que lo miraron.",
+    "truco.comic.road.bag.1": "Podrías abrir la funda. No la abrís.",
+    "truco.comic.road.bag.alt": "De noche, en el banco, mirás de reojo la funda cerrada.",
+    "truco.comic.road.cardigan.alt":
+      "Dormís en el banco. Roca, en camisa, te tapa con su cárdigan.",
+    "truco.comic.road.doorstep.0": "Se enfrió el mate. Hice otro.",
+    "truco.comic.road.doorstep.1": "No explica nada. Vos no preguntás.",
+    "truco.comic.road.doorstep.alt":
+      "A la mañana, en el banco, Roca te alcanza un mate nuevo y mira para otro lado.",
+    "truco.comic.road.bell.0": "La campana. Empiezan las finales.",
+    "truco.comic.road.bell.1": "Se acabaron las rápidas. Ahora, clásicas.",
+    "truco.comic.road.bell.2": "Él se queda afuera.",
+    "truco.comic.road.bell.alt":
+      "Una mano toca la campana del salón. Los cuatro finalistas esperan en la mesa, y Roca mira desde afuera.",
     "truco.comic.ushuaia.call": "¡TRUCO!",
     "truco.comic.tucuman.whisper": "truco",
     "truco.comic.ushuaia.accepts": "Quiero.",
@@ -243,7 +251,7 @@ const messages = gameMessages({
     "truco.comic.ushuaia.still.0": "La mano de Roca se queda en el aire.",
     "truco.comic.ushuaia.still.alt":
       "Roca mira para arriba, hacia el televisor, con una mano quieta sobre la mesa.",
-    "truco.comic.ushuaia.truco.0": "Dudó. Lo ves sin que nadie te lo diga al oído.",
+    "truco.comic.ushuaia.truco.0": "Dudó. Roca dudó.",
     "truco.comic.ushuaia.truco.alt":
       "Te levantás de la silla y le gritás truco a Roca, con tus cartas en la mano.",
     "truco.comic.ushuaia.answer.0": "Roca abre la boca para contestarte.",
@@ -390,7 +398,6 @@ const messages = gameMessages({
     "truco.comic.world.four.alt":
       "Fanfarrón, Maníaca, Cazadora y Cabulera, de brazos cruzados bajo la luz.",
     "truco.comic.world.champion.0": "Sombra, Calculadora y Voltio. Y el último, Tiburón.",
-    "truco.comic.world.champion.1": "Cada uno te espera en su ciudad. Y Roca, en la puerta.",
     "truco.comic.world.champion.alt":
       "Sombra, Calculadora, Voltio y Tiburón, de brazos cruzados bajo la luz.",
     "truco.comic.truth.stands.0": "La última mano del Mundial. Nadie respira.",
@@ -648,9 +655,9 @@ const messages = gameMessages({
       "La esquina desde arriba. El paraguas se aleja y ella lo sigue.",
     "truco.class.end": "Listo",
     "truco.class.neighborhood": "Lo básico",
-    "truco.class.provincial": "Los partidos a treinta",
+    "truco.class.provincial": "Las clásicas",
     "truco.class.provincial.0":
-      "Ahora es a treinta. ¿Cuándo salís de las malas y entrás en las buenas?",
+      "Una clásica son treinta tantos. ¿Cuándo salís de las malas y entrás en las buenas?",
     "truco.class.provincial.0.0": "Con 10 puntos",
     "truco.class.provincial.0.1": "Con 16 puntos",
     "truco.class.provincial.0.2": "Con 25 puntos",
@@ -703,10 +710,10 @@ const messages = gameMessages({
     "truco.class.world.2.1": "Siempre",
     "truco.class.world.2.why": "Con buenas cartas. El que va ganando no necesita arriesgar.",
     "truco.lesson.title": "El partido con Roca",
-    "truco.lesson.invite": "Otra. A quince. Pero ahora te miro.",
+    "truco.lesson.invite": "Otra. Amistosa. Pero ahora te miro.",
     "truco.lesson.right": "Eso es.",
     "truco.lesson.wrong": "No.",
-    "truco.lesson.1.start.0": "A quince. Primero, una pregunta.",
+    "truco.lesson.1.start.0": "Una rápida. Primero, una pregunta.",
     "truco.lesson.1.start.1": "¿Cuál de estas cartas gana?",
     "truco.lesson.1.start.1.why": "El tres. Acá el número no manda: el tres le gana al rey.",
     "truco.lesson.1.lost.0": "El ancho de espadas. Ninguna carta le gana. Acordate.",
@@ -784,7 +791,7 @@ const messages = gameMessages({
     "truco.story.neighborhood.rock":
       "En este barrio nadie regala nada. Yo tampoco. A cada uno lo vas a cruzar dos veces: el que te gane te debe la revancha. Pasa solo el primero, y si hay empate cuentan los tantos. Mirales la cara: al nervioso se le escapa una seña. Vamos, que se enfría el mate.",
     "truco.story.provincial.rock":
-      "Ganaste en el barrio. Bien. No te agrandes. En la provincia se juega a treinta: hay tiempo para remontar, y también para confiarse. A cada uno lo vas a ver dos veces, y la segunda ya te conoce. También se les escapan señas, pero no las creas todas. Abrigate, que en la ruta refresca.",
+      "Ganaste en el barrio. Bien. No te agrandes. En la provincia se juegan clásicas: hay tiempo para remontar, y también para confiarse. A cada uno lo vas a ver dos veces, y la segunda ya te conoce. También se les escapan señas, pero no las creas todas. Abrigate, que en la ruta refresca.",
     "truco.story.national.rock":
       "Cada provincia tiene su truco, y de visitante se juega como juega el dueño de casa. A cada rival hay que ganarle tres partidos. Si perdés el primero, aprendé. Si perdés el segundo, aprendé más rápido. De las señas que veas, creé la mitad. Yo llevo el termo.",
     "truco.story.world.rock":
@@ -794,9 +801,6 @@ const messages = gameMessages({
     "truco.story.provincial.area": "Provincia",
     "truco.story.national.area": "País",
     "truco.story.world.area": "Mundo",
-    "truco.story.map": "Mapa: {league}",
-    "truco.story.map.won": "le ganaste",
-    "truco.story.map.lost": "te ganó",
     "truco.story.travelling": "En viaje a",
     "truco.story.resting": "Empieza en",
     "truco.lesson.dealing": "Roca reparte…",
@@ -880,7 +884,7 @@ const messages = gameMessages({
     "truco.comic.mute": "Mute",
     "truco.comic.end": "Let's play",
     "truco.comic.theEnd": "The end",
-    "truco.comic.toMap": "Back to the map",
+    "truco.comic.toStory": "Back to the story",
     "truco.comic.chapter": "Chapter {n}",
     "truco.comic.chapter.1": "A four",
     "truco.comic.chapter.2": "On to the Provincial",
@@ -919,7 +923,7 @@ const messages = gameMessages({
     "truco.comic.opening.alone.1": "Rock has been playing alone for years.",
     "truco.comic.opening.deals.0":
       "You sit down anyway. He fills his mate and deals, without looking at you.",
-    "truco.comic.opening.deals.1": "To thirty.",
+    "truco.comic.opening.deals.1": "A classic.",
     "truco.comic.opening.accepts.0":
       "The first hand. He sings everything, and you say yes to all of it.",
     "truco.comic.opening.accepts.1":
@@ -961,13 +965,10 @@ const messages = gameMessages({
     "truco.comic.teacher.umbrella.1": "Won't you teach me too?",
     "truco.comic.teacher.street.0": "You went out looking for a game.",
     "truco.comic.teacher.street.1": "And you found a teacher.",
-    "truco.comic.road.quiero": "¡QUIERO!",
     "truco.comic.road.station.0": "You won the neighbourhood league. The next one is far away.",
     "truco.comic.road.station.1": "Bring back something tasty!",
     "truco.comic.road.station.alt":
       "Dawn at the bus station. You get on the bus with Rock, and a girl waves goodbye.",
-    "truco.comic.road.leaves.0": "The last houses stay behind. Ahead, nothing but fields.",
-    "truco.comic.road.leaves.alt": "A tiny bus on a straight road, among fields and cows.",
     "truco.comic.road.suitcase.0": "Hours on the road, a suitcase for a table and a deck.",
     "truco.comic.road.suitcase.1": "The score goes on the misty window. All of it is Rock's.",
     "truco.comic.road.suitcase.2":
@@ -978,71 +979,77 @@ const messages = gameMessages({
       "You practise in the reflection: a straight face and a still lip.",
     "truco.comic.road.reflection.1": "With a finger, you can. Without it, not yet.",
     "truco.comic.road.reflection.alt": "Your reflection in the window, with a finger on your lip.",
-    "truco.comic.road.crossing.0": "This is it.",
-    "truco.comic.road.crossing.1": "There is nothing here.",
-    "truco.comic.road.crossing.alt":
-      "The bus drives off and leaves you both at a crossing of dirt roads, at sunset.",
-    "truco.comic.road.walk.0":
-      "Where there's smoke, there's an asado. And where there's an asado, there's truco.",
-    "truco.comic.road.walk.alt":
-      "You walk towards a huge ombú tree, with smoke and lights under it.",
-    "truco.comic.road.ombu.0": "A long table, an ombú, and matches for the score.",
-    "truco.comic.road.ombu.1": "Nobody asks who you are. They ask if you're hungry.",
-    "truco.comic.road.ombu.alt":
-      "At night, the neighbours eat at a long table under the tree, beside an asado.",
-    "truco.comic.road.bench.0": "Sit down, I'm dealing.",
-    "truco.comic.road.bench.1": "I'll watch.",
-    "truco.comic.road.bench.alt":
-      "They make room for you on the bench. Minstrel deals, and Rock drinks mate.",
-    "truco.comic.road.hesitates.0": "Minstrel sings truco. But his hand stays in the air.",
-    "truco.comic.road.hesitates.1": "He hesitated.",
-    "truco.comic.road.hesitates.alt":
-      "Minstrel hesitates with a card in his hand. Rock whispers in your ear.",
-    "truco.comic.road.caught.0": "You saw it too.",
-    "truco.comic.road.caught.1": "He had a five. And you close a square.",
-    "truco.comic.road.caught.alt":
-      "Minstrel shows a five of cups, and you lay the match that closes a square.",
-    "truco.comic.road.scratches.0": "Now Scout sings, and he scratches his beard.",
-    "truco.comic.road.scratches.1": "Another one who hesitates. You've learnt this. Quiero.",
-    "truco.comic.road.scratches.alt": "Scout scratches his beard, and you smile.",
-    "truco.comic.road.ancho.0": "The ancho of clubs.",
-    "truco.comic.road.ancho.1": "The matches fly, and so does your smile.",
-    "truco.comic.road.ancho.alt":
-      "Scout slams the ancho of clubs on the table, and the matches jump.",
-    "truco.comic.road.itches.0": "It itches.",
-    "truco.comic.road.itches.1": "Sometimes an itch is only an itch.",
-    "truco.comic.road.itches.alt": "Scout shrugs, and you just stare.",
-    "truco.comic.road.cardigan.0": "Only the embers are left. You fall asleep before you know it.",
-    "truco.comic.road.cardigan.1":
-      "In the morning, Rock's cardigan is over you. He says he knows nothing about it.",
-    "truco.comic.road.cardigan.alt":
-      "You sleep on the bench, on the suitcase, and Rock puts his cardigan over you.",
     "truco.comic.road.town.0": "The whole town is out in the street, talking about the same thing.",
     "truco.comic.road.town.alt":
       "The street of a small town with bunting, in the morning. At the end, a tall white town hall.",
-    "truco.comic.road.queue.0": "Sign-up for the Provincial. The queue started early.",
+    "truco.comic.road.queue.0": "A hundred and twelve signed up. Five places.",
+    "truco.comic.road.queue.1": "You go. I'll watch from here.",
     "truco.comic.road.queue.alt":
       "You and Rock queue in front of a building with the name Ignitro.",
-    "truco.comic.road.stamp.0": "Next.",
-    "truco.comic.road.stamp.1": "She looks at the door, and her stamp stops.",
-    "truco.comic.road.stamp.2": "It isn't you she's looking at.",
-    "truco.comic.road.stamp.alt":
-      "Notary, at her desk, looks at the door in surprise. Beside her, Pilgrim turns sad.",
-    "truco.comic.road.beret.0": "Rock touches his beret. They don't come over.",
-    "truco.comic.road.beret.1": "Leave him. If he wants to talk, he knows where we are.",
-    "truco.comic.road.beret.alt": "Rock greets them from the door. Pilgrim holds Notary's arm.",
-    "truco.comic.road.grill.0": "Come on, it's getting cold.",
-    "truco.comic.road.grill.1": "He hasn't walked this fast on the whole trip.",
-    "truco.comic.road.grill.alt": "Rock hurries towards the grill, and you look back.",
-    "truco.comic.road.choripan.0": "They know him. And he knows them.",
-    "truco.comic.road.choripan.1": "This choripán is good.",
-    "truco.comic.road.choripan.alt":
-      "Rock eats a choripán, and you look at him from the corner of your eye.",
-    "truco.comic.road.bell.0": "The bell. The questions will have to wait.",
-    "truco.comic.road.bell.alt": "A hand rings a bell, and everybody gets up from the table.",
-    "truco.comic.road.rivals.0": "Minstrel, Scout, Notary and Pilgrim.",
-    "truco.comic.road.rivals.1": "Now we play to thirty.",
+    "truco.comic.road.asks.0": "Name?",
+    "truco.comic.road.asks.1": "Neighbourhood?",
+    "truco.comic.road.asks.2": "Who taught you?",
+    "truco.comic.road.asks.alt": "Notary at her desk, her pen ready. She doesn't look up.",
+    "truco.comic.road.tree.0": "You look around for him.",
+    "truco.comic.road.tree.1": "Rock is very busy looking at a tree.",
+    "truco.comic.road.tree.alt":
+      "Notary writes, and you look back. Outside, Rock studies the trunk of a tree.",
+    "truco.comic.road.blank.0": "Blank, then. For now.",
+    "truco.comic.road.blank.1": "Quick matches. Lose two, and you go home.",
+    "truco.comic.road.blank.alt":
+      "A stamp comes down on the form. Every line is filled in but the last.",
+    "truco.comic.road.yard.0":
+      "A hundred and twelve don't fit in the hall. The quick ones are played in the yard.",
+    "truco.comic.road.yard.1": "Here, yes.",
+    "truco.comic.road.yard.alt":
+      "A yard full of truco tables. Rock sits down on a bench, beside the suit bag.",
+    "truco.comic.road.hesitates.0": "Your first rival sings **truco**. His hand stays in the air.",
+    "truco.comic.road.hesitates.1": "He hesitated.",
+    "truco.comic.road.hesitates.alt":
+      "A hand stops in the air with a card. Rock whispers in your ear.",
+    "truco.comic.road.tells.0": "He had a five. And now you see them everywhere.",
+    "truco.comic.road.tells.1": "One coughs. **Quiero**. Another blinks. **Quiero**.",
+    "truco.comic.road.tells.2": "Three matches, three wins.",
+    "truco.comic.road.tells.alt":
+      "Four faces with their cards: one coughs, one blinks, one fixes his cap and one swallows.",
+    "truco.comic.road.ancho.0": "The one in the cap fixes it, and you don't even think.",
+    "truco.comic.road.ancho.1": "The *ancho* of clubs. “It's the cap,” he says. “It itches.”",
+    "truco.comic.road.ancho.2": "Sometimes an itch is only an itch.",
+    "truco.comic.road.ancho.3": "An itch always itches. A lie, only when they sing.",
+    "truco.comic.road.ancho.alt":
+      "A man scratches under his cap. His ancho of clubs is on the table, and your face falls.",
+    "truco.comic.road.rivals.0":
+      "That's enough to get you there. Four are at the table, and the fifth place is yours.",
+    "truco.comic.road.rivals.1": "Minstrel, Scout, Notary and Pilgrim.",
     "truco.comic.road.rivals.alt": "The four rivals, behind a table with green felt.",
+    "truco.comic.road.again.0": "Something's missing. Who taught you?",
+    "truco.comic.road.again.alt": "Notary's pen, resting on the empty line of your form.",
+    "truco.comic.road.proud.0": "This time it won't stay blank.",
+    "truco.comic.road.proud.1": "You point at the door, proud.",
+    "truco.comic.road.proud.alt": "With a huge smile, you point towards the door.",
+    "truco.comic.road.beret.0": "Nobody says a word.",
+    "truco.comic.road.beret.1": "Rock touches his beret. They don't come over.",
+    "truco.comic.road.beret.2": "Leave him. If he wants to talk, he knows where we are.",
+    "truco.comic.road.beret.alt": "Rock greets them from the door. Pilgrim holds Notary's arm.",
+    "truco.comic.road.gone.0": "When you look again, the door is empty.",
+    "truco.comic.road.gone.1":
+      "He left his mate half full. And the suit bag, which he never lets go of.",
+    "truco.comic.road.gone.alt":
+      "Sunset in the yard. On the bench there are a mate and a long suit bag, and nobody.",
+    "truco.comic.road.bag.0": "All day, he never touched his beret. Until they looked at him.",
+    "truco.comic.road.bag.1": "You could open the bag. You don't.",
+    "truco.comic.road.bag.alt": "At night, on the bench, you look sideways at the closed suit bag.",
+    "truco.comic.road.cardigan.alt":
+      "You sleep on the bench. Rock, in his shirt, covers you with his cardigan.",
+    "truco.comic.road.doorstep.0": "The mate got cold. I made another.",
+    "truco.comic.road.doorstep.1": "He explains nothing. You don't ask.",
+    "truco.comic.road.doorstep.alt":
+      "In the morning, on the bench, Rock hands you a new mate and looks the other way.",
+    "truco.comic.road.bell.0": "The bell. The finals are starting.",
+    "truco.comic.road.bell.1": "No more quick ones. Now, classics.",
+    "truco.comic.road.bell.2": "He stays outside.",
+    "truco.comic.road.bell.alt":
+      "A hand rings the bell of the hall. The four finalists wait at the table, and Rock watches from outside.",
     "truco.comic.ushuaia.call": "¡TRUCO!",
     "truco.comic.tucuman.whisper": "truco",
     "truco.comic.ushuaia.accepts": "Quiero.",
@@ -1126,7 +1133,7 @@ const messages = gameMessages({
     "truco.comic.ushuaia.still.0": "Rock's hand stays in the air.",
     "truco.comic.ushuaia.still.alt":
       "Rock looks up, towards the television, with one hand still over the table.",
-    "truco.comic.ushuaia.truco.0": "He hesitated. You see it, with nobody whispering in your ear.",
+    "truco.comic.ushuaia.truco.0": "He hesitated. Rock hesitated.",
     "truco.comic.ushuaia.truco.alt":
       "You rise from your chair and shout truco at Rock, your cards in your hand.",
     "truco.comic.ushuaia.answer.0": "Rock opens his mouth to answer you.",
@@ -1279,8 +1286,6 @@ const messages = gameMessages({
     "truco.comic.world.four.alt":
       "Braggart, Maniac, Huntress and Mystic, with folded arms under the light.",
     "truco.comic.world.champion.0": "Shadow, Calculator and Volt. And the last one, Shark.",
-    "truco.comic.world.champion.1":
-      "Each of them is waiting in their own city. And Rock, at the door.",
     "truco.comic.world.champion.alt":
       "Shadow, Calculator, Volt and Shark, with folded arms under the light.",
     "truco.comic.truth.stands.0": "The last hand of the World. Nobody breathes.",
@@ -1539,9 +1544,9 @@ const messages = gameMessages({
       "The corner from above. The umbrella goes away, and she follows it.",
     "truco.class.end": "Done",
     "truco.class.neighborhood": "The basics",
-    "truco.class.provincial": "Matches to thirty",
+    "truco.class.provincial": "The classics",
     "truco.class.provincial.0":
-      "Now we play to thirty. When do you go from the *lower half* to the *upper half*?",
+      "A classic is thirty points. When do you go from the *lower half* to the *upper half*?",
     "truco.class.provincial.0.0": "At 10 points",
     "truco.class.provincial.0.1": "At 16 points",
     "truco.class.provincial.0.2": "At 25 points",
@@ -1604,10 +1609,10 @@ const messages = gameMessages({
     "truco.class.world.2.1": "Always",
     "truco.class.world.2.why": "With good cards. Whoever is winning doesn't need to take risks.",
     "truco.lesson.title": "The match with Rock",
-    "truco.lesson.invite": "Again. This time to fifteen, and I'm watching you.",
+    "truco.lesson.invite": "Again. A friendly one. But now I'm watching you.",
     "truco.lesson.right": "That's right.",
     "truco.lesson.wrong": "No.",
-    "truco.lesson.1.start.0": "We're playing to fifteen. First, a question.",
+    "truco.lesson.1.start.0": "A quick one. First, a question.",
     "truco.lesson.1.start.1": "Which of these cards wins?",
     "truco.lesson.1.start.1.why": "The 3. Here, the number doesn't decide: a 3 beats a king.",
     "truco.lesson.1.lost.0": "The *ancho de espadas*. No card beats it. Remember that.",
@@ -1693,7 +1698,7 @@ const messages = gameMessages({
     "truco.story.neighborhood.rock":
       "Nobody gives anything away in this neighbourhood, and neither do I. You'll meet each rival twice: whoever beats you owes you a rematch. Only first place moves up, and if there's a tie, the points count. Watch their faces: when they're nervous, a *signal* slips out. Come on, the mate's getting cold.",
     "truco.story.provincial.rock":
-      "You won in the neighbourhood. Good. Don't let it go to your head. In the province, we play to thirty: there's time to come back, and time to get careless too. You'll meet each rival twice, and the second time, they'll know you. *Signals* slip out here too, but don't believe them all. Wrap up warm: it gets cold on the road.",
+      "You won in the neighbourhood. Good. Don't let it go to your head. In the province, we play classics: there's time to come back, and time to get careless too. You'll meet each rival twice, and the second time, they'll know you. *Signals* slip out here too, but don't believe them all. Wrap up warm: it gets cold on the road.",
     "truco.story.national.rock":
       "Every province has its own truco, and away from home, you play the way your host does. You have to win three *matches* against each rival. If you lose the first, learn. If you lose the second, learn faster. Of the *signals* you see, believe half. I'll bring the thermos.",
     "truco.story.world.rock":
@@ -1703,9 +1708,6 @@ const messages = gameMessages({
     "truco.story.provincial.area": "Province",
     "truco.story.national.area": "Country",
     "truco.story.world.area": "World",
-    "truco.story.map": "Map: {league}",
-    "truco.story.map.won": "you won",
-    "truco.story.map.lost": "you lost",
     "truco.story.travelling": "On the way to",
     "truco.story.resting": "Starts in",
     "truco.lesson.dealing": "Rock is dealing…",

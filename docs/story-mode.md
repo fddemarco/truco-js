@@ -38,7 +38,7 @@ Tie-breaks and series always go by the rulebook.
 There are six, each shown once.
 
 - **Chapter 1**, before the Neighborhood, in two parts with Rock's lesson between them.
-- **Chapter 2**, before the Provincial, as soon as it opens: the trip, the table under the ombú and the town.
+- **Chapter 2**, before the Provincial, as soon as it opens: the trip, the sign-up, the day of quick matches and the night before the finals.
 - **Chapter 3**, in six parts ([the UI decision](ui-decisions/2027-01-01-the-national-is-told-region-by-region.md)):
   - before the National, the sign-up for the five regions at once, the Five Flores and the train;
   - on arriving at each region, before its Flor: what is played there, a table with the locals, and who waits. Ushuaia's has the bar in the snow.
@@ -55,7 +55,7 @@ Why it moves one picture at a time: [the UI decision](ui-decisions/2026-12-27-th
 
 After chapter 1, Rock says that the player has potential and that there is an open tournament in the barrio ([the UI decision](ui-decisions/2026-12-29-rock-invites-to-the-first-league.md)).
 
-- **"¡Quiero!"**: he explains the format over the league's map, and the league starts.
+- **"¡Quiero!"**: he explains the format and the league starts.
 - **"No quiero"**: he says it's fine, and offers a match against his other pupil, which counts for nothing, or his first class. The next time the story opens he asks again.
 
 The other leagues have no scene yet: he says it in a few sentences on their page.
@@ -109,27 +109,25 @@ Beating Rock opens the doctorate, the last classes of the learning path ([the UI
 - The champion's levels open with the last rival of each league, and Rock's strength, the whole champion, with Shark.
 - Which rival opens which bot is in `frontend/src/lib/story/opens.ts`, worked out from the rivals.
 
-## The map, the trips and the rests
+## The trips and the rests
 
-Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next: they wait for a trip in the town they are in, and are in the next when it ends. No line is drawn between them.
-The map is after the league: beside it, or on a phone under the button to play and the table of positions.
+The player travels from one rival to the next, and waits for the trip before playing them.
+The Provincial is played in one town and the World in one hall, so nobody travels in them. There is no map ([the UI decision](ui-decisions/2027-01-02-the-story-has-no-map.md)).
 Only the leagues already open are shown, and flags only in the World.
 
 | League     | A trip to the next rival | The rest before the league |
 | ---------- | ------------------------ | -------------------------- |
 | Neighborhood    | 1 minute                 | 1 hour                     |
-| Provincial | 5 minutes                | 4 hours                    |
+| Provincial | none                     | 4 hours                    |
 | National   | 30 minutes               | 12 hours                   |
-| World    | 1 hour                   | 24 hours                   |
+| World    | none                     | 24 hours                   |
 
 - The clock starts when the match before ends, and runs with the app closed.
 - Skipping what is left costs 20 matchsticks for each minute of a trip, and 2 for each minute of a rest, in tens ([the record](adr/2026-12-30-skipping-a-wait-is-expensive.md)). Matchsticks are earned with truco's achievements, sharing the app or adding its stickers. They will be sold too ([the record](adr/2026-12-28-matchsticks-are-sold-in-packs.md)).
 - There is no wait to start the story, between matches against the same rival, for a tie-break, or in the champion's series.
-- The second leg of a league has its trips too, and begins with the one from the last town to the first.
+- The second leg of a league with trips has them too, and begins with the one from the last town to the first.
 - Starting a league over, won or lost, has the league's rest.
 - There are waits only where there are matchsticks: with the `shop` flag on, and not for whoever has Ignitro full. To try them on the site, switch both flags on at `/dev`, which can also give matchsticks.
-
-The maps are drawn by `uv run tools/story/maps.py`, from Natural Earth's outlines (public domain); the barrio is made up.
 
 ## The rivals
 
@@ -198,4 +196,4 @@ Between the two parts of chapter 1 the player plays Rock at truco's own table, o
 - Novice's own story, with partners and told in songs. It is planned in [its outline](novice-story.md), [its songs](novice-songs.md), [its script](novice-script.md) and [how it looks](novice-look.md).
 - With partners: 2 v 2 and 3 v 3.
 
-Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why the avatars are locked on the device and not by the API: [the record](adr/2026-12-27-avatars-are-won-on-the-device.md). Why matchsticks and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-matchsticks-never-money.md). How the lesson gets its cards: [the record](adr/2026-12-28-a-lessons-cards-come-with-the-table.md), and how it looks: [the UI decision](ui-decisions/2026-12-28-rock-teaches-at-the-real-table.md).
+Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md), without [the map](ui-decisions/2027-01-02-the-story-has-no-map.md). Why the avatars are locked on the device and not by the API: [the record](adr/2026-12-27-avatars-are-won-on-the-device.md). Why matchsticks and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-matchsticks-never-money.md). How the lesson gets its cards: [the record](adr/2026-12-28-a-lessons-cards-come-with-the-table.md), and how it looks: [the UI decision](ui-decisions/2026-12-28-rock-teaches-at-the-real-table.md).

@@ -162,7 +162,7 @@ describe("the comics", () => {
   it("close the curtain on each chapter, and on the whole story in the last one", async () => {
     for (const [comic, words, leave] of [
       ["teacher", "Fin del capítulo 1", "A jugar"],
-      ["equals", "Fin", "Volver al mapa"],
+      ["equals", "Fin", "Volver a la historia"],
     ] as const) {
       const onDone = vi.fn();
       const { unmount } = render(Comic, { comic, onDone });
@@ -197,7 +197,9 @@ describe("the comics", () => {
     for (let i = 0; i < 50 && !screen.queryByRole("group"); i++) await next();
     expect(showing()).toBe("suitcase");
     for (let i = 0; i < 3; i++) await fireEvent.click(document.querySelector("dialog")!);
-    expect(screen.getByRole("group").getAttribute("aria-label")).toMatch(/^Ahora es a treinta/);
+    expect(screen.getByRole("group").getAttribute("aria-label")).toMatch(
+      /^Una clásica son treinta tantos/,
+    );
     await fireEvent.click(screen.getByRole("button", { name: "Con 10 puntos" }));
     expect(document.querySelector("[aria-live]")!.textContent).toMatch(/^No\. Los primeros quince/);
     expect(screen.getByRole("button", { name: /Con 16 puntos/ })).toHaveProperty("disabled", true);

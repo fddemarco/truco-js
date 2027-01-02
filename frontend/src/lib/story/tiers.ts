@@ -24,8 +24,8 @@ export interface Rival {
   character: Character;
   /** The flower of their land that they are called after: the National's five Flores. */
   flower?: Label;
-  /** Where the match is played. Its point on the map is in `places.json`. */
-  place: Label;
+  /** Where the match is played, if the player travels there. */
+  place?: Label;
   /** Who plays for them: a key of `botSpec` ($lib/bots/roster). `~50` is a level ($lib/bots/levels). */
   bot: string;
   /** The version of truco played against them; none: the rulebook. */
@@ -51,7 +51,7 @@ export interface Tier {
   /** What each match's version of truco is drawn from (`versionFor`), instead of the rival's. */
   versions?: readonly VersionId[];
   /** The minutes the player waits, unless they pay ($lib/story/waits): `trip`, to each rival after
-   * the first, and `rest`, until the league starts once another has ended. */
+   * the first (none where nobody travels), and `rest`, until the league starts once another has ended. */
   trip: number;
   rest: number;
   /** What opens once the league is won, where there is a champion to challenge: the last rival. */
@@ -97,32 +97,28 @@ export const TIERS: Record<TierId, Tier> = {
     target: 30,
     legs: 2,
     bestOf: 1,
-    trip: 5,
+    trip: 0,
     rest: 4 * 60,
     tells: { chance: 0.2, truth: 0.75, ms: 850 },
     rivals: [
       {
         id: "minstrel",
         character: "minstrel",
-        place: { es: "Madariaga", en: "Madariaga" },
         bot: "envido-lover",
       },
       {
         id: "scout",
         character: "scout",
-        place: { es: "Sierra de la Ventana", en: "Sierra de la Ventana" },
         bot: "bluffer~50",
       },
       {
         id: "pilgrim",
         character: "pilgrim",
-        place: { es: "Luján", en: "Luján" },
         bot: "sheriff~50",
       },
       {
         id: "notary",
         character: "notary",
-        place: { es: "La Plata", en: "La Plata" },
         bot: "deep-32-long~25",
       },
     ],
@@ -183,56 +179,48 @@ export const TIERS: Record<TierId, Tier> = {
     legs: 2,
     bestOf: 1,
     versions: ["rulebook", "mendocino", "tucumano", "cordobes", "bonaerense"],
-    trip: 60,
+    trip: 0,
     rest: 24 * 60,
     tells: { chance: 0.15, truth: 0.25, ms: 500 },
     rivals: [
       {
         id: "braggart",
         character: "braggart_world",
-        place: { es: "Montevideo", en: "Montevideo" },
         bot: "bluffer",
       },
       {
         id: "maniac",
         character: "maniac_world",
-        place: { es: "Río de Janeiro", en: "Rio de Janeiro" },
         bot: "greedy",
       },
       {
         id: "huntress",
         character: "huntress_world",
-        place: { es: "Caracas", en: "Caracas" },
         bot: "comeback",
       },
       {
         id: "mystic",
         character: "mystic_world",
-        place: { es: "Nápoles", en: "Naples" },
         bot: "scorekeeper",
       },
       {
         id: "shadow",
         character: "shadow_world",
-        place: { es: "La Coruña", en: "A Coruña" },
         bot: "fox",
       },
       {
         id: "calculator",
         character: "calculator_world",
-        place: { es: "Helsinki", en: "Helsinki" },
         bot: "odds2-pool-1",
       },
       {
         id: "volt",
         character: "volt_world",
-        place: { es: "Tokio", en: "Tokyo" },
         bot: "weathervane-2",
       },
       {
         id: "shark",
         character: "shark_world",
-        place: { es: "Sídney", en: "Sydney" },
         bot: "deep-32-long~5",
         tells: STONE_FACE,
       },
