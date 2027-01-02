@@ -29,20 +29,14 @@ export const roadOf = (tier: TierId, rivals: readonly Rival[]): Point[] => [
 
 /**
  * Where the player is: at home until the league starts, then with the rival they play now. While
- * they wait for a trip they are still in the town before: they get there all at once.
+ * they wait for a trip they are still in the town before: they get there all at once. The second leg begins from the last one's town. A tie
+ * is settled where the player already is, or as good as: nobody travels for it.
  */
 export function whereIs(road: readonly Point[], next: Next | null, waiting: boolean): Point {
   if (!next) return road[0];
   if (next.kind === "won" || next.kind === "lost") return road[road.length - 1];
-  return (waiting && tripOf(road, next)?.[0]) || road[next.rival];
-}
-
-/** The two ends of the trip to the next rival: the second leg begins from the last one's town. A tie
- * is settled where the player already is, or as good as: nobody travels for it. */
-export function tripOf(road: readonly Point[], next: Next | null): [Point, Point] | null {
-  if (next?.kind !== "match") return null;
-  const from = next.leg && next.rival === 1 ? road.length - 1 : next.rival - 1;
-  return [road[from], road[next.rival]];
+  if (!waiting || next.kind !== "match") return road[next.rival];
+  return road[next.leg && next.rival === 1 ? road.length - 1 : next.rival - 1];
 }
 
 /** How many times larger each map is drawn than the next one draws it. */

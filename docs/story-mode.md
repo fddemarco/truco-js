@@ -111,7 +111,8 @@ Beating Rock opens the doctorate, the last classes of the learning path ([the UI
 
 ## The map, the trips and the rests
 
-Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next: a dashed line shows the trip, and they are there when it ends.
+Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next: they wait for a trip in the town they are in, and are in the next when it ends. No line is drawn between them.
+The map is after the league: beside it, or on a phone under the button to play and the table of positions.
 Only the leagues already open are shown, and flags only in the World.
 
 | League     | A trip to the next rival | The rest before the league |

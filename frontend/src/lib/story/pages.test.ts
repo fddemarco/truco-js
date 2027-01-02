@@ -88,6 +88,14 @@ describe("the map", () => {
     expect(container.querySelectorAll('img[src*="/flags/"]').length).toBeGreaterThan(0);
   });
 
+  it("comes after the button to play and the table of positions", () => {
+    startLeague("neighborhood", 1);
+    render(StoryPage, { id: "neighborhood" });
+    const map = screen.getByTestId("story-map");
+    for (const before of [button("Jugar"), screen.getByRole("table")])
+      expect(before.compareDocumentPosition(map)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it("says where each rival is, and how it went", async () => {
     startLeague("neighborhood", 1);
     sit({ id: "a", tier: "neighborhood", kind: "match", rival: 1 });
@@ -188,12 +196,10 @@ describe("a trip", () => {
     render(StoryPage, { id: "neighborhood" });
     expect(screen.queryByRole("button", { name: "Jugar" })).toBeNull();
     expect(screen.getByTestId("story-wait").textContent).toMatch(/En viaje a\s*La canchita/);
-    expect(screen.getByTestId("story-trip")).toBeTruthy();
     expect(screen.getByRole("timer").textContent?.trim()).toMatch(/^(1:00|0:59)$/);
     await fireEvent.click(screen.getByRole("button", { name: /Llegar ya/ }));
     expect(purse.matchsticks).toBe(0);
     expect(button("Jugar")).toBeTruthy();
-    expect(screen.queryByTestId("story-trip")).toBeNull();
   });
 
   it("can't be paid without enough matchsticks", () => {

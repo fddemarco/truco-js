@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { homeOf, mapSrc, placeOf, roadOf, tripOf, whereIs, zoomOf } from "./journey";
+import { homeOf, mapSrc, placeOf, roadOf, whereIs, zoomOf } from "./journey";
 import { TIER_IDS, TIERS } from "./tiers";
 
 const next = (rival: number, leg = 0) =>
@@ -39,17 +39,15 @@ describe("the player on the road", () => {
   it("waits in the town before, and then is in the next one", () => {
     expect(whereIs(road, next(2), true)).toEqual(first);
     expect(whereIs(road, next(2), false)).toEqual(second);
-    expect(tripOf(road, next(2))).toEqual([first, second]);
   });
   it("goes back to the first one from the last, for the second leg", () => {
     expect(whereIs(road, next(1, 1), true)).toEqual(third);
-    expect(tripOf(road, next(1, 1))).toEqual([third, first]);
-    expect(tripOf(road, next(2, 1))).toEqual([first, second]);
+    expect(whereIs(road, next(1, 1), false)).toEqual(first);
+    expect(whereIs(road, next(2, 1), true)).toEqual(first);
   });
   it("stays with the last one, and goes nowhere to settle a tie", () => {
     expect(whereIs(road, { kind: "won" }, false)).toEqual(third);
     const tie = { ...next(2), kind: "playoff" } as const;
     expect(whereIs(road, tie, true)).toEqual(second);
-    expect(tripOf(road, tie)).toBeNull();
   });
 });
