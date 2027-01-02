@@ -12,13 +12,13 @@ import {
   equilibriumBluffShare,
   equityBreakEven,
   minimumAcceptance,
-  partidoChance,
-  posteriorAfterCanto,
-  pTantoAtLeast,
+  matchChance,
+  posteriorAfterCall,
+  pTallyAtLeast,
   pWinEnvido,
-  tanto,
-  tantoDistribution,
-  tantoDistributionGiven,
+  tally,
+  tallyDistribution,
+  tallyDistributionGiven,
   trucoPoints,
 } from "./truco";
 
@@ -32,43 +32,43 @@ function answerOf(level: string, prompt: RegExp): string {
 const percent = (p: number, digits = 0) => `${(p * 100).toFixed(digits)}%`;
 
 describe("advanced lessons: the numbers they teach", () => {
-  const prior = tantoDistribution();
+  const prior = tallyDistribution();
 
   it("counts the sample space and the suited pair", () => {
-    expect(pTantoAtLeast(prior, 20)).toBeCloseTo(147 / 247, 12);
+    expect(pTallyAtLeast(prior, 20)).toBeCloseTo(147 / 247, 12);
     const mean = [...prior].reduce((sum, [k, v]) => sum + k * v, 0);
     expect(mean).toBeCloseTo(17.36, 2);
   });
 
   it("blocks the rival's 33 most with three 7s", () => {
-    const p33 = (hand: string) => tantoDistributionGiven(cards(hand)).get(33)!;
+    const p33 = (hand: string) => tallyDistributionGiven(cards(hand)).get(33)!;
     expect(p33("7e 6e 4o")).toBeCloseTo((3 * 35) / 7770, 12);
     expect(p33("7e 7o 7c")).toBeCloseTo(35 / 7770, 12);
     expect(p33("12e 11e 10e")).toBeCloseTo((4 * 35) / 7770, 12);
-    expect(answerOf("probabilidad", /least likely to hold 33/)).toMatch(/7 de oros, 7 de copas/);
+    expect(answerOf("probability", /least likely to hold 33/)).toMatch(/7 of coins, 7 of cups/);
     // Face cards of one suit raise the rival's 30+ from 8.9% to 10.4%.
-    expect(percent(pTantoAtLeast(prior, 30), 1)).toBe("8.9%");
-    expect(percent(pTantoAtLeast(tantoDistributionGiven(cards("12e 11e 10e")), 30), 1)).toBe(
+    expect(percent(pTallyAtLeast(prior, 30), 1)).toBe("8.9%");
+    expect(percent(pTallyAtLeast(tallyDistributionGiven(cards("12e 11e 10e")), 30), 1)).toBe(
       "10.3%",
     );
   });
 
-  it("knows a 33 as pie only loses to another 33", () => {
-    expect(answerOf("probabilidad", /You hold 33 and you are pie/)).toBe(
+  it("knows a 33 playing last only loses to another 33", () => {
+    expect(answerOf("probability", /You hold 33 and you play last/)).toBe(
       percent(pWinEnvido(cards("7e 6e 4o"), false), 1),
     );
   });
 
-  it("updates on a canto with Bayes' rule", () => {
+  it("updates on a call with Bayes' rule", () => {
     const hand = cards("7o 2o 1c");
-    expect(tanto(hand)).toBe(29);
-    const given = tantoDistributionGiven(hand);
+    expect(tally(hand)).toBe(29);
+    const given = tallyDistributionGiven(hand);
     expect(percent(pWinEnvido(hand, true), 0)).toBe("91%");
-    expect(percent(pWinEnvido(hand, false, posteriorAfterCanto(given, 27, 0)), 1)).toBe("45.3%");
-    const loose = pWinEnvido(hand, false, posteriorAfterCanto(given, 27, 0.2));
+    expect(percent(pWinEnvido(hand, false, posteriorAfterCall(given, 27, 0)), 1)).toBe("45.3%");
+    const loose = pWinEnvido(hand, false, posteriorAfterCall(given, 27, 0.2));
     expect(percent(loose, 1)).toBe("66.4%");
-    expect(answerOf("probabilidad", /only sings envido with 30/)).toBe(
-      percent(pWinEnvido(hand, true, posteriorAfterCanto(given, 30, 0))),
+    expect(answerOf("probability", /only sings envido with 30/)).toBe(
+      percent(pWinEnvido(hand, true, posteriorAfterCall(given, 30, 0))),
     );
   });
 
@@ -77,23 +77,25 @@ describe("advanced lessons: the numbers they teach", () => {
     const unseen = DECK.filter(
       (c) => !given.some((g) => g.number === c.number && g.suit === c.suit),
     );
-    const thirtyThrees = allHands(unseen).filter((h) => tanto(h) === 33);
-    const withSeven = thirtyThrees.filter((h) => h.some((c) => c.number === 7 && c.suit === "oro"));
+    const thirtyThrees = allHands(unseen).filter((h) => tally(h) === 33);
+    const withSeven = thirtyThrees.filter((h) =>
+      h.some((c) => c.number === 7 && c.suit === "coin"),
+    );
     expect(thirtyThrees.length).toBe(3 * 35);
     expect(withSeven.length).toBe(37);
-    expect(answerOf("probabilidad", /won the envido with 33/)).toBe(percent(37 / 105));
+    expect(answerOf("probability", /won the envido with 33/)).toBe(percent(37 / 105));
   });
 
-  it("decides with partido equity", () => {
-    // Trailing 20 to 29: refusing ends the partido, as does losing.
+  it("decides with match equity", () => {
+    // Trailing 20 to 29: refusing ends the match, as does losing.
     expect(trucoPoints("truco", false)).toBe(1);
     expect(equityBreakEven(0.6, 0, 0)).toBe(0);
-    expect(answerOf("valor", /20 to 29/)).toBe("0%");
-    // Falta envido in malas: refusing gives 2 (envido, then falta).
+    expect(answerOf("value", /20 to 29/)).toBe("0%");
+    // Falta envido in the lower half: refusing gives 2 (envido, then falta).
     expect(envidoPoints(["envido", "falta_envido"], false)).toBe(2);
     expect(envidoPoints(["envido", "falta_envido"], true, [5, 14])).toBe(25);
-    const refused = partidoChance(5, 16);
-    expect(answerOf("valor", /falta envido/)).toBe(percent(equityBreakEven(1, 0, refused)));
+    const refused = matchChance(5, 16);
+    expect(answerOf("value", /falta envido/)).toBe(percent(equityBreakEven(1, 0, refused)));
     // Linear equity gives the points rule back.
     const [w0, c, Q, N] = [0.5, 0.01, 2, 1];
     expect(equityBreakEven(w0 + c * Q, w0 - c * Q, w0 - c * N)).toBeCloseTo(breakEven(Q, N), 12);
@@ -104,17 +106,17 @@ describe("advanced lessons: the numbers they teach", () => {
     const x = equilibriumBluffShare(truco[0], truco[1]);
     expect(x).toBe(1 / 4);
     expect(x / (1 - x)).toBeCloseTo(1 / 3, 12);
-    expect(answerOf("equilibrio", /how many bluffs/)).toBe("1 for 3");
+    expect(answerOf("the-equilibrium", /how many bluffs/)).toBe("1 for 3");
 
     const retruco = [trucoPoints("retruco", true), trucoPoints("retruco", false)] as const;
     const accept = minimumAcceptance(retruco[0], retruco[1], trucoPoints("truco", true));
     expect(accept).toBe(4 / 5);
-    expect(answerOf("equilibrio", /How often must you accept/)).toBe("80%");
+    expect(answerOf("the-equilibrium", /How often must you accept/)).toBe("80%");
 
     // Folding half the time is above 1/3: bluffing beats giving up, so always bluff.
     const f = bluffBreakEven(...truco);
     expect(f).toBeCloseTo(1 / 3, 12);
     expect(0.5 * truco[1] - 0.5 * truco[0]).toBeGreaterThan(-truco[2]);
-    expect(answerOf("equilibrio", /refuses the truco half/)).toBe("Always bluff");
+    expect(answerOf("the-equilibrium", /refuses the truco half/)).toBe("Always bluff");
   });
 });

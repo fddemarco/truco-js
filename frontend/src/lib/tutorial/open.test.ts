@@ -5,7 +5,7 @@ vi.mock("$lib/flags", async (original) => {
   const real = await original<typeof import("$lib/flags")>();
   return { ...real, flags: { ...real.flags, story: true } };
 });
-const { params } = vi.hoisted(() => ({ params: { level: "seminario-juego" } }));
+const { params } = vi.hoisted(() => ({ params: { level: "seminar-game" } }));
 vi.mock("$app/state", () => ({ page: { params, url: new URL("http://x/truco/learn") } }));
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 
@@ -26,7 +26,7 @@ describe("the seminar", () => {
     resetProgress();
   });
 
-  it("is locked until Roca is beaten, and doesn't give him away", () => {
+  it("is locked until Rock is beaten, and doesn't give him away", () => {
     setStory({ won: all, beaten: all });
     render(LearnPage);
     expect(seminar()).toEqual([]);
@@ -55,6 +55,6 @@ describe("the seminar", () => {
     for (const level of LEVELS) if (level.tier !== "seminar") completeLevel(level.id, 1, 1);
     expect(nextLevel()).toBeUndefined();
     setStory({ final: true });
-    expect(nextLevel()?.id).toBe("seminario-juego");
+    expect(nextLevel()?.id).toBe("seminar-game");
   });
 });

@@ -6,10 +6,10 @@ the deck it left (the TS port deals from it), then every move with the legal mov
 (chinchón's: the cuts), and each hand's count, so the TS tests replay the games and must agree
 on all of it. Moves mix uniform random legal moves and the server bots at every level.
 
-Card ids: escoba, suit x 10 + number index (the truco sim's ids: espada, basto, oro, copa;
-1-7, 10-12); chinchón, suit x 12 + number - 1, and 48, 49 for the comodines.
+Card ids: escoba, suit x 10 + number index (the truco sim's ids: sword, club, coin, cup;
+1-7, 10-12); chinchón, suit x 12 + number - 1, and 48, 49 for the jokers.
 
-    cd backend && uv run python ../experiments/golden_card_games.py [--partidas 40] [--seed 1]
+    cd backend && uv run python ../experiments/golden_card_games.py [--matches 40] [--seed 1]
 """
 
 import argparse
@@ -24,13 +24,13 @@ if str(BACKEND) not in sys.path:
 
 from app.cards import NUMBERS_40, Suit  # noqa: E402
 from app.chinchon import bots as chinchon_bots  # noqa: E402
-from app.chinchon.cards import Comodin  # noqa: E402
+from app.chinchon.cards import Joker  # noqa: E402
 from app.chinchon.game import Config as ChinchonConfig  # noqa: E402
-from app.chinchon.game import Partida as ChinchonPartida  # noqa: E402
+from app.chinchon.game import Match as ChinchonMatch  # noqa: E402
 from app.escoba import bots as escoba_bots  # noqa: E402
 from app.escoba.game import Config as EscobaConfig  # noqa: E402
 from app.escoba.game import EscobaFormat  # noqa: E402
-from app.escoba.game import Partida as EscobaPartida  # noqa: E402
+from app.escoba.game import Match as EscobaMatch  # noqa: E402
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend/src/lib"
 SUITS = list(Suit)
@@ -71,13 +71,13 @@ def record_escoba(seed: int) -> dict:
     rng = Recording(seed)
     fmt = ESCOBA_FORMATS[seed % len(ESCOBA_FORMATS)]
     target = (15, 21, 30)[seed % 3]
-    partida = EscobaPartida(EscobaConfig(fmt, target), rng)
-    levels = [rng.choice(list(escoba_bots.EscobaLevel)) for _ in range(partida.config.players)]
+    match = EscobaMatch(EscobaConfig(fmt, target), rng)
+    levels = [rng.choice(list(escoba_bots.EscobaLevel)) for _ in range(match.config.players)]
     randomness = rng.choice((0.1, 0.5, 0.9))
     hands = []
-    while not partida.finished:
+    while not match.finished:
         rng.shuffles.clear()
-        hand = partida.deal()
+        hand = match.deal()
         deck = [escoba_id(c) for c in rng.shuffles[0]]
         steps = []
         while not hand.finished:
@@ -90,25 +90,25 @@ def record_escoba(seed: int) -> dict:
                 move = escoba_bots.choose(hand, seat, levels[seat], rng)
             hand.play(seat, move)
             steps.append([seat, *escoba_move(move), sorted(escoba_key(m) for m in legal)])
-        partida.close()
+        match.close()
         assert hand.result is not None
         hands.append(
             {
                 "dealer": hand.dealer,
                 "deck": deck,
                 "steps": steps,
-                "count": [[c.cartas, c.oros, c.siete, c.setenta, c.escobas] for c in hand.result],
-                "score": list(partida.score),
+                "count": [[c.cards, c.coins, c.seven, c.seventy, c.escobas] for c in hand.result],
+                "score": list(match.score),
             }
         )
     return {
         "seed": seed,
         "format": str(fmt),
-        "players": partida.config.players,
-        "teams": partida.config.teams,
+        "players": match.config.players,
+        "teams": match.config.teams,
         "target": target,
         "hands": hands,
-        "winner": partida.winner,
+        "winner": match.winner,
     }
 
 
@@ -116,7 +116,7 @@ def record_escoba(seed: int) -> dict:
 
 
 def chinchon_id(c) -> int:
-    if isinstance(c, Comodin):
+    if isinstance(c, Joker):
         return 47 + c.index
     return SUITS.index(c.suit) * 12 + c.number - 1
 
@@ -133,16 +133,16 @@ def record_chinchon(seed: int) -> dict:
         players=players,
         deck=deck_size,
         limit=(100, 101)[seed % 2],
-        menos_diez=seed % 5 != 0,
-        reenganche=seed % 4 == 1,
+        minus_ten=seed % 5 != 0,
+        rejoin=seed % 4 == 1,
     )
-    partida = ChinchonPartida(config, rng)
+    match = ChinchonMatch(config, rng)
     levels = [rng.choice(list(chinchon_bots.ChinchonLevel)) for _ in range(players)]
     randomness = rng.choice((0.05, 0.2, 0.5))
     hands = []
-    while not partida.finished:
+    while not match.finished:
         rng.shuffles.clear()
-        hand = partida.deal()
+        hand = match.deal()
         deck = [chinchon_id(c) for c in rng.shuffles[0]]
         steps = []
         while not hand.finished:
@@ -154,11 +154,11 @@ def record_chinchon(seed: int) -> dict:
             else:
                 move = chinchon_bots.choose(hand, seat, levels[seat], rng)
             hand.play(seat, move)
-            # The throws are every card but a comodín and the pozo's; the cuts are the test.
-            cuts = sorted(chinchon_id(m.card) for m in legal if m.kind == "cortar")
+            # The throws are every card but a joker and the pile's; the cuts are the test.
+            cuts = sorted(chinchon_id(m.card) for m in legal if m.kind == "cut")
             steps.append([seat, *chinchon_move(move), cuts])
         rebuilt = [chinchon_id(c) for c in rng.shuffles[1]] if len(rng.shuffles) > 1 else None
-        partida.close()
+        match.close()
         hands.append(
             {
                 "seats": list(hand.seats),
@@ -169,8 +169,8 @@ def record_chinchon(seed: int) -> dict:
                 "cutter": hand.cutter,
                 "chinchon": hand.chinchon,
                 "points": [hand.points.get(s) for s in range(players)],
-                "scores": list(partida.scores),
-                "out": sorted(partida.out),
+                "scores": list(match.scores),
+                "out": sorted(match.out),
             }
         )
     return {
@@ -178,10 +178,10 @@ def record_chinchon(seed: int) -> dict:
         "players": players,
         "deck": deck_size,
         "limit": config.limit,
-        "menos_diez": config.menos_diez,
-        "reenganche": config.reenganche,
+        "minus_ten": config.minus_ten,
+        "rejoin": config.rejoin,
         "hands": hands,
-        "winner": partida.winner,
+        "winner": match.winner,
     }
 
 
@@ -190,17 +190,17 @@ def write(path: Path, games: list[dict]) -> None:
     with path.open("w") as f:
         for g in games:
             f.write(json.dumps(g, separators=(",", ":")) + "\n")
-    print(f"{len(games)} partidas -> {path.relative_to(FRONTEND.parents[2])}")
+    print(f"{len(games)} matches -> {path.relative_to(FRONTEND.parents[2])}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--partidas", type=int, default=40)
+    parser.add_argument("--matches", type=int, default=40)
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
-    seeds = range(args.seed, args.seed + args.partidas)
+    seeds = range(args.seed, args.seed + args.matches)
     write(FRONTEND / "escoba/sim/golden/escoba.jsonl", [record_escoba(s) for s in seeds])
-    few = range(args.seed, args.seed + max(1, args.partidas // 2))  # chinchón's run long
+    few = range(args.seed, args.seed + max(1, args.matches // 2))  # chinchón's run long
     write(FRONTEND / "chinchon/sim/golden/chinchon.jsonl", [record_chinchon(s) for s in few])
 
 

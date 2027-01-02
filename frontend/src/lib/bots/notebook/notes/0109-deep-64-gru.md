@@ -14,17 +14,17 @@ pnpm lab deep --teacher rl-improve-0097 --hidden 64 --history gru --minutes 55 -
 
 ## Results
 
-Started by imitating rl-improve-0097 over 40,000 partidos (cross-entropy 0.290).
+Started by imitating rl-improve-0097 over 40,000 matches (cross-entropy 0.290).
 
-Gate: champion; checks: 1,000 duplicate partido pairs per opponent, seed 7, over the training pool.
+Gate: champion; checks: 1,000 duplicate match pairs per opponent, seed 7, over the training pool.
 
-| Minutes | Partidos trained | Won in training | Entropy | Won over the pool | vs gate (paired) |
-| ------- | ---------------- | --------------- | ------- | ----------------- | ---------------- |
-| 0       | 0                | 0.0%            | 0.00    | 82.8%             | +1.0% +/- 0.4    |
-| 14      | 259,200          | 80.8%           | 0.27    | 93.1%             | +11.3% +/- 0.5   |
-| 28      | 538,800          | 85.8%           | 0.22    | 95.6%             | +13.8% +/- 0.5   |
-| 41      | 863,600          | 87.2%           | 0.21    | 96.2%             | +14.4% +/- 0.6   |
-| 55      | 1,106,400        | 87.8%           | 0.21    | 96.4%             | +14.7% +/- 0.6   |
+| Minutes | Matches trained | Won in training | Entropy | Won over the pool | vs gate (paired) |
+| ------- | --------------- | --------------- | ------- | ----------------- | ---------------- |
+| 0       | 0               | 0.0%            | 0.00    | 82.8%             | +1.0% +/- 0.4    |
+| 14      | 259,200         | 80.8%           | 0.27    | 93.1%             | +11.3% +/- 0.5   |
+| 28      | 538,800         | 85.8%           | 0.22    | 95.6%             | +13.8% +/- 0.5   |
+| 41      | 863,600         | 87.2%           | 0.21    | 96.2%             | +14.4% +/- 0.6   |
+| 55      | 1,106,400       | 87.8%           | 0.21    | 96.4%             | +14.7% +/- 0.6   |
 
 ## Verdict
 

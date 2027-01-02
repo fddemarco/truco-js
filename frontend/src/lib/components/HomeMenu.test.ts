@@ -70,7 +70,7 @@ describe("HomeMenu", () => {
     expect(screen.queryByText("Próximamente")).toBeNull();
   });
 
-  it("puts the story first where its flag is on, with Partida local shut until it begins", () => {
+  it("puts the story first where its flag is on, with Match local shut until it begins", () => {
     const { unmount } = render(HomeMenu);
     expect(screen.queryByRole("link", { name: /^Historia/ })).toBeNull();
     unmount();
@@ -84,7 +84,7 @@ describe("HomeMenu", () => {
       expect(local.disabled).toBe(true);
       expect(local.textContent).toContain("Roca");
       unmount();
-      setStory({ hero: "novato", won: ["barrial"] });
+      setStory({ hero: "rookie", won: ["neighborhood"] });
       render(HomeMenu);
       expect(screen.getByRole("link", { name: /^Seguir la historia/ })).toBeTruthy();
       expect(screen.getByRole("link", { name: /^Partida local/ })).toBeTruthy();
@@ -106,7 +106,7 @@ describe("HomeMenu", () => {
 });
 
 // Truco's home is HomeMenu, above.
-const others = GAMES.filter((g) => g.group !== "solitarios" && g.id !== "truco");
+const others = GAMES.filter((g) => g.group !== "solitaires" && g.id !== "truco");
 describe.each(others.map((g) => g.id))("the home of %s", (game) => {
   it("has the same two ways to play", async () => {
     goto.mockClear();

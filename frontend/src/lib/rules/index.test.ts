@@ -15,9 +15,9 @@ describe("ruleHtml", () => {
   it("says nothing of the interactive mode where there is none", () => {
     const pages = () =>
       SECTIONS.flatMap(({ slug }) => [ruleHtml(slug, "es")!, ruleHtml(slug, "en")!]).join();
-    expect(pages()).not.toMatch(/interactiv|reclam|estricto|strict/i);
+    expect(pages()).not.toMatch(/interactiv|reclam|strict|strict/i);
     (flags as Flags).interactive = true;
-    expect(pages()).toMatch(/interactivo/);
+    expect(pages()).toMatch(/interactive/);
     (flags as Flags).interactive = false;
   });
 

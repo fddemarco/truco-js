@@ -1,6 +1,6 @@
 /**
  * Chapter 4 of the story, "Rumbo al Mundial", shot by shot (docs/story-script.md): the goodbye at
- * the club, the plane, the door that Roca doesn't go through and the hall of the Mundial, where the
+ * the club, the plane, the door that Rock doesn't go through and the hall of the World, where the
  * player is alone. It is written like `opening.ts`.
  */
 import type { Shot } from "./comics";
@@ -10,24 +10,24 @@ export const WORLD: Shot[] = [
   {
     id: "packing",
     says: [null, null],
-    music: "maestro",
+    music: "master",
     enter: "dark",
     tall: [1, 0.2],
     wide: [{ x: 0.95, y: 0.5, z: 1.5 }, { z: 1 }],
     slow: 7,
   },
   { id: "taxi", says: [null], enter: "wipe", tall: [0.1, 0.75], slow: 6 },
-  { id: "goodbye", says: [null, "novata", null], enter: "fade", tall: [0, 1], slow: 6 },
+  { id: "goodbye", says: [null, "novice", null], enter: "fade", tall: [0, 1], slow: 6 },
   { id: "wave", says: [null], enter: "wipe", tall: [0.1, 0.55], slow: 6 },
-  { id: "airport", says: [null, "roca"], enter: "fade", tall: [0, 0.75], slow: 5 },
-  { id: "plane", says: [null, null], music: "vuelo", enter: "dark", tall: [0, 0.85], slow: 7 },
+  { id: "airport", says: [null, "rock"], enter: "fade", tall: [0, 0.75], slow: 5 },
+  { id: "plane", says: [null, null], music: "flight", enter: "dark", tall: [0, 0.85], slow: 7 },
   // Everyone sleeps but the two of them: the class is whispered in the dark.
-  { id: "pretend", says: [null, "roca"], teaches: "mundial", enter: "fade", tall: [0, 0.45] },
+  { id: "pretend", says: [null, "rock"], teaches: "world", enter: "fade", tall: [0, 0.45] },
   { id: "landing", says: [null], enter: "fade", tall: [0.1, 0.6], slow: 7 },
   {
     id: "palace",
-    says: [null, "roca"],
-    music: "mundial",
+    says: [null, "rock"],
+    music: "world",
     enter: "dark",
     tall: [0.5, 0.5],
     wide: [{ x: 0.5, y: 0.25, z: 1.7 }, { z: 1 }],
@@ -49,9 +49,9 @@ export const WORLD: Shot[] = [
     wide: [{ x: 0.5, y: 0.25, z: 1.6 }, { z: 1 }],
     slow: 8,
   },
-  { id: "doorman", says: [null], music: "roca", enter: "fade", tall: [0.35, 0.85], slow: 5 },
-  { id: "rope", says: [null, "roca"], enter: "push", tall: [0.1, 0.6], slow: 5 },
-  { id: "hood", says: [null, "roca"], enter: "fade", tall: [0.3, 0.65], slow: 6 },
+  { id: "doorman", says: [null], music: "rock", enter: "fade", tall: [0.35, 0.85], slow: 5 },
+  { id: "rope", says: [null, "rock"], enter: "push", tall: [0.1, 0.6], slow: 5 },
+  { id: "hood", says: [null, "rock"], enter: "fade", tall: [0.3, 0.65], slow: 6 },
   {
     id: "bench",
     says: [null],
@@ -63,7 +63,7 @@ export const WORLD: Shot[] = [
   {
     id: "alone",
     says: [null, null],
-    music: "mundial",
+    music: "world",
     enter: "dark",
     tall: [0.5, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.6, z: 1.4 }],
@@ -91,21 +91,21 @@ export const WORLD: Shot[] = [
   },
   {
     id: "shark",
-    says: ["tiburon", null, null],
-    music: "silencio",
+    says: ["shark", null, null],
+    music: "silence",
     enter: "dark",
     tall: [0.1, 0.55],
     slow: 4,
   },
   {
     id: "loveless",
-    says: ["tiburon", null],
+    says: ["shark", null],
     enter: "fade",
     tall: [0.35, 0.65],
     wide: [{ z: 1 }, { x: 0.4, y: 0.2, z: 1.3 }],
     slow: 8,
   },
-  { id: "clock", says: [null], music: "partido", enter: "wipe", tall: [0.5, 0.5] },
+  { id: "clock", says: [null], music: "match", enter: "wipe", tall: [0.5, 0.5] },
   { id: "nose", says: [null, null], enter: "push", tall: [0.95, 0.05], slow: 5 },
   { id: "glasses", says: [null, null], enter: "push", tall: [0.95, 0.15], slow: 5 },
   {

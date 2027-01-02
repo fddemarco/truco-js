@@ -9,16 +9,16 @@
 
   /**
    * The other side of AcceptChart: singing against staying quiet by the chance of winning, when
-   * the rival always accepts. Whatever the canto, the answer changes at one half.
+   * the rival always accepts. Whatever the call, the answer changes at one half.
    */
   const STAKES = [...TRUCOS, ENVIDOS[0]];
-  let canto = $state(0);
+  let call = $state(0);
   let chance = $state(40);
 
-  const s = $derived(STAKES[canto]);
+  const s = $derived(STAKES[call]);
   const p = $derived(chance / 100);
-  const bar = $derived(singBreakEven(0, s.querido, s.noQuerido, s.base));
-  const sing = $derived(singValue(0, p, s.querido, s.noQuerido));
+  const bar = $derived(singBreakEven(0, s.accepted, s.noAccepted, s.base));
+  const sing = $derived(singValue(0, p, s.accepted, s.noAccepted));
   const quiet = $derived(acceptValue(p, s.base));
   const LOW = -4.4;
   const HIGH = 4.4;
@@ -27,9 +27,9 @@
 </script>
 
 <div class="chart space-y-2" data-testid="chart-sing-value">
-  <Pick label={t("learn.stat.canto")} options={STAKES.map((k) => k.name)} bind:value={canto} />
+  <Pick label={t("learn.stat.call")} options={STAKES.map((k) => k.name)} bind:value={call} />
   <Plot
-    label={t("learn.chart.value.label", { canto: s.name, bar: percent(bar) })}
+    label={t("learn.chart.value.label", { call: s.name, bar: percent(bar) })}
     x={[0, 1]}
     y={[LOW, HIGH]}
     xTicks={PERCENT_TICKS.map((at) => ({ at, text: percent(at) }))}
@@ -39,10 +39,10 @@
     lines={[
       {
         name: t("learn.chart.sing"),
-        color: INK.canto,
+        color: INK.call,
         points: [
-          [0, -s.querido],
-          [1, s.querido],
+          [0, -s.accepted],
+          [1, s.accepted],
         ],
       },
       {
@@ -68,7 +68,7 @@
       },
       {
         name: t("learn.chart.sing"),
-        color: INK.canto,
+        color: INK.call,
         points: [
           [bar, LOW],
           [bar, HIGH],
@@ -81,7 +81,7 @@
     rules={[{ axis: "x", at: bar, label: percent(bar) }]}
     marker={{ x: p }}
     dots={[
-      { x: p, y: sing, color: INK.canto },
+      { x: p, y: sing, color: INK.call },
       { x: p, y: quiet, color: INK.quiet },
     ]}
     points={[
@@ -103,7 +103,7 @@
     />
     <Verdict
       move={p > bar ? t("learn.chart.doSing") : t("learn.chart.doQuiet")}
-      color={p > bar ? INK.canto : INK.quiet}
+      color={p > bar ? INK.call : INK.quiet}
     >
       {t("learn.chart.sing.values", { sing: signed(sing), quiet: signed(quiet) })}
     </Verdict>

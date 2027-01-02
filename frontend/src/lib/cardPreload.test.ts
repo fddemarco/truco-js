@@ -30,7 +30,7 @@ describe("preloadDeck", () => {
     preloadDeck("spanish");
     expect(images).toHaveLength(49);
     expect(new Set(images.map((i) => i.src)).size).toBe(49);
-    expect(images.map((i) => i.src)).toContain("/cards/1-espada.webp");
+    expect(images.map((i) => i.src)).toContain("/cards/1-sword.webp");
 
     preloadDeck("english");
     expect(images).toHaveLength(49 + 55);

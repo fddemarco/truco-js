@@ -12,20 +12,15 @@ import { Observation, observe } from "./index.ts";
 const CHAMPION = ROSTER[0].spec;
 const net = () => DeepNet.parse(shapeOf(CHAMPION.params!), String(CHAMPION.params!.weights));
 const act = (bot: DeepBot, d: Duel) => bot.act(observe(d, d.toAct, new Observation()));
-const [LOW, MID, FIG, ANCHO] = [c(5, "oro"), c(11, "basto"), c(12, "basto"), c(1, "espada")];
+const [LOW, MID, FIG, ANCHO] = [c(5, "coin"), c(11, "club"), c(12, "club"), c(1, "sword")];
 
 describe("a habit switched off", () => {
-  /** Mano with the ancho, a 12 and a 5. */
-  const opening = () => new Duel().deal([ANCHO, FIG, LOW, c(3, "oro"), MID, c(4, "copa")], 0, 0, 0);
-  /** Last ronda, one each, my 5 against a 12 on the table, and no truco sung. */
+  /** Hand with the ancho, a 12 and a 5. */
+  const opening = () => new Duel().deal([ANCHO, FIG, LOW, c(3, "coin"), MID, c(4, "cup")], 0, 0, 0);
+  /** Last round, one each, my 5 against a 12 on the table, and no truco sung. */
   const lost = () => {
-    const d = new Duel().deal(
-      [c(3, "copa"), c(10, "basto"), LOW, MID, c(2, "espada"), FIG],
-      1,
-      0,
-      0,
-    );
-    for (const move of [MID, c(3, "copa"), c(10, "basto"), c(2, "espada"), FIG]) d.apply(move);
+    const d = new Duel().deal([c(3, "cup"), c(10, "club"), LOW, MID, c(2, "sword"), FIG], 1, 0, 0);
+    for (const move of [MID, c(3, "cup"), c(10, "club"), c(2, "sword"), FIG]) d.apply(move);
     return d;
   };
 
@@ -45,7 +40,7 @@ describe("a habit switched off", () => {
     expect(() => new HabitBot(net(), "nope")).toThrow("habit: nope");
   });
 
-  it("plays whole partidos with legal moves, whatever the habit", () => {
+  it("plays whole matches with legal moves, whatever the habit", () => {
     for (const habit of HABIT_NAMES) {
       const measured = countRates(CHAMPION, [without(CHAMPION, habit)], 1, 5);
       expect(Object.keys(measured.rates)).toEqual(Object.keys(RATES));
@@ -54,19 +49,19 @@ describe("a habit switched off", () => {
 });
 
 describe("counting what the champion does", () => {
-  it("sees the same partidos every time, and writes them as a table", () => {
-    const run = () => countRates(CHAMPION, [ratedBot("mentiroso")!.spec], 6, 3);
+  it("sees the same matches every time, and writes them as a table", () => {
+    const run = () => countRates(CHAMPION, [ratedBot("bluffer")!.spec], 6, 3);
     const measured = run();
     expect(run()).toEqual(measured);
     expect(measured.rates.cheapestWinner.seen).toBeGreaterThan(5);
     const text = format({
       bot: "x",
       units: 1,
-      partidos: 6,
+      matches: 6,
       wins: { table: 90, strong: 80 },
-      worth: { mazo: { table: [0.5, 0.2], strong: [-1, 0.2] } },
+      worth: { deck: { table: [0.5, 0.2], strong: [-1, 0.2] } },
       ...measured,
     });
-    expect(text).toContain("| mazo | 0.5 +/- 0.2 | -1.0 +/- 0.2 |");
+    expect(text).toContain("| deck | 0.5 +/- 0.2 | -1.0 +/- 0.2 |");
   });
 });

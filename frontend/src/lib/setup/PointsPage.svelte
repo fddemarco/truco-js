@@ -4,7 +4,7 @@
   import ScoringEditor from "$lib/components/ScoringEditor.svelte";
   import { read, withScoring } from "./options";
 
-  /** Truco's points of each canto, a page inside Personalizar. */
+  /** Truco's points of each call, a page inside Customize. */
   interface Props {
     options: GameOptions;
     onChange: (options: GameOptions) => void;

@@ -1,14 +1,14 @@
 # /// script
 # requires-python = ">=3.12"
 # ///
-"""Draw the avatars that wear a traced body and a drawn face: base, portrait and señas, in SVG.
+"""Draw the avatars that wear a traced body and a drawn face: base, portrait and signals, in SVG.
 
     uv run tools/art/draw_cast.py [character...]
 
 The hair, hats, clothes and hands of the ten first ones are in `assets/bases/<character>.svg` (vectors, with
 no face and a `face-area` that says where the skin of the face is). The faces are here, in
 `cast/<character>.py`, built from `cast/kit.py`. The drawings go to `assets/avatars/<character>/`,
-from where `pnpm import-art` makes the images of the app. Tiburón has a script of his own.
+from where `pnpm import-art` makes the images of the app. Shark has a script of his own.
 """
 
 # The SVG markup reads better in one line.
@@ -27,17 +27,17 @@ CAST = sorted(
     for p in (ROOT / "tools/art/cast").glob("*.py")
     if p.stem not in ("kit", "wardrobe", "outfits", "__init__")
 )
-SENAS = ("01", "02", "03", "04", "05", "06", "07", "12")
+SIGNALS = ("01", "02", "03", "04", "05", "06", "07", "12")
 FACE_AREA = re.compile(r'<path id="face-area"[^>]* d="([^"]+)"/>')
 
 
-def draw(avatar: Avatar, sena: str | None, full: bool) -> str:
+def draw(avatar: Avatar, signal: str | None, full: bool) -> str:
     body = avatar.body or (ROOT / "assets/bases" / f"{avatar.id}.svg").read_text()
     area = FACE_AREA.search(body)
     box = re.search(r'viewBox="([^"]+)"', body)
     assert area and box
     x, y, side = avatar.frame
-    parts = {**avatar.rest, **(avatar.senas[sena] if sena else {})}
+    parts = {**avatar.rest, **(avatar.signals[signal] if signal else {})}
     under = [part for name, part in parts.items() if part and name not in avatar.over]
     over = [part for name, part in parts.items() if part and name in avatar.over]
     inner = body[body.index(">") + 1 : body.rindex("</svg>")].replace(area[0], "").strip()
@@ -68,8 +68,8 @@ def main() -> None:
             out.mkdir(parents=True, exist_ok=True)
             (out / "base.svg").write_text(draw(avatar, None, False))
             (out / "portrait.svg").write_text(draw(avatar, None, True))
-            for sena in SENAS:
-                (out / f"sena_{sena}.svg").write_text(draw(avatar, sena, False))
+            for signal in SIGNALS:
+                (out / f"signal_{signal}.svg").write_text(draw(avatar, signal, False))
             print(avatar.id)
 
 

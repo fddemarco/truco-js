@@ -1,6 +1,6 @@
 # The account is in the settings, and nothing asks for it
 
-Signing in with Google is the first thing in the settings' Juego tab, where signing out and deleting the account are too. It says first that playing doesn't need it, and then what is kept: a number of Google's, the fósforos and the things, and neither the name nor the email. No page, banner or dialog asks for it: an app that greets with a login looks like one that needs it. When fósforos are sold and ranked games open, they will ask there, because both need it.
+Signing in with Google is the first thing in the settings' Game tab, where signing out and deleting the account are too. It says first that playing doesn't need it, and then what is kept: a number of Google's, the matchsticks and the things, and neither the name nor the email. No page, banner or dialog asks for it: an app that greets with a login looks like one that needs it. When matchsticks are sold and ranked games open, they will ask there, because both need it.
 
 Deleting it asks once more in the same place, with what is lost, because it can't be undone. On the site the button is Google's own, which is the only one that works there.
 

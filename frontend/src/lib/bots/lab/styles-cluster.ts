@@ -1,13 +1,13 @@
 // Unsupervised: do the memory features separate the pool's styles? k-means on the memory
-// vector after a whole partido against the champion, then the purity of each cluster.
+// vector after a whole match against the champion, then the purity of each cluster.
 import { build } from "../bots/index.ts";
 import { Observation, observe } from "../bots/obs.ts";
 import { Memory, MEMORY } from "../bots/rl.ts";
 import { resolve } from "./catalog.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { Rng } from "../sim/rng.ts";
 const names =
-  "odds2-pool-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo,cauteloso,ahorrativo,random,maniac,scorekeeper,mirror".split(
+  "odds2-pool-1,smart-tuned-1,caller,sheriff,bluffer,envido-lover,tidy,cautious,thrifty,random,maniac,scorekeeper,mirror".split(
     ",",
   );
 const rng = new Rng(9);
@@ -21,7 +21,7 @@ for (let b = 0; b < names.length; b++) {
     const mem = new Memory();
     me.reset?.();
     opp.reset?.();
-    const p = new Partido(30, g & 1);
+    const p = new Match(30, g & 1);
     while (!p.finished) {
       const d = p.deal(rng);
       while (!d.finished) {

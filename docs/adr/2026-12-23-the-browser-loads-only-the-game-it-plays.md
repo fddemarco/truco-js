@@ -26,7 +26,7 @@ So every game added made all the others start later. The game code took 1.1 s to
 ## Consequences
 
 - A new game adds nothing to how long the others take to start.
-- The first partida of each game imports that game's code when it is created: under 0.1 s on a computer.
+- The first match of each game imports that game's code when it is created: under 0.1 s on a computer.
 - Truco's code is always imported: the offline tables answer its shared routes.
 - Code the offline tables import must not go over all the entries as it loads. `tests/test_local.py` checks which games are loaded after each request.
 - A mistake in one game's entry no longer stops the others in the browser. The server and the tests still import them all.

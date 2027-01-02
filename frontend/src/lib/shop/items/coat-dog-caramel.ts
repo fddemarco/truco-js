@@ -4,7 +4,7 @@ export default {
   id: "coat-dog-caramel",
   kind: "coat",
   order: 40,
-  name: { es: "Pochoclo acaramelado", en: "Caramel Pochoclo" },
+  name: { es: "Pochoclo acaramelado", en: "Caramel Popcorn" },
   price: 500,
   of: "dog",
   coat: { colours: { coat: "#e6a65a", sheen: "#c07f38", outline: "#7a4718" } },

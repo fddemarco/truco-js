@@ -12,7 +12,7 @@
   import EndPanel from "./EndPanel.svelte";
   import FlatBoard from "./FlatBoard.svelte";
   import { LUDO_GUIDE } from "./guide";
-  import { META } from "./rules";
+  import { GOAL } from "./rules";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { hopOf, paceAt } from "./session.svelte";
@@ -67,9 +67,7 @@
   let moving = $state<"roll" | "walk" | null>(null);
   let told: LudoEvent[] | null = null;
   const beat = $derived(
-    busy && !thinking && events.some((e) => e.kind === "tirar" || e.kind === "mover")
-      ? events
-      : null,
+    busy && !thinking && events.some((e) => e.kind === "roll" || e.kind === "move") ? events : null,
   );
   $effect(() => {
     const [now, stage, playing, waiting] = [view, show, beat, sending];
@@ -94,7 +92,7 @@
       void shown.then(() => {
         if (told !== playing) return; // the next move is already on
         [seen, moving] = [view, null];
-        if (hop?.end === META && view.finished) stage.cheer();
+        if (hop?.end === GOAL && view.finished) stage.cheer();
       });
     });
   });
@@ -146,7 +144,7 @@
   const moveText = (token: number): string => {
     const move = (view.moves ?? []).find((m) => m.token === token)!;
     const start = me === null ? 0 : view.seats[me].tokens[token];
-    const kind = !start ? "out" : move.end === META ? "home" : move.eats ? "eats" : "on";
+    const kind = !start ? "out" : move.end === GOAL ? "home" : move.eats ? "eats" : "on";
     return t("ludo.move", {
       i: token + 1,
       what: t(`ludo.move.${kind}` as MessageKey, { n: move.end - start }),
@@ -193,7 +191,7 @@
   /** The last move was ours too: a 6, or a prize. */
   const rolledLast = $derived.by(() => {
     const last = view.events?.at(-1);
-    return last?.seat === me && last.kind !== "reparto";
+    return last?.seat === me && last.kind !== "deal";
   });
 
   function onKey(e: KeyboardEvent) {
@@ -239,7 +237,7 @@
             name: s.name,
             colour: colourName(s.arm),
             n: s.home,
-            all: view.fichas,
+            all: view.pieces,
           })}
           aria-current={running && turn === s.seat ? "true" : undefined}
         >
@@ -247,7 +245,7 @@
           <span class="who">
             <span class="name">{s.name}</span>
             <span class="pips" aria-hidden="true">
-              {#each { length: view.fichas }, i (i)}<i class:in={i < s.home}></i>{/each}
+              {#each { length: view.pieces }, i (i)}<i class:in={i < s.home}></i>{/each}
             </span>
           </span>
         </li>

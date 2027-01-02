@@ -21,7 +21,7 @@
     ["tiles", "burako.hand.tiles"],
     ["canastas", "burako.hand.canastas"],
     ["close", "burako.hand.closePoints"],
-    ["muerto", "burako.hand.muerto"],
+    ["pot", "burako.hand.pot"],
     ["left", "burako.hand.left"],
   ] as const;
   const signed = (points: number) => (points > 0 ? `+${points}` : points < 0 ? `−${-points}` : "0");

@@ -4,7 +4,7 @@
   import Meld from "./Meld.svelte";
   import type { BurakoSideView } from "./types";
 
-  // A side's part of the felt: its name, what it still needs to close, and its juegos, sized so
+  // A side's part of the felt: its name, what it still needs to close, and its melds, sized so
   // that all of them fit.
   let {
     side,
@@ -18,9 +18,9 @@
     name: string;
     /** The widest a tile gets, px. */
     most: number;
-    /** Places of the juegos the move on screen touched. */
+    /** Places of the melds the move on screen touched. */
     fresh?: number[];
-    /** Whether a juego takes the tiles picked in the hand. */
+    /** Whether a meld takes the tiles picked in the hand. */
     pickable?: (index: number) => boolean;
     onPick?: (index: number) => void;
   } = $props();
@@ -31,7 +31,7 @@
   const tile = $derived(fit(lengths, width - 6, height - 8, most));
   const needs = $derived([
     { done: side.canastas > 0, text: t("burako.need.canasta") },
-    { done: side.muerto, text: t("burako.need.muerto") },
+    { done: side.pot, text: t("burako.need.pot") },
   ]);
 </script>
 

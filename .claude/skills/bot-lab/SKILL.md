@@ -36,13 +36,13 @@ saved bots in `bots/`, tuning spaces in `spaces/`. The champion and the hall of 
   read the real duel. Never change what an existing family does under the same params once it
   has results: add a param (default = old behaviour) or a family.
 - **Evaluate against the champion, hypothesis first:**
-  `pnpm lab eval <bot> --vs champion --hypothesis "beats the champion by >= 2% of partidos" --slug name`.
-  The note is written before the run. Use `--metric mano` for a quick first look; promote only
-  on `partido` (the default).
+  `pnpm lab eval <bot> --vs champion --hypothesis "beats the champion by >= 2% of matches" --slug name`.
+  The note is written before the run. Use `--metric hand` for a quick first look; promote only
+  on `match` (the default).
 - **The ladder is automatic** (2k, 10k, 50k, 200k duplicate pairs per opponent) and stops as
   soon as the paired difference is clear of 0 or smaller than `--min-effect`. Don't run past it.
 - **Read the weakest matchups**, not just the pool line. `pnpm lab play <a> <b> --seed N` shows a
-  partido move by move when a result surprises you.
+  match move by move when a result surprises you.
 - **Tuning:** write `notebook/spaces/<name>.json` (see `frontend/packages/lab/src/tune.ts`), then
   `pnpm lab tune <name> --hypothesis "..."`. Only the replay on the fresh seed counts.
 
@@ -61,7 +61,7 @@ saved bots in `bots/`, tuning spaces in `spaces/`. The champion and the hall of 
 
 ## 3. Ideate
 
-Sources, in order: the weakest matchups of the last notes, partidos the champion lost
+Sources, in order: the weakest matchups of the last notes, matches the champion lost
 (`pnpm lab play champion <opp>`), `insights.md`, and the roadmap in `ideas.md`. Each idea is one
 line in `ideas.md`: priority, what changes, why it should help, how we'd see it.
 
@@ -79,7 +79,7 @@ line in `ideas.md`: priority, what changes, why it should help, how we'd see it.
 
 `cd frontend && pnpm lint && pnpm test` must pass. Commit the bot code, its test and the notebook,
 one commit per step: `NNNN <slug>: <verdict> (<key number>)`, e.g.
-`0001 threshold-tuned: keep (+18.1% +/- 0.6 vs mentiroso)`.
+`0001 threshold-tuned: keep (+18.1% +/- 0.6 vs bluffer)`.
 
 ## Stop when
 

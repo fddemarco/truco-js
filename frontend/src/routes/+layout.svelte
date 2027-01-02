@@ -45,7 +45,7 @@
       GAMES.find((g) => g.href && page.url.pathname.startsWith(`${g.href}/`))?.href ?? "/truco"
     }/rules`,
   );
-  // Outside a game's pages (the shop, the settings) the fósforos take the rules' place.
+  // Outside a game's pages (the shop, the settings) the matchsticks take the rules' place.
   const purseHere = $derived(flags.shop && !gameAt(page.url.pathname));
   // The bar at the bottom, in the app's main pages.
   const tabs = $derived(flags.shop && hasTabs(page.url.pathname));

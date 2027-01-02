@@ -24,7 +24,7 @@ REPO = Path(__file__).parents[2]
 STATIC = REPO / "frontend/static"
 OUT = REPO / "data/marketing"
 WORK = OUT / "work"
-MUSIC = STATIC / "audio/truco/el-ancho-de-espada.ogg"
+MUSIC = STATIC / "audio/truco/ancho-of-swords.ogg"
 FPS = 30
 WIDTH, HEIGHT = 1080, 1920
 # The phone, whose foot is under the edge.

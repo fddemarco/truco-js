@@ -16,7 +16,7 @@ STAGE = _json.loads(_b64.b64decode("%STAGE%"))
 
 def _staged(text):
     from app.truco.cards import Suit
-    suits = {"e": Suit.ESPADA, "b": Suit.BASTO, "o": Suit.ORO, "c": Suit.COPA}
+    suits = {"e": Suit.SWORD, "b": Suit.CLUB, "o": Suit.COIN, "c": Suit.CUP}
     return Card(int(text[:-1]), suits[text[-1]])
 
 
@@ -76,7 +76,7 @@ function staged(name, module, stage) {
 /**
  * A phone with nothing open yet.
  *  - `stage`: `score`, `dealer`, `who` plays, the `teams`' names, and the `deals` ("7e" is the
- *    seven of espadas), by seat.
+ *    seven of swords), by seat.
  *  - `keep`: what else is in its localStorage.
  */
 export async function phone(browser, { lang = "es", scale = 3, profile = {}, stage, keep = {} }) {
@@ -98,7 +98,7 @@ export async function phone(browser, { lang = "es", scale = 3, profile = {}, sta
       );
   const me = {
     name: lang === "es" ? "Vos" : "You",
-    character: "cazadora",
+    character: "huntress",
     muted: true,
     cheers: false,
     ...profile,

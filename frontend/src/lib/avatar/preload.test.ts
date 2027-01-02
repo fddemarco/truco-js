@@ -29,19 +29,19 @@ describe("avatar preload", () => {
 
   it("fetches every image of each seated character once, even when seated twice", async () => {
     const { preloadAvatars } = await fresh();
-    preloadAvatars(["roca", "novato", "roca"]);
-    preloadAvatars(["roca"]);
+    preloadAvatars(["rock", "rookie", "rock"]);
+    preloadAvatars(["rock"]);
 
     expect(created).toHaveLength(18);
     expect(new Set(created).size).toBe(18);
-    expect(created).toContain("/avatars/roca/sena_12.webp");
-    expect(created).toContain("/avatars/novato/base.webp");
+    expect(created).toContain("/avatars/rock/signal_12.webp");
+    expect(created).toContain("/avatars/rookie/base.webp");
   });
 
   it("marks an image ready only once it is decoded", async () => {
     const { isDecoded, loadImage, preloadAvatars } = await fresh();
-    preloadAvatars(["roca"]);
-    const src = "/avatars/roca/sena_01.webp";
+    preloadAvatars(["rock"]);
+    const src = "/avatars/rock/signal_01.webp";
     expect(isDecoded(src)).toBe(false);
 
     pending.get(src)!.resolve();
@@ -51,7 +51,7 @@ describe("avatar preload", () => {
 
   it("rejects a load that fails and never marks it ready", async () => {
     const { isDecoded, loadImage } = await fresh();
-    const src = "/avatars/roca/sena_02.webp";
+    const src = "/avatars/rock/signal_02.webp";
     const load = loadImage(src);
     pending.get(src)!.reject(new Error("404"));
 

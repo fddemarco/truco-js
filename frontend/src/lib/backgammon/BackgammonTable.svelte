@@ -59,7 +59,7 @@
     beatSeat: number | null;
     onRoll: () => Promise<void>;
     onMove: (moves: readonly Move[]) => Promise<void>;
-    onCube: (kind: "doblar" | "aceptar" | "rechazar") => Promise<void>;
+    onCube: (kind: "double" | "accept" | "reject") => Promise<void>;
     flat?: boolean;
   } = $props();
   const rules = $derived(i18n.locale === "en" ? rulesEn : rulesEs);
@@ -96,7 +96,7 @@
   type Board = readonly [Checkers, Checkers];
   const boardOf = (v: BackgammonView): Board => [v.seats[0].checkers, v.seats[1].checkers];
 
-  // The turn being chosen. It belongs to one moment of the partida: when that passes, it is gone.
+  // The turn being chosen. It belongs to one moment of the game: when that passes, it is gone.
   const moment = $derived(`${view.step}.${me}`);
   let chosen = $state.raw<{ moment: string; moves: readonly Move[]; picked: number | null }>({
     moment: "",
@@ -118,7 +118,7 @@
 
   // Somebody else's turn is shown checker by checker, from the board before it.
   const moved = $derived(
-    busy && !thinking && beatSeat !== me ? events.find((e) => e.kind === "mover") : undefined,
+    busy && !thinking && beatSeat !== me ? events.find((e) => e.kind === "move") : undefined,
   );
   // svelte-ignore state_referenced_locally
   let before: Board = boardOf(view);
@@ -156,7 +156,7 @@
 
   // --- choosing a turn ----------------------------------------------------------------------
 
-  const choosing = $derived(phase === "mover");
+  const choosing = $derived(phase === "move");
   const left = $derived(
     made.reduce<number[]>((dice, m) => without(dice, m.die), toPlay(view.dice ?? [])),
   );
@@ -192,18 +192,18 @@
   const ready = () => complete && made.length && void send(onMove(made));
 
   function roll() {
-    if (phase !== "tirar") return;
+    if (phase !== "roll") return;
     shaking = true;
     show?.shake();
     void send(onRoll()).finally(() => (shaking = false));
   }
-  function cube(kind: "doblar" | "aceptar" | "rechazar") {
-    if (phase === (kind === "doblar" ? "tirar" : "responder")) void send(onCube(kind));
+  function cube(kind: "double" | "accept" | "reject") {
+    if (phase === (kind === "double" ? "roll" : "answer")) void send(onCube(kind));
   }
   function hint() {
     if (!myTurn || !view.hint) return;
     let done = made.length;
-    if (view.hint.kind === "mover") {
+    if (view.hint.kind === "move") {
       const moves = view.hint.moves ?? [];
       const same = made.every((m, i) => m.start === moves[i]?.start && m.die === moves[i].die);
       // Another way was begun: the hint is for the whole roll, so it starts over.
@@ -224,7 +224,7 @@
     return [a, b].map((n) => ({ n, spent: !left.includes(n) }));
   });
   const drawn = $derived.by((): BoardTable => {
-    const next = hinted && view.hint?.kind === "mover" ? view.hint.moves?.[made.length] : undefined;
+    const next = hinted && view.hint?.kind === "move" ? view.hint.moves?.[made.length] : undefined;
     return {
       sides: [board[near], board[1 - near]],
       nearDark: near === 1,
@@ -238,7 +238,7 @@
             }
           : null,
       dice,
-      cube: view.cubo
+      cube: view.with_cube
         ? {
             value: view.cube ?? 1,
             owner:
@@ -254,7 +254,7 @@
 
   const thrown = $derived(
     busy && !thinking
-      ? events.find((e) => (e.kind === "tirar" || e.kind === "reparto") && e.dice?.length)
+      ? events.find((e) => (e.kind === "roll" || e.kind === "deal") && e.dice?.length)
       : undefined,
   );
   let landed = $state.raw<BackgammonEvent | null>(null);
@@ -313,14 +313,14 @@
   const line = $derived.by(() => {
     if (muttered) return t(muttered);
     if (rolling)
-      return turn === null || turn === me || thrown?.kind === "reparto"
+      return turn === null || turn === me || thrown?.kind === "deal"
         ? t("backgammon.rolling")
         : t("backgammon.rolls", { name: nameOf(turn) });
     if (busy && news) return news;
     if (hinted && view.hint) return t(`backgammon.hint.${view.hint.kind}`);
-    if (phase === "tirar")
+    if (phase === "roll")
       return t(view.can_double ? "backgammon.yourTurnCube" : "backgammon.yourTurn");
-    if (phase === "responder")
+    if (phase === "answer")
       return t("backgammon.offered", { name: nameOf(1 - me!), n: 2 * (view.cube ?? 1) });
     if (choosing) {
       if (complete) return t(left.length ? "backgammon.noMore" : "backgammon.done");
@@ -341,7 +341,7 @@
     const on = e.target instanceof HTMLElement ? e.target : null;
     if (on?.closest("dialog, [role=dialog], input, textarea, select")) return;
     const onButton = on?.closest("button, a");
-    if (e.key === " " && !onButton && phase === "tirar") roll();
+    if (e.key === " " && !onButton && phase === "roll") roll();
     else if (e.key === "Enter" && !onButton && complete) ready();
     else if (e.key === "Backspace" && made.length) undo();
     else if (e.key === "Escape") pick(null);
@@ -435,12 +435,12 @@
             onclick={hint}>💡</button
           >
         {/if}
-        {#if phase === "responder"}
-          <button type="button" class="tool" onclick={() => cube("rechazar")}>
+        {#if phase === "answer"}
+          <button type="button" class="tool" onclick={() => cube("reject")}>
             {t("backgammon.drop")}
             <small>{t("backgammon.dropFor", { n: view.cube ?? 1 })}</small>
           </button>
-          <button type="button" class="tool main" onclick={() => cube("aceptar")}>
+          <button type="button" class="tool main" onclick={() => cube("accept")}>
             {t("backgammon.take")}
             <small>{t("backgammon.takeFor", { n: 2 * (view.cube ?? 1) })}</small>
           </button>
@@ -462,12 +462,12 @@
             onclick={ready}>{t("backgammon.ready")}</button
           >
         {:else}
-          {#if view.cubo}
+          {#if view.with_cube}
             <button
               type="button"
               class="tool"
-              disabled={phase !== "tirar" || !view.can_double}
-              onclick={() => cube("doblar")}
+              disabled={phase !== "roll" || !view.can_double}
+              onclick={() => cube("double")}
             >
               {t("backgammon.double")}
               <small>{t("backgammon.forPoints", { n: 2 * (view.cube ?? 1) })}</small>
@@ -476,7 +476,7 @@
           <button
             type="button"
             class="tool main"
-            disabled={phase !== "tirar"}
+            disabled={phase !== "roll"}
             title="␣"
             onclick={roll}>{t("backgammon.roll")}</button
           >

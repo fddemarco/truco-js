@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { RulesView } from "$lib/api/client";
-  import { SENA_NAMES, SENAS, SPOTS } from "$lib/avatar/avatar";
+  import { SIGNALS, SPOTS } from "$lib/avatar/avatar";
+  import { SIGNAL_NAMES } from "$lib/avatar/names";
   import Examples from "$lib/guide/Examples.svelte";
   import KeyList from "$lib/guide/KeyList.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
@@ -14,9 +15,9 @@
 
   /**
    * How to play truco: the controls at the top, then examples with cards for someone new to it,
-   * and the señas with the face that makes each one (the other games': guide/GuideView).
+   * and the signals with the face that makes each one (the other games': guide/GuideView).
    * `rules`: the variants of the table it is opened at, said first.
-   * `link`: a last line that leads to the reglamento, where it isn't on the same page.
+   * `link`: a last line that leads to the rulebook, where it isn't on the same page.
    */
   let { link = true, rules }: { link?: boolean; rules?: RulesView } = $props();
   const variants = $derived(
@@ -26,7 +27,7 @@
           chains: rules.own_points,
           falta: rules.falta,
           flor: rules.flor,
-          early_mazo: rules.early_mazo === 2 ? 2 : 1,
+          early_fold: rules.early_fold === 2 ? 2 : 1,
           pica_pica: rules.pica_pica,
         })
       : [],
@@ -45,7 +46,7 @@
     "falta_envido",
     "truco",
     "son_buenas",
-    "me_voy_al_mazo",
+    "fold",
     "look_left",
     "look_right",
   ];
@@ -90,19 +91,19 @@
   </section>
 
   <section>
-    <h2 class={heading}>{t("howto.senas.title")}</h2>
-    <p class="mb-2 text-slate-600">{t("howto.senas")}</p>
-    <ul class="grid gap-2 sm:grid-cols-2" data-testid="howto-senas">
-      {#each SENAS as s (s)}
+    <h2 class={heading}>{t("howto.signals.title")}</h2>
+    <p class="mb-2 text-slate-600">{t("howto.signals")}</p>
+    <ul class="grid gap-2 sm:grid-cols-2" data-testid="howto-signals">
+      {#each SIGNALS as s (s)}
         <li class="flex items-center gap-3 rounded-xl bg-slate-50 p-2">
-          <Avatar character={profile.character} label={SENA_NAMES[s]} sena={s} class="w-16" />
+          <Avatar character={profile.character} label={SIGNAL_NAMES[s]} signal={s} class="w-16" />
           <div class="min-w-0 flex-1">
-            <p class="font-bold text-slate-900">{SENA_NAMES[s]}</p>
-            <p class="text-slate-700">{t(`sena.gesture.${SPOTS[s][0]}` as MessageKey)}</p>
+            <p class="font-bold text-slate-900">{SIGNAL_NAMES[s]}</p>
+            <p class="text-slate-700">{t(`signal.gesture.${SPOTS[s][0]}` as MessageKey)}</p>
           </div>
           {#if appScreen.keys}<kbd
               class="mr-1 min-w-8 rounded-md border border-slate-300 bg-white px-2 text-center font-mono font-bold"
-              aria-label={t("howto.senas.key")}>{keyLabel(keys[s]) || "—"}</kbd
+              aria-label={t("howto.signals.key")}>{keyLabel(keys[s]) || "—"}</kbd
             >{/if}
         </li>
       {/each}

@@ -1,4 +1,4 @@
-"""What the `dificil` bot learned of backgammon by playing against itself: the weights
+"""What the `hard` bot learned of backgammon by playing against itself: the weights
 of its network (`evaluate.py`), in thousandths. Written by `tools/backgammon/train.py`.
 """
 

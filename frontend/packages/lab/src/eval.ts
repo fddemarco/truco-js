@@ -144,15 +144,13 @@ function timing(s: Side): Timing {
 export function format(r: Report, game: LabGame): string {
   const o = r.options;
   const info = game.metrics[o.metric];
-  const partido = info.kind === "win";
+  const match = info.kind === "win";
   // Win values are +1 a win, -1 a loss: show a win rate. Points are shown as they are.
   const show = (e: Estimate | undefined, signed = false) => {
     if (!e) return "";
-    const [m, ci] = partido
-      ? [signed ? e.mean * 50 : (e.mean + 1) * 50, e.ci * 50]
-      : [e.mean, e.ci];
+    const [m, ci] = match ? [signed ? e.mean * 50 : (e.mean + 1) * 50, e.ci * 50] : [e.mean, e.ci];
     const sign = signed && m > 0 ? "+" : "";
-    return partido
+    return match
       ? `${sign}${m.toFixed(1)}% +/- ${ci.toFixed(1)}`
       : `${sign}${m.toFixed(3)} +/- ${ci.toFixed(3)}`;
   };

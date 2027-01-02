@@ -1,6 +1,6 @@
 """Chinchón's API models: creating a table, a move and the table as a seat sees it. They
-extend the platform's (`app/games/table_schemas.py`). A comodín is a card with suit
-`comodin` and number 1 or 2 (which of the two)."""
+extend the platform's (`app/games/table_schemas.py`). A joker is a card with suit
+`joker` and number 1 or 2 (which of the two)."""
 
 from typing import Literal
 
@@ -17,7 +17,7 @@ from app.games.table_schemas import (
     TableView,
 )
 
-CardSuit = Literal["espada", "basto", "oro", "copa", "comodin"]
+CardSuit = Literal["sword", "club", "coin", "cup", "joker"]
 
 
 class ChinchonSeatSetup(BaseModel):
@@ -34,14 +34,14 @@ class ChinchonOptions(BaseModel):
     """How a chinchón table plays, whoever sits at it."""
 
     game: Literal["chinchon"] = "chinchon"
-    # 50: the 48-card deck and two comodines; 48 without them; 40 without 8s and 9s
+    # 50: the 48-card deck and two jokers; 48 without them; 40 without 8s and 9s
     deck: Literal[40, 48, 50] = 50
     limit: Literal[100, 101] = 100  # a player passing it is out
-    menos_diez: bool = True  # cutting with every card in a juego counts -10
-    reenganche: bool = False  # a player out may come back once, with the highest score
+    minus_ten: bool = True  # cutting with every card in a meld counts -10
+    rejoin: bool = False  # a player out may come back once, with the highest score
     # The wait after a hand's count before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
-    # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
+    # Assisted: each human seat's view carries a `hint`, the move a hard bot would make.
     assisted: bool = False
 
 
@@ -61,11 +61,11 @@ class ChinchonCardIn(BaseModel):
 
 
 class ChinchonPlay(BaseModel):
-    """`robar` from the `source` (`mazo` or `pozo`), `tirar` a `card` to the pozo, or
-    `cortar` putting `card` face down. The legal moves are the view's `moves`."""
+    """`draw` from the `source` (`stock` or `pile`), `discard` a `card` to the pile, or
+    `cut` putting `card` face down. The legal moves are the view's `moves`."""
 
-    kind: Literal["robar", "tirar", "cortar"]
-    source: Literal["mazo", "pozo"] | None = None
+    kind: Literal["draw", "discard", "cut"]
+    source: Literal["stock", "pile"] | None = None
     card: ChinchonCardIn | None = None
     since: int | None = None  # the last step the client has (see ChinchonView.steps)
 
@@ -73,10 +73,10 @@ class ChinchonPlay(BaseModel):
 class ChinchonMoveView(BaseModel):
     model_config = READ
 
-    kind: Literal["robar", "tirar", "cortar"]
-    source: Literal["mazo", "pozo"] | None = None
+    kind: Literal["draw", "discard", "cut"]
+    source: Literal["stock", "pile"] | None = None
     card: CardModel | None = None
-    # cortar: the points left in hand after it (the count before menos diez) and whether
+    # cut: the points left in hand after it (the count before minus ten) and whether
     # it is a chinchón
     points: int | None = None
     chinchon: bool = False
@@ -86,11 +86,11 @@ class ChinchonSeatView(TableSeatView):
     cards: int  # how many cards the seat holds
     score: int
     out: bool  # passed the limit (C8.1)
-    rejoined: bool  # came back with the reenganche (C8.2)
+    rejoined: bool  # came back with the rejoin (C8.2)
 
 
 class ArrangementView(BaseModel):
-    """A hand split into juegos and the cards left (the ones that count)."""
+    """A hand split into melds and the cards left (the ones that count)."""
 
     model_config = READ
 
@@ -106,9 +106,9 @@ class SeatHandView(BaseModel):
 
     seat: int
     melds: list[list[CardModel]]
-    laid_off: list[CardModel]  # cards laid off on the others' juegos
+    laid_off: list[CardModel]  # cards laid off on the others' melds
     loose: list[CardModel]
-    points: int  # what the hand added to the score (menos diez: -10)
+    points: int  # what the hand added to the score (minus ten: -10)
 
 
 class HandResultView(BaseModel):
@@ -116,19 +116,19 @@ class HandResultView(BaseModel):
 
     model_config = READ
 
-    cutter: int | None  # None: the mazo ran out (C7.4)
+    cutter: int | None  # None: the stock ran out (C7.4)
     chinchon: bool
     seats: list[SeatHandView]
 
 
 class ChinchonPlayerStats(BaseModel):
-    """What one seat did in the whole partida, for the end's summary and the achievements."""
+    """What one seat did in the whole match, for the end's summary and the achievements."""
 
     model_config = READ
 
     seat: int
     cuts: int = 0
-    menos_diez: int = 0
+    minus_ten: int = 0
     chinchones: int = 0  # at conga, congas
     points: int = 0  # what its loose cards cost it, all together
 
@@ -147,43 +147,43 @@ class ChinchonStepView(BaseModel):
 
 class ChinchonView(TableView[ChinchonSeatView]):
     """A chinchón or conga table (`game` says which) as one seat (or a spectator) sees it.
-    `score` is by seat. At conga `chinchon` is a conga: seven cards in one escalera, with no
-    comodín. Events:
-    `reparto` (`seat` the dealer, `card` the first of the pozo), `robar` (`seat`, `source`
-    mazo or pozo, `card` only for the pozo's), `tirar` (`card` to the pozo), `rearmar` (the
-    pozo became the mazo), `cortar` (`seat`), `chinchon` (right after the cut that was
-    one), `fin_mano` (`points` per seat, 0 for a seat out), `eliminado` (`seat` passed
-    the limit), `reenganche` (`seat` is back, `number` its score) and `resultado` (`seat`
+    `score` is by seat. At conga `chinchon` is a conga: seven cards in one run, with no
+    joker. Events:
+    `deal` (`seat` the dealer, `card` the first of the pile), `draw` (`seat`, `source`
+    stock or pile, `card` only for the pile's), `discard` (`card` to the pile), `rearrange` (the
+    pile became the stock), `cut` (`seat`), `chinchon` (right after the cut that was
+    one), `hand_end` (`points` per seat, 0 for a seat out), `eliminated` (`seat` passed
+    the limit), `rejoin` (`seat` is back, `number` its score) and `result` (`seat`
     the winner, `points` the final score)."""
 
     game: str = "chinchon"
     deck: int
     limit: int
-    menos_diez: bool
-    reenganche: bool
+    minus_ten: bool
+    rejoin: bool
     hand_number: int  # 0 before the first deal
     dealer: int | None = None
-    phase: Literal["robar", "tirar", "terminada"] | None = None
-    stock: int = 0  # cards in the mazo
-    pozo: CardModel | None = None  # the pozo's top card
-    pozo_size: int = 0
-    pozo_cards: list[CardModel] = []  # the whole pozo, its top last (thrown face up)
-    # The cards each seat took from the pozo this hand and still holds (all saw them taken).
+    phase: Literal["draw", "discard", "over"] | None = None
+    stock: int = 0  # cards in the stock
+    pile: CardModel | None = None  # the pile's top card
+    pile_size: int = 0
+    pile_cards: list[CardModel] = []  # the whole pile, its top last (thrown face up)
+    # The cards each seat took from the pile this hand and still holds (all saw them taken).
     known: list[list[CardModel]] = []
-    rebuilt: bool = False  # the pozo already became the mazo this hand
+    rebuilt: bool = False  # the pile already became the stock this hand
     my_cards: list[CardModel] = []
-    arrangement: ArrangementView | None = None  # the viewer's hand in juegos
+    arrangement: ArrangementView | None = None  # the viewer's hand in melds
     drawn: CardModel | None = None  # the card the viewer just drew, while they throw
     moves: list[ChinchonMoveView] = []  # the viewer's legal moves, on their turn
     # conga: why the viewer, with 5 or fewer loose, may not cut now: it is the first round
-    # (K6.2), they hold both comodines (K6.3) or they would end over the limit (K6.4)
-    cut_blocked: Literal["vuelta", "comodines", "limite"] | None = None
-    assisted: bool = False  # the partida gives hints
-    hint: ChinchonMoveView | None = None  # assisted: a dificil bot's move, on their turn
+    # (K6.2), they hold both jokers (K6.3) or they would end over the limit (K6.4)
+    cut_blocked: Literal["first_round", "jokers", "limit"] | None = None
+    assisted: bool = False  # the match gives hints
+    hint: ChinchonMoveView | None = None  # assisted: a hard bot's move, on their turn
     last_hand: HandResultView | None = None
-    # Once it is over: what each seat did. Empty in a partida saved before it was counted.
+    # Once it is over: what each seat did. Empty in a match saved before it was counted.
     player_stats: list[ChinchonPlayerStats] = []
-    winner: int | None = None  # the seat that won the partida
+    winner: int | None = None  # the seat that won the match
     finished: bool = False
     # The steps after the request's `since` (on arrival: the hand's since the viewer's last
     # move, played from `base`, the table before them).

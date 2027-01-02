@@ -3,7 +3,7 @@
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { account, type Trouble } from "./account.svelte";
 
-  // Why it wasn't paid from the player's account, under each button that spends fósforos.
+  // Why it wasn't paid from the player's account, under each button that spends matchsticks.
   const SAID: Record<Trouble, MessageKey> = {
     offline: "account.offline",
     refused: "account.refused",

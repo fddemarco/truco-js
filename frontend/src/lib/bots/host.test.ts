@@ -2,11 +2,11 @@
 import { describe, expect, it } from "vitest";
 import { build, Observation, observe } from "./bots/index.ts";
 import { Duel } from "./sim/duel.ts";
-import { Partido } from "./sim/partido.ts";
+import { Match } from "./sim/match.ts";
 import { Rng } from "./sim/rng.ts";
 import { observeTeam, TeamObservation } from "./bots/team.ts";
-import { isSena, Mesa, MesaPartido } from "./sim/mesa.ts";
-import { decide, decideTeam, duelState, rebuild, rebuildMesa } from "./host.ts";
+import { isSignal, TeamTable, TeamTableMatch } from "./sim/teamTable.ts";
+import { decide, decideTeam, duelState, rebuild, rebuildTeamTable } from "./host.ts";
 import { buildTeamBot, teamKey } from "./teams.ts";
 import { CHAMPION, ratedBot, ROSTER } from "./roster.ts";
 import type { BotState } from "$lib/api/client";
@@ -21,7 +21,7 @@ function stateOf(start: Duel, d: Duel, seat: number): BotState {
     target: d.target,
     to_act: d.toAct,
     finished: false,
-    mano: d.mano,
+    opener: d.opener,
     score: [start.scores[0], start.scores[1]],
     hand: Array.from(start.dealt.slice(seat * 3, seat * 3 + 3)),
     moves: Array.from(d.log.slice(0, d.logLen), (x) => [x >> 6, x & 63]),
@@ -38,23 +38,23 @@ function stateOf(start: Duel, d: Duel, seat: number): BotState {
   };
 }
 
-/** What the server sends a team bot's seat: its own señas among the moves, the rest apart. */
-function teamStateOf(start: Mesa, m: Mesa, seat: number): BotState {
+/** What the server sends a team bot's seat: its own signals among the moves, the rest apart. */
+function teamStateOf(start: TeamTable, m: TeamTable, seat: number): BotState {
   const legal: number[] = [];
   const n = m.legal(legal);
   const moves = Array.from(m.log.slice(0, m.logLen), (x) => [x >> 6, x & 63]).filter(
-    ([s, a]) => s === seat || !isSena(a),
+    ([s, a]) => s === seat || !isSignal(a),
   );
   const seen: number[][] = [];
   for (let k = 0; k < m.nSeen; k++)
-    if (m.seenBy[k] === seat) seen.push([m.seenSeat[k], m.seenSena[k], m.seenRonda[k]]);
+    if (m.seenBy[k] === seat) seen.push([m.seenSeat[k], m.seenSignal[k], m.seenRound[k]]);
   return {
     seat,
     version: 1,
     target: m.target,
     to_act: m.toAct,
     finished: false,
-    mano: m.mano,
+    opener: m.opener,
     score: [start.scores[0], start.scores[1]],
     hand: Array.from(start.dealt.slice(seat * 3, seat * 3 + 3)),
     moves,
@@ -72,12 +72,12 @@ function teamStateOf(start: Mesa, m: Mesa, seat: number): BotState {
 }
 
 describe("host bots", () => {
-  it("rebuild every decision of random partidos the way the seat saw it", () => {
+  it("rebuild every decision of random matches the way the seat saw it", () => {
     const rng = new Rng(7);
     const players = [build({ family: "odds" }), build({ family: "random" })];
     let checked = 0;
     for (let g = 0; g < 30; g++) {
-      const p = new Partido(30, g % 2);
+      const p = new Match(30, g % 2);
       p.score[0] = rng.int(30);
       p.score[1] = rng.int(30);
       const d = p.deal(rng);
@@ -106,7 +106,7 @@ describe("host bots", () => {
 
   it("only ever send a legal move, whatever the state", () => {
     const rng = new Rng(3);
-    const p = new Partido(30, 0);
+    const p = new Match(30, 0);
     const d = p.deal(rng);
     const s = stateOf(new Duel().copyFrom(d), d, d.toAct);
     for (const rated of ROSTER) {
@@ -131,23 +131,23 @@ describe("host bots", () => {
     expect(ratedBot("nobody")).toBeUndefined();
   });
 
-  it("rebuild every decision of team manos the way the seat saw it, señas included", () => {
+  it("rebuild every decision of team hands the way the seat saw it, signals included", () => {
     const rng = new Rng(11);
     let checked = 0;
     for (const players of [4, 6]) {
       for (let g = 0; g < 12; g++) {
-        const p = new MesaPartido(players, 30, g % players);
+        const p = new TeamTableMatch(players, 30, g % players);
         p.score[0] = rng.int(30);
         p.score[1] = rng.int(30);
         const m = p.deal(rng);
-        const start = new Mesa().copyFrom(m);
+        const start = new TeamTable().copyFrom(m);
         const bots = Array.from({ length: players }, (_, i) =>
-          buildTeamBot(teamKey(i % 3 ? "sheriff" : "random", i % 2 ? "live" : "socio"))!,
+          buildTeamBot(teamKey(i % 3 ? "sheriff" : "random", i % 2 ? "live" : "partner"))!,
         );
         while (!m.finished) {
           const seat = m.toAct;
           const s = teamStateOf(start, m, seat);
-          const r = rebuildMesa(s, new Rng(g * 100 + checked));
+          const r = rebuildTeamTable(s, new Rng(g * 100 + checked));
           expect(r).not.toBeNull();
           const mine = observeTeam(m, seat, new TeamObservation());
           const theirs = observeTeam(r!, seat, new TeamObservation());
@@ -156,8 +156,8 @@ describe("host bots", () => {
           expect(Array.from(theirs.m.points)).toEqual(Array.from(mine.m.points));
           expect(Array.from(theirs.m.said)).toEqual(Array.from(mine.m.said));
           expect(theirs.nSeen).toBe(mine.nSeen);
-          expect(Array.from(theirs.seenSena.slice(0, theirs.nSeen))).toEqual(
-            Array.from(mine.seenSena.slice(0, mine.nSeen)),
+          expect(Array.from(theirs.seenSignal.slice(0, theirs.nSeen))).toEqual(
+            Array.from(mine.seenSignal.slice(0, mine.nSeen)),
           );
           expect(Array.from(theirs.legal.slice(0, theirs.nLegal))).toEqual(
             Array.from(mine.legal.slice(0, mine.nLegal)),
@@ -172,8 +172,8 @@ describe("host bots", () => {
     expect(checked).toBeGreaterThan(200);
   });
 
-  it("see the server's points and tantos when the sim counts them otherwise", () => {
-    // Custom points change what a canto is worth.
+  it("see the server's points and tallies when the sim counts them otherwise", () => {
+    // Custom points change what a call is worth.
     const d = new Duel().deal([0, 1, 2, 10, 11, 12], 0, 5, 5);
     const start = new Duel().copyFrom(d);
     d.apply(40);
@@ -184,8 +184,8 @@ describe("host bots", () => {
     expect(Array.from(r.said)).toEqual([-1, 33]);
   });
 
-  it("play a duelo of a pica-pica mano one against one, with its falta envido of 6", () => {
-    // Seat 5 (team 1) is mano against seat 2 (team 0), who answers a falta envido.
+  it("play a duel of a pica-pica hand one against one, with its falta envido of 6", () => {
+    // Seat 5 (team 1) leads against seat 2 (team 0), who answers a falta envido.
     const d = new Duel();
     d.falta = 6;
     d.deal([0, 1, 2, 10, 11, 12], 1, 3, 20);
@@ -195,7 +195,7 @@ describe("host bots", () => {
       ...stateOf(start, d, 0),
       seat: 2,
       to_act: 2,
-      mano: 5,
+      opener: 5,
       moves: [[5, 42]],
       said: [-1, -1, -1, -1, -1, -1],
       players: 6,
@@ -203,7 +203,7 @@ describe("host bots", () => {
       falta: 6,
     };
     const solo = duelState(s);
-    expect(solo).toMatchObject({ seat: 0, to_act: 0, mano: 1, moves: [[1, 42]], players: 2 });
+    expect(solo).toMatchObject({ seat: 0, to_act: 0, opener: 1, moves: [[1, 42]], players: 2 });
     expect(solo.said).toEqual([-1, -1]);
     const r = rebuild(solo, new Rng(1))!;
     expect(r.envidoValue(true, 1)).toBe(6); // (15.8), not the 10 the leader lacks
@@ -234,10 +234,10 @@ describe("host bots", () => {
       expect(flor.legal).toContain(decide(build(CHAMPION.spec), flor, new Rng(seed)));
   });
 
-  it("offer no señas where the table has none to make", () => {
-    const m = new MesaPartido(4, 30, 0).deal(new Rng(5));
-    const s = teamStateOf(new Mesa().copyFrom(m), m, m.toAct);
-    const legal = s.legal.filter((a) => !isSena(a));
+  it("offer no signals where the table has none to make", () => {
+    const m = new TeamTableMatch(4, 30, 0).deal(new Rng(5));
+    const s = teamStateOf(new TeamTable().copyFrom(m), m, m.toAct);
+    const legal = s.legal.filter((a) => !isSignal(a));
     for (let seed = 0; seed < 20; seed++)
       expect(legal).toContain(
         decideTeam(buildTeamBot(teamKey("sheriff", "live"))!, { ...s, legal }, new Rng(seed)),
@@ -246,8 +246,8 @@ describe("host bots", () => {
 
   it("team bots only ever send a legal move, and none when nothing replays", () => {
     const rng = new Rng(5);
-    const m = new MesaPartido(4, 30, 0).deal(rng);
-    const s = teamStateOf(new Mesa().copyFrom(m), m, m.toAct);
+    const m = new TeamTableMatch(4, 30, 0).deal(rng);
+    const s = teamStateOf(new TeamTable().copyFrom(m), m, m.toAct);
     const bot = buildTeamBot(teamKey("sheriff", "live"))!;
     expect(s.legal).toContain(decideTeam(bot, s, rng));
     const broken = { ...s, moves: [[s.seat, 47]] };

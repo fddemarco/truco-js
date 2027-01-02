@@ -9,14 +9,14 @@ Exploitability of note 0036's rl-magnet: a fresh hunter (same settings as notes 
 ## Command
 
 ```
-pnpm lab rl --iterations 15 --updates 30 --batch 400 --partidos 1 --memory 1 --init rl-magnet --lr 0.003 --self 0 --league 0 --pool rl-magnet --eval-pool rl-magnet --gate smart-tuned-1 --seed 33 --workers 2 --slug hunter-magnet --hypothesis 'Exploitability of note 0036'\''s rl-magnet: a fresh hunter (same settings as notes 0033, 0034) wins less than the 84% it got against rl-pfsp.'
+pnpm lab rl --iterations 15 --updates 30 --batch 400 --matches 1 --memory 1 --init rl-magnet --lr 0.003 --self 0 --league 0 --pool rl-magnet --eval-pool rl-magnet --gate smart-tuned-1 --seed 33 --workers 2 --slug hunter-magnet --hypothesis 'Exploitability of note 0036'\''s rl-magnet: a fresh hunter (same settings as notes 0033, 0034) wins less than the 84% it got against rl-pfsp.'
 ```
 
 ## Results
 
-Gate: smart-tuned-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, over rl-magnet.
+Gate: smart-tuned-1; eval: 2,000 duplicate match pairs per opponent, seed 7, over rl-magnet.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | -------------- |
 | 1         | 171,247       | -0.009      | 0.28    | 56.8%             | +27.1% +/- 1.6   | yes (league 1) |
 | 2         | 338,320       | 0.005       | 0.30    | 58.3%             | +28.5% +/- 1.7   | yes (league 2) |

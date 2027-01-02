@@ -1,5 +1,5 @@
 /**
- * Decides every canto on the chance of winning it (`odds.ts` tables) instead of card
+ * Decides every call on the chance of winning it (`odds.ts` tables) instead of card
  * thresholds: sing, accept or raise when the chance clears that decision's bar; bluff the
  * truco now and then. Card play and the score logic are the smart bot's.
  */
@@ -25,11 +25,11 @@ export type OddsSettings = {
   score_logic: number;
   lead1: "high" | "mid" | "low";
   lead2: "high" | "low";
-  /** 1: the v1 tables (cards only); 2: v2, which also read the rival's cantos. */
+  /** 1: the v1 tables (cards only); 2: v2, which also read the rival's calls. */
   tables: number;
 };
 
-/** Pot odds as a start: quiero at a 2-for-1 bet breaks even at 1/3 (12.2, Anexo B). */
+/** Pot odds as a start: quiero at a 2-for-1 bet breaks even at 1/3 (12.2, Annex B). */
 export const ODDS_DEFAULTS: OddsSettings = {
   envido_sing: 0.55,
   envido_accept: 0.4,
@@ -68,7 +68,7 @@ export class OddsBot implements Bot {
     const v2 = s.tables === 2;
     const pe =
       envidoOpen || d.envidoPending !== NOBODY
-        ? (v2 ? envidoChance2 : envidoChance)(d, seat, obs.myTanto())
+        ? (v2 ? envidoChance2 : envidoChance)(d, seat, obs.myTally())
         : 0;
     const pt = (v2 ? trucoChance2 : trucoChance)(d, seat);
     const envidoCall = (p: number) =>
@@ -95,7 +95,7 @@ export class OddsBot implements Bot {
     if (answering) {
       if (wantsEnvido) {
         const call = envidoCall(pe);
-        if (call >= 0) return call; // el envido está primero (11.11)
+        if (call >= 0) return call; // the envido comes first (11.11)
       }
       if (trucoCall >= 0 && pt >= s.truco_raise) return trucoCall;
       if (s.score_logic && d.trucoAccepted + 1 >= rivalLacks) return A.QUIERO;

@@ -125,7 +125,7 @@
   data-testid="my-hand"
 >
   {#each lines as { from, to } (from)}
-    <span class="joined" style="--at: {from}; --to: {to}" data-testid="juego"></span>
+    <span class="joined" style="--at: {from}; --to: {to}" data-testid="meld"></span>
   {/each}
   {#each places as { card, at, key }, i (key)}
     {@const on = selected !== null && keyOf(selected) === key}

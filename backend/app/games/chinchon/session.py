@@ -1,10 +1,10 @@
-"""A chinchón partida at the table: `app.chinchon`'s `Partida` played by the platform's seats.
+"""A chinchón match at the table: `app.chinchon`'s `Match` played by the platform's seats.
 
 Every human seat holds a token; server bots (a `ChinchonLevel` each) play as soon as it is
-their turn, a step for the draw and one for the throw. A hand ends at a cut (or when the mazo
+their turn, a step for the draw and one for the throw. A hand ends at a cut (or when the stock
 runs out twice): everyone lays down, the count is added at once, and the table deals the
-next hand by itself after a wait (`deal_at`), long enough to read everyone's juegos. Rules
-cited as (C6.3) are in `docs/reglamento-chinchon.md`.
+next hand by itself after a wait (`deal_at`), long enough to read everyone's melds. Rules
+cited as (C6.3) are in `docs/rulebook-chinchon.md`.
 """
 
 import random
@@ -13,8 +13,8 @@ import structlog
 
 from app.cards import Suit
 from app.chinchon.bots import ChinchonLevel, choose
-from app.chinchon.cards import Card, Comodin, Piece
-from app.chinchon.game import ChinchonError, Config, Event, Hand, Move, Partida, Phase
+from app.chinchon.cards import Card, Joker, Piece
+from app.chinchon.game import ChinchonError, Config, Event, Hand, Match, Move, Phase
 from app.chinchon.melds import arrange, is_chinchon
 from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.chinchon.schemas import (
@@ -35,13 +35,13 @@ from app.games.table_schemas import CardModel, EventView, GameSpeed
 
 log = structlog.get_logger("game")
 
-# The wait after a hand before the next deal (ms), by speed: time to read everyone's juegos.
+# The wait after a hand before the next deal (ms), by speed: time to read everyone's melds.
 DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 10000, "fast": 5000, "instant": 0}
 MAX_EVENTS = 40  # the table's event log
 
 
 def config(body: ChinchonCreate) -> Config:
-    return Config(len(body.seats), body.deck, body.limit, body.menos_diez, body.reenganche)
+    return Config(len(body.seats), body.deck, body.limit, body.minus_ten, body.rejoin)
 
 
 def seats(body: ChinchonCreate) -> list[Seat]:
@@ -63,23 +63,23 @@ def seats(body: ChinchonCreate) -> list[Seat]:
 
 
 def known_cards(hand: Hand, players: int) -> list[list[Piece]]:
-    """The cards each seat took from the pozo this hand and still holds: everyone saw them
+    """The cards each seat took from the pile this hand and still holds: everyone saw them
     taken, and a card thrown again leaves (the bots' public information)."""
     known: list[list[Piece]] = [[] for _ in range(players)]
     for e in hand.events:
         if e.seat is None or e.card is None:
             continue
-        if e.kind == "robar" and e.source == "pozo":
+        if e.kind == "draw" and e.source == "pile":
             known[e.seat].append(e.card)
-        elif e.kind == "tirar" and e.card in known[e.seat]:
+        elif e.kind == "discard" and e.card in known[e.seat]:
             known[e.seat].remove(e.card)
     return known
 
 
 def card_model(card: Piece) -> CardModel:
-    if isinstance(card, Comodin):
+    if isinstance(card, Joker):
         if card.face is None:
-            return CardModel(number=card.index, suit="comodin")
+            return CardModel(number=card.index, suit="joker")
         card = card.face
     return CardModel(number=card.number, suit=str(card.suit))
 
@@ -89,14 +89,14 @@ def cards(pieces: list[Piece] | tuple[Piece, ...]) -> list[CardModel]:
 
 
 def to_card(card: ChinchonCardIn) -> Piece:
-    if card.suit == "comodin":
+    if card.suit == "joker":
         if card.number not in (1, 2):
-            raise GameError("a comodín is number 1 or 2")
-        return Comodin(card.number)
+            raise GameError("a joker is number 1 or 2")
+        return Joker(card.number)
     try:
         return Card(card.number, Suit(card.suit))
     except ValueError as e:
-        raise GameError(f"no such card: {card.number} de {card.suit}") from e
+        raise GameError(f"no such card: {card.number} of {card.suit}s") from e
 
 
 def hand_result(hand: Hand) -> HandResultView:
@@ -117,8 +117,8 @@ def hand_result(hand: Hand) -> HandResultView:
 
 
 class ChinchonSession(TableGame[ChinchonView]):
-    """A chinchón partida at the table. Conga's (`app/games/conga/session.py`) is this one
-    with its own partida and bots."""
+    """A chinchón match at the table. Conga's (`app/games/conga/session.py`) is this one
+    with its own match and bots."""
 
     game = "chinchon"
 
@@ -132,7 +132,7 @@ class ChinchonSession(TableGame[ChinchonView]):
         assisted: bool = False,
     ) -> None:
         if len(seats) != config.players:
-            raise GameError(f"this partida needs {config.players} seats")
+            raise GameError(f"this match needs {config.players} seats")
         if any(
             s.kind == "bot" and s.client_bot is None and not isinstance(s.bot, ChinchonLevel)
             for s in seats
@@ -141,16 +141,16 @@ class ChinchonSession(TableGame[ChinchonView]):
         super().__init__(game_id, seats, speed)
         self.config = config
         self.rng = rng or random.Random()
-        self.partida = self._new_partida()
+        self.match = self._new_match()
         self._shown = 0  # the current hand's events already in the table's log
-        self._shown_partida = 0  # the partida's (eliminado, reenganche, resultado)
+        self._shown_match = 0  # the match's (eliminated, rejoin, result)
         self.assisted = assisted
         self._stats = [ChinchonPlayerStats(seat=i) for i in range(config.players)]
 
     # --- what conga changes ---------------------------------------------------------
 
-    def _new_partida(self) -> Partida:
-        return Partida(self.config, self.rng)
+    def _new_match(self) -> Match:
+        return Match(self.config, self.rng)
 
     def _choose(self, hand: Hand, seat: int, level: ChinchonLevel, rng: random.Random) -> Move:
         """A server bot's move."""
@@ -167,7 +167,7 @@ class ChinchonSession(TableGame[ChinchonView]):
         with self.lock:
             seat = self._seen(token)
             self._check_running()
-            hand = self.partida.hand
+            hand = self.match.hand
             if hand is None or hand.finished:
                 raise GameError("no hand is being played")
             card = self._piece(move.card) if move.card is not None else None
@@ -180,13 +180,13 @@ class ChinchonSession(TableGame[ChinchonView]):
 
     @property
     def finished(self) -> bool:
-        return self.ended is not None or self.partida.finished
+        return self.ended is not None or self.match.finished
 
     def _playing(self, seat: int) -> bool:
-        return seat not in self.partida.out
+        return seat not in self.match.out
 
     def describe(self) -> str:
-        p = self.partida
+        p = self.match
         out = [
             super().describe(),
             f"scores {p.scores} (limit {p.config.limit}), out {sorted(p.out)}, dealer {p.dealer}",
@@ -194,8 +194,8 @@ class ChinchonSession(TableGame[ChinchonView]):
         hand = p.hand
         if hand is not None:
             out.append(
-                f"pozo {[str(c) for c in hand.pozo[-3:]]} ({len(hand.pozo)}), "
-                f"mazo {len(hand.stock)}, rebuilt {hand.rebuilt}"
+                f"pile {[str(c) for c in hand.pile[-3:]]} ({len(hand.pile)}), "
+                f"stock {len(hand.stock)}, rebuilt {hand.rebuilt}"
             )
             for seat, held in hand.hands.items():
                 out.append(f"  seat {seat} holds {[str(c) for c in held]}")
@@ -203,15 +203,15 @@ class ChinchonSession(TableGame[ChinchonView]):
         return "\n".join(out)
 
     def _can_deal(self) -> bool:
-        hand = self.partida.hand
+        hand = self.match.hand
         return self.started and (hand is None or hand.finished) and not self.finished
 
     def _deal_wait_ms(self) -> int:
-        return 0 if self.partida.hand is None else DEAL_WAIT_MS[self.speed]
+        return 0 if self.match.hand is None else DEAL_WAIT_MS[self.speed]
 
     def _deal(self) -> None:
         self.deal_at = None
-        self.partida.deal()
+        self.match.deal()
         self._shown = 0
         self._log_events()
         self._commit(None)
@@ -219,13 +219,13 @@ class ChinchonSession(TableGame[ChinchonView]):
         log.info(
             "game.dealt",
             game_id=self.id,
-            hand_number=len(self.partida.history) + 1,
-            dealer=self.partida.dealer,
+            hand_number=len(self.match.history) + 1,
+            dealer=self.match.dealer,
         )
         self._run_bots()
 
     def _bot_to_act(self) -> int | None:
-        hand = self.partida.hand
+        hand = self.match.hand
         if hand is None or hand.to_act is None:
             return None
         seat = hand.to_act
@@ -235,7 +235,7 @@ class ChinchonSession(TableGame[ChinchonView]):
 
     def _bot_move(self, seat: int) -> bool:
         """A bot moves; one that fails is logged and plays its first legal move."""
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         try:
             self._play(seat, self._choose(hand, seat, self.seats[seat].bot, self.rng))
@@ -249,12 +249,12 @@ class ChinchonSession(TableGame[ChinchonView]):
         return True
 
     def _add_steps(self, view: ChinchonView, me: int | None, since: int | None) -> None:
-        hand = self.partida.hand
+        hand = self.match.hand
         steps, view.base = self._steps_since(me, since, hand is not None and not hand.finished)
         view.steps = [_step_view(s, me) for s in steps]
 
     def _build_view(self, me: int | None, look: int | None, now: int) -> ChinchonView:
-        p, config = self.partida, self.config
+        p, config = self.match, self.config
         hand = p.hand
         running = hand is not None and not hand.finished
         view = ChinchonView(
@@ -287,8 +287,8 @@ class ChinchonSession(TableGame[ChinchonView]):
             me=me,
             deck=config.deck,
             limit=config.limit,
-            menos_diez=config.menos_diez,
-            reenganche=config.reenganche,
+            minus_ten=config.minus_ten,
+            rejoin=config.rejoin,
             hand_number=len(p.history) + int(running),
             dealer=p.dealer if hand is not None else None,
             winner=p.winner,
@@ -302,10 +302,10 @@ class ChinchonSession(TableGame[ChinchonView]):
             return view
         view.phase = hand.phase.value
         view.stock = len(hand.stock)
-        view.pozo = card_model(hand.pozo[-1]) if hand.pozo else None
-        view.pozo_size = len(hand.pozo)
+        view.pile = card_model(hand.pile[-1]) if hand.pile else None
+        view.pile_size = len(hand.pile)
         view.rebuilt = hand.rebuilt
-        view.pozo_cards = cards(hand.pozo)
+        view.pile_cards = cards(hand.pile)
         view.known = [cards(k) for k in known_cards(hand, config.players)]
         if me is None or not running or me not in hand.hands:
             return view
@@ -321,19 +321,19 @@ class ChinchonSession(TableGame[ChinchonView]):
             return view
         view.moves = [self._move_view(hand, me, m) for m in hand.legal(me)]
         if self.assisted and hand.to_act == me and self.seats[me].kind == "human":
-            hint = self._choose(hand, me, ChinchonLevel.DIFICIL, self._hint_rng())
+            hint = self._choose(hand, me, ChinchonLevel.HARD, self._hint_rng())
             view.hint = self._move_view(hand, me, hint)
         return view
 
     # --- internals ------------------------------------------------------------------
 
-    _last_hand: HandResultView | None = None  # the last finished hand, everyone's juegos
+    _last_hand: HandResultView | None = None  # the last finished hand, everyone's melds
     assisted = False  # games saved before hints existed
     _stats: list[ChinchonPlayerStats] | None = None  # and before they were counted
 
     def _hint_rng(self) -> random.Random:
         """A hint's own dice, seeded by the table's version: the same view gives the same
-        hint, and the partida's rng (the deals) is never touched."""
+        hint, and the match's rng (the deals) is never touched."""
         return random.Random(f"{self.id}:{self.version}")
 
     def _move_view(self, hand: Hand, me: int, move: Move) -> ChinchonMoveView:
@@ -342,7 +342,7 @@ class ChinchonSession(TableGame[ChinchonView]):
             source=move.source,
             card=card_model(move.card) if move.card is not None else None,
         )
-        if move.kind == "cortar" and move.card is not None:
+        if move.kind == "cut" and move.card is not None:
             laid = hand.cut_with(me, move.card)
             assert laid is not None
             rest = list(hand.hands[me])
@@ -352,7 +352,7 @@ class ChinchonSession(TableGame[ChinchonView]):
         return view
 
     def _play(self, seat: int, move: Move) -> None:
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         try:
             hand.play(seat, move)
@@ -362,9 +362,9 @@ class ChinchonSession(TableGame[ChinchonView]):
         if hand.finished:
             self._last_hand = hand_result(hand)
             self._count(hand)
-            self.partida.close()
+            self.match.close()
             self._log_events()
-            p = self.partida
+            p = self.match
             log.info(
                 "game.hand_counted",
                 game_id=self.id,
@@ -386,24 +386,24 @@ class ChinchonSession(TableGame[ChinchonView]):
             self._stats[seat] = ChinchonPlayerStats(
                 seat=seat,
                 cuts=before.cuts + cut,
-                menos_diez=before.menos_diez + (cut and points < 0),
+                minus_ten=before.minus_ten + (cut and points < 0),
                 chinchones=before.chinchones + (cut and hand.chinchon),
                 points=before.points + max(0, points),
             )
 
     def _log_events(self) -> None:
-        """The hand's and the partida's new events into the table's log (and the step being
+        """The hand's and the match's new events into the table's log (and the step being
         built)."""
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         for e in hand.events[self._shown :]:
             for view in _event_views(e):
                 self._event(view)
         self._shown = len(hand.events)
-        for e in self.partida.events[self._shown_partida :]:
+        for e in self.match.events[self._shown_match :]:
             for view in _event_views(e):
                 self._event(view)
-        self._shown_partida = len(self.partida.events)
+        self._shown_match = len(self.match.events)
 
     def _event(self, event: EventView) -> None:  # type: ignore[override]
         super()._event(event, keep=MAX_EVENTS)
@@ -411,16 +411,16 @@ class ChinchonSession(TableGame[ChinchonView]):
 
 def _event_views(e: Event) -> list[EventView]:
     """An engine event as the table shows it to everyone: the card a seat put face down to
-    cut and the one drawn from the mazo stay hidden."""
+    cut and the one drawn from the stock stay hidden."""
     view = EventView(kind=e.kind, seat=e.seat, source=e.source)
-    public = e.kind in ("reparto", "tirar") or (e.kind == "robar" and e.source == "pozo")
+    public = e.kind in ("deal", "discard") or (e.kind == "draw" and e.source == "pile")
     if public and e.card is not None:
         view.card = card_model(e.card)
-    if e.kind in ("fin_mano", "resultado"):
+    if e.kind in ("hand_end", "result"):
         view.points = [p or 0 for p in e.points]
-    elif e.kind == "reenganche":
+    elif e.kind == "rejoin":
         view.number = e.points[0]
-    if e.kind == "cortar" and e.chinchon:
+    if e.kind == "cut" and e.chinchon:
         return [view, EventView(kind="chinchon", seat=e.seat)]
     return [view]
 

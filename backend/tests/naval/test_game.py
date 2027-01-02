@@ -1,5 +1,5 @@
-"""Batalla naval's rules (`app/naval/`). Cited as (N4.2) from
-docs/reglamento-batalla-naval.md."""
+"""Naval battle's rules (`app/naval/`). Cited as (N4.2) from
+docs/rulebook-naval-battle.md."""
 
 import random
 
@@ -18,11 +18,11 @@ from app.naval.board import (
     problem,
     spots,
 )
-from app.naval.game import Config, NavalError, Partida, Result, Tiros
+from app.naval.game import Config, Firing, Match, NavalError, Result
 
 K = ShipKind
 # The classic fleet, one ship a row from A1: A1-A5, C1-C4, E1-E3, G1-G3 and I1-I2.
-ROWS = tuple(Ship(kind, 20 * i) for i, kind in enumerate(FLEETS[Fleet.CLASICA]))
+ROWS = tuple(Ship(kind, 20 * i) for i, kind in enumerate(FLEETS[Fleet.CLASSIC]))
 
 
 def cell(name: str) -> int:
@@ -33,9 +33,9 @@ def cells(names: str) -> list[int]:
     return [cell(n) for n in names.split()]
 
 
-def partida(first=0, ships=ROWS, **options) -> Partida:
+def match(first=0, ships=ROWS, **options) -> Match:
     """Both fleets placed the same way, and `first` to shoot."""
-    p = Partida(Config(**options), random.Random(1))
+    p = Match(Config(**options), random.Random(1))
     p.deal()
     p.place(0, ships)
     p.place(1, ships)
@@ -48,8 +48,8 @@ def partida(first=0, ships=ROWS, **options) -> Partida:
 
 def test_the_two_fleets():
     """N1.3."""
-    assert [LENGTH[k] for k in FLEETS[Fleet.CLASICA]] == [5, 4, 3, 3, 2]
-    assert [LENGTH[k] for k in FLEETS[Fleet.CUADERNO]] == [4, 3, 3, 2, 2, 2, 1, 1, 1, 1]
+    assert [LENGTH[k] for k in FLEETS[Fleet.CLASSIC]] == [5, 4, 3, 3, 2]
+    assert [LENGTH[k] for k in FLEETS[Fleet.NOTEBOOK]] == [4, 3, 3, 2, 2, 2, 1, 1, 1, 1]
 
 
 def test_cells_beside_and_around():
@@ -67,26 +67,26 @@ def test_every_place_a_ship_fits():
     ("change", "error"),
     [
         ((), None),
-        ((Ship(K.PORTAAVIONES, cell("A7")),), "off the board"),  # N2.2: A7 to A11
-        ((Ship(K.PORTAAVIONES, cell("G10"), True),), "off the board"),
-        ((Ship(K.PORTAAVIONES, -1),), "off the board"),
-        ((Ship(K.PORTAAVIONES, cell("C3"), True),), "same cell"),  # N2.3
-        ((Ship(K.PORTAAVIONES, cell("B1")),), "touch"),  # N2.4: along C1-C4
-        ((Ship(K.PORTAAVIONES, cell("D5"), True),), "touch"),  # only at the corner of C4
-        ((Ship(K.ACORAZADO, cell("A1")),), "every ship"),  # N2.1
+        ((Ship(K.CARRIER, cell("A7")),), "off the board"),  # N2.2: A7 to A11
+        ((Ship(K.CARRIER, cell("G10"), True),), "off the board"),
+        ((Ship(K.CARRIER, -1),), "off the board"),
+        ((Ship(K.CARRIER, cell("C3"), True),), "same cell"),  # N2.3
+        ((Ship(K.CARRIER, cell("B1")),), "touch"),  # N2.4: along C1-C4
+        ((Ship(K.CARRIER, cell("D5"), True),), "touch"),  # only at the corner of C4
+        ((Ship(K.BATTLESHIP, cell("A1")),), "every ship"),  # N2.1
     ],
 )
 def test_where_the_ships_may_go(change, error):
     """N2."""
-    found = problem((*change, *ROWS[len(change) :]), Fleet.CLASICA, touching=False)
+    found = problem((*change, *ROWS[len(change) :]), Fleet.CLASSIC, touching=False)
     assert found is None if error is None else error in (found or "")
 
 
 def test_ships_may_touch_when_the_table_says_so():
     """N2.4."""
-    close = (Ship(K.PORTAAVIONES, cell("B1")), *ROWS[1:])
-    assert problem(close, Fleet.CLASICA, touching=True) is None
-    assert problem(ROWS[:4], Fleet.CLASICA, touching=True)
+    close = (Ship(K.CARRIER, cell("B1")), *ROWS[1:])
+    assert problem(close, Fleet.CLASSIC, touching=True) is None
+    assert problem(ROWS[:4], Fleet.CLASSIC, touching=True)
 
 
 @pytest.mark.parametrize("fleet", Fleet)
@@ -102,7 +102,7 @@ def test_a_fleet_at_random_is_legal(fleet, touching):
 
 def test_both_place_before_anyone_shoots():
     """N2.5, N3.1."""
-    p = Partida(Config(), random.Random(1))
+    p = Match(Config(), random.Random(1))
     with pytest.raises(NavalError, match="not now"):
         p.place(0, ROWS)
     p.deal()
@@ -116,18 +116,18 @@ def test_both_place_before_anyone_shoots():
     with pytest.raises(NavalError, match="placed already"):
         p.place(1, ROWS)
     with pytest.raises(NavalError, match="touch"):
-        p.place(0, (Ship(K.PORTAAVIONES, cell("B1")), *ROWS[1:]))
+        p.place(0, (Ship(K.CARRIER, cell("B1")), *ROWS[1:]))
     p.place(0, tuple(reversed(ROWS)))
     assert p.waters[0].ships == ROWS  # the longest first, whatever the order they came in
     assert p.to_act in (0, 1)
-    assert [e.kind for e in p.events] == ["reparto", "colocar", "colocar", "empieza"]
+    assert [e.kind for e in p.events] == ["deal", "place", "place", "starts"]
 
 
 def test_either_may_shoot_first():
     """N3.1."""
     firsts = set()
     for seed in range(12):
-        p = Partida(Config(), random.Random(seed))
+        p = Match(Config(), random.Random(seed))
         p.deal()
         p.place(0, ROWS)
         p.place(1, ROWS)
@@ -140,18 +140,18 @@ def test_either_may_shoot_first():
 
 def test_water_hit_and_sunk():
     """N5.1-N5.3."""
-    p = partida()
+    p = match()
     (hit,) = p.fire(0, cells("I1"))
-    assert (hit.result, hit.ship) == (Result.TOCADO, None)
+    assert (hit.result, hit.ship) == (Result.HIT, None)
     (sunk,) = p.fire(0, cells("I2"))
-    assert (sunk.result, sunk.ship) == (Result.HUNDIDO, ROWS[-1])
+    assert (sunk.result, sunk.ship) == (Result.SUNK, ROWS[-1])
     (water,) = p.fire(0, cells("J10"))
-    assert water.result == Result.AGUA and p.to_act == 1
+    assert water.result == Result.MISS and p.to_act == 1
 
 
 def test_one_shot_a_turn():
     """N4.1: a hit gives nothing more."""
-    p = partida(tiros=Tiros.UNO)
+    p = match(firing=Firing.ONE)
     p.fire(0, cells("A1"))
     assert p.to_act == 1
     p.fire(1, cells("J10"))
@@ -160,7 +160,7 @@ def test_one_shot_a_turn():
 
 def test_a_hit_shoots_again():
     """N4.2."""
-    p = partida(tiros=Tiros.REPITE)
+    p = match(firing=Firing.HIT_AGAIN)
     p.fire(0, cells("A1"))
     p.fire(0, cells("A2"))
     assert p.to_act == 0
@@ -170,20 +170,20 @@ def test_a_hit_shoots_again():
 
 def test_a_volley_has_a_shot_per_ship_afloat():
     """N4.3."""
-    p = partida(tiros=Tiros.SALVA)
+    p = match(firing=Firing.SALVO)
     assert p.volley(0) == 5
     with pytest.raises(NavalError, match="5 different"):
         p.fire(0, cells("A1"))
     with pytest.raises(NavalError, match="5 different"):
         p.fire(0, cells("A1 A1 A2 A3 A4"))
     shots = p.fire(0, cells("I1 I2 J10 A1 H9"))
-    assert [s.result for s in shots] == ["tocado", "hundido", "agua", "tocado", "agua"]
+    assert [s.result for s in shots] == ["hit", "sunk", "miss", "hit", "miss"]
     assert p.to_act == 1 and p.volley(1) == 4 and p.volley(0) == 5
 
 
 def test_a_volley_is_smaller_when_fewer_cells_are_left():
     """N4.4."""
-    p = partida(tiros=Tiros.SALVA)
+    p = match(firing=Firing.SALVO)
     ship = {c for s in ROWS for c in s.cells}
     p.waters[1].shots = {c: c in ship for c in range(100) if c not in cells("A1 C1 E1")}
     assert p.volley(0) == 3
@@ -194,7 +194,7 @@ def test_a_volley_is_smaller_when_fewer_cells_are_left():
 @pytest.mark.parametrize("where", ["A1", "I3", "H2"])
 def test_no_shot_where_all_is_known(where):
     """N3.3 (shot already), N5.4 (around a ship sunk)."""
-    p = partida()
+    p = match()
     for at in ("A1", "I1", "I2"):
         p.fire(0, cells(at))
     with pytest.raises(NavalError, match="nothing left"):
@@ -204,7 +204,7 @@ def test_no_shot_where_all_is_known(where):
 
 def test_around_a_ship_sunk_may_be_another_when_they_touch():
     """N5.4."""
-    p = partida(touching=True)
+    p = match(touching=True)
     p.fire(0, cells("I1"))
     p.fire(0, cells("I2"))
     assert p.waters[1].clear(True) == frozenset()
@@ -212,7 +212,7 @@ def test_around_a_ship_sunk_may_be_another_when_they_touch():
 
 
 def test_out_of_turn_and_off_the_board():
-    p = partida()
+    p = match()
     with pytest.raises(NavalError, match="not your turn"):
         p.fire(1, [0])
     with pytest.raises(NavalError, match="nothing left"):
@@ -221,20 +221,20 @@ def test_out_of_turn_and_off_the_board():
 
 def test_the_last_ship_sunk_ends_it():
     """N6.1, N6.2."""
-    p = partida(tiros=Tiros.UNO)
+    p = match(firing=Firing.ONE)
     targets = sorted(c for s in ROWS for c in s.cells)
     for i, target in enumerate(targets):
         p.fire(0, [target])
         if i < len(targets) - 1:
             p.fire(1, [99 - i])
     assert p.finished and p.winner == 0 and p.to_act is None
-    assert p.events[-1].kind == "resultado" and p.events[-1].seat == 0
+    assert p.events[-1].kind == "result" and p.events[-1].seat == 0
     with pytest.raises(NavalError, match="over"):
         p.fire(1, [50])
 
 
 def test_no_event_tells_where_a_ship_afloat_is():
     """N5.2, N5.5."""
-    p = partida()
+    p = match()
     p.fire(0, cells("A1"))
     assert all(s.ship is None for e in p.events for s in e.shots)

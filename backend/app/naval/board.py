@@ -14,40 +14,40 @@ CELLS = SIDE * SIDE
 
 
 class ShipKind(StrEnum):
-    PORTAAVIONES = "portaaviones"
-    ACORAZADO = "acorazado"
-    CRUCERO = "crucero"
-    SUBMARINO = "submarino"
-    DESTRUCTOR = "destructor"
-    LANCHA = "lancha"
+    CARRIER = "carrier"
+    BATTLESHIP = "battleship"
+    CRUISER = "cruiser"
+    SUBMARINE = "submarine"
+    DESTROYER = "destroyer"
+    PATROL_BOAT = "patrol_boat"
 
 
 class Fleet(StrEnum):
-    CLASICA = "clasica"
-    CUADERNO = "cuaderno"
+    CLASSIC = "classic"
+    NOTEBOOK = "notebook"
 
 
 LENGTH: dict[ShipKind, int] = {
-    ShipKind.PORTAAVIONES: 5,
-    ShipKind.ACORAZADO: 4,
-    ShipKind.CRUCERO: 3,
-    ShipKind.SUBMARINO: 3,
-    ShipKind.DESTRUCTOR: 2,
-    ShipKind.LANCHA: 1,
+    ShipKind.CARRIER: 5,
+    ShipKind.BATTLESHIP: 4,
+    ShipKind.CRUISER: 3,
+    ShipKind.SUBMARINE: 3,
+    ShipKind.DESTROYER: 2,
+    ShipKind.PATROL_BOAT: 1,
 }
 FLEETS: dict[Fleet, tuple[ShipKind, ...]] = {  # (N1.3), the longest first
-    Fleet.CLASICA: (
-        ShipKind.PORTAAVIONES,
-        ShipKind.ACORAZADO,
-        ShipKind.CRUCERO,
-        ShipKind.SUBMARINO,
-        ShipKind.DESTRUCTOR,
+    Fleet.CLASSIC: (
+        ShipKind.CARRIER,
+        ShipKind.BATTLESHIP,
+        ShipKind.CRUISER,
+        ShipKind.SUBMARINE,
+        ShipKind.DESTROYER,
     ),
-    Fleet.CUADERNO: (
-        ShipKind.ACORAZADO,
-        *(ShipKind.CRUCERO,) * 2,
-        *(ShipKind.DESTRUCTOR,) * 3,
-        *(ShipKind.LANCHA,) * 4,
+    Fleet.NOTEBOOK: (
+        ShipKind.BATTLESHIP,
+        *(ShipKind.CRUISER,) * 2,
+        *(ShipKind.DESTROYER,) * 3,
+        *(ShipKind.PATROL_BOAT,) * 4,
     ),
 }
 

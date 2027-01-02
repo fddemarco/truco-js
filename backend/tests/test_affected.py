@@ -155,12 +155,12 @@ def test_a_renamed_file_is_a_deleted_one_and_a_new_one(tmp_path):
         subprocess.run(["git", *who, *args], cwd=tmp_path, check=True, capture_output=True)  # noqa: S603, S607
 
     git("init")
-    (tmp_path / "señas [id].ts").write_text("x")
+    (tmp_path / "signals [id].ts").write_text("x")
     git("add", ".")
     git("commit", "-m", "one")
-    git("mv", "señas [id].ts", "new.ts")
+    git("mv", "signals [id].ts", "new.ts")
     git("commit", "-m", "two")
-    assert changes(tmp_path, "HEAD^1") == (["new.ts"], ["señas [id].ts"])
+    assert changes(tmp_path, "HEAD^1") == (["new.ts"], ["signals [id].ts"])
 
 
 def test_the_apps_games_are_told_apart():
@@ -169,4 +169,4 @@ def test_the_apps_games_are_told_apart():
     picked = affected_backend(ROOT, ["backend/app/games/ludo/session.py"], [])
     assert "tests/ludo/test_session.py" in picked and "tests/test_ludo_api.py" in picked
     assert "tests/test_rooms_every_game.py" in picked
-    assert "tests/test_damas_api.py" not in picked and "tests/test_games_api.py" not in picked
+    assert "tests/test_checkers_api.py" not in picked and "tests/test_games_api.py" not in picked

@@ -21,38 +21,38 @@ export function flightsOf(beat: {
   for (const e of events) {
     const mine = e.seat === view.me;
     const seat = `seat-${e.seat}`;
-    if (e.kind === "robar") {
-      // From the mazo nobody but who draws it knows which it is.
-      const open = e.source === "pozo" ? e.card : null;
+    if (e.kind === "draw") {
+      // From the stock nobody but who draws it knows which it is.
+      const open = e.source === "pile" ? e.card : null;
       const into = mine ? (view.drawn ?? open) : null;
       cards.push({
         id: "draw",
         card: open ? faceUp(open) : null,
-        path: [open ? [spot(open), "pozo"] : ["mazo"], into ? [spot(into)] : [seat]],
+        path: [open ? [spot(open), "pile"] : ["stock"], into ? [spot(into)] : [seat]],
       });
     }
-    if (e.kind === "tirar" && e.card)
+    if (e.kind === "discard" && e.card)
       cards.push({
         id: cardKey(e.card),
         card: faceUp(e.card),
         path: [
           [spot(e.card), seat],
-          [spot(e.card), "pozo"],
+          [spot(e.card), "pile"],
         ],
       });
     // The one that cuts goes face down.
-    if (e.kind === "cortar")
+    if (e.kind === "cut")
       cards.push({
         id: "cut",
         card: null,
-        path: [e.card ? [spot(e.card), seat] : [seat], ["pozo"]],
+        path: [e.card ? [spot(e.card), seat] : [seat], ["pile"]],
       });
   }
-  if (!cards.length && events.some((e) => e.kind === "reparto")) {
+  if (!cards.length && events.some((e) => e.kind === "deal")) {
     const others = view.seats.filter((s) => s.seat !== view.me && s.cards);
     const dealt = [...others.map((s) => `seat-${s.seat}`), ...view.my_cards.map(spot)];
     dealt.forEach((to, i) =>
-      cards.push({ id: to, card: null, path: [["mazo"], [to]], after: i * DEAL_STEP }),
+      cards.push({ id: to, card: null, path: [["stock"], [to]], after: i * DEAL_STEP }),
     );
   }
   if (!cards.length) return null;

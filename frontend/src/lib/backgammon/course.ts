@@ -20,17 +20,17 @@ import {
 } from "./rules";
 import type { BackgammonCreate } from "./types";
 
-/** The learner against a fácil bot, one partida, with hints. */
+/** The learner against an easy bot, one game, with hints. */
 const practice: TablePractice = {
   path: "/api/backgammon",
   body: ({ name, character }): BackgammonCreate => ({
     target: 1,
-    cubo: false,
+    with_cube: false,
     speed: "normal",
     assisted: true,
     seats: [
       { kind: "human", name, character },
-      { kind: "bot", level: "facil" },
+      { kind: "bot", level: "easy" },
     ],
   }),
 };
@@ -91,14 +91,13 @@ const same = (text: string) => l(text, text);
 export const BACKGAMMON_COURSE: Course = {
   game: "backgammon",
   base: "/backgammon",
-  name: "Backgammon",
   intro: l(
     "Para empezar de cero: tres niveles cortos, y cada uno termina con una partida contra un bot fácil, con pistas.",
     "From scratch: three short levels, each ending with a game against an easy bot, with hints.",
   ),
   levels: [
     {
-      id: "mover",
+      id: "move",
       title: l("Mover las fichas", "Moving the checkers"),
       summary: l("Una carrera con dos dados.", "A race with two dice."),
       practice,
@@ -108,7 +107,7 @@ export const BACKGAMMON_COURSE: Course = {
           title: l("Una carrera", "A race"),
           body: l(
             "Tenés quince fichas claras. Van siempre para el mismo lado: de la casilla 24 bajan hasta la 1. Las casillas 1 a 6, abajo a la derecha, son tu **casa**. Cuando las quince están en casa, las vas sacando del tablero. **Gana el primero que saca todas.** Las oscuras son del rival y van para el otro lado.",
-            "You have fifteen light checkers. They always go the same way: from point 24 down to point 1. Points 1 to 6, at the bottom right, are your **home** (casa). Once all fifteen are home, you take them off the board. **The first to take them all off wins.** The dark ones are the rival's and go the other way.",
+            "You have fifteen light checkers. They always go the same way: from point 24 down to point 1. Points 1 to 6, at the bottom right, are your **home**. Once all fifteen are home, you take them off the board. **The first to take them all off wins.** The dark ones are the rival's and go the other way.",
           ),
           figure: draw(OPENING),
         },
@@ -164,7 +163,7 @@ export const BACKGAMMON_COURSE: Course = {
       ],
     },
     {
-      id: "comer",
+      id: "capture",
       title: l("Comer y cuidarse", "Hitting and staying safe"),
       summary: l("Una ficha sola corre peligro.", "A lone checker is in danger."),
       practice,
@@ -174,7 +173,7 @@ export const BACKGAMMON_COURSE: Course = {
           title: l("Comer", "Hitting"),
           body: l(
             "Si caés justo donde el rival tiene **una sola** ficha, la comés: va a la **barra** del medio y pierde todo lo que avanzó. Acá, con un 3, la de la 24 come la que está sola en la 21.",
-            "If you land right where the rival has **only one** checker, you hit it: it goes to the **bar** (barra) in the middle and loses all the way it had made. Here, with a 3, the one on 24 hits the lone one on 21.",
+            "If you land right where the rival has **only one** checker, you hit it: it goes to the **bar** in the middle and loses all the way it had made. Here, with a 3, the one on 24 hits the lone one on 21.",
           ),
           figure: draw(ALONE, { dice: [3], picked: 24 }),
         },
@@ -221,7 +220,7 @@ export const BACKGAMMON_COURSE: Course = {
       ],
     },
     {
-      id: "sacar",
+      id: "bear_off",
       title: l("Sacar y ganar", "Taking off and winning"),
       summary: l("El final de la carrera.", "The end of the race."),
       practice,

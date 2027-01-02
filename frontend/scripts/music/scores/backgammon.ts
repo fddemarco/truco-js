@@ -70,7 +70,7 @@ const dosDados: Song = {
   ];
 }
 
-const laBarra: Song = {
+const harbourBar: Song = {
   tempo: 112,
   bar: 4,
   band: {
@@ -97,7 +97,7 @@ const laBarra: Song = {
   const boats =
     "a5/4. g5/8 f5/4 c5 | e5/4. f5/8 g5/2 | bb5/4. a5/8 g5/4 e5 | f5/2. c5/4 | d5/4. g5/8 bb5/4 a5 | a5/4. f5/8 d5/2 | c#5/8 e5 g5 bb5 a5/4 e5 | d5/2. r/4";
   const rhythm = { guitar: strum, bass: low, kit };
-  laBarra.form = [
+  harbourBar.form = [
     {
       chords: "Dm | Gm | A7 | Dm",
       parts: {
@@ -127,7 +127,7 @@ const laBarra: Song = {
   ];
 }
 
-const deVuelta: Song = {
+const headingHome: Song = {
   tempo: 80,
   bar: 4,
   band: {
@@ -161,7 +161,7 @@ const deVuelta: Song = {
     "f4/2 d4/4 a3 | g4/4. f4/8 d4/4 b3 | e4/2 g4/4 b4 | a4/4. g4/8 f4/4 c4 | d4/2 f4/4 a4 | g#4/4. f4/8 e4/4 d4 | c4/4. b3/8 a3/4 e4 | e4/8 d4 b3 d4 g#3/2";
   const shimmer = comp("..1.2.3.", { range: ["e4", "e5"], size: 3, ring: true });
   const rhythm = { oud: pluck, bass: low, darbuka: hands };
-  deVuelta.form = [
+  headingHome.form = [
     { chords: "Am | E7", parts: { oud: pluck } },
     { chords: a, parts: { flute: evening, ...rhythm } },
     { chords: a2, parts: { santur: home, ...rhythm } },
@@ -182,7 +182,7 @@ const deVuelta: Song = {
 }
 
 export default {
-  "dos-dados-en-estambul": dosDados,
-  "la-barra-del-puerto": laBarra,
-  "de-vuelta-a-casa": deVuelta,
+  "two-dice-in-istanbul": dosDados,
+  "harbour-bar": harbourBar,
+  "heading-home": headingHome,
 } satisfies Record<string, Song>;

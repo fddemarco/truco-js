@@ -1,5 +1,5 @@
 /**
- * A ludo partida in this browser: the table kit's session (`$lib/table`) plus its two moves
+ * A ludo match in this browser: the table kit's session (`$lib/table`) plus its two moves
  * (roll, move a token) and its beats: a roll takes as long as the die needs to land, a move as
  * long as the token needs to walk.
  */
@@ -23,7 +23,7 @@ export const paceAt = (view: Pick<LudoView, "seats">): number =>
 
 /** The move in a step's events, or null if it has none. */
 export function hopOf(events: readonly LudoEvent[]): Hop | null {
-  const e = events.find((x) => x.kind === "mover");
+  const e = events.find((x) => x.kind === "move");
   if (!e) return null;
   return {
     seat: e.seat!,
@@ -31,7 +31,7 @@ export function hopOf(events: readonly LudoEvent[]): Hop | null {
     start: e.start!,
     end: e.end!,
     eaten: events
-      .filter((x) => x.kind === "comer")
+      .filter((x) => x.kind === "capture")
       .map((x) => ({ seat: x.target!, token: x.token!, start: x.start! })),
   };
 }
@@ -45,12 +45,12 @@ export function stepBeat(
   shaken: number | null = null,
 ): LudoBeat {
   const at = timesOf("ludo", TIMES);
-  const kind = step.events[0]?.kind ?? "reparto";
+  const kind = step.events[0]?.kind ?? "deal";
   const mine = step.seat === me;
   const hop = hopOf(step.events);
-  const think = mine || kind === "reparto" ? 0 : at.think;
+  const think = mine || kind === "deal" ? 0 : at.think;
   let ms = at.start;
-  if (kind === "tirar") {
+  if (kind === "roll") {
     ms = 1000 * paceAt(step.view) * rollLeft(mine ? shaken : null) + at.look;
     if (step.events.length > 1) ms += at.news;
   } else if (hop) ms = 1000 * paceAt(step.view) * moveSeconds(hop) + (hop.eaten.length ? 300 : 80);
@@ -106,12 +106,12 @@ export class LudoSession extends TableSession<LudoView, LudoBeat> {
 
   async roll(): Promise<void> {
     this.shaking = performance.now();
-    await this.move({ kind: "tirar" });
+    await this.move({ kind: "roll" });
     this.shaking = null;
   }
 
   advance(token: number): Promise<void> {
-    return this.move({ kind: "mover", token });
+    return this.move({ kind: "move", token });
   }
 
   private async move(body: Omit<LudoPlay, "since">): Promise<void> {

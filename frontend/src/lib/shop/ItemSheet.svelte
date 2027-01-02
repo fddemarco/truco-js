@@ -3,7 +3,7 @@
   import { t } from "$lib/i18n.svelte";
   import Sheet from "$lib/setup/Sheet.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
-  import Fosforos from "./Fosforos.svelte";
+  import Matchsticks from "./Matchsticks.svelte";
   import ItemPicture from "./ItemPicture.svelte";
   import { itemOfPet, nameOf, type Item } from "./items";
   import { buy, lacksPet, purse } from "./purse.svelte";
@@ -37,8 +37,8 @@
           type="button"
           class="btn btn-primary min-h-12 justify-center text-base"
           aria-label={t("shop.buy", { n: item.price })}
-          disabled={item.price > purse.fosforos}
-          onclick={() => buy(item)}><Fosforos n={item.price} /></button
+          disabled={item.price > purse.matchsticks}
+          onclick={() => buy(item)}><Matchsticks n={item.price} /></button
         >
         <AccountTrouble />
       {/if}

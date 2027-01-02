@@ -24,8 +24,8 @@ PLAIN = random.Random
 THINKING = {"WORLDS": 2, "NODES": 300, "DEALS": 5, "CANDIDATES": 1}
 JUNK = [
     *(None, True, False, 0, 1, -1, 3, 39, 1000, 2.0, 2.5, 1e400, "", "1", "1.0", " 7 ", "abc"),
-    *("ñ", "á" * 50, "normal", "human", "bot", "oro", "true", "x ", [], {}, [1], [None]),
-    *([[1, 2]], {"a": 1}, {"number": 1, "suit": "oro"}, [1] * 60),
+    *("ñ", "á" * 50, "normal", "human", "bot", "coin", "true", "x ", [], {}, [1], [None]),
+    *([[1, 2]], {"a": 1}, {"number": 1, "suit": "coin"}, [1] * 60),
 ]
 
 
@@ -74,17 +74,17 @@ def moves(game: str, view: dict[str, Any], sample: Any, pick: random.Random) -> 
     if game == "truco":
         return [{"action": a} for a in pick.sample(view["actions"], min(1, len(view["actions"])))]
     if isinstance(hint, int):
-        tries.append({"kind": "mover", "token": hint})
+        tries.append({"kind": "move", "token": hint})
     elif isinstance(hint, list) and hint:
-        tries += [{"kind": k, "cells": hint} for k in ("tirar", "disparar")] + [{"cells": hint}]
+        tries += [{"kind": k, "cells": hint} for k in ("shoot", "fire")] + [{"cells": hint}]
     elif isinstance(hint, dict):
         said = {k: v for k, v in hint.items() if v is not None}
         tries.append(said)
-        for kind in ("jugar", "tirar", "anotar", "cambiar", "pasar"):
+        for kind in ("play", "discard", "write", "swap", "pass"):
             tries.append({**said, "kind": kind})
         if "change" in said:
-            tries.append({"kind": "cambiar", "letters": said["change"]})
-    return [*tries, {"kind": "tirar"}, sample.move]
+            tries.append({"kind": "swap", "letters": said["change"]})
+    return [*tries, {"kind": "discard"}, sample.move]
 
 
 def main(which: str, out: str) -> None:
@@ -115,7 +115,7 @@ def main(which: str, out: str) -> None:
     for path in ("bots/presets", "games/scoring"):
         request("GET", f"/api/{path}")
     pick = random.Random(9)
-    formats = [("reglamento", 6), ("parejas", 4), ("pica_pica", 2)]
+    formats = [("rulebook", 6), ("pairs", 4), ("pica_pica", 2)]
     for game, entry in GAMES.items():
         if game == "truco":
             rooms = [

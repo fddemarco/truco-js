@@ -1,4 +1,5 @@
 <script lang="ts" generics="O extends RoomOptions">
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { onMount } from "svelte";
   import { page } from "$app/state";
   import type { RoomBot, RoomOptions, RoomSeat, RoomView } from "$lib/api/client";
@@ -18,7 +19,7 @@
   import type { RoomSession } from "./room.svelte";
 
   // The room of an online game, whichever it is: who is here, where they sit, and what they
-  // will play. The host's screen has the same menus as Partida local, moves people with two
+  // will play. The host's screen has the same menus as Match local, moves people with two
   // taps (or by dragging) and starts.
   interface Props {
     room: RoomSession;
@@ -35,7 +36,8 @@
   const waiting = $derived(members.filter((s) => s.place === null));
   const free = $derived(Array.from({ length: view.places }, (_, i) => i).filter((p) => !at(p)));
   const bots = $derived(members.filter((s) => s.kind === "bot"));
-  const nameOf = (s: RoomSeat) => s.name || t("setup.guest");
+  const nameOf = (s: RoomSeat) =>
+    (s.kind === "bot" && CHARACTER_NAMES[s.character]) || s.name || t("setup.guest");
 
   // --- what is played ---
 
@@ -136,7 +138,7 @@
   }
   const url = $derived(page.url.origin + page.url.pathname);
   const invite = async () =>
-    told((await shareLink(t("game.invite", { game: game.name }), url)) === "copied");
+    told((await shareLink(t("game.invite", { game: nameOfGame(game.id) }), url)) === "copied");
   const copy = async () => told(await copyLink(url));
 
   let now = $state(Date.now());

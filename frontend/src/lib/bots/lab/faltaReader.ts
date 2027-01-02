@@ -1,22 +1,22 @@
 /**
  * Rule bots that don't pay every falta envido. The rule bots answer an envido of 2 points and a
- * falta worth the partido with one threshold, so a net that trains against them learns that the
+ * falta worth the match with one threshold, so a net that trains against them learns that the
  * falta is free money. Any team bot (`base`) can answer it by its chance of winning instead:
  *
  * - `reads-falta/<bar>/<base>` wants a falta sung out of nothing only with a chance of at least
  *   `bar` percent. One that raises its own team's envido says less: a lower bar (`RAISE`). Near
  *   the end the falta is worth less, and the bar falls with it (`barFor`). It always wants if
- *   saying no loses the partido.
- * - `varied/<base>` is another of four each partido: the base as it is, or with a bar of 50, 75
+ *   saying no loses the match.
+ * - `varied/<base>` is another of four each match: the base as it is, or with a bar of 50, 75
  *   or 90. A net that meets only one kind learns that every rival folds, or that every one pays.
  *
- * The chance is that of the best tanto it knows of (its own, its partners' if it sees their cards,
- * or a partner's "buen envido") against as many hands at random as rivals are in the mano. For the
+ * The chance is that of the best tally it knows of (its own, its partners' if it sees their cards,
+ * or a partner's "good envido") against as many hands at random as rivals are in the hand. For the
  * lab only: rivals to train and measure against (`resolveTeam`).
  */
 
 import * as A from "../sim/actions.ts";
-import { ANSWERING, isSena, NOBODY } from "../sim/mesa.ts";
+import { ANSWERING, isSignal, NOBODY } from "../sim/teamTable.ts";
 import type { Rng } from "../sim/rng.ts";
 import {
   buildTeam,
@@ -26,7 +26,7 @@ import {
   type TeamSpec,
 } from "../bots/team.ts";
 
-/** Percent of the times that a tanto of 20, 21 ... 33 wins against 1, 2 or 3 hands at random, a
+/** Percent of the times that a tally of 20, 21 ... 33 wins against 1, 2 or 3 hands at random, a
  * tie being half (4 million deals each). Below 20 it hardly ever does. */
 const WINS = [
   [42, 45, 49, 53, 59, 65, 72, 79, 85, 90, 93, 96, 98, 99],
@@ -37,26 +37,26 @@ const RAISE = 55;
 /** The bars of `varied`; 0: the base's own answer. */
 const VARIED = [0, 50, 75, 90];
 
-/** What a partner's "buen envido" is worth: the least it is shown with is 28. */
+/** What a partner's "good envido" is worth: the least it is shown with is 28. */
 const SHOWN = 29;
 
-function knownTanto(obs: TeamObservation, share: boolean): number {
-  let best = obs.myTanto();
+function knownTally(obs: TeamObservation, share: boolean): number {
+  let best = obs.myTally();
   for (let s = obs.team; s < obs.m.players; s += 2) {
     if (s === obs.seat || !obs.m.isActive(s)) continue;
-    if (share) best = Math.max(best, obs.mateTanto[s]);
+    if (share) best = Math.max(best, obs.mateTally[s]);
     else if (obs.shownEnvido(s)) best = Math.max(best, SHOWN);
   }
   return best;
 }
 
-/** The chance, in percent, that `tanto` wins the envido against `rivals` hands at random. */
-export function envidoWins(tanto: number, rivals: number): number {
-  return tanto < 20 ? 0 : WINS[rivals - 1][tanto - 20];
+/** The chance, in percent, that `tally` wins the envido against `rivals` hands at random. */
+export function envidoWins(tally: number, rivals: number): number {
+  return tally < 20 ? 0 : WINS[rivals - 1][tally - 20];
 }
 
 /** The bar for a falta worth `points`. With 1 or 2 at stake a no gives away about as much as
- * losing, so any tanto will do; with 3 to 5 it already takes a good one. Measured by playing out
+ * losing, so any tally will do; with 3 to 5 it already takes a good one. Measured by playing out
  * both answers to the champions' faltas. */
 export function barFor(points: number, bar: number, raised: boolean): number {
   if (points <= 2) return 0;
@@ -69,12 +69,12 @@ function answerFalta(obs: TeamObservation, bar: number, share: boolean): number 
   if (m.phase !== ANSWERING || m.envidoPending === NOBODY) return -1;
   if (m.envidoCalls[m.envidoLen - 1] !== A.FALTA_ENVIDO - A.ENVIDO) return -1;
   const them = 1 - obs.team;
-  // What the falta gives them: in malas, all they lack for the partido.
+  // What the falta gives them: in the lower half, all they lack for the match.
   const from = barFor(m.envidoValue(true, them), bar, m.envidoLen > 1);
   let rivals = 0;
   for (let s = them; s < m.players; s += 2) if (m.isActive(s)) rivals++;
   const foldLoses = m.liveScore(them) + m.envidoValue(false, them) >= m.target;
-  const wants = foldLoses || envidoWins(knownTanto(obs, share), rivals) >= from;
+  const wants = foldLoses || envidoWins(knownTally(obs, share), rivals) >= from;
   return wants || !obs.isLegal(A.NO_QUIERO) ? A.QUIERO : A.NO_QUIERO;
 }
 
@@ -87,8 +87,8 @@ function reader(name: string, spec: TeamSpec, bar: (rng: Rng) => number, reset?:
     act(obs, rng) {
       const from = bar(rng);
       const a = base.act(obs, rng);
-      // Its señas first: they are free, and answer nothing.
-      const answer = from && !isSena(a) ? answerFalta(obs, from, share) : -1;
+      // Its signals first: they are free, and answer nothing.
+      const answer = from && !isSignal(a) ? answerFalta(obs, from, share) : -1;
       return answer < 0 ? a : answer;
     },
     signal: base.signal && ((obs, rng) => base.signal!(obs, rng)),

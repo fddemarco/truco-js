@@ -292,7 +292,7 @@ const heart = `<path d="M0 8C-14-2-9-13-1-8L0-7L1-8C9-13 14-2 0 8Z" fill="#e8503
 const puffball = (rx: number, ry: number, seed: number) =>
   `<path d="${fluff(0, 0, rx, ry, 30, 5, seed)}" fill="${WHITE}" ${soft}/>`;
 
-/** Pochoclo. */
+/** Popcorn. */
 export const dog: string = `
   <g class="pose sit">
     <ellipse cx="150" cy="181" rx="58" ry="6" fill="rgb(0 0 0/.32)"/>

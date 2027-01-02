@@ -28,23 +28,23 @@ const messages = gameMessages({
   en: {
     "account.enter": "Sign in to play",
     "account.why":
-      "With your Google account, your fósforos and what you buy with them are kept safe and follow you to another phone. After that you can play offline.",
+      "With your Google account, your matchsticks and what you buy with them are kept safe and follow you to another phone. After that you can play offline.",
     "account.privacy":
-      "We keep a number Google gives your account, your fósforos and your things. Not your name or your email.",
+      "We keep a number Google gives your account, your matchsticks and your things. Not your name or your email.",
     "account.signIn": "Sign in with Google",
     "account.in":
-      "You're signed in with Google: your fósforos and your things are kept in your account. Spending them needs a connection.",
+      "You're signed in with Google: your matchsticks and your things are kept in your account. Spending them needs a connection.",
     "account.failed": "You couldn't be signed in. Check your connection and try again.",
     "account.signOut": "Sign out",
     "account.erase": "Delete the account",
     "account.eraseSure":
-      "Your account, its fósforos and what you bought with them are deleted for good, on all your phones.",
+      "Your account, its matchsticks and what you bought with them are deleted for good, on all your phones.",
     "account.eraseDo": "Delete it all",
     "account.eraseNo": "Don't delete",
     "account.erased": "Your account was deleted.",
     "account.eraseFailed": "It couldn't be deleted. Try again when you're online.",
-    "account.offline": "Your account's fósforos can't be spent without a connection. Try again.",
-    "account.refused": "It wasn't bought: your fósforos or the price changed. Look again.",
+    "account.offline": "Your account's matchsticks can't be spent without a connection. Try again.",
+    "account.refused": "It wasn't bought: your matchsticks or the price changed. Look again.",
     "account.over": "You were signed out of your account. Sign in again to go on.",
   },
 });

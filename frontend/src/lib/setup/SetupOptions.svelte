@@ -11,7 +11,7 @@
 
   /**
    * How a table of any game plays: how many in sight, everything else in floating menus
-   * (Personalizar) whose buttons say what is set.
+   * (Customize) whose buttons say what is set.
    */
   interface Props {
     game: SetupGame<O>;

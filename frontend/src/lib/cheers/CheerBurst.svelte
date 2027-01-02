@@ -82,7 +82,7 @@
     --most: 23rem;
     --wide: calc(62 * var(--cheer-vw, 1vw));
     /* `--cheer-vw` and `--cheer-vh`: the window's measures, or a smaller one's (lib/dev/Frame).
-       As wide as the level says, and never wider than the screen or taller than half of it. */
+       As wide as the level says, and never wider than the screen or workshop than half of it. */
     --width: min(var(--most), var(--wide), 46 * var(--cheer-vh, 1vh) * var(--ratio));
     position: fixed;
     inset: 0;

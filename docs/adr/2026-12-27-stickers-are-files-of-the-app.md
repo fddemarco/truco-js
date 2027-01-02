@@ -5,7 +5,7 @@
 
 ## Context
 
-Ignitro gives its players stickers for their chats, free, with fósforos the first time they add a pack.
+Ignitro gives its players stickers for their chats, free, with matchsticks the first time they add a pack.
 The app has no server, and each chat app takes stickers in its own way:
 
 - **WhatsApp** has no public packs. An app on the phone offers them through a content provider, and WhatsApp reads them from it, then and whenever they change. A pack is all still (100 KB each) or all moving (500 KB each).
@@ -18,17 +18,17 @@ The page shows them, and `StickersProvider` gives those same files to WhatsApp, 
 
 In Telegram they are two public packs of the owner's account, uploaded with a bot (`tools/stickers/telegram.py`), and the app only opens their links.
 
-The gift of 500 fósforos is given once in total, whichever the app. For WhatsApp, it is given when WhatsApp says it has the pack.
+The gift of 500 matchsticks is given once in total, whichever the app. For WhatsApp, it is given when WhatsApp says it has the pack.
 Telegram can't be asked, so opening the link is enough.
-It is a third way to earn fósforos, after playing and [sharing the app](2026-12-27-sharing-pays-not-installing.md). They are still never sold.
+It is a third way to earn matchsticks, after playing and [sharing the app](2026-12-27-sharing-pays-not-installing.md). They are still never sold.
 
 ## Options considered
 
 - **Importing into Telegram from the app.** One mechanism for both, but against Telegram's rules, and a pack added that way would never get new stickers.
 - **Stickers downloaded from a server.** New ones without updating the app, but it needs a public address, and the site is private.
-- **An app of only stickers.** What most sticker packs are. It would split the players in two, and couldn't give fósforos in this one.
-- **A gift for each app, or for each pack.** More fósforos for more taps, and Telegram's can't be checked.
-- **No gift for Telegram.** Safer, but someone who only uses Telegram would get nothing. The fósforos only buy looks for their own phone, so a false one hurts nobody.
+- **An app of only stickers.** What most sticker packs are. It would split the players in two, and couldn't give matchsticks in this one.
+- **A gift for each app, or for each pack.** More matchsticks for more taps, and Telegram's can't be checked.
+- **No gift for Telegram.** Safer, but someone who only uses Telegram would get nothing. The matchsticks only buy looks for their own phone, so a false one hurts nobody.
 
 ## Consequences
 

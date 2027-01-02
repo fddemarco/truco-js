@@ -4,11 +4,12 @@
  * "qwerty" places each move by how often it comes up, for the left hand on the keyboard and the
  * right on the mouse: the cards rest under three fingers (S D F), the answers sit right above
  * them (E quiero, W no quiero), truco on R, the envido family down the index column (T G B),
- * son buenas on A. Moves that give the mano away (Q, Z) and the rare interactive ones (X C V,
- * Y H) are a reach away. Space cuts, señas are held on 1–8.
+ * son buenas on A. Moves that give the hand away (Q, Z) and the rare interactive ones (X C V,
+ * Y H) are a reach away. Space cuts, signals are held on 1–8.
  */
 import type { ActionKind, CardModel, GameAction } from "$lib/api/client";
-import { SENA_NAMES, SENAS, SPOTS, type BodySpot, type Sena } from "$lib/avatar/avatar";
+import { SIGNALS, SPOTS, type BodySpot, type Signal } from "$lib/avatar/avatar";
+import { SIGNAL_NAMES } from "$lib/avatar/names";
 import { flags } from "$lib/flags";
 import { t, type MessageKey } from "$lib/i18n.svelte";
 
@@ -23,23 +24,23 @@ export const PLAY_COMMANDS = [
   "falta_envido",
   "truco",
   "son_buenas",
-  "me_voy_al_mazo",
-  "nos_vamos_al_mazo",
-  "objetar",
-  "perdon",
-  "mostrar",
-  "tapar",
-  "reclamar",
+  "fold",
+  "team_fold",
+  "challenge",
+  "apology",
+  "show",
+  "cover",
+  "claim",
   "look_left",
   "look_right",
 ] as const;
 export type PlayCommand = (typeof PLAY_COMMANDS)[number];
-/** A seña is held: the time the key is down is how long it lasts. */
-export type Command = PlayCommand | Sena;
-export const COMMANDS: Command[] = [...PLAY_COMMANDS, ...SENAS];
+/** A signal is held: the time the key is down is how long it lasts. */
+export type Command = PlayCommand | Signal;
+export const COMMANDS: Command[] = [...PLAY_COMMANDS, ...SIGNALS];
 
 /** The moves that only the interactive mode has. */
-const INTERACTIVE: Command[] = ["objetar", "perdon", "mostrar", "tapar", "reclamar"];
+const INTERACTIVE: Command[] = ["challenge", "apology", "show", "cover", "claim"];
 export const inThisBuild = (command: Command) =>
   flags.interactive || !INTERACTIVE.includes(command);
 
@@ -47,7 +48,7 @@ export const inThisBuild = (command: Command) =>
 export const KEY_GROUPS: { title: MessageKey; commands: Command[] }[] = [
   { title: "keys.group.cards", commands: ["card1", "card2", "card3"] },
   {
-    title: "keys.group.cantos",
+    title: "keys.group.calls",
     commands: [
       "quiero",
       "no_quiero",
@@ -60,16 +61,16 @@ export const KEY_GROUPS: { title: MessageKey; commands: Command[] }[] = [
   },
   {
     title: "keys.group.other",
-    commands: ["me_voy_al_mazo", "nos_vamos_al_mazo", ...INTERACTIVE.filter(inThisBuild)],
+    commands: ["fold", "team_fold", ...INTERACTIVE.filter(inThisBuild)],
   },
   { title: "keys.group.table", commands: ["look_left", "look_right"] },
-  { title: "keys.group.senas", commands: SENAS },
+  { title: "keys.group.signals", commands: SIGNALS },
 ];
 
-/** What a command does, in the UI language (señas by their name). */
+/** What a command does, in the UI language (signals by their name). */
 export function commandLabel(c: Command): string {
-  return c.startsWith("sena_")
-    ? SENA_NAMES[c as Sena]
+  return c.startsWith("signal_")
+    ? SIGNAL_NAMES[c as Signal]
     : t(`keys.cmd.${c as PlayCommand}` as MessageKey);
 }
 
@@ -92,23 +93,23 @@ export const PRESET_BINDINGS: Record<KeyPreset, Bindings> = {
     real_envido: "KeyG",
     falta_envido: "KeyB",
     son_buenas: "KeyA",
-    me_voy_al_mazo: "KeyQ",
-    nos_vamos_al_mazo: "KeyZ",
-    objetar: "KeyX",
-    reclamar: "KeyC",
-    perdon: "KeyV",
-    mostrar: "KeyY",
-    tapar: "KeyH",
+    fold: "KeyQ",
+    team_fold: "KeyZ",
+    challenge: "KeyX",
+    claim: "KeyC",
+    apology: "KeyV",
+    show: "KeyY",
+    cover: "KeyH",
     look_left: "ArrowLeft",
     look_right: "ArrowRight",
-    sena_01: "Digit1",
-    sena_02: "Digit2",
-    sena_03: "Digit3",
-    sena_04: "Digit4",
-    sena_05: "Digit5",
-    sena_06: "Digit6",
-    sena_07: "Digit7",
-    sena_12: "Digit8",
+    signal_01: "Digit1",
+    signal_02: "Digit2",
+    signal_03: "Digit3",
+    signal_04: "Digit4",
+    signal_05: "Digit5",
+    signal_06: "Digit6",
+    signal_07: "Digit7",
+    signal_12: "Digit8",
   },
 };
 
@@ -179,16 +180,16 @@ function commandFor(kind: ActionKind): PlayCommand | null {
     case "retruco":
     case "vale_cuatro":
       return "truco";
-    // The flor's cantos take the envido's places in the panel, and so its keys.
+    // The flor's calls take the envido's places in the panel, and so its keys.
     case "flor":
       return "envido";
     case "contraflor":
       return "real_envido";
     case "contraflor_al_resto":
       return "falta_envido";
-    case "pedir_perdon":
-    case "aceptar_perdon":
-      return "perdon";
+    case "apologize":
+    case "accept_apology":
+      return "apology";
     default:
       return (PLAY_COMMANDS as readonly string[]).includes(kind) ? (kind as PlayCommand) : null;
   }
@@ -223,18 +224,18 @@ export function actionForKey(
     if (!card) return null;
     return (
       actions.find(
-        (a) => a.kind === "jugar" && a.card?.number === card.number && a.card?.suit === card.suit,
+        (a) => a.kind === "play" && a.card?.number === card.number && a.card?.suit === card.suit,
       ) ?? null
     );
   }
   return actions.find((a) => commandFor(a.kind) === command) ?? null;
 }
 
-/** The seña a held key makes, if any. */
-export function senaForCode(
+/** The signal a held key makes, if any. */
+export function signalForCode(
   code: string,
   bindings: Bindings,
-): { sena: Sena; spot: BodySpot } | null {
-  const sena = SENAS.find((s) => bindings[s] === code);
-  return sena ? { sena, spot: SPOTS[sena][0] } : null;
+): { signal: Signal; spot: BodySpot } | null {
+  const signal = SIGNALS.find((s) => bindings[s] === code);
+  return signal ? { signal, spot: SPOTS[signal][0] } : null;
 }

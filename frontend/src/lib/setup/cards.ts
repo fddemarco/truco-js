@@ -1,6 +1,5 @@
 /**
- * The setup of the card games whose options are a few values each (escoba, chinchón, chancho
- * va): each lists its options and the rest, from remembering the last table to the bot menu,
+ * The setup of the card games whose options are a few values each (escoba, chinchón, pig): each lists its options and the rest, from remembering the last table to the bot menu,
  * is here. Truco's (`truco.svelte.ts`) has more to it.
  */
 import type { RoomOptions } from "$lib/api/client";
@@ -30,7 +29,6 @@ export interface CardOption<O> {
 
 export interface CardGame<O extends RoomOptions> {
   id: TableGameId & O["game"];
-  name: string;
   path: string;
   /** The option that says how many play. One with a `label` is about something else: the main
    * choice of a game that is always for the same number of people. */
@@ -43,7 +41,7 @@ export interface CardGame<O extends RoomOptions> {
   sharesDevice: boolean;
 }
 
-/** A switch for the move a dificil bot would make, on your turn. A game without it has hints only in
+/** A switch for the move a hard bot would make, on your turn. A game without it has hints only in
  * its lessons (docs/ui-decisions/2027-01-01-hints-are-for-the-lessons.md). */
 export const HINTS = {
   key: "assisted",
@@ -89,7 +87,7 @@ function botMenu(groups: BotChoiceGroup[]): BotMenu {
     seat(choice) {
       const bot = parseChoice(cards.has(choice) ? choice : champion);
       return "bot" in bot
-        ? { kind: "client_bot", client_bot: bot.bot, level: "dificil" }
+        ? { kind: "client_bot", client_bot: bot.bot, level: "hard" }
         : { kind: "bot", level: bot.level as BotSeat["level"] };
     },
     choiceOf: (bot) => (bot.startsWith("level:") ? bot : `bot:${bot}`),
@@ -119,7 +117,6 @@ export function cardGame<O extends RoomOptions>(game: CardGame<O>): SetupGame<O>
 
   return {
     id: game.id,
-    name: game.name,
     load(): LastTable<O> {
       let last: { options?: Record<string, unknown>; bots?: Record<string, string> } = {};
       try {
@@ -172,7 +169,7 @@ export function cardGame<O extends RoomOptions>(game: CardGame<O>): SetupGame<O>
       botMenu(
         game.bots((name) =>
           t(
-            (["facil", "normal", "dificil"].includes(name)
+            (["easy", "normal", "hard"].includes(name)
               ? `setup.level.${name}`
               : `${game.id}.bot.${name}`) as MessageKey,
           ),

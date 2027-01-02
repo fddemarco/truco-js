@@ -54,10 +54,10 @@ const PRIZES: ReadonlyMap<string, number> = new Map(
 export const prizesOf = (levels: readonly string[]): number =>
   levels.reduce((sum, key) => sum + (PRIZES.get(key) ?? 0), 0);
 
-/** In the purse's gifts, a level whose fósforos were collected. */
+/** In the purse's gifts, a level whose matchsticks were collected. */
 const giftOf = (key: string): string => `achievement.${key}`;
 
-/** The levels of an achievement whose fósforos wait to be collected. None where there is no shop. */
+/** The levels of an achievement whose matchsticks wait to be collected. None where there is no shop. */
 export const uncollected = (game: string, each: Achievement): string[] =>
   flags.shop
     ? each.levels
@@ -102,7 +102,7 @@ async function count(game: string, id: string, deeds: () => Deed[] | Promise<Dee
  * device shared by several people always wins.
  * `mySeats` are the seats played from this device, and `mates` those of them that are one person's.
  * The levels it reaches are announced: by Google Play to whoever is signed in there, else by us.
- * Their fósforos wait in the achievements' page (`collect`).
+ * Their matchsticks wait in the achievements' page (`collect`).
  */
 export async function awardFor(
   view: TableView,

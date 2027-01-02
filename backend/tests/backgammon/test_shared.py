@@ -1,6 +1,6 @@
 """The browser's own moves, for choosing a turn and for the lessons
 (`frontend/src/lib/backgammon/rules.ts`), are the engine's: both agree with `turns.json`, the
-moves that can come first on boards from whole partidas.
+moves that can come first on boards from whole games.
 
 Written with `uv run python -m tests.backgammon.test_shared` after changing the rules."""
 
@@ -11,14 +11,14 @@ from pathlib import Path
 from app.backgammon.board import CHECKERS, OFF, START, Position, legal, plays, to_play
 
 SHARED = Path(__file__).parents[3] / "frontend/src/lib/backgammon/turns.json"
-PARTIDAS = 4
+GAMES = 4
 
 
 def turns() -> list[str]:
     """`<mine> <theirs> <dice> <start>-<die> ...`: a side is its 26 counts, in hexadecimal."""
     rng = random.Random(9)
     out = []
-    for _ in range(PARTIDAS):
+    for _ in range(GAMES):
         at = Position(START, START)
         while at.theirs[OFF] < CHECKERS:
             dice = (rng.randint(1, 6), rng.randint(1, 6))

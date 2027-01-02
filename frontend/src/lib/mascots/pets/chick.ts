@@ -39,7 +39,7 @@ const drawing = `
 
 export default {
   id: "chick",
-  name: "Pío",
+  name: { es: "Pío", en: "Pío" },
   draw: () => drawing,
   head: { x: 150, half: 66, eyes: 120 },
   paw: paw(WING),

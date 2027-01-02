@@ -4,16 +4,20 @@ import type { GameMusic } from "$lib/songs";
 export default {
   playlist: "carnival",
   songs: [
-    { title: "Candombe caliente", category: "carnival", file: "/audio/generala/cubilete.ogg" },
     {
-      title: "Murga medialuna",
+      title: { es: "Candombe caliente", en: "Hot Candombe" },
       category: "carnival",
-      file: "/audio/generala/generala-servida.ogg",
+      file: "/audio/generala/dice-shaker.ogg",
     },
     {
-      title: "Brasas del Barrio Sur",
+      title: { es: "Murga medialuna", en: "Crescent Murga" },
       category: "carnival",
-      file: "/audio/generala/tercer-tiro.ogg",
+      file: "/audio/generala/generala-served.ogg",
+    },
+    {
+      title: { es: "Brasas del Barrio Sur", en: "Embers of Barrio Sur" },
+      category: "carnival",
+      file: "/audio/generala/third-roll.ogg",
     },
   ],
 } satisfies GameMusic;

@@ -17,19 +17,19 @@ import {
   parseLeague,
   PLAYER,
   versionFor,
-  withPartido,
+  withMatch,
   type League,
   type Next,
 } from "./league";
 import { prizeOf, SECRET } from "./prizes";
-import { meet, ROCA, TIER_IDS, TIERS, toWin, type Rival, type Tier, type TierId } from "./tiers";
+import { meet, ROCK, TIER_IDS, TIERS, toWin, type Rival, type Tier, type TierId } from "./tiers";
 
-/** Who the player is in the story. The other one, Roca's other pupil, is a rival. */
-export const HEROES = ["novato", "novata"] as const;
+/** Who the player is in the story. The other one, Rock's other pupil, is a rival. */
+export const HEROES = ["rookie", "novice"] as const;
 export type Hero = (typeof HEROES)[number];
-/** Who can be chosen: Novata waits for a story of her own. */
+/** Who can be chosen: Novice waits for a story of her own. */
 export const heroes = (): readonly Hero[] =>
-  HEROES.filter((hero) => hero !== "novata" || flags.novataStory);
+  HEROES.filter((hero) => hero !== "novice" || flags.noviceStory);
 
 /** The hero that was stored. Whoever had begun with one who can't be chosen now goes on as the
  * other, with all they have won. */
@@ -38,12 +38,12 @@ function parseHero(raw: unknown): Hero | null {
   return !hero || heroes().includes(hero) ? (hero ?? null) : heroes()[0];
 }
 
-/** `series` is against a league's champion, where there is one, and `final` the one against Roca,
+/** `series` is against a league's champion, where there is one, and `final` the one against Rock,
  * which comes after it and has no rival number. */
 export const KINDS = ["match", "playoff", "series", "final"] as const;
 export type Kind = (typeof KINDS)[number];
 
-/** The partido on the table: its game's id, and what it is worth. */
+/** The match on the table: its game's id, and what it is worth. */
 export interface StoryTable {
   id: string;
   tier: TierId;
@@ -59,24 +59,24 @@ export interface Story {
   /** The champions beaten in their series. */
   beaten: TierId[];
   leagues: Partial<Record<TierId, League>>;
-  /** Each series being played, or as it ended: the player's partidos first. */
+  /** Each series being played, or as it ended: the player's matches first. */
   series: Partial<Record<TierId, [number, number]>>;
   table: StoryTable | null;
-  /** What each league waits for before its next partido: a trip, or its start. */
+  /** What each league waits for before its next match: a trip, or its start. */
   waits: Partial<Record<TierId, Wait>>;
-  /** The rivals, by id, who lost a partido to the player: each opens its bot (`opens.ts`). */
+  /** The rivals, by id, who lost a match to the player: each opens its bot (`opens.ts`). */
   bested: string[];
-  /** Whether Roca was beaten. */
+  /** Whether Rock was beaten. */
   final: boolean;
   /** The comics already seen, or skipped. */
   read: ComicId[];
-  /** The partido where Roca teaches (`lesson/`): its game's id while it is on the table, and
+  /** The match where Rock teaches (`lesson/`): its game's id while it is on the table, and
    * whether it was played to its end, or skipped. */
   lesson: string | null;
   taught: boolean;
   /** The leagues whose class was had, or skipped, out of a comic. */
   classes: TierId[];
-  /** Whether the player said no to Roca's invitation to the first league: he asks again. */
+  /** Whether the player said no to Rock's invitation to the first league: he asks again. */
   declined: boolean;
 }
 
@@ -154,16 +154,16 @@ export function parseStory(raw: string | null): Story {
       story.waits[id] = { from: from!, minutes: minutes! };
     const league = parseLeague(TIERS[id], leagues[id]);
     if (league) story.leagues[id] = league;
-    const partidos = series[id];
+    const matches = series[id];
     const need = toWin(TIERS[id].series?.bestOf ?? 0);
     if (
       TIERS[id].series &&
-      Array.isArray(partidos) &&
-      partidos.length === 2 &&
-      partidos.every((n) => isCount(n, need)) &&
-      partidos[0] + partidos[1] < 2 * need
+      Array.isArray(matches) &&
+      matches.length === 2 &&
+      matches.every((n) => isCount(n, need)) &&
+      matches[0] + matches[1] < 2 * need
     )
-      story.series[id] = [partidos[0], partidos[1]];
+      story.series[id] = [matches[0], matches[1]];
   }
   return story;
 }
@@ -193,13 +193,13 @@ function change(changes: Partial<Story>): void {
 /** A league with the rivals this player meets. */
 export const tierOf = (tier: TierId): Tier => meet(TIERS[tier], kept.hero);
 
-/** Who is across the table in a partido. */
+/** Who is across the table in a match. */
 export const rivalOf = (tier: TierId, kind: Kind, rival: number): Rival =>
-  kind === "final" ? ROCA : tierOf(tier).rivals[rival - 1];
+  kind === "final" ? ROCK : tierOf(tier).rivals[rival - 1];
 
 /** What the player wears: each league won changes one thing. */
 export function look(): Character {
-  const hero = kept.hero ?? "novato";
+  const hero = kept.hero ?? "rookie";
   const last = TIER_IDS.findLast((id) => kept.won.includes(id));
   return last ? `${hero}_${last}` : hero;
 }
@@ -229,29 +229,29 @@ export function chooseHero(hero: Hero): void {
   log.info("story.started", { hero });
 }
 
-/** Whether Roca waits at the club: the world champion lost their series. */
+/** Whether Rock waits at the club: the world champion lost their series. */
 export const finalIsOpen = (): boolean => kept.beaten.includes(TIER_IDS[TIER_IDS.length - 1]);
 
 /* ---------- Comics ---------- */
 
 /** What opens each league: its comics, one after the other. */
 const OPENS: Partial<Record<TierId, readonly ComicId[]>> = {
-  barrial: ["opening", "teacher"],
+  neighborhood: ["opening", "teacher"],
   provincial: ["road"],
-  nacional: ["country"],
-  mundial: ["world"],
+  national: ["country"],
+  world: ["world"],
 };
 
 /** What is seen on arriving at each rival of a league, in their order, before playing them. */
 const ARRIVALS: Partial<Record<TierId, readonly ComicId[]>> = {
-  nacional: ["mendoza", "tucuman", "cordoba", "mardel", "ushuaia"],
+  national: ["mendoza", "tucuman", "cordoba", "mardel", "ushuaia"],
 };
 
 /** A league's comics, if it has any with this player in them. */
 export const comicsOf = (tier: TierId): ComicId[] =>
-  (OPENS[tier] ?? []).filter((comic) => DRAWN[comic].includes(kept.hero ?? "novato"));
+  (OPENS[tier] ?? []).filter((comic) => DRAWN[comic].includes(kept.hero ?? "rookie"));
 
-/** The comic that goes on after the partido where Roca teaches: it waits for it. */
+/** The comic that goes on after the match where Rock teaches: it waits for it. */
 const AFTER_LESSON: ComicId = "teacher";
 
 /** A league's first comic still to see, for whoever hasn't started it. */
@@ -263,11 +263,11 @@ function unread(tier: TierId): ComicId | null {
 /** Whether a league still has a comic, or the lesson between them, before it starts. */
 export const comicsLeft = (tier: TierId): boolean => unread(tier) !== null;
 
-/** Whether what comes now in a league is Roca's lesson. */
+/** Whether what comes now in a league is Rock's lesson. */
 export const lessonDue = (tier: TierId): boolean => !kept.taught && unread(tier) === AFTER_LESSON;
 
-/** The comic that comes once the last league's champion is beaten, before the last partido, and
- * the one that ends the story, once Roca is. */
+/** The comic that comes once the last league's champion is beaten, before the last match, and
+ * the one that ends the story, once Rock is. */
 const BEFORE_FINAL: ComicId = "truth";
 const AFTER_FINAL: ComicId = "equals";
 function finalComic(tier: TierId): ComicId | null {
@@ -275,19 +275,19 @@ function finalComic(tier: TierId): ComicId | null {
   const told = kept.final ? [BEFORE_FINAL, AFTER_FINAL] : [BEFORE_FINAL];
   return (
     told.find(
-      (comic) => DRAWN[comic].includes(kept.hero ?? "novato") && !kept.read.includes(comic),
+      (comic) => DRAWN[comic].includes(kept.hero ?? "rookie") && !kept.read.includes(comic),
     ) ?? null
   );
 }
 
 /** The comic of the place where the player has just arrived: once the trip is over, and before the
- * first partido against its rival. */
+ * first match against its rival. */
 function arrival(tier: TierId, now?: number): ComicId | null {
   const next = nextIn(tier);
   if (next?.kind !== "match" || next.won.some(Boolean)) return null;
   if (kept.table || kept.won.includes(tier) || waitLeft(tier, now)) return null;
   const comic = ARRIVALS[tier]?.[next.rival - 1];
-  return comic && DRAWN[comic].includes(kept.hero ?? "novato") && !kept.read.includes(comic)
+  return comic && DRAWN[comic].includes(kept.hero ?? "rookie") && !kept.read.includes(comic)
     ? comic
     : null;
 }
@@ -299,17 +299,17 @@ export const comicDue = (tier: TierId, now?: number): ComicId | null =>
 export const readComic = (comic: ComicId): void =>
   change({ read: COMIC_IDS.filter((id) => id === comic || kept.read.includes(id)) });
 
-/** Roca has dealt his lesson. */
-export const sitWithRoca = (id: string): void => change({ lesson: id });
+/** Rock has dealt his lesson. */
+export const sitWithRock = (id: string): void => change({ lesson: id });
 /** The lesson got to match point, or was skipped: the comic goes on. */
 export function taught(): void {
   log.info("story.taught", { game_id: kept.lesson });
   change({ lesson: null, taught: true });
 }
 /** The player gave the lesson up: it can be played again. */
-export const leaveRoca = (): void => change({ lesson: null });
+export const leaveRock = (): void => change({ lesson: null });
 
-/** Whether Roca's class comes now, by itself: before a league that no comic of the player's tells
+/** Whether Rock's class comes now, by itself: before a league that no comic of the player's tells
  * the way to. The first one's is the lesson. */
 export const classDue = (tier: TierId): boolean =>
   tier !== TIER_IDS[0] &&
@@ -321,7 +321,7 @@ export const classDue = (tier: TierId): boolean =>
   !kept.classes.includes(tier);
 export const hadClass = (tier: TierId): void => change({ classes: having(kept.classes, tier) });
 
-/** Whether Roca still has to invite the player to the first league: after its comics, until they
+/** Whether Rock still has to invite the player to the first league: after its comics, until they
  * say yes. Saying yes starts it. */
 export const invitationDue = (tier: TierId): boolean =>
   tier === TIER_IDS[0] &&
@@ -338,8 +338,8 @@ export function decline(): void {
 
 const MINUTE = 60_000;
 
-/** The milliseconds a league still waits. Only where there are fósforos to skip it with, not for
- * whoever has Ignitro completo, and never more than the whole wait, whatever was done to the clock. */
+/** The milliseconds a league still waits. Only where there are matchsticks to skip it with, not for
+ * whoever has Ignitro full, and never more than the whole wait, whatever was done to the clock. */
 export function waitLeft(tier: TierId, now = Date.now()): number {
   const wait = kept.waits[tier];
   if (!wait || !flags.shop || hasFull()) return 0;
@@ -347,7 +347,7 @@ export function waitLeft(tier: TierId, now = Date.now()): number {
   return Math.min(whole, Math.max(0, wait.from + whole - now));
 }
 
-/** The fósforos that a minute costs: the rests are hours, so theirs are cheaper
+/** The matchsticks that a minute costs: the rests are hours, so theirs are cheaper
  * (docs/adr/2026-12-30-skipping-a-wait-is-expensive.md). */
 const A_MINUTE = { trip: 20, rest: 2 };
 
@@ -355,7 +355,7 @@ const A_MINUTE = { trip: 20, rest: 2 };
 export const isTravelling = (tier: TierId): boolean =>
   nextIn(tier)?.kind === "match" && !!kept.leagues[tier]?.matches.length;
 
-/** What skipping what is `left` of a wait costs, in tens of fósforos. */
+/** What skipping what is `left` of a wait costs, in tens of matchsticks. */
 export const skipPrice = (tier: TierId, left: number): number =>
   Math.ceil(((left / MINUTE) * A_MINUTE[isTravelling(tier) ? "trip" : "rest"]) / 10) * 10;
 
@@ -374,7 +374,7 @@ function wait(tiers: Partial<Record<TierId, number>>): void {
   change({ waits: { ...kept.waits, ...Object.fromEntries(added) } });
 }
 
-/** After a partido of a league: the trip to the next rival, or the rest until a league starts. */
+/** After a match of a league: the trip to the next rival, or the rest until a league starts. */
 function moveOn(tier: TierId): void {
   const next = nextIn(tier);
   if (next?.kind === "match" && !next.won.some(Boolean)) wait({ [tier]: TIERS[tier].trip });
@@ -397,13 +397,13 @@ export function startLeague(tier: TierId, seed = Math.floor(Math.random() * 2 **
   log.info("story.league_started", { tier });
 }
 
-/** What comes now in a league; null when it hasn't started or its other partidos are missing. */
+/** What comes now in a league; null when it hasn't started or its other matches are missing. */
 export function nextIn(tier: TierId): Next | null {
   const league = kept.leagues[tier];
   return league ? nextFor(TIERS[tier], league) : null;
 }
 
-/** The version of truco of the player's next partido against a rival of a league. */
+/** The version of truco of the player's next match against a rival of a league. */
 export function versionIn(tier: TierId, rival: number): VersionId | undefined {
   const league = kept.leagues[tier];
   return versionFor(TIERS[tier], rival, league ? legAgainst(league, rival) : 0, league?.seed ?? 0);
@@ -420,31 +420,31 @@ export function seriesState(tier: TierId): SeriesState {
   return mine >= need ? "won" : theirs >= need ? "lost" : "playing";
 }
 
-/** Play a series from its first partido. */
+/** Play a series from its first match. */
 export function startSeries(tier: TierId): void {
   if (seriesState(tier) === "locked" || kept.table?.kind === "series") return;
   change({ series: { ...kept.series, [tier]: [0, 0] } });
   log.info("story.series_started", { tier });
 }
 
-/** A partido of the story was dealt: until it ends, it is the only one. */
+/** A match of the story was dealt: until it ends, it is the only one. */
 export function sit(table: StoryTable): void {
   justBested = null;
   change({ table });
 }
 
 let justBested = $state<string | null>(null);
-/** The rival beaten for the first time in the last partido, until the next one is dealt. */
+/** The rival beaten for the first time in the last match, until the next one is dealt. */
 export const newlyBested = (): string | null => justBested;
 
-/** The partido on the table ended, with the player's points and the rival's: whoever has more won.
+/** The match on the table ended, with the player's points and the rival's: whoever has more won.
  * Any other game, or this one told again, changes nothing. */
 export async function finish(id: string, points: readonly [number, number]): Promise<void> {
   const { table } = kept;
   if (table?.id !== id) return;
   const { tier, kind, rival } = table;
   const won = points[0] > points[1];
-  log.info("story.partido", {
+  log.info("story.match", {
     tier,
     kind,
     rival: rivalOf(tier, kind, rival).id,
@@ -472,9 +472,7 @@ export async function finish(id: string, points: readonly [number, number]): Pro
   const match = { a: PLAYER, b: rival, leg, playoff };
   change({
     table: null,
-    leagues: league
-      ? { ...kept.leagues, [tier]: withPartido(league, match, points) }
-      : kept.leagues,
+    leagues: league ? { ...kept.leagues, [tier]: withMatch(league, match, points) } : kept.leagues,
   });
   await catchUp(tier);
   moveOn(tier);

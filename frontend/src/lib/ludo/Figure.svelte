@@ -12,7 +12,7 @@
     sides,
     die = null,
     show = [],
-    barreras = true,
+    blockades = true,
     crop,
     caption,
   }: {
@@ -20,7 +20,7 @@
     die?: number | null;
     /** The first side's tokens whose move is marked. */
     show?: number[];
-    barreras?: boolean;
+    blockades?: boolean;
     crop?: { at: Spot; w: number; h: number };
     caption?: Text;
   } = $props();
@@ -28,7 +28,7 @@
   const offers = $derived.by((): Offer[] => {
     const standing = placed(sides, 0);
     return show.flatMap((token) => {
-      const end = landing(sides, 0, token, die ?? 0, barreras);
+      const end = landing(sides, 0, token, die ?? 0, blockades);
       if (end === null) return [];
       const to = spotOf(sides[0].arm, end, token);
       return [{ seat: 0, token, from: standing[token].at, to, eats: false }];

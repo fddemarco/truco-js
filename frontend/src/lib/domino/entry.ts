@@ -3,8 +3,8 @@ import type { GameEntry } from "$lib/games";
 
 export default {
   id: "domino",
-  name: "Dominó",
-  group: "mesa",
+  name: { es: "Dominó", en: "Dominoes" },
+  group: "table",
   order: 9,
   hint: "hub.domino",
   players: [2, 4],

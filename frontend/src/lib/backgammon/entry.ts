@@ -3,9 +3,9 @@ import type { GameEntry } from "$lib/games";
 
 export default {
   id: "backgammon",
-  name: "Backgammon",
-  group: "mesa",
+  name: { es: "Backgammon", en: "Backgammon" },
+  group: "table",
   hint: "hub.backgammon",
   players: [2, 2],
-  art: ["/backgammon/tablero.svg"],
+  art: ["/backgammon/board.svg"],
 } satisfies GameEntry;

@@ -1,7 +1,7 @@
 /** Dominó: tiles slammed on a table in a Caribbean square. Merengue, bachata and steel drums. */
 import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
-const dobleSeis: Song = {
+const doubleSix: Song = {
   tempo: 134,
   bar: 4,
   band: {
@@ -33,7 +33,7 @@ const dobleSeis: Song = {
   const jaleo =
     "g4/8 d4 g4 b4 r b4 a4 g4 | g4 d4 g4 b4 r b4 a4 g4 | f#4 d4 f#4 a4 r c5 a4 f#4 | f#4 d4 f#4 a4 r c5 a4 f#4 | a4 f#4 a4 c5 r d5 c5 a4 | a4 f#4 a4 c5 r d5 c5 a4 | b4 g4 b4 d5 r d5 b4 g4 | g4/4 r/2.";
   const rhythm = { piano: chop, bass: low, kit };
-  dobleSeis.form = [
+  doubleSix.form = [
     {
       chords: "G | D7 | D7 | G",
       parts: {
@@ -58,7 +58,7 @@ const dobleSeis: Song = {
   ];
 }
 
-const laTranca: Song = {
+const theDeadlock: Song = {
   tempo: 126,
   bar: 4,
   band: {
@@ -87,7 +87,7 @@ const laTranca: Song = {
   const blocked =
     "f5/4. e5/8 d5/4 a4 | b4/4. d5/8 g5/4 f5 | e5/4. d5/8 c5/4 g4 | a4/4 c5 e5/2 | f5/4. e5/8 d5/4 f5 | e5/8 d5 b4 g#4 b4/4 d5 | c5/8 b4 a4 b4 c5 d5 e5/4 | a4/2. r/4";
   const rhythm = { segunda: strum, bass: low, kit };
-  laTranca.form = [
+  theDeadlock.form = [
     {
       chords: "Am | G | F | E7",
       parts: {
@@ -121,7 +121,7 @@ const laTranca: Song = {
   ];
 }
 
-const plazaAlSol: Song = {
+const sunnySquare: Song = {
   tempo: 112,
   bar: 4,
   band: {
@@ -152,7 +152,7 @@ const plazaAlSol: Song = {
   const under =
     "d4/8 f#4 a4 d5 a4 f#4 d4/4 | g4/8 b4 d5 g5 d5 b4 g4/4 | a4/8 c#5 e5 g5 e5 c#5 a4/4 | d4/8 f#4 a4 d5 a4 f#4 d4/4 | d4/8 f#4 a4 d5 a4 f#4 d4/4 | g4/8 b4 d5 g5 d5 b4 g4/4 | a4/8 c#5 e5 g5 e5 c#5 a4/4 | d4/8 f#4 a4 d5 r/2";
   const rhythm = { guitar: skank, bass: low, kit };
-  plazaAlSol.form = [
+  sunnySquare.form = [
     {
       chords: "D | G | A7 | D",
       parts: {
@@ -178,7 +178,7 @@ const plazaAlSol: Song = {
 }
 
 export default {
-  "doble-seis": dobleSeis,
-  "la-tranca": laTranca,
-  "plaza-al-sol": plazaAlSol,
+  "double-six": doubleSix,
+  "the-deadlock": theDeadlock,
+  "sunny-square": sunnySquare,
 } satisfies Record<string, Song>;

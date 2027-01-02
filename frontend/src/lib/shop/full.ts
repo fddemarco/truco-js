@@ -1,4 +1,4 @@
-/** What only Ignitro completo brings, for whoever offers it. */
+/** What only Ignitro full brings, for whoever offers it. */
 import { brings, ITEMS } from "./items";
 import { FULL } from "./products";
 

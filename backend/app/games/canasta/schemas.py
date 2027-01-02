@@ -33,12 +33,12 @@ class CanastaOptions(BaseModel):
     """How a canasta table plays, whoever sits at it."""
 
     game: Literal["canasta"] = "canasta"
-    # parejas: 2 v 2, partners across; mano_a_mano: 1 v 1; tres: three, everyone alone
-    format: CanastaFormat = CanastaFormat.PAREJAS
-    target: Literal[1500, 3000, 5000] = 5000  # the points that win the partida
+    # pairs: 2 v 2, partners across; heads_up: 1 v 1; three: three, everyone alone
+    format: CanastaFormat = CanastaFormat.PAIRS
+    target: Literal[1500, 3000, 5000] = 5000  # the points that win the match
     # The wait after a hand before the next deal: normal, fast or instant.
     speed: GameSpeed = "normal"
-    # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
+    # Assisted: each human seat's view carries a `hint`, the move a hard bot would make.
     assisted: bool = False
 
 
@@ -52,25 +52,23 @@ class CardBody(BaseModel):
 
 
 class LayBody(BaseModel):
-    """Cards of the hand that go to the side's juego of `number`: a new one, or more for it."""
+    """Cards of the hand that go to the side's meld of `number`: a new one, or more for it."""
 
     number: int = Field(ge=1, le=13)
     cards: list[CardBody] = Field(max_length=60)
 
 
 class CanastaPlay(BaseModel):
-    """- `robar`: draw from the mazo
-    - `levantar`: take the pozo; the first of `lays` is what joins its top card (no cards: it
-      joins a juego of the side by itself), the others go down with it
-    - `terminar`: with no mazo left, end the hand instead of taking the pozo
-    - `bajar`: put `lays` down
-    - `tirar`: throw `card`, which ends the turn
-    - `cortar`: put the whole hand down, as the view's `way_out` says
-    - `preguntar`: ask the partner whether to cut; `responder`: answer it (`yes`)"""
+    """- `draw`: draw from the stock
+    - `take`: take the pile; the first of `lays` is what joins its top card (no cards: it
+      joins a meld of the side by itself), the others go down with it
+    - `finish`: with no stock left, end the hand instead of taking the pile
+    - `lay`: put `lays` down
+    - `discard`: throw `card`, which ends the turn
+    - `cut`: put the whole hand down, as the view's `way_out` says
+    - `ask`: ask the partner whether to cut; `answer`: answer it (`yes`)"""
 
-    kind: Literal[
-        "robar", "levantar", "terminar", "bajar", "tirar", "cortar", "preguntar", "responder"
-    ]
+    kind: Literal["draw", "take", "finish", "lay", "discard", "cut", "ask", "answer"]
     lays: list[LayBody] = Field([], max_length=12)
     card: CardBody | None = None
     yes: bool = False
@@ -105,14 +103,14 @@ class CanastaMoveView(BaseModel):
 
 
 class MeldView(BaseModel):
-    """A juego on the table; the natural cards first."""
+    """A meld on the table; the natural cards first."""
 
     model_config = READ
 
     number: int
     cards: list[CardModel]
     canasta: bool  # seven cards or more
-    clean: bool  # no comodines
+    clean: bool  # no jokers
 
 
 class CanastaSideView(BaseModel):
@@ -122,19 +120,19 @@ class CanastaSideView(BaseModel):
 
     melds: list[MeldView]  # by number, the ace last
     red_threes: list[CardModel]
-    minimum: int  # the points its first juegos need this hand
+    minimum: int  # the points its first melds need this hand
     opened: bool
     canastas: int
 
 
 class CanastaSeatView(TableSeatView):
-    team: int  # parejas: 0 or 1 (partners sit across); everyone alone: the seat
+    team: int  # pairs: 0 or 1 (partners sit across); everyone alone: the seat
     cards: int  # how many cards the seat holds
 
 
 class CanastaEventView(EventView):
-    clean: bool | None = None  # canasta: without comodines
-    yes: bool | None = None  # responder
+    clean: bool | None = None  # canasta: without jokers
+    yes: bool | None = None  # answer
     hidden: bool | None = None  # cortar: en oculta
 
 
@@ -156,7 +154,7 @@ class CanastaHandResultView(BaseModel):
 
     model_config = READ
 
-    cutter: int | None  # the seat that cut; None: the mazo ran out
+    cutter: int | None  # the seat that cut; None: the stock ran out
     hidden: bool  # en oculta
     counts: list[CanastaCountView]  # by team
     left: list[list[CardModel]]  # the cards each seat was left with
@@ -175,12 +173,12 @@ class CanastaStepView(BaseModel):
 
 class CanastaView(TableView[CanastaSeatView]):
     """The canasta table as one seat (or a spectator) sees it. `score` is by team (each
-    seat's own in formats without partners). Events: `reparto` (`seat` starts), `tres_rojo`
-    (`cards` put on the table), `robar` (`number` cards from the mazo), `levantar` (the pozo:
-    `number` cards, `card` on top), `bajar` (`cards` to the juego of `number`), `canasta`
-    (that juego became one, `clean` or not), `tirar` (`card`), `preguntar`, `responder`
-    (`yes`), `cortar` (`hidden`: en oculta), `sin_mazo` (the hand ended without a cut),
-    `fin_mano` (`points` per team) and `resultado` (`points`: the final score, `team` the
+    seat's own in formats without partners). Events: `deal` (`seat` starts), `red_three`
+    (`cards` put on the table), `draw` (`number` cards from the stock), `take` (the pile:
+    `number` cards, `card` on top), `lay` (`cards` to the meld of `number`), `canasta`
+    (that meld became one, `clean` or not), `discard` (`card`), `ask`, `answer`
+    (`yes`), `cut` (`hidden`: en concealed), `no_deck` (the hand ended without a cut),
+    `hand_end` (`points` per team) and `result` (`points`: the final score, `team` the
     winner)."""
 
     game: str = "canasta"
@@ -192,24 +190,24 @@ class CanastaView(TableView[CanastaSeatView]):
     hand_number: int  # 0 before the first deal
     starter: int | None = None  # who played first in the hand
     phase: Phase | None = None  # None before the first deal
-    mazo: int = 0  # cards face down
-    pozo: int = 0  # cards in the discard pile
-    pozo_top: CardModel | None = None
-    # A comodín or a red three in it: it takes two natural cards, for everyone.
+    stock: int = 0  # cards face down
+    pile: int = 0  # cards in the discard pile
+    pile_top: CardModel | None = None
+    # A joker or a red three in it: it takes two natural cards, for everyone.
     frozen: bool = False
     sides: list[CanastaSideView] = []  # by team
     my_cards: list[CardModel] = []  # sorted: black threes, 4 to ace, twos, jokers
     drawn: list[CardModel] = []  # what the viewer just took, on their turn
-    # On the viewer's turn: the ways to take the pozo (what goes down from the hand, first
+    # On the viewer's turn: the ways to take the pile (what goes down from the hand, first
     # what joins the top card), how they'd cut, and whether they may ask their partner.
     takes: list[list[LayView]] = []
     way_out: WayOutView | None = None
     can_ask: bool = False
     answer: bool | None = None  # what the partner said this turn (False: no cutting)
-    assisted: bool = False  # the partida gives hints
-    hint: CanastaMoveView | None = None  # assisted: a dificil bot's move, on their turn
+    assisted: bool = False  # the match gives hints
+    hint: CanastaMoveView | None = None  # assisted: a hard bot's move, on their turn
     last_hand: CanastaHandResultView | None = None
-    winner: int | None = None  # the team that won the partida
+    winner: int | None = None  # the team that won the match
     finished: bool = False
     # The steps after the request's `since` (on arrival: the hand's since the viewer's last
     # move, played from `base`, the table before them).

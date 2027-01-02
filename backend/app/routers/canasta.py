@@ -16,34 +16,34 @@ from app.routers.games import SeatToken, create_game, run_game
 router = APIRouter(prefix="/canasta", tags=["canasta"])
 
 CREATE_EXAMPLES: dict[str, Example] = {
-    "parejas": {
+    "pairs": {
         "summary": "Two against two, you and a bot against two bots",
         "value": {
-            "format": "parejas",
+            "format": "pairs",
             "seats": [
                 {"kind": "human", "name": "Ana"},
                 {"kind": "bot", "level": "normal"},
-                {"kind": "bot", "level": "dificil"},
+                {"kind": "bot", "level": "hard"},
                 {"kind": "bot", "level": "normal"},
             ],
         },
     },
-    "mano_a_mano": {
+    "heads_up": {
         "summary": "One against one, to 1500",
         "value": {
-            "format": "mano_a_mano",
+            "format": "heads_up",
             "target": 1500,
-            "seats": [{"kind": "human"}, {"kind": "bot", "level": "facil"}],
+            "seats": [{"kind": "human"}, {"kind": "bot", "level": "easy"}],
         },
     },
 }
 
 PLAY_EXAMPLES: dict[str, Example] = {
-    "robar": {"summary": "Draw from the mazo", "value": {"kind": "robar"}},
-    "levantar": {
-        "summary": "Take the pozo, whose top card is a king, with two kings of the hand",
+    "draw": {"summary": "Draw from the stock", "value": {"kind": "draw"}},
+    "take": {
+        "summary": "Take the pile, whose top card is a king, with two kings of the hand",
         "value": {
-            "kind": "levantar",
+            "kind": "take",
             "lays": [
                 {
                     "number": 13,
@@ -55,10 +55,10 @@ PLAY_EXAMPLES: dict[str, Example] = {
             ],
         },
     },
-    "bajar": {
+    "lay": {
         "summary": "Put two nines and a joker down",
         "value": {
-            "kind": "bajar",
+            "kind": "lay",
             "lays": [
                 {
                     "number": 9,
@@ -71,11 +71,11 @@ PLAY_EXAMPLES: dict[str, Example] = {
             ],
         },
     },
-    "tirar": {
+    "discard": {
         "summary": "Throw the 4 of clubs",
-        "value": {"kind": "tirar", "card": {"number": 4, "suit": "club"}},
+        "value": {"kind": "discard", "card": {"number": 4, "suit": "club"}},
     },
-    "cortar": {"summary": "Put everything down and end the hand", "value": {"kind": "cortar"}},
+    "cut": {"summary": "Put everything down and end the hand", "value": {"kind": "cut"}},
 }
 
 
@@ -93,10 +93,10 @@ def new_game(
     body: Annotated[CanastaCreate, Body(openapi_examples=CREATE_EXAMPLES)],
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
-    """A new canasta partida: its `format` (`parejas` 2 v 2 with partners across,
-    `mano_a_mano`, or `tres` alone), the `target` (1500, 3000 or 5000) and one entry per seat
-    (bots with a `level`: `facil`, `normal`, `dificil`). Human seats are taken with
-    `POST /api/games/{game_id}/join`; the partida starts once all of them are."""
+    """A new canasta match: its `format` (`pairs` 2 v 2 with partners across,
+    `heads_up`, or `three` alone), the `target` (1500, 3000 or 5000) and one entry per seat
+    (bots with a `level`: `easy`, `normal`, `hard`). Human seats are taken with
+    `POST /api/games/{game_id}/join`; the match starts once all of them are."""
     return create_game(body, creator)
 
 
@@ -110,9 +110,9 @@ def play(
     body: Annotated[CanastaPlay, Body(openapi_examples=PLAY_EXAMPLES)],
     token: SeatToken,
 ) -> CanastaView:
-    """A turn is several moves: `robar` or `levantar` first, then any number of `bajar`, and
-    `tirar` to end it, or `cortar`. The view's `phase` says which it is, `takes` the ways to
-    take the pozo and `way_out` how the hand would go down whole. In parejas, `preguntar`
-    asks the partner whether to cut and `responder` answers. Answers with the table after the
+    """A turn is several moves: `draw` or `take` first, then any number of `lay`, and
+    `discard` to end it, or `cut`. The view's `phase` says which it is, `takes` the ways to
+    take the pile and `way_out` how the hand would go down whole. In pairs, `ask`
+    asks the partner whether to cut and `answer` answers. Answers with the table after the
     move and the bots after it. Another game's table is 404 here."""
     return run_game(game_id, lambda g: as_kind(g, CanastaSession).play(token, body), body.since)

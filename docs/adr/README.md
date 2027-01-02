@@ -2,7 +2,7 @@
 
 One short file per decision that is architectural: wide impact, global effect, or hard to change later. Examples: how state is stored, the API's shape, what runs where (server, browser, offline), security and abuse limits, data that is deleted or kept, dependencies on a hosting plan.
 
-**UI and design decisions never go here**, however wide their effect: the table's look, layout, colours, controls and copy are logged in [ui-decisions/](../ui-decisions/README.md). Game rules stay in the reglamentos.
+**UI and design decisions never go here**, however wide their effect: the table's look, layout, colours, controls and copy are logged in [ui-decisions/](../ui-decisions/README.md). Game rules stay in the rulebooks.
 
 ## How to add one
 

@@ -32,7 +32,7 @@ const seat = (i: number, name: string, over: Partial<RoomSeat> = {}): RoomSeat =
   seat: i,
   id: `m${i}`,
   name,
-  character: "sombra",
+  character: "shadow",
   marker: null,
   kind: "human",
   joined: true,
@@ -46,7 +46,7 @@ const seat = (i: number, name: string, over: Partial<RoomSeat> = {}): RoomSeat =
 
 let version = 1;
 function room(over: Partial<RoomView> = {}): RoomView {
-  const format = over.places === 4 ? "parejas_pica_pica" : "pica_pica";
+  const format = over.places === 4 ? "pairs_pica_pica" : "pica_pica";
   return {
     id: "r1",
     game: "truco",
@@ -97,7 +97,7 @@ beforeEach(() => {
   POST.mockImplementation(async () => ok(now));
   PUT.mockImplementation(async () => ok(now));
   DELETE.mockImplementation(async () => ok(now));
-  updateProfile({ ...DEFAULT_PROFILE, name: "Ana", character: "sombra" });
+  updateProfile({ ...DEFAULT_PROFILE, name: "Ana", character: "shadow" });
 });
 
 describe("the host's room", () => {
@@ -122,7 +122,7 @@ describe("the host's room", () => {
     await open(room());
     await click("radio", "3 v 3");
     expect(calls(PUT, "/options")[0].body).toMatchObject({
-      format: "reglamento",
+      format: "rulebook",
       mode: "strict",
       team_names: ["Los Horneros", "Las Calandrias"],
     });
@@ -225,9 +225,7 @@ describe("the room of another card game", () => {
   it("names the bots in it", async () => {
     const bot = (i: number, name: string) =>
       seat(i, "Sombra", { kind: "bot", bot: name, host: false });
-    await open(
-      chinchon({ seats: [seat(0, "Ana"), bot(1, "level:facil"), bot(2, "heur-tuned-1")] }),
-    );
+    await open(chinchon({ seats: [seat(0, "Ana"), bot(1, "level:easy"), bot(2, "heur-tuned-1")] }));
     expect(screen.getByRole("button", { name: /Sombra.*Fácil/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Sombra.*Cortador/ })).toBeTruthy();
   });
@@ -253,7 +251,7 @@ describe("a guest's room", () => {
     });
     await open(room({ me: null }), null);
     await waitFor(() => expect(loadRoom("r1")).toBe("tb"));
-    expect(calls(POST, "/join")[0].body).toEqual({ name: "Beto", character: "sombra" });
+    expect(calls(POST, "/join")[0].body).toEqual({ name: "Beto", character: "shadow" });
     expect(await screen.findByText("Ana elige los equipos y empieza la partida")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Empezar/ })).toBeNull();
     expect(screen.queryByRole("radio")).toBeNull();

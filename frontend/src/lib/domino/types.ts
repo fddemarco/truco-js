@@ -18,10 +18,10 @@ export interface Tile {
 }
 
 export const FORMATS: readonly { id: DominoFormat; players: number }[] = [
-  { id: "mano_a_mano", players: 2 },
-  { id: "parejas", players: 4 },
-  { id: "tres", players: 3 },
-  { id: "cuatro", players: 4 },
+  { id: "heads_up", players: 2 },
+  { id: "pairs", players: 4 },
+  { id: "three", players: 3 },
+  { id: "four", players: 4 },
 ];
 export const TARGETS = [50, 100] as const;
 

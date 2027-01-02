@@ -56,13 +56,13 @@
       }
     },
     {
-      "name": "rl-faltero-clutch",
+      "name": "rl-falta-lover-clutch",
       "rating": 1547.9991038219673,
       "error": 2.2512949929360846,
       "games": 37300,
       "tier": "high",
       "spec": {
-        "name": "rl-faltero-clutch",
+        "name": "rl-falta-lover-clutch",
         "family": "rl",
         "params": {
           "hidden": 32,
@@ -102,13 +102,13 @@
       }
     },
     {
-      "name": "rl-derecho-2-clutch",
+      "name": "rl-straight-2-clutch",
       "rating": 1493.4835482722206,
       "error": 2.143130836754143,
       "games": 37300,
       "tier": "high",
       "spec": {
-        "name": "rl-derecho-2-clutch",
+        "name": "rl-straight-2-clutch",
         "family": "rl",
         "params": {
           "hidden": 32,
@@ -133,13 +133,13 @@
       }
     },
     {
-      "name": "rl-partido-nomem",
+      "name": "rl-match-nomem",
       "rating": 1471.492062469336,
       "error": 2.1097997574015923,
       "games": 37300,
       "tier": "high",
       "spec": {
-        "name": "rl-partido-nomem",
+        "name": "rl-match-nomem",
         "family": "rl",
         "params": {
           "hidden": 32,
@@ -213,16 +213,16 @@
       }
     },
     {
-      "name": "veleta-2",
+      "name": "weathervane-2",
       "rating": 1424.0333951114835,
       "error": 2.0570687090572535,
       "games": 37300,
       "tier": "medium",
       "spec": {
-        "name": "veleta-2",
+        "name": "weathervane-2",
         "family": "bandit",
         "params": {
-          "arms": "[{\"family\":\"odds\",\"params\":{\"envido_sing\":0.329,\"envido_accept\":0.682,\"envido_raise\":0.958,\"falta\":0.93,\"envido_bluff\":0.425,\"truco_sing\":0.713,\"truco_accept\":0.306,\"truco_raise\":0.642,\"bluff\":0.284,\"lead1\":\"low\",\"lead2\":\"low\"},\"name\":\"odds-tuned-1\"},{\"family\":\"threshold\",\"params\":{\"card_order\":\"cheapest_winner\",\"envido_sing_threshold\":0,\"envido_call\":\"envido\",\"envido_accept_threshold\":27,\"truco_sing_threshold\":11,\"truco_accept_threshold\":7,\"truco_raise_threshold\":14,\"bluff\":0.824,\"envido_raise_threshold\":31},\"name\":\"threshold-tuned-1\"},{\"family\":\"faltero\",\"name\":\"faltero\"}]",
+          "arms": "[{\"family\":\"odds\",\"params\":{\"envido_sing\":0.329,\"envido_accept\":0.682,\"envido_raise\":0.958,\"falta\":0.93,\"envido_bluff\":0.425,\"truco_sing\":0.713,\"truco_accept\":0.306,\"truco_raise\":0.642,\"bluff\":0.284,\"lead1\":\"low\",\"lead2\":\"low\"},\"name\":\"odds-tuned-1\"},{\"family\":\"threshold\",\"params\":{\"card_order\":\"cheapest_winner\",\"envido_sing_threshold\":0,\"envido_call\":\"envido\",\"envido_accept_threshold\":27,\"truco_sing_threshold\":11,\"truco_accept_threshold\":7,\"truco_raise_threshold\":14,\"bluff\":0.824,\"envido_raise_threshold\":31},\"name\":\"threshold-tuned-1\"},{\"family\":\"falta-lover\",\"name\":\"falta-lover\"}]",
           "prior": "0.35,0.45,0.2",
           "rule": "thompson",
           "strength": 2,
@@ -289,14 +289,14 @@
       }
     },
     {
-      "name": "zorro",
+      "name": "fox",
       "rating": 1378.6412562649691,
       "error": 2.0303275938380545,
       "games": 37300,
       "tier": "medium",
       "spec": {
-        "family": "caracter",
-        "name": "zorro",
+        "family": "temper",
+        "name": "fox",
         "params": {
           "risk": 0.6,
           "greed": 0.6,
@@ -306,14 +306,14 @@
       }
     },
     {
-      "name": "remador",
+      "name": "comeback",
       "rating": 1375.6598815452273,
       "error": 2.0293637687984147,
       "games": 37300,
       "tier": "medium",
       "spec": {
-        "family": "caracter",
-        "name": "remador",
+        "family": "temper",
+        "name": "comeback",
         "params": {
           "risk": 1,
           "greed": 0.3,
@@ -353,14 +353,14 @@
       }
     },
     {
-      "name": "codicioso",
+      "name": "greedy",
       "rating": 1363.391846908737,
       "error": 2.026415883378362,
       "games": 37300,
       "tier": "medium",
       "spec": {
-        "family": "caracter",
-        "name": "codicioso",
+        "family": "temper",
+        "name": "greedy",
         "params": {
           "risk": 0.3,
           "greed": 1,
@@ -370,39 +370,39 @@
       }
     },
     {
-      "name": "derecho",
+      "name": "straight",
       "rating": 1344.140178122978,
       "error": 2.0250814808801416,
       "games": 37300,
       "tier": "medium",
       "spec": {
-        "family": "derecho",
-        "name": "derecho"
+        "family": "straight",
+        "name": "straight"
       }
     },
     {
-      "name": "calentador",
+      "name": "heater",
       "rating": 1324.3496856904794,
       "error": 2.0278907290088917,
       "games": 37300,
       "tier": "medium",
       "spec": {
-        "family": "derecho",
-        "name": "calentador",
+        "family": "straight",
+        "name": "heater",
         "params": {
           "warm": 4
         }
       }
     },
     {
-      "name": "trampero",
+      "name": "trapper",
       "rating": 1287.2220002126244,
       "error": 2.0446265978636715,
       "games": 37300,
       "tier": "medium",
       "spec": {
-        "family": "trampero",
-        "name": "trampero"
+        "family": "trapper",
+        "name": "trapper"
       }
     },
     {
@@ -424,14 +424,14 @@
       }
     },
     {
-      "name": "mentiroso",
+      "name": "bluffer",
       "rating": 1243.2779667892949,
       "error": 2.0840671776428503,
       "games": 37300,
       "tier": "medium",
       "spec": {
         "family": "threshold",
-        "name": "mentiroso",
+        "name": "bluffer",
         "params": {
           "card_order": "random",
           "envido_sing_threshold": 21,
@@ -445,14 +445,14 @@
       }
     },
     {
-      "name": "calculista",
+      "name": "reckoner",
       "rating": 1238.1963200742057,
       "error": 2.0900319444817366,
       "games": 37300,
       "tier": "medium",
       "spec": {
-        "family": "calculista",
-        "name": "calculista"
+        "family": "reckoner",
+        "name": "reckoner"
       }
     },
     {
@@ -483,25 +483,25 @@
       }
     },
     {
-      "name": "faltero",
+      "name": "falta-lover",
       "rating": 1216.618231982493,
       "error": 2.118686033800464,
       "games": 37300,
       "tier": "medium",
       "spec": {
-        "family": "faltero",
-        "name": "faltero"
+        "family": "falta-lover",
+        "name": "falta-lover"
       }
     },
     {
-      "name": "ahorrativo",
+      "name": "thrifty",
       "rating": 1210.9166404384555,
       "error": 2.127169299458863,
       "games": 37300,
       "tier": "medium",
       "spec": {
         "family": "threshold",
-        "name": "ahorrativo",
+        "name": "thrifty",
         "params": {
           "card_order": "cheapest_winner",
           "envido_sing_threshold": 28,
@@ -532,14 +532,14 @@
       }
     },
     {
-      "name": "envidioso",
+      "name": "envido-lover",
       "rating": 1141.138981190968,
       "error": 2.26345816376604,
       "games": 37300,
       "tier": "low",
       "spec": {
         "family": "threshold",
-        "name": "envidioso",
+        "name": "envido-lover",
         "params": {
           "envido_sing": "always",
           "envido_accept": "always",
@@ -550,14 +550,14 @@
       }
     },
     {
-      "name": "camaleon",
+      "name": "chameleon",
       "rating": 1121.7402072268735,
       "error": 2.3126241824374456,
       "games": 37300,
       "tier": "low",
       "spec": {
-        "family": "camaleon",
-        "name": "camaleon"
+        "family": "chameleon",
+        "name": "chameleon"
       }
     },
     {
@@ -572,14 +572,14 @@
       }
     },
     {
-      "name": "prolijo",
+      "name": "tidy",
       "rating": 1114.848584942088,
       "error": 2.331345533404003,
       "games": 37300,
       "tier": "low",
       "spec": {
         "family": "threshold",
-        "name": "prolijo",
+        "name": "tidy",
         "params": {}
       }
     },
@@ -595,14 +595,14 @@
       }
     },
     {
-      "name": "cauteloso",
+      "name": "cautious",
       "rating": 536.4199023239397,
       "error": 6.476669011997541,
       "games": 37300,
       "tier": "low",
       "spec": {
         "family": "threshold",
-        "name": "cauteloso",
+        "name": "cautious",
         "params": {
           "card_order": "weakest_first",
           "envido_sing": "never",
@@ -613,14 +613,14 @@
       }
     },
     {
-      "name": "pasivo",
+      "name": "passive",
       "rating": 497.69856681863496,
       "error": 6.92676922693396,
       "games": 37300,
       "tier": "low",
       "spec": {
-        "family": "pasivo",
-        "name": "pasivo"
+        "family": "passive",
+        "name": "passive"
       }
     }
   ],

@@ -3,14 +3,14 @@
 import type { GameTimes } from "$lib/times.svelte";
 
 export default {
-  think: { what: "Piensan los demás, antes de robar", ms: 400, kinds: [] },
-  levantar: { what: "Alguien levanta el pozo", ms: 1300 },
-  canasta: { what: "Una canasta", ms: 1300 },
-  bajar: { what: "Un juego bajado", ms: 800 },
-  tirar: { what: "Una carta al pozo", ms: 550 },
-  robar: { what: "Una carta robada", ms: 650 },
-  preguntar: { what: "La pregunta al compañero", ms: 900 },
-  responder: { what: "La respuesta del compañero", ms: 900 },
-  deal: { what: "El reparto", ms: 700, kinds: ["reparto"] },
-  end: { what: "El corte, antes de contar", ms: 1800, kinds: ["fin_mano"] },
+  think: { what: "The others think, before drawing", ms: 400, kinds: [] },
+  take: { what: "Someone takes the pile", ms: 1300 },
+  canasta: { what: "A canasta", ms: 1300 },
+  lay: { what: "A meld laid down", ms: 800 },
+  discard: { what: "A card to the pile", ms: 550 },
+  draw: { what: "A card drawn", ms: 650 },
+  ask: { what: "The question to the partner", ms: 900 },
+  answer: { what: "The partner's answer", ms: 900 },
+  deal: { what: "The deal", ms: 700, kinds: ["deal"] },
+  end: { what: "The cut, before counting", ms: 1800, kinds: ["hand_end"] },
 } satisfies GameTimes;

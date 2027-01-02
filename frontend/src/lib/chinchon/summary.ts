@@ -9,11 +9,7 @@ type Stats = ChinchonView["player_stats"][number];
 export function summaryOf(view: ChinchonView): End {
   const { winner, me } = view;
   const neutral = me == null || winner == null;
-  const tile = (
-    id: "cortes" | "menosDiez" | "chinchon",
-    glyph: string,
-    of: (s: Stats) => number,
-  ) => {
+  const tile = (id: "cuts" | "minusTen" | "chinchon", glyph: string, of: (s: Stats) => number) => {
     const best = most(view.player_stats, of);
     if (!best) return [];
     const face = faceOf(view.seats[best.seat]);
@@ -32,8 +28,8 @@ export function summaryOf(view: ChinchonView): End {
       .map((s) => ({ name: s.name, score: s.score, won: s.seat === winner, mine: s.seat === me }))
       .sort((a, b) => Number(b.won) - Number(a.won) || a.score - b.score),
     tiles: [
-      ...tile("cortes", GLYPHS.cortador, (s) => s.cuts),
-      ...tile("menosDiez", GLYPHS.menos_diez, (s) => s.menos_diez),
+      ...tile("cuts", GLYPHS.cutter, (s) => s.cuts),
+      ...tile("minusTen", GLYPHS.minus_ten, (s) => s.minus_ten),
       ...tile("chinchon", GLYPHS.chinchon, (s) => s.chinchones),
     ],
   };

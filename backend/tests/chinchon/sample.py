@@ -4,7 +4,7 @@ from tests.samples import RoomSample, Sample
 
 SAMPLE = Sample(
     rooms=[
-        RoomSample({"players": 3, "deck": 40, "limit": 101, "reenganche": True}, 3),
+        RoomSample({"players": 3, "deck": 40, "limit": 101, "rejoin": True}, 3),
     ],
-    move={"kind": "robar", "source": "mazo"},
+    move={"kind": "draw", "source": "stock"},
 )

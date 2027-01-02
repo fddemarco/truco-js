@@ -1,9 +1,9 @@
-"""A partida of generala at the table: `app.generala`'s `Partida` played by the platform's seats.
+"""A match of generala at the table: `app.generala`'s `Match` played by the platform's seats.
 
 Every human seat holds a token; server bots (a `GeneralaLevel` each) play as soon as it is their
 turn. The server rolls: a move only says which dice to keep, and the numbers come from the
-partida (docs/adr/0017). Nothing is dealt twice, so there is no wait between hands. Rules cited
-as (G3.2) are in `docs/reglamento-generala.md`.
+match (docs/adr/0017). Nothing is dealt twice, so there is no wait between hands. Rules cited
+as (G3.2) are in `docs/rulebook-generala.md`.
 """
 
 import random
@@ -23,7 +23,7 @@ from app.games.generala.schemas import (
 from app.games.platform import GameError, Seat, TableGame
 from app.games.table_schemas import EventView, GameSpeed
 from app.generala.bots import GeneralaLevel, choose
-from app.generala.game import Config, Event, GeneralaError, Partida
+from app.generala.game import Config, Event, GeneralaError, Match
 from app.generala.sheet import ROLLS
 
 log = structlog.get_logger("game")
@@ -33,7 +33,7 @@ TURN_STEPS = ROLLS + 1  # the most steps a turn takes: its rolls and the box
 
 
 def config(body: GeneralaCreate) -> Config:
-    return Config(len(body.seats), body.doble)
+    return Config(len(body.seats), body.double)
 
 
 def seats(body: GeneralaCreate) -> list[Seat]:
@@ -50,7 +50,7 @@ def seats(body: GeneralaCreate) -> list[Seat]:
 
 
 class GeneralaSession(TableGame[GeneralaView]):
-    """A partida of generala at the table."""
+    """A match of generala at the table."""
 
     game = "generala"
 
@@ -64,14 +64,14 @@ class GeneralaSession(TableGame[GeneralaView]):
         assisted: bool = False,
     ) -> None:
         if len(seats) != config.players:
-            raise GameError(f"this partida needs {config.players} seats")
+            raise GameError(f"this match needs {config.players} seats")
         if any(s.kind == "bot" and not isinstance(s.bot, GeneralaLevel) for s in seats):
             raise GameError("every bot needs its level")
         super().__init__(game_id, seats, speed)
         self.rng = rng or random.Random()
-        self.partida = Partida(config, self.rng)
+        self.match = Match(config, self.rng)
         self.assisted = assisted
-        self._shown = 0  # the partida's events already in the table's log
+        self._shown = 0  # the match's events already in the table's log
 
     # --- requests -------------------------------------------------------------------
 
@@ -81,8 +81,8 @@ class GeneralaSession(TableGame[GeneralaView]):
             seat = self._seen(token)
             self._check_running()
             self._check_unfinished()
-            if not self.partida.dealt:
-                raise GameError("the partida hasn't started")
+            if not self.match.dealt:
+                raise GameError("the match hasn't started")
             self._move(seat, move)
             self._run_bots()
             self._touch()
@@ -92,10 +92,10 @@ class GeneralaSession(TableGame[GeneralaView]):
 
     @property
     def finished(self) -> bool:
-        return self.ended is not None or self.partida.finished
+        return self.ended is not None or self.match.finished
 
     def describe(self) -> str:
-        p = self.partida
+        p = self.match
         return "\n".join(
             [
                 super().describe(),
@@ -105,26 +105,26 @@ class GeneralaSession(TableGame[GeneralaView]):
         )
 
     def _can_deal(self) -> bool:
-        return self.started and not self.partida.dealt and not self.finished
+        return self.started and not self.match.dealt and not self.finished
 
     def _deal_wait_ms(self) -> int:
         return 0
 
     def _deal(self) -> None:
         self.deal_at = None
-        self.partida.deal()
+        self.match.deal()
         self._log_events()
         self._commit(None)
-        log.info("game.dealt", game_id=self.id, first=self.partida.to_act)
+        log.info("game.dealt", game_id=self.id, first=self.match.to_act)
         self._run_bots()
 
     def _bot_to_act(self) -> int | None:
-        seat = self.partida.to_act
+        seat = self.match.to_act
         return seat if seat is not None and self.seats[seat].kind == "bot" else None
 
     def _bot_move(self, seat: int) -> bool:
         """A bot rolls or writes; one that fails is logged and writes its first open box."""
-        p = self.partida
+        p = self.match
         try:
             choice = choose(p, seat, self.seats[seat].bot, self.rng)
             if choice.box is not None:
@@ -142,7 +142,7 @@ class GeneralaSession(TableGame[GeneralaView]):
 
     def _commit(self, seat: int | None) -> None:
         super()._commit(seat)
-        # A partida has one deal, so what is kept is the last rounds instead of the last hands:
+        # A match has one deal, so what is kept is the last rounds instead of the last hands:
         # enough for a player who comes back to see everyone's turns since theirs.
         kept = TURN_STEPS * len(self.seats)
         self.deal_step = max(self._next_step - kept, 0)
@@ -156,7 +156,7 @@ class GeneralaSession(TableGame[GeneralaView]):
             # Arriving: the moves since the viewer's last one, from the table before them.
             mine = [i for i, s in enumerate(steps) if me is not None and s.seat == me]
             start = (mine[-1] if mine else 0) + 1
-            if me is None or not self.partida.dealt or start >= len(steps):
+            if me is None or not self.match.dealt or start >= len(steps):
                 return
             view.base = steps[start - 1].views[me]
         view.steps = [
@@ -167,7 +167,7 @@ class GeneralaSession(TableGame[GeneralaView]):
         ]
 
     def _build_view(self, me: int | None, look: int | None, now: int) -> GeneralaView:
-        p = self.partida
+        p = self.match
         totals = p.totals
         view = GeneralaView(
             id=self.id,
@@ -194,7 +194,7 @@ class GeneralaSession(TableGame[GeneralaView]):
             deal_at=self.deal_at,
             events=events_of(self.events),
             me=me,
-            doble=p.config.doble,
+            double=p.config.double,
             boxes=p.config.boxes,
             turn=p.turn,
             dice=list(p.dice),
@@ -203,12 +203,12 @@ class GeneralaSession(TableGame[GeneralaView]):
             rolls_left=ROLLS - p.rolls if p.to_act is not None else 0,
             worth=p.worth(p.to_act) if p.to_act is not None else {},
             assisted=self.assisted,
-            servida=p.servida,
+            served=p.served,
             winners=p.winners,
             finished=self.finished,
         )
         if self.assisted and me is not None and p.to_act == me and p.rolls and not self.finished:
-            choice = choose(p, me, GeneralaLevel.DIFICIL, self.rng)  # it draws nothing
+            choice = choose(p, me, GeneralaLevel.HARD, self.rng)  # it draws nothing
             view.hint = GeneralaHintView(box=choice.box, keep=list(choice.keep))
         return view
 
@@ -216,28 +216,28 @@ class GeneralaSession(TableGame[GeneralaView]):
 
     def _move(self, seat: int, move: GeneralaPlay) -> None:
         try:
-            if move.kind == "tirar":
-                self.partida.roll(seat, move.keep)
+            if move.kind == "roll":
+                self.match.roll(seat, move.keep)
             elif move.box is None:
                 raise GameError("which box?")
             else:
-                self.partida.write(seat, move.box)
+                self.match.write(seat, move.box)
         except GeneralaError as e:
             raise GameError(str(e)) from e
         self._moved(seat)
 
     def _moved(self, seat: int) -> None:
-        p = self.partida
+        p = self.match
         self._log_events()
         self._commit(seat)
         if p.finished:
             log.info("game.finished", game_id=self.id, winners=p.winners, scores=p.totals)
 
     def _log_events(self) -> None:
-        """The partida's new events into the table's log (and the step being built)."""
-        for e in self.partida.events[self._shown :]:
+        """The match's new events into the table's log (and the step being built)."""
+        for e in self.match.events[self._shown :]:
             self._event(event_view(e), keep=MAX_EVENTS)
-        self._shown = len(self.partida.events)
+        self._shown = len(self.match.events)
 
 
 def events_of(events: list[EventView]) -> list[GeneralaEventView]:
@@ -247,10 +247,10 @@ def events_of(events: list[EventView]) -> list[GeneralaEventView]:
 def event_view(e: Event) -> GeneralaEventView:
     view = GeneralaEventView(kind=e.kind, seat=e.seat)
     match e.kind:
-        case "tirar":
+        case "roll":
             view.dice, view.kept, view.seed = list(e.dice), list(e.kept), e.seed
-        case "anotar":
+        case "write":
             view.dice, view.box, view.points = list(e.dice), e.box, [e.points]
-        case "resultado":
+        case "result":
             view.points = list(e.totals)
     return view

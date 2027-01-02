@@ -1,7 +1,7 @@
 /** Chinchón: the town by Madrid that shares its name. Spanish guitars, claps and castanets. */
 import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
-const menosDiez: Song = {
+const minusTen: Song = {
   tempo: 106,
   bar: 4,
   band: {
@@ -32,7 +32,7 @@ const menosDiez: Song = {
   const sing =
     "a5/4. g5/8 f5/4 d5 | g5/4. f5/8 d5/4 b4 | e5/4. f5/8 g5/4 e5 | c5/4. a4/8 f5/2 | f5/4 d5/8 e5 f5/4 a5 | e5/4. c5/8 a4/4 c5 | a4/8 c5 f5 e5 c5/4 a4 | g#4/2 b4";
   const rhythm = { strum: rumba, bass: low, kit: box };
-  menosDiez.form = [
+  minusTen.form = [
     { chords: cadence, parts: { strum: rumba, kit: drums({ clap: "....x.......x..x" }) } },
     { chords: a, parts: { lead: picado, ...rhythm } },
     { chords: b, parts: { flute: sing, ...rhythm } },
@@ -59,7 +59,7 @@ const menosDiez: Song = {
   ];
 }
 
-const laUltimaCarta: Song = {
+const lastCard: Song = {
   tempo: 118,
   bar: 4,
   band: {
@@ -92,7 +92,7 @@ const laUltimaCarta: Song = {
   const square2 =
     "e5/4. f#5/8 e5/4 c#5 | a5/4. g5/8 e5/2 | f#5/4. e5/8 d5/4 a4 | f5/4. e5/8 d5/2 | c#5/8 e5 a5 e5 c#5/4 e5 | g#4/8 b4 e5 d5 b4/4 g#4 | a4/8 c#5 e5 c#5 a5/4 e5 | a4/2. r/4";
   const rhythm = { guitar: strum, tuba: low, kit: ring };
-  laUltimaCarta.form = [
+  lastCard.form = [
     {
       chords: "E | F | E | E",
       parts: {
@@ -125,7 +125,7 @@ const laUltimaCarta: Song = {
   ];
 }
 
-const escaleraDeCopas: Song = {
+const runOfCups: Song = {
   tempo: 116,
   bar: 3,
   band: {
@@ -150,7 +150,7 @@ const escaleraDeCopas: Song = {
     "e5/4. d5/8 c5/4 | a4/4 c5 e5 | d5/4. c5/8 b4/4 | g4/2. | c5/4. b4/8 a4/4 | f4/4 a4 c5 | b4/2 a4/4 | g#4/2.";
   const deep =
     "a3/4. b3/8 c4/4 | e4/2. | d4/4. c4/8 b3/4 | g3/2. | a3/4 c4 f4 | f4/4. c4/8 a3/4 | b3/2 c4/4 | b3/2.";
-  escaleraDeCopas.form = [
+  runOfCups.form = [
     { chords: "E | F | E | E", parts: { arpeggio: climb } },
     { chords: a, parts: { guitar: stairs, arpeggio: climb, bass: low } },
     { chords: b, parts: { cello: deep, arpeggio: climb, bass: low, kit: palms } },
@@ -187,7 +187,7 @@ const escaleraDeCopas: Song = {
 }
 
 export default {
-  "menos-diez": menosDiez,
-  "la-ultima-carta": laUltimaCarta,
-  "escalera-de-copas": escaleraDeCopas,
+  "minus-ten": minusTen,
+  "last-card": lastCard,
+  "run-of-cups": runOfCups,
 } satisfies Record<string, Song>;

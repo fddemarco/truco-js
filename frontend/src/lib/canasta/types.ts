@@ -21,16 +21,16 @@ export interface Card {
   suit: string;
 }
 
-/** Cards for the side's juego of `number`: a new one, or more for one it has. */
+/** Cards for the side's meld of `number`: a new one, or more for one it has. */
 export interface Lay {
   number: number;
   cards: Card[];
 }
 
 export const FORMATS: readonly { id: CanastaFormat; players: number }[] = [
-  { id: "mano_a_mano", players: 2 },
-  { id: "parejas", players: 4 },
-  { id: "tres", players: 3 },
+  { id: "heads_up", players: 2 },
+  { id: "pairs", players: 4 },
+  { id: "three", players: 3 },
 ];
 export const TARGETS = [1500, 3000, 5000] as const;
 

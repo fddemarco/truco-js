@@ -30,6 +30,6 @@ Measured on a build served at 25 to 60 Mb/s with the processor slowed four times
 
 - In the same measurement, a first visit downloads 46 MB and a visit after a deploy 16 MB, and every card takes off with its picture loaded.
 - The offline copy takes longer to be complete.
-- The camera's señas need a connection the first time they are used on a device.
+- The camera's signals need a connection the first time they are used on a device.
 - Files in `static/` have no hash in their name, so each deploy still asks for them again. Pyodide (15 MB) is most of what is left.
 - A heavy file that only an optional feature needs should be left out of the copy the same way (`onDemand` in `src/service-worker.ts`).

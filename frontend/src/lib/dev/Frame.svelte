@@ -11,7 +11,7 @@
   }: { phone: boolean; class?: string; children: Snippet } = $props();
 
   const [width, height] = $derived(phone ? [412, 915] : [1280, 720]);
-  const other = $derived(phone ? "Ver en compu" : "Ver en teléfono");
+  const other = $derived(phone ? "See on a computer" : "See on a phone");
   let shown = $state(0);
 </script>
 

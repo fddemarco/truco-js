@@ -2,11 +2,11 @@
 
 import random
 
-from app.bots.decided import is_envido_won, is_lost, is_won, refusing_ends_the_partido
+from app.bots.decided import is_envido_won, is_lost, is_won, refusing_ends_the_match
 from app.bots.flor import choose_flor
 from app.bots.settings import BotSettings, CardOrder, Policy
 from app.truco.cards import Card
-from app.truco.envido import tanto
+from app.truco.envido import tally
 from app.truco.hand import (
     ENVIDO_ACTIONS,
     TRUCO_ACTIONS,
@@ -60,10 +60,10 @@ def choose_action(
     """The bot's action for `seat` (default `hand.to_act`) in strict or interactive mode.
 
     In interactive mode bots stay within the rules: they never sing out of turn or
-    irregularly, declare their real tanto (or "son buenas" when they can't win), object to
-    irregular cantos, accept pardons and don't file reclamos.
+    irregularly, declare their real tally (or "son buenas" when they can't win), object to
+    irregular calls, accept pardons and don't file claims.
 
-    Whatever its settings, a bot never raises nor pays a truco in a mano that everybody can see
+    Whatever its settings, a bot never raises nor pays a truco in a hand that everybody can see
     is lost, and never says no quiero to a truco or an envido that it is sure to win
     (`decided.py`).
     """
@@ -75,25 +75,25 @@ def choose_action(
     if not legal:
         raise ValueError(f"seat {seat} has nothing to do")
     team = team_of(seat)
-    my_tanto = tanto(contest.dealt[seat])
+    my_tally = tally(contest.dealt[seat])
     kinds = {a.kind for a in legal}
     if contest.flor_turn == seat:
         return choose_flor(contest, seat, settings, rng, legal)
 
     if contest.phase is Phase.DECLARING:
         assert contest.declaration is not None
-        if K.SON_BUENAS in kinds and not contest.declaration.beats(seat, my_tanto):
+        if K.SON_BUENAS in kinds and not contest.declaration.beats(seat, my_tally):
             return Action(K.SON_BUENAS)
-        return Action.declare(my_tanto)
-    if K.ACEPTAR_PERDON in kinds:
-        return Action(K.ACEPTAR_PERDON)
-    if K.OBJETAR in kinds:
-        return Action(K.OBJETAR)
+        return Action.declare(my_tally)
+    if K.ACCEPT_APOLOGY in kinds:
+        return Action(K.ACCEPT_APOLOGY)
+    if K.CHALLENGE in kinds:
+        return Action(K.CHALLENGE)
 
-    # Only regular cantos: the next truco level, and only with the right to raise (12.1).
+    # Only regular calls: the next truco level, and only with the right to raise (12.1).
     regular = set(ENVIDO_ACTIONS)
     level = contest.truco_level
-    pending = contest.pending_canto()
+    pending = contest.pending_call()
     answering_truco = (
         pending is not None and pending.family == "truco" and team_of(pending.chanter) != team
     )
@@ -106,8 +106,8 @@ def choose_action(
         regular -= set(TRUCO_ACTIONS)
     singable = {a.kind: a for a in legal if a.kind in regular}
     if pending is not None and team_of(pending.chanter) == team:
-        pending = None  # our own canto: nothing to answer
-    action = _decide(contest, seat, settings, rng, singable, pending, my_tanto)
+        pending = None  # our own call: nothing to answer
+    action = _decide(contest, seat, settings, rng, singable, pending, my_tally)
     if pending is not None and action.kind == K.NO_QUIERO:
         won = is_envido_won if pending.family == "envido" else is_won
         if won(contest, seat):
@@ -116,7 +116,7 @@ def choose_action(
         action.kind == K.QUIERO
         and answering_truco
         and lost
-        and not refusing_ends_the_partido(contest, seat)
+        and not refusing_ends_the_match(contest, seat)
     ):
         action = Action(K.NO_QUIERO)
     if action in legal:
@@ -124,7 +124,7 @@ def choose_action(
     return next((a for a in legal if a.kind == K.PLAY), legal[0])
 
 
-def _decide(contest, seat, s, rng, singable, pending, my_tanto) -> Action:
+def _decide(contest, seat, s, rng, singable, pending, my_tally) -> Action:
     cards = contest.hands[seat]
     best = max((c.rank for c in cards), default=0)
 
@@ -135,7 +135,7 @@ def _decide(contest, seat, s, rng, singable, pending, my_tanto) -> Action:
         )
 
     def wants_envido() -> bool:
-        return decide(s.envido_sing, my_tanto, s.envido_sing_threshold)
+        return decide(s.envido_sing, my_tally, s.envido_sing_threshold)
 
     truco_call = next((singable[k] for k in TRUCO_ACTIONS if k in singable), None)
 
@@ -144,16 +144,16 @@ def _decide(contest, seat, s, rng, singable, pending, my_tanto) -> Action:
         if (
             raise_call
             and s.envido_raise_threshold is not None
-            and my_tanto >= s.envido_raise_threshold
+            and my_tally >= s.envido_raise_threshold
         ):
             return raise_call
-        accept = decide(s.envido_accept, my_tanto, s.envido_accept_threshold)
+        accept = decide(s.envido_accept, my_tally, s.envido_accept_threshold)
         return Action(K.QUIERO if accept else K.NO_QUIERO)
 
     if pending is not None:  # truco
         call = envido_call()
         if call and wants_envido():
-            return call  # el envido está primero (11.11)
+            return call  # the envido comes first (11.11)
         if truco_call and s.truco_raise_threshold is not None and best >= s.truco_raise_threshold:
             return truco_call
         accept = decide(s.truco_accept, best, s.truco_accept_threshold)

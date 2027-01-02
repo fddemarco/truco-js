@@ -4,22 +4,22 @@ import { THUMBS } from "./thumbs";
 import {
   bluffBreakEven,
   breakEven,
-  partidoChance,
+  matchChance,
   pHandHasAtLeast,
-  posteriorAfterCanto,
-  pTantoAtLeast,
+  posteriorAfterCall,
+  pTallyAtLeast,
   rank,
   singBreakEven,
-  tantoDistribution,
+  tallyDistribution,
   TRUCO_LADDER,
   trucoPoints,
   DECK,
 } from "./truco";
 
-const dist = tantoDistribution();
-const atLeast = (tanto: number) => pTantoAtLeast(dist, tanto);
-const asPie = (tanto: number) => 1 - atLeast(tanto);
-const asMano = (tanto: number) => asPie(tanto + 1);
+const dist = tallyDistribution();
+const atLeast = (tally: number) => pTallyAtLeast(dist, tally);
+const asLast = (tally: number) => 1 - atLeast(tally);
+const asHand = (tally: number) => asLast(tally + 1);
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 /** How far an estimate may be from the exact chance: 3.5 points of a hundred. */
@@ -33,30 +33,30 @@ const bold = (name: string) =>
   );
 
 describe("quick counts, against the exact odds", () => {
-  it("adds 6% per point of tanto up to 27 and 3% after it", () => {
+  it("adds 6% per point of tally up to 27 and 3% after it", () => {
     const [step, late] = bold("Winning the envido");
-    for (const t of range(22, 27)) near(0.5 + step * (t - 22), asMano(t), `${t} as mano`);
-    for (const t of range(27, 32)) near(0.83 + late * (t - 27), asMano(t), `${t} as mano`);
-    // One point less as pie is exact, not an estimate.
-    for (const t of range(21, 33)) expect(asPie(t)).toBeCloseTo(asMano(t - 1), 12);
+    for (const t of range(22, 27)) near(0.5 + step * (t - 22), asHand(t), `${t} leading`);
+    for (const t of range(27, 32)) near(0.83 + late * (t - 27), asHand(t), `${t} leading`);
+    // One point less playing last is exact, not an estimate.
+    for (const t of range(21, 33)) expect(asLast(t)).toBeCloseTo(asHand(t - 1), 12);
   });
 
   it("counts against three rivals", () => {
     const [step] = bold("Winning the envido against three");
-    for (const t of range(28, 33)) near(0.57 + step * (t - 28), asPie(t) ** 3, `${t}`);
+    for (const t of range(28, 33)) near(0.57 + step * (t - 28), asLast(t) ** 3, `${t}`);
   });
 
   it("counts against someone who sang", () => {
     const [step] = bold("Beating the one who sang envido");
-    const sang = posteriorAfterCanto(dist, 27, 0.1);
+    const sang = posteriorAfterCall(dist, 27, 0.1);
     for (const t of range(27, 30)) {
       const wins = [...sang].reduce((p, [k, v]) => (k <= t ? p + v : p), 0);
       near(0.47 + step * (t - 27), wins, `${t}`);
     }
   });
 
-  it("counts the hands that reach a tanto", () => {
-    const [step] = bold("Someone having a tanto");
+  it("counts the hands that reach a tally", () => {
+    const [step] = bold("Someone having a tally");
     for (const t of range(20, 27)) near(0.6 - step * (t - 20), atLeast(t), `${t}`);
   });
 
@@ -72,7 +72,7 @@ describe("quick counts, against the exact odds", () => {
     }
   });
 
-  it("divides 100 for the truco's cantos, exactly", () => {
+  it("divides 100 for the truco's calls, exactly", () => {
     for (const [i, call] of TRUCO_LADDER.entries()) {
       const [q, n] = [trucoPoints(call, true), trucoPoints(call, false)];
       expect(breakEven(q, n)).toBeCloseTo(1 / (2 * q), 12);
@@ -87,10 +87,10 @@ describe("quick counts, against the exact odds", () => {
   });
 
   it("adds up a lead", () => {
-    const [start, middle] = bold("Winning the partido");
+    const [start, middle] = bold("Winning the match");
     for (const lead of range(0, 5)) {
-      near(0.5 + start * lead, partidoChance(lead, 0), `${lead} to 0`);
-      near(0.5 + middle * lead, partidoChance(15 + lead, 15), `${15 + lead} to 15`);
+      near(0.5 + start * lead, matchChance(lead, 0), `${lead} to 0`);
+      near(0.5 + middle * lead, matchChance(15 + lead, 15), `${15 + lead} to 15`);
     }
   });
 

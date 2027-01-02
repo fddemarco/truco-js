@@ -13,11 +13,11 @@ from app.games.session import GameSession
 from app.truco.codes import card_id, sim_code
 from tests.test_games_api import BOT, HUMAN
 
-ROCA = {"kind": "client_bot", "client_bot": "roca-lesson"}
+ROCK = {"kind": "client_bot", "client_bot": "rock-lesson"}
 FIRST = [[27, 10, 11], [0, 1, 12]]
 SECOND = [[12, 20, 33], [2, 13, 14]]
 LAST = [[24, 3, 33], [0, 26, 12]]
-DEALS = {"dealer": 1, "manos": [FIRST, SECOND], "match_point": LAST}
+DEALS = {"dealer": 1, "hands": [FIRST, SECOND], "match_point": LAST}
 
 
 def lesson(**changes) -> GameCreate:
@@ -25,7 +25,7 @@ def lesson(**changes) -> GameCreate:
         "mode": "strict",
         "format": "pica_pica",
         "scoring": {"target": 15},
-        "seats": [HUMAN, ROCA],
+        "seats": [HUMAN, ROCK],
         "speed": "instant",
         "deals": DEALS,
     }
@@ -39,7 +39,7 @@ def deal(game: GameSession) -> list[list[int]]:
     return [[card_id(c) for c in game.match.hand.dealt[s]] for s in (0, 1)]
 
 
-def to_the_mazo(game: GameSession) -> None:
+def to_the_deck(game: GameSession) -> None:
     hand = game.match.hand
     assert hand is not None and hand.to_act is not None
     seat = hand.to_act
@@ -50,15 +50,15 @@ def to_the_mazo(game: GameSession) -> None:
         game.bot_act(game.seats[1].token or "", 48)
 
 
-def test_each_mano_has_its_cards_and_then_the_mazo_is_shuffled():
+def test_each_hand_has_its_cards_and_then_the_deck_is_shuffled():
     game = table("g", lesson())
     game.join(0, "Ana")
     assert deal(game) == FIRST
-    assert game.match.hand.mano == 0  # the bot dealt the first (5.5)
-    to_the_mazo(game)
+    assert game.match.hand.opener == 0  # the bot dealt the first (5.5)
+    to_the_deck(game)
     assert deal(game) == SECOND
-    assert game.match.hand.mano == 1
-    to_the_mazo(game)
+    assert game.match.hand.opener == 1
+    to_the_deck(game)
     assert deal(game) not in (FIRST, SECOND, LAST)
 
 
@@ -67,7 +67,7 @@ def test_match_point_has_its_own_cards():
     game.join(0, "Ana")
     deal(game)
     game.match.score = [3, 13]
-    to_the_mazo(game)
+    to_the_deck(game)
     assert game.match.score == [3, 14]
     assert deal(game) == LAST
 
@@ -76,9 +76,9 @@ def test_match_point_has_its_own_cards():
     "changes",
     [
         {"mode": "interactive"},
-        {"format": "redonda", "seats": [HUMAN, *[BOT] * 5]},
+        {"format": "full_table", "seats": [HUMAN, *[BOT] * 5]},
         {"seats": [HUMAN, HUMAN]},
-        {"deals": DEALS | {"manos": [[[1, 2, 3], [3, 4, 5]]]}},
+        {"deals": DEALS | {"hands": [[[1, 2, 3], [3, 4, 5]]]}},
     ],
 )
 def test_only_a_lesson_can_have_them(changes):
@@ -91,7 +91,7 @@ def test_the_api_and_the_browser_take_them(client):
     assert client.post("/api/games", json=body).status_code == 201
     made = json.loads(LocalTables().request("POST", "/api/games", body=json.dumps(body)))
     assert made["status"] == 201, made
-    body["deals"]["manos"] = [[[1, 2, 40], [3, 4, 5]]]
+    body["deals"]["hands"] = [[[1, 2, 40], [3, 4, 5]]]
     assert client.post("/api/games", json=body).status_code == 422
 
 

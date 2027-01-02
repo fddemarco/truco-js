@@ -15,7 +15,7 @@ import {
   YELLOW,
 } from "$lib/hub/press";
 
-/** Conga: the drums, with the as de oros that plays as comodín on the front one. */
+/** Conga: the drums, with the ace of coins that plays as joker on the front one. */
 export default function conga(name: string): string {
   const drum = (x: number, s: number, body: string) =>
     at(

@@ -6,7 +6,7 @@ import TeamBotBuilder from "./TeamBotBuilder.svelte";
 describe("TeamBotBuilder", () => {
   beforeEach(() => localStorage.clear());
 
-  it("builds a core with a seña layer and keeps it in this browser", async () => {
+  it("builds a core with a signal layer and keeps it in this browser", async () => {
     const onChange = vi.fn();
     render(TeamBotBuilder, { onChange });
     expect(screen.getByText("Todavía no armaste ninguno.")).toBeTruthy();
@@ -22,11 +22,11 @@ describe("TeamBotBuilder", () => {
     await fireEvent.submit(form);
     expect(onChange).toHaveBeenCalled();
     expect(loadTeamBots()).toMatchObject([
-      { name: "Pagador callado", core: "caller", layer: "mute", marker: "pez" },
+      { name: "Pagador callado", core: "caller", layer: "mute", marker: "fish" },
     ]);
     expect(screen.getByText("Se borra en 30 días")).toBeTruthy();
     // Its picture wears the marker.
-    expect(screen.getByTestId("marker").dataset.marker).toBe("pez");
+    expect(screen.getByTestId("marker").dataset.marker).toBe("fish");
   });
 
   it("deletes a saved bot once confirmed", async () => {

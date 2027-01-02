@@ -1,5 +1,5 @@
 /**
- * The marks in what the story says: `**envido**` for what is sung or answered, in bold, and `*mano*`
+ * The marks in what the story says: `**envido**` for what is sung or answered, in bold, and `*hand*`
  * for truco's other words, in italics. Only the English has them: there those words are foreign.
  */
 export interface Part {

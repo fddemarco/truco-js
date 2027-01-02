@@ -19,12 +19,12 @@ router = APIRouter(prefix="/conga", tags=["conga"])
 
 CREATE_EXAMPLES: dict[str, Example] = {
     "three": {
-        "summary": "You against two bots, 40 cards, to 100, with reenganche",
+        "summary": "You against two bots, 40 cards, to 100, with rejoin",
         "value": {
             "seats": [
                 {"kind": "human", "name": "Ana"},
                 {"kind": "bot", "level": "normal"},
-                {"kind": "bot", "level": "dificil"},
+                {"kind": "bot", "level": "hard"},
             ],
         },
     },
@@ -49,11 +49,10 @@ def new_game(
     body: Annotated[CongaCreate, Body(openapi_examples=CREATE_EXAMPLES)],
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
-    """A new conga partida for 2 to 4 players, one entry per seat (bots with a `level`:
-    `facil`, `normal`, `dificil`), with its options: the `deck` (40 or 48 cards with the as de
-    oros as comodín, or 50 with two), the `limit` (70, 100 or 150) and `reenganche`. Human
-    seats are taken with `POST /api/games/{game_id}/join`; the partida starts once all of them
-    are."""
+    """A new conga match for 2 to 4 players, one entry per seat (bots with a `level`:
+    `easy`, `normal`, `hard`), with its options: the `deck` (40 or 48 cards with the ace
+    of coins as joker, or 50 with two), the `limit` (70, 100 or 150) and `rejoin`. Human seats
+    are taken with `POST /api/games/{game_id}/join`; the match starts once all of them are."""
     return create_game(body, creator)
 
 
@@ -67,8 +66,8 @@ def play(
     body: Annotated[ChinchonPlay, Body(openapi_examples=PLAY_EXAMPLES)],
     token: SeatToken,
 ) -> ChinchonView:
-    """On your turn, `robar` from the `mazo` or the `pozo`, then `tirar` a card to the pozo or
-    `cortar` putting a card face down, as at chinchón. The mano opens the hand with eight cards
+    """On your turn, `draw` from the `stock` or the `pile`, then `discard` a card to the pile or
+    `cut` putting a card face down, as at chinchón. The hand opens the hand with eight cards
     and only throws; `cut_blocked` says why a hand that adds up to 5 or less may not cut. The
     view's `moves` are the legal ones. Answers with the table after the move and the bots after
     it. Another game's table is 404 here."""

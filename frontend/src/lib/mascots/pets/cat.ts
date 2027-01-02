@@ -19,7 +19,7 @@ const pushMatch = top(() => [
 /** Nocturna, the mascot (drawing.ts). */
 export default {
   id: "cat",
-  name: "Nocturna",
+  name: { es: "Nocturna", en: "Nocturna" },
   draw: cat,
   head: { x: 168, half: 58, eyes: 64 },
   paw: paw(CAT_FUR.coat, CAT_FUR.outline),

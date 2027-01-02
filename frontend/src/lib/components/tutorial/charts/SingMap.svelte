@@ -9,30 +9,30 @@
 
   /**
    * Both formulas on one map: how often the rival refuses against the chance of winning if
-   * played. Its bottom edge is the bluff's formula, its left edge the value canto's.
+   * played. Its bottom edge is the bluff's formula, its left edge the value call's.
    */
-  let canto = $state(0);
+  let call = $state(0);
   let refuses = $state(15);
   let chance = $state(30);
 
-  const s = $derived(TRUCOS[canto]);
+  const s = $derived(TRUCOS[call]);
   const f = $derived(refuses / 100);
   const p = $derived(chance / 100);
-  const bluff = $derived(bluffBreakEven(s.querido, s.noQuerido, s.base));
+  const bluff = $derived(bluffBreakEven(s.accepted, s.noAccepted, s.base));
   const edge = $derived(
     Array.from({ length: 41 }, (_, i): Point => {
       const at = (bluff * i) / 40;
-      return [at, singBreakEven(at, s.querido, s.noQuerido, s.base)];
+      return [at, singBreakEven(at, s.accepted, s.noAccepted, s.base)];
     }),
   );
-  const sing = $derived(singValue(f, p, s.querido, s.noQuerido));
+  const sing = $derived(singValue(f, p, s.accepted, s.noAccepted));
   const quiet = $derived(acceptValue(p, s.base));
 </script>
 
 <div class="chart space-y-2" data-testid="chart-sing">
-  <Pick label={t("learn.stat.canto")} options={TRUCOS.map((k) => k.name)} bind:value={canto} />
+  <Pick label={t("learn.stat.call")} options={TRUCOS.map((k) => k.name)} bind:value={call} />
   <Plot
-    label={t("learn.chart.map.label", { canto: s.name, bar: percent(bluff, 1) })}
+    label={t("learn.chart.map.label", { call: s.name, bar: percent(bluff, 1) })}
     x={[0, 1]}
     y={[0, 1]}
     xTicks={PERCENT_TICKS.map((at) => ({ at, text: percent(at) }))}
@@ -42,7 +42,7 @@
     regions={[
       {
         name: t("learn.chart.sing"),
-        color: INK.canto,
+        color: INK.call,
         points: [...edge, [1, 0], [1, 1], [0, 1]],
         label: [0.66, 0.6],
       },
@@ -53,7 +53,7 @@
         label: [bluff * 0.42, 0.14],
       },
     ]}
-    lines={[{ name: "", color: INK.canto, points: edge }]}
+    lines={[{ name: "", color: INK.call, points: edge }]}
     marker={{ x: f, y: p }}
     points={[
       // A step in from the axis, so the number doesn't cover a tick's label.
@@ -89,7 +89,7 @@
     </div>
     <Verdict
       move={sing > quiet ? t("learn.chart.doSing") : t("learn.chart.doQuiet")}
-      color={sing > quiet ? INK.canto : INK.quiet}
+      color={sing > quiet ? INK.call : INK.quiet}
     >
       {t("learn.chart.sing.values", { sing: signed(sing, 2), quiet: signed(quiet, 2) })}
     </Verdict>

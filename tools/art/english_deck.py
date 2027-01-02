@@ -202,7 +202,7 @@ def number_card(n: int, suit: str) -> str:
 
 def paper() -> str:
     """The Spanish deck's defs and paper, from one of its cards."""
-    text = (CARDS / "oros_10.svg").read_text()
+    text = (CARDS / "coins_10.svg").read_text()
     return text[: text.index('<rect x="44"')]
 
 

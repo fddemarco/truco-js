@@ -33,13 +33,13 @@
   // The clock of a trip. It only runs while there is something to wait for.
   let now = $state(Date.now());
 
-  // What comes before the league: its comics, each seen once, and Roca's invitation to the first.
+  // What comes before the league: its comics, each seen once, and Rock's invitation to the first.
   // Some leagues have one more at each rival's place, when the trip ends.
   // The page isn't there until they are over, so that nothing of it is seen between them.
   const comic = $derived(comicDue(id, now));
   const inviting = $derived(invitationDue(id));
 
-  // Roca's lesson comes between two comics: from the first, straight to his table.
+  // Rock's lesson comes between two comics: from the first, straight to his table.
   let toTable = $state(false);
 
   // The leagues already open: what comes after them isn't told.

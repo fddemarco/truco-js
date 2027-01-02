@@ -3,18 +3,18 @@
  * picks which one to play, where `rl` has one small layer, reads summaries and leaves the card
  * to a fixed rule. Trained by `lab/deep.ts`.
  *
- * - Inputs: what `rl` reads (win chances, score, cantos) plus one-hot cards by truco rank (in
- *   hand, and played by each side in each ronda), the score, the tanto, the tanto the rival
- *   said, and who sang what in which ronda. Most are 0, so the first layer costs little.
- * - Moves: one per card in hand, strongest first, then the cantos and answers (`MOVES`).
+ * - Inputs: what `rl` reads (win chances, score, calls) plus one-hot cards by truco rank (in
+ *   hand, and played by each side in each round), the score, the tally, the tally the rival
+ *   said, and who sang what in which round. Most are 0, so the first layer costs little.
+ * - Moves: one per card in hand, strongest first, then the calls and answers (`MOVES`).
  * - What it remembers of the rival (`history`): "stats", the counts `rl` keeps (`Memory`); or
- *   those plus a context learned from every earlier mano of the partido, written as a token
+ *   those plus a context learned from every earlier opener of the match, written as a token
  *   (`writeToken`): "set" averages the tokens' embeddings, "gru" reads them in order.
  */
 
 import * as A from "../sim/actions.ts";
 import { RANK } from "../sim/cards.ts";
-import { Duel, NOBODY, PARDA } from "../sim/duel.ts";
+import { Duel, NOBODY, TIE } from "../sim/duel.ts";
 import type { Rng } from "../sim/rng.ts";
 import { register, type Bot, type Params } from "./bot.ts";
 import type { Observation } from "./obs.ts";
@@ -22,24 +22,24 @@ import { features, FEATURES, macroOf, MACROS, Memory, MEMORY, RECENT } from "./r
 import { SmartBot } from "./smart.ts";
 
 /** Moves: the cards in hand (strongest first), then envido, real, falta, truco or its raise,
- * quiero, no quiero, mazo. */
+ * quiero, no quiero, deck. */
 export const SLOTS = 3;
 export const MOVES = SLOTS + MACROS - 1;
 export const NO_QUIERO = MOVES - 2;
-export const MAZO = MOVES - 1;
+export const DECK = MOVES - 1;
 
 const RANKS = 14;
 const SCORES = 31;
-const TANTOS = 34;
-/** Cantos and answers, by who said them and in which ronda. */
+const TALLIES = 34;
+/** Calls and answers, by who said them and in which round. */
 const SAID = 9 * 2 * 3;
 const EXTRA = 12;
 const HAND = FEATURES + MEMORY + RECENT;
 const PLAYED = HAND + 3 * RANKS;
 const LACKS = PLAYED + 2 * 3 * RANKS;
-const TANTO = LACKS + 2 * SCORES;
-const RIVAL_TANTO = TANTO + TANTOS;
-const SPOKEN = RIVAL_TANTO + TANTOS;
+const TALLY = LACKS + 2 * SCORES;
+const RIVAL_TALLY = TALLY + TALLIES;
+const SPOKEN = RIVAL_TALLY + TALLIES;
 const MORE = SPOKEN + SAID;
 export const INPUTS = MORE + EXTRA;
 
@@ -94,7 +94,7 @@ export function read(obs: Observation, x: Sparse, mask: Uint8Array, slots: Int8A
     if (macros[0] && (s === 0 || RANK[slots[s]] !== RANK[slots[s - 1]])) mask[s] = 1;
   }
   for (let m = 1; m < MACROS; m++) mask[SLOTS + m - 1] = macros[m];
-  const played = d.rondas * 2 + d.inRonda;
+  const played = d.rounds * 2 + d.inRound;
   for (let i = 0; i < played; i++) {
     const who = d.playedBy[i] === me ? 0 : 1;
     x.add(PLAYED + ((i >> 1) * 2 + who) * RANKS + RANK[d.played[i]] - 1, 1);
@@ -102,8 +102,8 @@ export function read(obs: Observation, x: Sparse, mask: Uint8Array, slots: Int8A
   const lacks = (seat: number) => Math.max(0, Math.min(SCORES - 1, d.target - d.liveScore(seat)));
   x.add(LACKS + lacks(me), 1);
   x.add(LACKS + SCORES + lacks(r), 1);
-  x.add(TANTO + obs.myTanto(), 1);
-  if (d.said[r] >= 0) x.add(RIVAL_TANTO + d.said[r], 1);
+  x.add(TALLY + obs.myTally(), 1);
+  if (d.said[r] >= 0) x.add(RIVAL_TALLY + d.said[r], 1);
   let cards = 0;
   for (let i = 0; i < d.logLen; i++) {
     const a = d.log[i] & 63;
@@ -111,7 +111,7 @@ export function read(obs: Observation, x: Sparse, mask: Uint8Array, slots: Int8A
     else {
       const who = d.log[i] >> 6 === me ? 0 : 1;
       const at = SPOKEN + ((cards >> 1) * 2 + who) * 9 + a - A.ENVIDO;
-      // Said twice in one ronda (envido, envido) counts twice.
+      // Said twice in one round (envido, envido) counts twice.
       let k = 0;
       while (k < x.n && x.at[k] !== at) k++;
       if (k < x.n) x.value[k] += 1;
@@ -119,23 +119,23 @@ export function read(obs: Observation, x: Sparse, mask: Uint8Array, slots: Int8A
     }
   }
   let k = MORE;
-  const leads = d.inRonda === 0;
+  const leads = d.inRound === 0;
   x.add(k++, leads ? 1 : 0);
-  // The envido: what is on the table if querido and if not, and what it gave.
+  // The envido: what is on the table if accepted and if not, and what it gave.
   const pending = d.envidoPending !== NOBODY;
   x.add(k++, pending ? d.envidoValue(true, me) / 15 : 0);
   x.add(k++, pending ? d.envidoValue(true, r) / 15 : 0);
   x.add(k++, pending ? d.envidoValue(false, r) / 5 : 0);
   x.add(k++, d.envidoDone ? d.envidoPoints / 5 : 0);
-  // The rival said "son buenas": its tanto is no better than mine.
+  // The rival said "son buenas": its tally is no better than mine.
   x.add(k++, d.envidoDone && d.envidoAccepted && d.said[r] < 0 ? 1 : 0);
-  // The truco: whether an answer is due, and whether losing what is at stake ends the partido.
+  // The truco: whether an answer is due, and whether losing what is at stake ends the match.
   x.add(k++, d.trucoPending !== NOBODY ? 1 : 0);
   x.add(k++, d.trucoAccepted + 1 >= lacks(r) ? 1 : 0);
   x.add(k++, d.trucoAccepted + 1 >= lacks(me) ? 1 : 0);
-  if (d.inRonda === 1 && d.playedBy[d.rondas * 2] === r) {
+  if (d.inRound === 1 && d.playedBy[d.rounds * 2] === r) {
     // How many of my cards beat the one on the table, and whether one ties it.
-    const toBeat = RANK[d.played[d.rondas * 2]];
+    const toBeat = RANK[d.played[d.rounds * 2]];
     let beat = 0;
     let tie = 0;
     for (let s = 0; s < SLOTS; s++) {
@@ -149,16 +149,16 @@ export function read(obs: Observation, x: Sparse, mask: Uint8Array, slots: Int8A
   }
 }
 
-/** What a weaker bot leaves out of what it reads (`beginner.ts`): how the partido stands, the
- * cards of the rondas already closed, or what was sung and said in this mano. */
+/** What a weaker bot leaves out of what it reads (`beginner.ts`): how the match stands, the
+ * cards of the rounds already closed, or what was sung and said in this hand. */
 export const FORGETS = ["score", "played", "said"] as const;
 export type Forgets = (typeof FORGETS)[number];
 
 /** Whether input `i` tells what is forgotten. The first ones are `features`' (`rl.ts`). */
 const TELLS: Record<Forgets, (i: number, d: Duel) => boolean> = {
-  score: (i) => (i >= 5 && i <= 8) || (i >= LACKS && i < TANTO) || i === MORE + 7 || i === MORE + 8,
-  played: (i, d) => i >= PLAYED && i < PLAYED + d.rondas * 2 * RANKS,
-  said: (i) => (i >= 25 && i <= 30) || (i >= RIVAL_TANTO && i < MORE),
+  score: (i) => (i >= 5 && i <= 8) || (i >= LACKS && i < TALLY) || i === MORE + 7 || i === MORE + 8,
+  played: (i, d) => i >= PLAYED && i < PLAYED + d.rounds * 2 * RANKS,
+  said: (i) => (i >= 25 && i <= 30) || (i >= RIVAL_TALLY && i < MORE),
 };
 
 /** Takes out of `x` what is forgotten. */
@@ -172,12 +172,12 @@ export function forget(x: Sparse, d: Duel, what: readonly Forgets[]): void {
   x.n = n;
 }
 
-/** Size of a mano's token. */
+/** Size of a hand's token. */
 export const TOKEN = 24 + SAID;
 
 /**
- * Writes what `seat` knows of a finished mano, from the last it saw of it (`d`) and the score
- * after it: who sang what and when, the cards the rival showed, the tantos, the points.
+ * Writes what `seat` knows of a finished hand, from the last it saw of it (`d`) and the score
+ * after it: who sang what and when, the cards the rival showed, the tallies, the points.
  */
 export function writeToken(
   d: Duel,
@@ -190,27 +190,27 @@ export function writeToken(
   t.fill(0);
   let k = 0;
   t[k++] = 1;
-  t[k++] = d.mano === seat ? 1 : 0;
+  t[k++] = d.opener === seat ? 1 : 0;
   t[k++] = (mine - d.scores[seat]) / 4;
   t[k++] = (theirs - d.scores[r]) / 4;
   t[k++] = d.scores[seat] / 30;
   t[k++] = d.scores[r] / 30;
-  t[k++] = d.tantoOf(seat) / 33;
+  t[k++] = d.tallyOf(seat) / 33;
   t[k++] = d.said[r] >= 0 ? d.said[r] / 33 : 0;
   t[k++] = d.said[r] >= 0 ? 1 : 0;
   t[k++] = d.envidoDone && d.envidoAccepted ? 1 : 0;
   t[k++] = d.envidoDone && d.envidoTeam === r ? 1 : 0;
   t[k++] = d.trucoAccepted / 3;
-  const played = d.rondas * 2 + d.inRonda;
+  const played = d.rounds * 2 + d.inRound;
   for (let i = 0; i < played; i++)
     if (d.playedBy[i] === r) {
       t[k + (i >> 1)] = RANK[d.played[i]] / 14;
       t[k + 3 + (i >> 1)] = 1;
     }
   k += 6;
-  for (let i = 0; i < d.rondas; i++) {
+  for (let i = 0; i < d.rounds; i++) {
     t[k + i * 2] = d.results[i] === seat ? 1 : 0;
-    t[k + i * 2 + 1] = d.results[i] === PARDA ? 1 : 0;
+    t[k + i * 2 + 1] = d.results[i] === TIE ? 1 : 0;
   }
   k += 6;
   let cards = 0;
@@ -475,7 +475,7 @@ export class DeepNet {
     if (context) backRows(w, g, at.wc, context, d1, dcontext);
   }
 
-  /** The context after one more mano. For "set" the context kept is the sum of the
+  /** The context after one more hand. For "set" the context kept is the sum of the
    * embeddings; `seen` divides it when read. */
   step(before: Float32Array, token: Float32Array): ContextStep {
     const C = CONTEXT;
@@ -547,7 +547,7 @@ export class DeepNet {
     return dbefore;
   }
 
-  /** What the net reads of a context after `seen` manos. */
+  /** What the net reads of a context after `seen` hands. */
   static readable(shape: Shape, state: Float32Array, seen: number): Float32Array {
     return shape.history === "set" ? state.map((v) => v / (seen + 1)) : state;
   }
@@ -584,8 +584,8 @@ export class DeepNet {
   }
 }
 
-/** What a seat remembers of the partido: `rl`'s counts and, when the net has one, its context.
- * A mano is added when the next one starts, like `Memory`. */
+/** What a seat remembers of the match: `rl`'s counts and, when the net has one, its context.
+ * A hand is added when the next one starts, like `Memory`. */
 export class Recall {
   readonly net: DeepNet;
   readonly stats = new Memory();
@@ -595,7 +595,7 @@ export class Recall {
   private state: Float32Array = new Float32Array(CONTEXT);
   seen = 0;
   context: Float32Array | null;
-  /** Every mano's token so far, kept for training (`keep`). */
+  /** Every hand's token so far, kept for training (`keep`). */
   readonly tokens: Float32Array[] = [];
   private readonly keep: boolean;
   private readonly counts = new Float32Array(MEMORY + RECENT);
@@ -619,7 +619,7 @@ export class Recall {
     const d = obs.d;
     this.stats.see(obs);
     if (!this.context) return;
-    const key = (d.scores[0] * 64 + d.scores[1]) * 2 + d.mano;
+    const key = (d.scores[0] * 64 + d.scores[1]) * 2 + d.opener;
     if (this.key >= 0 && key !== this.key) {
       const token = new Float32Array(TOKEN);
       writeToken(this.last, this.seat, d.scores[this.seat], d.scores[1 - this.seat], token);
@@ -651,7 +651,7 @@ export function actionOf(obs: Observation, move: number, slots: Int8Array): numb
 
 const scratch = new Duel();
 
-/** Masks out no quiero and the mazo where either alone hands the rival the partido (`clutch`
+/** Masks out no quiero and folding where either alone hands the rival the match (`clutch`
  * in `rl.ts`, note 0069). */
 export function maskLosingFolds(obs: Observation, mask: Uint8Array): void {
   let others = 0;
@@ -659,7 +659,7 @@ export function maskLosingFolds(obs: Observation, mask: Uint8Array): void {
   if (!others) return;
   for (const [move, action] of [
     [NO_QUIERO, A.NO_QUIERO],
-    [MAZO, A.MAZO],
+    [DECK, A.DECK],
   ]) {
     if (!mask[move]) continue;
     const d = scratch.copyFrom(obs.d);

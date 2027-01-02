@@ -2,7 +2,7 @@
 import { DEFAULT_SCORING } from "./scoring";
 import { describe, expect, it } from "vitest";
 import type { ScoringInfo } from "$lib/api/client";
-import { defaults, nextCantos, parseScoring, removeChain, scoringSetup, setChain } from "./scoring";
+import { defaults, nextCalls, parseScoring, removeChain, scoringSetup, setChain } from "./scoring";
 
 const chain = (family: "envido" | "truco", c: string[], quiero: number | null, no: number) => ({
   family,
@@ -26,22 +26,22 @@ const INFO: ScoringInfo = {
   ],
 };
 
-describe("nextCantos", () => {
-  it("offers only cantos that continue a chain of the same family", () => {
-    expect(nextCantos(INFO, "envido", [])).toEqual(["envido", "real_envido", "falta_envido"]);
-    expect(nextCantos(INFO, "envido", ["real_envido"])).toEqual(["falta_envido"]);
-    expect(nextCantos(INFO, "envido", ["falta_envido"])).toEqual([]);
-    expect(nextCantos(INFO, "truco", ["truco"])).toEqual(["retruco"]);
+describe("nextCalls", () => {
+  it("offers only calls that continue a chain of the same family", () => {
+    expect(nextCalls(INFO, "envido", [])).toEqual(["envido", "real_envido", "falta_envido"]);
+    expect(nextCalls(INFO, "envido", ["real_envido"])).toEqual(["falta_envido"]);
+    expect(nextCalls(INFO, "envido", ["falta_envido"])).toEqual([]);
+    expect(nextCalls(INFO, "truco", ["truco"])).toEqual(["retruco"]);
   });
 });
 
 describe("defaults", () => {
-  it("is the reglamento with nothing configured", () => {
+  it("is the rulebook with nothing configured", () => {
     expect(defaults(INFO, [], ["envido", "real_envido"])).toEqual({ quiero: 5, no_quiero: 2 });
     expect(defaults(INFO, [], ["falta_envido"])).toEqual({ quiero: "falta", no_quiero: 1 });
   });
 
-  it("takes no quiero from the configured chain without its last canto", () => {
+  it("takes no quiero from the configured chain without its last call", () => {
     const chains = [{ chain: ["truco"], quiero: 4, no_quiero: null }];
     expect(defaults(INFO, chains, ["truco", "retruco"]).no_quiero).toBe(4);
     expect(defaults(INFO, chains, ["retruco"]).no_quiero).toBe(4); // skips the truco (12.3)
@@ -58,7 +58,7 @@ describe("setChain", () => {
 });
 
 describe("scoringSetup", () => {
-  it("is null when everything is the reglamento", () => {
+  it("is null when everything is the rulebook", () => {
     expect(scoringSetup(DEFAULT_SCORING)).toBeNull();
     expect(
       scoringSetup({

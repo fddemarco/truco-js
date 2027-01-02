@@ -1,7 +1,7 @@
 /** Mahjong: a garden, a pond and time. Five-note melodies for zither, flute and bowed strings. */
 import { bass, comp, drums, landing, type Song } from "../score.ts";
 
-const jardinDeBambu: Song = {
+const bambooGarden: Song = {
   tempo: 72,
   bar: 4,
   band: {
@@ -27,7 +27,7 @@ const jardinDeBambu: Song = {
     blockHigh: "........ | ......o.",
     triangle: "o....... | ........ | ........ | ........",
   });
-  jardinDeBambu.form = [
+  bambooGarden.form = [
     { chords: "D5 | D5", parts: { koto: ripple } },
     { chords, parts: { koto: koto1, cello: drone } },
     { chords, parts: { flute: breath, koto: koto1, cello: drone, blocks: drops } },
@@ -36,7 +36,7 @@ const jardinDeBambu: Song = {
   ];
 }
 
-const vientoDelEste: Song = {
+const eastWind: Song = {
   tempo: 96,
   bar: 4,
   band: {
@@ -61,7 +61,7 @@ const vientoDelEste: Song = {
   const answer =
     "e4/8 a4 c5 a4 e5 c5 a4 e4 | d4/8 g4 b4 g4 d5 b4 g4 d4 | e4/8 a4 c5 a4 e5 c5 a4 e4 | e4/8 g4 b4 g4 e5 b4 g4 e4 | e4/8 g4 c5 g4 e5 c5 g4 e4 | d4/8 g4 b4 g4 d5 b4 g4 d4 | e4/8 a4 c5 a4 e5 c5 a4 e4 | a4/4 e4 a3/2";
   const rhythm = { koto: flow, bass: low, kit };
-  vientoDelEste.form = [
+  eastWind.form = [
     { chords: "Am | G | Am | Em", parts: { koto: flow } },
     { chords: a, parts: { erhu: east, koto: flow, bass: low } },
     { chords: b, parts: { erhu: far, ...rhythm } },
@@ -71,7 +71,7 @@ const vientoDelEste: Song = {
   ];
 }
 
-const cienFichas: Song = {
+const allThePieces: Song = {
   tempo: 110,
   bar: 4,
   band: {
@@ -100,7 +100,7 @@ const cienFichas: Song = {
   const above =
     "b5/4. a5/8 g5/4 e5 | g5/4. e5/8 c5/2 | d5/4. e5/8 g5/4 b5 | a5/2. r/4 | b5/8 a5 g5 e5 g5/4 b4 | c5/8 d5 e5 g5 e5/2 | c5/8 d5 e5 a5 g5 e5 d5 a4 | g4/2. r/4";
   const rhythm = { pluck: step, bass: low, kit };
-  cienFichas.form = [
+  allThePieces.form = [
     {
       chords: "G | Em | C | D",
       parts: { pluck: step, kit: drums({ blockHigh: "x..x..x.", blockLow: "....x..x" }) },
@@ -128,7 +128,7 @@ const cienFichas: Song = {
 }
 
 export default {
-  "jardin-de-bambu": jardinDeBambu,
-  "viento-del-este": vientoDelEste,
-  "ciento-cuarenta-y-cuatro": cienFichas,
+  "bamboo-garden": bambooGarden,
+  "east-wind": eastWind,
+  "one-hundred-forty-four": allThePieces,
 } satisfies Record<string, Song>;

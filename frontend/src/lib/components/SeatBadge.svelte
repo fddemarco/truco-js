@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { SeatView } from "$lib/api/client";
-  import type { BodySpot, Sena } from "$lib/avatar/avatar";
+  import type { BodySpot, Signal } from "$lib/avatar/avatar";
   import { t } from "$lib/i18n.svelte";
   import Avatar from "./Avatar.svelte";
   import MarkerBadge from "./MarkerBadge.svelte";
@@ -12,15 +12,15 @@
     /** focus: face to face (or the viewer). dim: anyone else, smaller and see-through. */
     look: "focus" | "dim";
     size: "lg" | "md" | "sm";
-    /** In a duelo de pica-pica: one of its two players, or out of it (dimmed). */
+    /** In a duel de pica-pica: one of its two players, or out of it (dimmed). */
     duel?: "in" | "out" | null;
     /** The viewer's team: a thicker ring. */
     mine: boolean;
-    role?: "mano" | "pie" | null;
+    role?: "opener" | "last" | null;
     /** A pie of the viewer's team (lighter silver) or of the rivals' (darker gray). */
-    ownPie?: boolean;
+    ownLast?: boolean;
     turn?: boolean;
-    sena?: { sena: Sena; spot: BodySpot };
+    signal?: { signal: Signal; spot: BodySpot };
     onclick?: () => void;
   }
 
@@ -32,9 +32,9 @@
     duel = null,
     mine,
     role = null,
-    ownPie = false,
+    ownLast = false,
     turn = false,
-    sena,
+    signal,
     onclick,
   }: Props = $props();
 
@@ -49,19 +49,19 @@
   const out = $derived(seat.in_play && !seat.active);
 </script>
 
-{#snippet icon(kind: "mano" | "pie")}
+{#snippet icon(kind: "opener" | "last")}
   <span
     class="absolute -right-1 -bottom-1 z-10 flex size-[clamp(1.25rem,32%,1.75rem)] items-center justify-center rounded-full bg-gradient-to-br shadow ring-1 {kind ===
-      'pie' && !ownPie
+      'last' && !ownLast
       ? 'from-slate-400 to-slate-600 text-slate-100 ring-slate-300/60'
-      : kind === 'pie'
+      : kind === 'last'
         ? 'from-white to-slate-200 text-slate-600 ring-white/80'
         : 'from-slate-100 to-slate-400 text-slate-700 ring-white/70'}"
-    title={t(kind === "mano" ? "game.roleMano" : "game.rolePie")}
+    title={t(kind === "opener" ? "game.roleOpener" : "game.roleLast")}
     data-testid="role-{kind}"
-    data-own={kind === "pie" ? ownPie : undefined}
+    data-own={kind === "last" ? ownLast : undefined}
   >
-    {#if kind === "mano"}
+    {#if kind === "opener"}
       <svg
         viewBox="0 0 24 24"
         class="size-[60%]"
@@ -104,10 +104,10 @@
     type="button"
     class="relative rounded-full p-1 ring-offset-2 ring-offset-transparent {RING[seat.team]} {mine
       ? 'ring-4'
-      : 'ring-2'} {role === 'mano'
+      : 'ring-2'} {role === 'opener'
       ? 'outline-double outline-4 outline-offset-2 outline-slate-300'
-      : role === 'pie'
-        ? `outline-dashed outline-2 outline-offset-4 ${ownPie ? 'outline-slate-100' : 'outline-slate-500'}`
+      : role === 'last'
+        ? `outline-dashed outline-2 outline-offset-4 ${ownLast ? 'outline-slate-100' : 'outline-slate-500'}`
         : ''} {turn ? 'turn' : ''} {out ? 'opacity-40 grayscale' : ''}"
     aria-label={label}
     title="{label} · {t('game.number', { n: seat.number })}"
@@ -120,13 +120,13 @@
       <Avatar
         character={seat.character}
         {label}
-        sena={sena?.sena}
-        spot={sena?.spot}
+        signal={signal?.signal}
+        spot={signal?.spot}
         class={SIZES[size]}
       />
     </div>
     {#if role}{@render icon(role)}{/if}
-    <!-- A bot's marker on top of its face, top left (the mano / pie icon is elsewhere). -->
+    <!-- A bot's marker on top of its face, top left (the opener / last icon is elsewhere). -->
     <MarkerBadge marker={seat.marker} class="-top-1 -left-1 size-[34%]" />
   </button>
   <div
@@ -135,7 +135,7 @@
     <span class="h-2 w-2 shrink-0 rounded-full {seat.team ? 'bg-rose-400' : 'bg-indigo-400'}"
     ></span>
     <span class="truncate">{label}</span>
-    {#if out}<span class="text-red-300">· {t("game.toMazo")}</span>{/if}
+    {#if out}<span class="text-red-300">· {t("game.toDeck")}</span>{/if}
   </div>
 </div>
 
@@ -144,7 +144,7 @@
     transform: scale(0.88);
     opacity: 0.8;
   }
-  /* A duelo's two stand out over whoever the camera is on; the rest wait, faded. */
+  /* A duel's two stand out over whoever the camera is on; the rest wait, faded. */
   .seat[data-duel="in"] {
     opacity: 1;
   }

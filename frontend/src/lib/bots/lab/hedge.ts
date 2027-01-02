@@ -9,8 +9,8 @@
  *   which arm to play.
  */
 
-import type { Pool } from "@juegos/lab/pool";
-import { estimate, meanOf } from "@juegos/lab/stats";
+import type { Pool } from "@games/lab/pool";
+import { estimate, meanOf } from "@games/lab/stats";
 import type { BotSpec } from "../bots/bot.ts";
 import { nameOf } from "./catalog.ts";
 
@@ -44,7 +44,7 @@ export function hedges(names: string[], rivals: string[], rates: number[][]): Om
   });
 }
 
-/** Plays `bots` against `rivals`, `units` duplicate partido pairs each. */
+/** Plays `bots` against `rivals`, `units` duplicate match pairs each. */
 export async function hedge(
   bots: BotSpec[],
   rivals: BotSpec[],
@@ -56,7 +56,7 @@ export async function hedge(
   const tasks = bots.flatMap((me) =>
     rivals.flatMap((opp) =>
       Array.from({ length: Math.ceil(units / chunk) }, (_, k) => ({
-        metric: "partido",
+        metric: "match",
         seed,
         from: k * chunk,
         to: Math.min(units, (k + 1) * chunk),

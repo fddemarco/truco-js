@@ -38,7 +38,7 @@ describe("the settings", () => {
   });
 
   it("doesn't offer the table's speed in a game with its own", () => {
-    expect(titles({ game: "bolita", table: true })).not.toContain("settings.speed");
+    expect(titles({ game: "ball", table: true })).not.toContain("settings.speed");
   });
 
   it("doesn't offer the keys where there are none", () => {
@@ -86,11 +86,11 @@ describe("the settings menu", () => {
   });
 
   it("puts one setting back as it came, and leaves the others", async () => {
-    updateProfile({ timing: { animations: 1, cantoMs: 1200, senaMs: 300 } });
+    updateProfile({ timing: { animations: 1, callMs: 1200, signalMs: 300 } });
     render(SettingsMenu, { place: { game: "truco", table: false }, tab: "game", onTab: vi.fn() });
     const speed = screen.getByRole("region", { name: "Velocidad" });
     await fireEvent.click(within(speed).getByRole("button", { name: "Restablecer" }));
-    expect(profile.timing).toEqual({ ...DEFAULT_TIMING, cantoMs: 1200, senaMs: 300 });
+    expect(profile.timing).toEqual({ ...DEFAULT_TIMING, callMs: 1200, signalMs: 300 });
     expect(within(speed).queryByRole("button", { name: "Restablecer" })).toBeNull();
   });
 

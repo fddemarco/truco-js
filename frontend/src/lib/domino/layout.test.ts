@@ -92,18 +92,18 @@ describe("the line on the felt", () => {
       { a: 6, b: 3 },
     ];
     const layout = layoutLine(line, 0, 6);
-    expect(layout.at("derecha", { a: 1, b: 3 })).toEqual(
+    expect(layout.at("right", { a: 1, b: 3 })).toEqual(
       layoutLine([...line, { a: 3, b: 1 }], 0, 6).tiles[2],
     );
-    expect(layout.at("izquierda", { a: 6, b: 2 })).toEqual(
+    expect(layout.at("left", { a: 6, b: 2 })).toEqual(
       layoutLine([{ a: 2, b: 6 }, ...line], 1, 6).tiles[0],
     );
   });
 
-  it("puts the salida in the middle, across when it is a double", () => {
+  it("puts the start in the middle, across when it is a double", () => {
     const empty = layoutLine([], 0, 6);
     expect(empty.tiles).toEqual([]);
-    expect(empty.at("derecha", { a: 6, b: 6 })).toMatchObject({ x: 0, y: 0, flat: false });
+    expect(empty.at("right", { a: 6, b: 6 })).toMatchObject({ x: 0, y: 0, flat: false });
     expect(layoutLine([{ a: 6, b: 5 }], 0, 6).tiles[0]).toMatchObject({ x: 0, y: 0, flat: true });
   });
 

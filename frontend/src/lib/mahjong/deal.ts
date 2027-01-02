@@ -5,7 +5,7 @@
  *
  * Shuffling the tiles left (M5.2) is the same deal over what is still there.
  */
-import type { Rng } from "@juegos/lab/rng";
+import type { Rng } from "@games/lab/rng";
 import { freeTiles, type Pair, type Present, type Shape } from "./board";
 import { fullSet, groupOf, type Face } from "./tiles";
 

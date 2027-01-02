@@ -1,21 +1,21 @@
 /**
- * Roca's lesson at truco's own table: it follows the partido as it is shown, says what there is to
- * say, holds Roca and the buttons meanwhile, and stops it all at match point, where the comic
- * goes on (`$lib/bots/rocaLesson` has the cards).
+ * Rock's lesson at truco's own table: it follows the match as it is shown, says what there is to
+ * say, holds Rock and the buttons meanwhile, and stops it all at match point, where the comic
+ * goes on (`$lib/bots/rockLesson` has the cards).
  */
 import type { Beat } from "$lib/animation";
 import type { GameAction, GameView } from "$lib/api/client";
-import { isMatchPoint, LESSON_TARGET, LESSONS, MANOS } from "$lib/bots/rocaLesson";
+import { isMatchPoint, LESSON_TARGET, LESSONS, HANDS } from "$lib/bots/rockLesson";
 import { Talk, type Line } from "../talk.svelte";
 import { LAST, linesAt } from "./lines";
 
 const YOU = 0;
-const ROCA = 1;
-const ALWAYS = new Set(["jugar", "quiero", "no_quiero"]);
+const ROCK = 1;
+const ALWAYS = new Set(["play", "quiero", "no_quiero"]);
 
-/** His points, with what he has won so far in the mano on the table. */
+/** His points, with what he has won so far in the hand on the table. */
 const points = (view: GameView): number =>
-  view.score[ROCA] + (view.phase && view.envido?.team === ROCA ? view.envido.points : 0);
+  view.score[ROCK] + (view.phase && view.envido?.team === ROCK ? view.envido.points : 0);
 
 /** The player has just sung a truco, and nothing else waits for an answer. */
 const sang = ({ pending }: GameView): boolean => {
@@ -23,43 +23,43 @@ const sang = ({ pending }: GameView): boolean => {
   return last?.family === "truco" && last.chanter === YOU;
 };
 
-/** The partido is his but for the last mano, or its truco. */
+/** The match is his but for the last hand, or its truco. */
 export const stops = (view: GameView): boolean =>
   !!view.result || isMatchPoint(points(view), sang(view));
 
 export class Lesson extends Talk {
   /** Match point, and everything said. */
   over = $state(false);
-  /** The mano whose cards have been seen: until then Roca waits. */
-  private mano = 0;
+  /** The hand whose cards have been seen: until then Rock waits. */
+  private handNo = 0;
   private stopped = false;
-  /** What the mano has had: a truco, an envido, and how the player left it. */
+  /** What the hand has had: a truco, an envido, and how the player left it. */
   private had = { truco: false, envido: false, left: false, won: 0 };
   private gathered: Line[] = [];
 
-  /** A move of the partido, as it lands on the table. */
+  /** A move of the match, as it lands on the table. */
   saw({ kind, seat, event, points: won }: Beat): void {
     const { had } = this;
-    const mano = this.mano;
+    const handNo = this.handNo;
     const say = (...lines: Line[]) => this.gathered.push(...lines);
-    if (kind === "reparto") this.had = { truco: false, envido: false, left: false, won: 0 };
+    if (kind === "deal") this.had = { truco: false, envido: false, left: false, won: 0 };
     else if (kind === "truco") {
       had.truco = true;
-      if (seat === ROCA) say(...linesAt(mano, "truco"));
-    } else if (kind === "me_voy_al_mazo") had.left = seat === YOU;
+      if (seat === ROCK) say(...linesAt(handNo, "truco"));
+    } else if (kind === "fold") had.left = seat === YOU;
     else if (kind === "no_quiero") had.left = seat === YOU;
-    else if (kind === "envido_resuelto") {
+    else if (kind === "envido_resolved") {
       had.left = false; // it was the envido's no quiero
       had.envido = true;
       had.won = won?.[YOU] ?? 0;
-      if (event.tantos?.some((tanto) => tanto !== null)) say(...linesAt(mano, "envido"));
-      else if (won?.[ROCA]) say(...linesAt(mano, "refused"));
-    } else if (kind === "fin_mano") {
-      if ((won?.[YOU] ?? 0) > had.won) say(...linesAt(mano, had.truco ? "sung" : "won", "won"));
-      else if (had.truco && !had.envido && linesAt(mano, "hurried").length)
-        say(...linesAt(mano, "hurried"));
-      else if (had.left) say(...linesAt(mano, "left"));
-      else say(...linesAt(mano, had.truco ? "paid" : "lost", "lost"));
+      if (event.tallies?.some((tally) => tally !== null)) say(...linesAt(handNo, "envido"));
+      else if (won?.[ROCK]) say(...linesAt(handNo, "refused"));
+    } else if (kind === "hand_end") {
+      if ((won?.[YOU] ?? 0) > had.won) say(...linesAt(handNo, had.truco ? "sung" : "won", "won"));
+      else if (had.truco && !had.envido && linesAt(handNo, "hurried").length)
+        say(...linesAt(handNo, "hurried"));
+      else if (had.left) say(...linesAt(handNo, "left"));
+      else say(...linesAt(handNo, had.truco ? "paid" : "lost", "lost"));
     }
   }
 
@@ -70,8 +70,8 @@ export class Lesson extends Talk {
     this.gathered = [];
     if (stops(view)) {
       const last = view.phase && !sang(view);
-      if (!last && view.score[ROCA] >= LESSON_TARGET - 1 && !view.result) {
-        // The mano that got him there has ended: the last one is still to be dealt.
+      if (!last && view.score[ROCK] >= LESSON_TARGET - 1 && !view.result) {
+        // The hand that got him there has ended: the last one is still to be dealt.
         this.say(said);
         return;
       }
@@ -79,10 +79,10 @@ export class Lesson extends Talk {
       this.say([...said, ...(last ? LAST : [])]);
       return;
     }
-    if (view.phase && view.hand_number !== this.mano) {
-      this.mano = view.hand_number;
+    if (view.phase && view.hand_number !== this.handNo) {
+      this.handNo = view.hand_number;
       if (view.my_cards.length === 3 && !view.truco_level && !view.envido)
-        said.push(...linesAt(this.mano, "start"));
+        said.push(...linesAt(this.handNo, "start"));
     }
     this.say(said);
   }
@@ -97,18 +97,18 @@ export class Lesson extends Talk {
     if (this.stopped && !this.lines.length) this.over = true;
   }
 
-  /** Whether Roca waits before moving: something is being said or about to be, or it is over. */
+  /** Whether Rock waits before moving: something is being said or about to be, or it is over. */
   holds(latest: GameView): boolean {
-    return this.lines.length > 0 || latest.hand_number !== this.mano || stops(latest);
+    return this.lines.length > 0 || latest.hand_number !== this.handNo || stops(latest);
   }
 
   /** The player's moves: what he has explained by now, and none while he speaks. */
   allowed(view: GameView): GameAction[] {
-    if (this.lines.length || this.stopped || view.hand_number !== this.mano) return [];
-    const sings: readonly string[] = MANOS[Math.min(this.mano, MANOS.length) - 1]?.sings ?? [];
-    // He never explains that an envido can be raised (Anexo B): over his, it would look like
+    if (this.lines.length || this.stopped || view.hand_number !== this.handNo) return [];
+    const sings: readonly string[] = HANDS[Math.min(this.handNo, HANDS.length) - 1]?.sings ?? [];
+    // He never explains that an envido can be raised (Annex B): over his, it would look like
     // singing it twice. It is only answered, until he has nothing left to teach.
-    const raises = this.mano <= LESSONS && view.pending.at(-1)?.family === "envido";
+    const raises = this.handNo <= LESSONS && view.pending.at(-1)?.family === "envido";
     return view.actions.filter(
       ({ kind }) =>
         ALWAYS.has(kind) || (sings.includes(kind) && !(raises && kind.includes("envido"))),

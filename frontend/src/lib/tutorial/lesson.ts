@@ -7,41 +7,41 @@ import {
   card,
   cards,
   envidoPoints,
-  manoWinner,
-  rondaWinner,
-  tanto,
+  handWinner,
+  roundWinner,
+  tally,
   type Card,
   type Team,
 } from "./truco";
 
 export type Option =
   | { id: string; kind: "card"; card: Card }
-  | { id: string; kind: "label"; key: "you" | "rival" | "us" | "them" | "parda" }
+  | { id: string; kind: "label"; key: "you" | "rival" | "us" | "them" | "tie" }
   | { id: string; kind: "text"; text: Text };
 
 /** A result seen from your side, drawn by ResultMarker: your team blue, the rivals red. */
 export type Result = "win" | "lose" | "draw";
-export type Side = Who | "us" | "them" | "parda";
+export type Side = Who | "us" | "them" | "tie";
 export const resultFor = (side: Side): Result =>
-  side === "parda" ? "draw" : side === "rival" || side === "them" ? "lose" : "win";
+  side === "tie" ? "draw" : side === "rival" || side === "them" ? "lose" : "win";
 
 const teamOf = (who: Who): Team => (who === "rival" ? 1 : 0);
 
 /** The options to pick from; empty for info steps and numeric answers. */
 export function optionsFor(step: Step): Option[] {
   switch (step.kind) {
-    case "ronda":
+    case "round":
       return step.plays.length === 2
         ? [
             ...step.plays.map(([, code]): Option => ({ id: code, kind: "card", card: card(code) })),
-            { id: "parda", kind: "label", key: "parda" },
+            { id: "tie", kind: "label", key: "tie" },
           ]
         : [
             { id: "0", kind: "label", key: "us" },
             { id: "1", kind: "label", key: "them" },
-            { id: "parda", kind: "label", key: "parda" },
+            { id: "tie", kind: "label", key: "tie" },
           ];
-    case "mano":
+    case "hand":
       return [
         { id: "0", kind: "label", key: "you" },
         { id: "1", kind: "label", key: "rival" },
@@ -57,28 +57,28 @@ export function optionsFor(step: Step): Option[] {
   }
 }
 
-/** The right answer's option id, or the number for tanto and envido steps; null for info. */
+/** The right answer's option id, or the number for tally and envido steps; null for info. */
 export function expected(step: Step): string | null {
   switch (step.kind) {
     case "info":
       return null;
-    case "ronda": {
-      const result = rondaWinner(
+    case "round": {
+      const result = roundWinner(
         step.plays.map(([who, code]) => ({ team: teamOf(who), card: card(code) })),
       );
-      if (result === "parda" || step.plays.length !== 2) return String(result);
+      if (result === "tie" || step.plays.length !== 2) return String(result);
       return step.plays.find(([who]) => teamOf(who) === result)![1];
     }
-    case "mano": {
-      const rondas = step.rondas.map((r) => (r === "parda" ? r : teamOf(r)));
-      const winner = manoWinner(rondas, step.mano === "you" ? 0 : 1);
-      if (winner === null) throw new Error("the mano isn't decided yet");
+    case "hand": {
+      const rounds = step.rounds.map((r) => (r === "tie" ? r : teamOf(r)));
+      const winner = handWinner(rounds, step.takenBy === "you" ? 0 : 1);
+      if (winner === null) throw new Error("the hand isn't decided yet");
       return String(winner);
     }
-    case "tanto":
-      return String(tanto(cards(step.hand)));
+    case "tally":
+      return String(tally(cards(step.hand)));
     case "envido":
-      return String(envidoPoints(step.chain, step.querido, step.scores));
+      return String(envidoPoints(step.chain, step.accepted, step.scores));
     case "choice":
       return String(step.answer);
   }

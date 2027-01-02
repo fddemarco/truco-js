@@ -3,7 +3,7 @@
 from tests.samples import RoomSample, Sample
 
 SAMPLE = Sample(
-    rooms=[RoomSample({"players": 4, "fichas": 2, "barreras": False}, 4)],
+    rooms=[RoomSample({"players": 4, "pieces": 2, "blockades": False}, 4)],
     dealt="seats",
-    move={"kind": "tirar"},
+    move={"kind": "roll"},
 )

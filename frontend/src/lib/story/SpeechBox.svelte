@@ -1,11 +1,12 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { playFile } from "$lib/audio.svelte";
-  import { avatarSrc, CHARACTER_NAMES, type Character } from "$lib/avatar/avatar";
+  import { avatarSrc, type Character } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import Marked from "./Marked.svelte";
   import { plain } from "./marks";
 
-  // The story's dialog box, in the comics and at Roca's table: who speaks, and their line, letter
+  // The story's dialog box, in the comics and at Rock's table: who speaks, and their line, letter
   // by letter with its blip. Whoever shows it decides what a tap does, and asks `finish` first.
   let {
     who,
@@ -41,7 +42,7 @@
       return;
     }
     written = 0;
-    const pitch = who === "roca" ? 0.7 : who ? 1.5 : 1;
+    const pitch = who === "rock" ? 0.7 : who ? 1.5 : 1;
     let timer = setTimeout(
       write,
       untrack(() => pause),

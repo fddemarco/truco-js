@@ -1,9 +1,9 @@
-"""The skins of Sombra, Cazadora, Voltio and Cabulera that the shop sells: the same face, dressed as another."""
+"""The skins of Shadow, Huntress, Volt and Mystic that the shop sells: the same face, dressed as another."""
 
 # ruff: noqa: E501
 from dataclasses import replace
 
-from cast import cabulera, cazadora, mundial, sombra, voltio
+from cast import huntress, mystic, shadow, volt, world
 from cast import wardrobe as w
 from cast.kit import Avatar, C, Look
 
@@ -26,19 +26,19 @@ def tie(ink: str, x: float, y: float, size: float, colours: tuple[str, str]) -> 
     ])  # fmt: skip
 
 
-# --- Sombra ------------------------------------------------------------------------------------
+# --- Shadow ------------------------------------------------------------------------------------
 
-DARK = sombra.LOOK.ink
-PALE = tones(sombra.LOOK)
-HANDS = w.clothes("sombra", mundial.CARDS["sombra"][0], name="cards", only=mundial.CARDS["sombra"][1])  # fmt: skip
+DARK = shadow.LOOK.ink
+PALE = tones(shadow.LOOK)
+HANDS = w.clothes("shadow", world.CARDS["shadow"][0], name="cards", only=world.CARDS["shadow"][1])  # fmt: skip
 BLACK_HAIR = ("#33363c", "#1f2126", "#5f6672")
 
 
 def shadow(name: str, clothes: str, *on_top: str, behind: str = "", ears: bool = True) -> Avatar:
-    """Sombra without his hat: `on_top` goes on his head."""
+    """Shadow without his hat: `on_top` goes on his head."""
     return replace(
-        sombra.AVATAR,
-        id=f"sombra_{name}",
+        shadow.AVATAR,
+        id=f"shadow_{name}",
         name=f"Sombra ({name})",
         body=w.body(
             w.FULL_BOX, w.oval(512, 445, 198, 195),
@@ -82,8 +82,8 @@ SLICK = [
     (712, 440), (696, 376, C), (664, 330), (604, 306), (560, 320), (512, 366, C), (464, 320), (420, 306), (360, 330), (328, 376, C), (312, 440),
 ]  # fmt: skip
 
-VAMPIRO = shadow(
-    "vampiro",
+VAMPIRE = shadow(
+    "vampire",
     w.full_top(CLOAK, WHITE[:2], PALE, DARK, top=52, wrist=34, over=(
         w.piece("waistcoat", [(436, 668, C), (400, 760), (404, 900), (396, 1040, C), (512, 1050), (628, 1040, C), (620, 900), (624, 760), (588, 668, C)], "#8c2438", DARK, 9, w.flat([(570, 680), (580, 860), (560, 1050), (650, 1050), (650, 680)], "#5f1626"), *[f'<circle cx="512" cy="{y}" r="8" fill="{GOLD[0]}" stroke="{DARK}" stroke-width="5"/>' for y in (960, 1000)]),
         *[w.piece(f"lapel-{i}", p, "#3d3c49", DARK, 9) for i, p in enumerate(w.twice([(440, 654, C), (384, 676, C), (362, 744, C), (396, 760, C), (380, 784, C), (420, 880, C), (426, 760)], AXIS))],
@@ -107,8 +107,8 @@ PLUM = ("#6a3f93", "#472868", "#a077c9")
 TOP_HAT = [(346, 316, C), (340, 200), (322, 104, C), (410, 92), (512, 88), (614, 92), (702, 104, C), (684, 200), (678, 316, C), (512, 330)]  # fmt: skip
 HAT_BRIM = [(222, 330), (260, 302), (350, 296), (512, 304), (674, 296), (764, 302), (802, 330), (770, 366), (690, 374), (600, 350), (512, 344), (424, 350), (334, 374), (254, 366)]  # fmt: skip
 
-MAGO = replace(shadow(
-    "mago",
+WIZARD = replace(shadow(
+    "wizard",
     w.full_top(PLUM, WHITE[:2], PALE, DARK, top=52, wrist=34, over=(
         w.piece("shirt", [(440, 662, C), (412, 780), (420, 940), (404, 1040, C), (512, 1050), (620, 1040, C), (604, 940), (612, 780), (584, 662, C)], WHITE[0], DARK, 9, w.flat([(430, 664), (512, 716), (594, 664), (594, 720), (512, 750), (430, 720)], WHITE[1])),
         w.piece("waist", [(424, 870, C), (512, 930, C), (600, 870, C), (612, 1040, C), (512, 1050), (412, 1040, C)], GOLD[0], DARK, 8.5, w.flat([(540, 860), (556, 1060), (640, 1060), (640, 860)], GOLD[1])),
@@ -124,30 +124,30 @@ MAGO = replace(shadow(
     w.piece("hat-brim", HAT_BRIM, CLOAK[0], DARK, 10, w.flat([(214, 344), (340, 350), (424, 330), (512, 326), (600, 330), (684, 350), (810, 344), (810, 390), (214, 390)], CLOAK[1]), w.flat([(250, 322), (300, 310), (400, 310), (330, 320), (264, 338)], CLOAK[2])),
 ), frame=(152, 70, 720))  # fmt: skip
 
-SHADOWS = [NINJA, VAMPIRO, MAGO]
+SHADOWS = [NINJA, VAMPIRE, WIZARD]
 
-# --- Cazadora ----------------------------------------------------------------------------------
+# --- Huntress ----------------------------------------------------------------------------------
 
-INK = cazadora.LOOK.ink
-TAN = tones(cazadora.LOOK)
+INK = huntress.LOOK.ink
+TAN = tones(huntress.LOOK)
 HER_PARTS = ("silhouette", "skin", "skin-shade", "blush", "hair", "hair-dark", "hair-light", "gold", "gold-light", "earring")  # fmt: skip
 HER_HEAD = "M0 0H1024V505H0Z" + w.oval(505, 398, 177, 178) + "M280 490H372V612H320Z"
 PONYTAIL = "M596 545L636 496L676 500L692 516L770 520L752 600L780 660L766 696L716 690L694 652L660 610L606 585Z"
-HER_HANDS = w.clothes("cazadora", w.FULL_HANDS, name="hands", only=w.HANDS)
+HER_HANDS = w.clothes("huntress", w.FULL_HANDS, name="hands", only=w.HANDS)
 
 
 def hunter(name: str, clothes: str, *on_top: str, behind: str = "", hair: str = HER_HEAD, tail: bool = True) -> Avatar:  # fmt: skip
     return replace(
-        cazadora.AVATAR,
-        id=f"cazadora_{name}",
+        huntress.AVATAR,
+        id=f"huntress_{name}",
         name=f"Cazadora ({name})",
         body=w.body(
-            w.FULL_BOX, w.traced("cazadora")["face-area"].split(' d="')[1].split('"')[0],
+            w.FULL_BOX, w.traced("huntress")["face-area"].split(' d="')[1].split('"')[0],
             behind,
-            w.clothes("cazadora", PONYTAIL, name="ponytail", only=HER_PARTS) if tail else "",
+            w.clothes("huntress", PONYTAIL, name="ponytail", only=HER_PARTS) if tail else "",
             w.line([(604, 580), (640, 602), (668, 628), (700, 672)], INK, [9, 9, 9, 9]) if tail else "",
             clothes, HER_HANDS,
-            w.clothes("cazadora", hair, name="head", only=HER_PARTS),
+            w.clothes("huntress", hair, name="head", only=HER_PARTS),
             "" if tail else w.line([(660, 498), (636, 524), (604, 545), (560, 561)], INK, [12, 12, 11, 9]),
             *on_top,
         ),
@@ -157,8 +157,8 @@ def hunter(name: str, clothes: str, *on_top: str, behind: str = "", hair: str = 
 SPACE = ("#f2f3f6", "#b9bccb", "#ffffff")
 ORANGE = ("#ef7f32", "#b9531f", "#ffb271")
 
-ASTRONAUTA = replace(hunter(
-    "astronauta",
+ASTRONAUT = replace(hunter(
+    "astronaut",
     w.full_top(
         SPACE, (ORANGE[0], ORANGE[1]), TAN, INK,
         w.flat("M200 800L350 836V876L190 840ZM824 800L674 836V876L834 840Z", ORANGE[0]),
@@ -190,8 +190,8 @@ def arrow(x: float, y: float, turn: float, feather: str) -> str:
     )
 
 
-ARQUERA = replace(hunter(
-    "arquera",
+ARCHER = replace(hunter(
+    "archer",
     w.full_top(TUNIC, (HIDE[0], HIDE[1]), TAN, INK, wrist=24, over=(
         w.piece("jerkin", [(420, 640, C), (384, 700), (372, 820), (360, 1040, C), (512, 1048), (664, 1040, C), (652, 820), (640, 700), (604, 640, C), (512, 760, C)], FOREST[0], INK, 9, w.flat([(596, 660), (604, 860), (586, 1060), (690, 1060), (690, 640)], FOREST[1])),
         *[w.line(p, INK, [6, 6]) for p in ([(476, 690), (546, 716)], [(548, 690), (478, 716)], [(492, 720), (534, 738)], [(532, 720), (490, 738)])],
@@ -215,7 +215,7 @@ SAX = "M590 712H660V798H590Z"
 
 def sax(x: float, y: float, size: float, turn: float) -> str:
     """The saxophone of her own jacket, wherever it goes."""
-    pin = w.clothes("cazadora", SAX, name="sax", only=("sax",))
+    pin = w.clothes("huntress", SAX, name="sax", only=("sax",))
     return f'<g transform="translate({x} {y}) rotate({turn}) scale({size}) translate(-623 -755)">{pin}</g>'
 
 
@@ -235,29 +235,29 @@ JAZZ = replace(hunter(
     hair="M0 225H1024V505H0Z" + w.oval(505, 398, 177, 178) + "M280 490H372V612H320Z",
 ), frame=(206, 50, 610))  # fmt: skip
 
-HUNTERS = [ASTRONAUTA, ARQUERA, JAZZ]
+HUNTERS = [ASTRONAUT, ARCHER, JAZZ]
 
-# --- Voltio ------------------------------------------------------------------------------------
+# --- Volt ------------------------------------------------------------------------------------
 
-FAIR = tones(voltio.LOOK)
-SPARK = voltio.LOOK.ink
+FAIR = tones(volt.LOOK)
+SPARK = volt.LOOK.ink
 HIS_PARTS = ("silhouette", "skin", "skin-shade", "hair", "hair-dark", "hair-light", "cyan", "cyan-dark", "cyan-light")  # fmt: skip
 HIS_HEAD = w.oval(510, 398, 172, 181)
 HIS_HANDS = w.clothes(
-    "voltio", w.oval(455, 868, 50, 42) + w.oval(570, 868, 50, 42) + "M416 754L468 738V728L550 726L556 740L606 760L584 850L520 876H494L440 850Z",
+    "volt", w.oval(455, 868, 50, 42) + w.oval(570, 868, 50, 42) + "M416 754L468 738V728L550 726L556 740L606 760L584 850L520 876H494L440 850Z",
     name="hands", only=("silhouette", "skin", "skin-shade", "card", "card-edge"),
 )  # fmt: skip
 
 
 def volt(name: str, clothes: str, *on_top: str, hair: str = "M0 0H1024V500H0Z", dye: dict[str, str] | None = None, behind: str = "") -> Avatar:  # fmt: skip
     return replace(
-        voltio.AVATAR,
-        id=f"voltio_{name}",
+        volt.AVATAR,
+        id=f"volt_{name}",
         name=f"Voltio ({name})",
         body=w.body(
-            w.FULL_BOX, w.traced("voltio")["face-area"].split(' d="')[1].split('"')[0],
+            w.FULL_BOX, w.traced("volt")["face-area"].split(' d="')[1].split('"')[0],
             behind, clothes, HIS_HANDS,
-            w.clothes("voltio", hair + HIS_HEAD, dye, name="head", only=HIS_PARTS),
+            w.clothes("volt", hair + HIS_HEAD, dye, name="head", only=HIS_PARTS),
             *on_top,
         ),
     )  # fmt: skip
@@ -275,8 +275,8 @@ SAFETY = ("#f7c52b", "#c98a1c", "#ffe885")
 VIS = ("#ff7a2e", "#c74f19", "#ffab72")
 TAPE = "#e8f0f2"
 
-ELECTRICISTA = volt(
-    "electricista",
+ELECTRICIAN = volt(
+    "electrician",
     w.full_top(DENIM, (DENIM[2], DENIM[0]), FAIR, SPARK, over=(
         w.piece("tee", [(440, 606, C), (460, 660), (512, 690), (564, 660), (584, 606, C), (552, 632), (512, 642), (472, 632)], WHITE[0], SPARK, 8),
         *[w.piece(f"collar-{i}", p, DENIM[2], SPARK, 8.5) for i, p in enumerate(w.twice([(452, 580, C), (414, 604, C), (424, 684, C), (490, 672, C)], AXIS))],
@@ -297,8 +297,8 @@ SHELL = [
     (656, 548, C), (672, 480), (676, 400), (660, 330), (610, 298), (510, 288), (410, 298), (360, 330), (344, 400), (348, 480), (364, 548, C),
 ]  # fmt: skip
 
-PILOTO = volt(
-    "piloto",
+PILOT = volt(
+    "pilot",
     w.full_top(
         RACE, ("#2f2d38", "#1c1a23"), FAIR, SPARK,
         w.flat("M160 700L352 640V700L190 830ZM864 700L672 640V700L834 830Z", WHITE[0]),
@@ -338,16 +338,16 @@ DJ = replace(volt(
     dye={"cyan": PINK[0], "cyan-dark": PINK[1], "cyan-light": PINK[2]},
 ), frame=(203, 22, 620))  # fmt: skip
 
-VOLTS = [ELECTRICISTA, PILOTO, DJ]
+VOLTS = [ELECTRICIAN, PILOT, DJ]
 
-# --- Cabulera ----------------------------------------------------------------------------------
+# --- Mystic ----------------------------------------------------------------------------------
 
-COAL = cabulera.LOOK.ink
-ROSE = tones(cabulera.LOOK)
+COAL = mystic.LOOK.ink
+ROSE = tones(mystic.LOOK)
 LUCKY_PARTS = ("silhouette", "skin", "skin-shade", "hair", "hair-dark", "hair-light", "ribbon", "ribbon-dark", "clover", "clover-veins")  # fmt: skip
 LUCKY_HEAD = "M0 0H1024V646H0Z" + w.oval(511, 450, 190, 205)
 LUCKY_HANDS = w.clothes(
-    "cabulera", w.oval(452, 910, 47, 40) + w.oval(566, 910, 47, 40) + "M414 812L466 795L474 795L534 791L553 797L609 810L590 890L520 910H494L436 890Z",
+    "mystic", w.oval(452, 910, 47, 40) + w.oval(566, 910, 47, 40) + "M414 812L466 795L474 795L534 791L553 797L609 810L590 890L520 910H494L436 890Z",
     name="hands", only=("silhouette", "skin", "skin-shade", "card", "card-edge"),
 )  # fmt: skip
 # The edge of the middle card, which the traced top runs into.
@@ -358,16 +358,16 @@ LUCKY_HANDS += (
 )
 
 
-def lucky(name: str, clothes: str, *on_top: str, hair: str = LUCKY_HEAD, dye: dict[str, str] | None = None, behind: str = "", frame: tuple[float, float, float] = cabulera.AVATAR.frame) -> Avatar:  # fmt: skip
+def lucky(name: str, clothes: str, *on_top: str, hair: str = LUCKY_HEAD, dye: dict[str, str] | None = None, behind: str = "", frame: tuple[float, float, float] = mystic.AVATAR.frame) -> Avatar:  # fmt: skip
     return replace(
-        cabulera.AVATAR,
-        id=f"cabulera_{name}",
+        mystic.AVATAR,
+        id=f"mystic_{name}",
         name=f"Cabulera ({name})",
         frame=frame,
         body=w.body(
-            w.FULL_BOX, w.traced("cabulera")["face-area"].split(' d="')[1].split('"')[0],
+            w.FULL_BOX, w.traced("mystic")["face-area"].split(' d="')[1].split('"')[0],
             behind, clothes, LUCKY_HANDS,
-            w.clothes("cabulera", hair, dye, name="head", only=LUCKY_PARTS),
+            w.clothes("mystic", hair, dye, name="head", only=LUCKY_PARTS),
             *on_top,
         ),
     )  # fmt: skip
@@ -383,8 +383,8 @@ NO_CLOVER = w.flat(w.oval(668, 296, 44, 36), "#b26748")
 
 ELF = ("#3f9a55", "#28683b", "#7fd08a")
 
-DUENDE = lucky(
-    "duende",
+ELF = lucky(
+    "elf",
     w.full_top(ELF, (GOLD[0], GOLD[1]), ROSE, COAL, top=58, wrist=44, over=(
         w.piece("shirt", [(446, 672, C), (430, 800), (434, 1040, C), (512, 1048), (590, 1040, C), (594, 800), (578, 672, C)], WHITE[0], COAL, 8.5, *[w.flat(f"M420 {y}H610V{y + 17}H420Z", "#e78f3a") for y in range(700, 1050, 36)], w.flat([(560, 680), (566, 1050), (610, 1050), (610, 680)], COAL, 'fill-opacity="0.15"')),
         *[w.piece(f"lapel-{i}", p, ELF[2], COAL, 8.5) for i, p in enumerate(w.twice([(446, 662, C), (386, 686, C), (366, 756, C), (402, 768, C), (386, 790, C), (432, 890, C), (434, 780)], AXIS))],
@@ -408,8 +408,8 @@ CAT_FACE = [(512, 262), (420, 272), (346, 316), (306, 396), (300, 490), (326, 57
 CAT_EAR = [(276, 330, C), (262, 220), (278, 110, C), (360, 142), (436, 200, C), (350, 250)]
 EAR_IN = [(300, 280, C), (290, 210), (298, 146, C), (350, 172), (396, 206, C), (340, 236)]
 
-GATO = lucky(
-    "gato",
+CAT = lucky(
+    "cat",
     w.full_top(CAT, (CAT[2], CAT[0]), ROSE, COAL, top=58, wrist=44, over=(
         w.piece("tummy", [(430, 730, C), (404, 840), (400, 960), (420, 1040, C), (512, 1050), (604, 1040, C), (624, 960), (620, 840), (594, 730, C)], "#efeaf2", COAL, 8.5, w.flat([(570, 740), (586, 900), (560, 1060), (660, 1060), (660, 740)], "#c6bfd2")),
         w.piece("ribbon-neck", [(394, 694, C), (402, 734, C), (512, 762), (622, 734, C), (630, 694, C), (512, 724)], RED[0], COAL, 8.5, w.flat([(390, 722), (512, 748), (634, 722), (634, 780), (390, 780)], RED[1])),
@@ -427,12 +427,12 @@ SILK = ("#7a4bb0", "#53307f", "#b088dc")
 SHAWL = ("#2b3f7a", "#1c2a56", "#5870b8")
 TURBAN = [(262, 336, C), (252, 250), (296, 170), (380, 116), (512, 96), (644, 116), (728, 170), (772, 250), (762, 336, C), (680, 290), (600, 272), (512, 268), (424, 272), (344, 290)]  # fmt: skip
 
-ADIVINA = lucky(
-    "adivina",
+FORTUNE_TELLER = lucky(
+    "fortune_teller",
     w.full_top(("#f4ead8", "#cdb9a2", "#ffffff"), (GOLD[0], GOLD[1]), ROSE, COAL, top=58, wrist=44, over=(
         w.piece("bodice", [(416, 830, C), (402, 940), (396, 1040, C), (512, 1050), (628, 1040, C), (622, 940), (608, 830, C), (512, 850)], SILK[0], COAL, 8.5, w.flat([(570, 830), (580, 1060), (650, 1060), (650, 830)], SILK[1])),
         w.piece("shawl", [(430, 660, C), (350, 688), (274, 750), (232, 850, C), (300, 866), (372, 850, C), (440, 850), (512, 880, C), (584, 850), (652, 850, C), (724, 866), (792, 850, C), (750, 750), (674, 688), (594, 660, C), (560, 730), (512, 760), (464, 730)], SHAWL[0], COAL, 9.5, w.flat([(220, 830), (330, 820), (440, 820), (512, 846), (584, 820), (694, 820), (804, 830), (804, 890), (220, 890)], SHAWL[1])),
-        *[mundial.star(x, y, r, t) for x, y, r, t in ((330, 742, 13, 0.2), (290, 806, 11, 0.1), (384, 800, 10, 0), (694, 742, 13, -0.2), (734, 806, 11, 0), (640, 800, 10, 0.3), (400, 710, 8, 0.2), (624, 710, 8, 0))],
+        *[world.star(x, y, r, t) for x, y, r, t in ((330, 742, 13, 0.2), (290, 806, 11, 0.1), (384, 800, 10, 0), (694, 742, 13, -0.2), (734, 806, 11, 0), (640, 800, 10, 0.3), (400, 710, 8, 0.2), (624, 710, 8, 0))],
         *[f'<circle cx="{x}" cy="{y}" r="10" fill="{GOLD[0]}" stroke="{COAL}" stroke-width="5"/>' for x, y in ((236, 862), (268, 872), (302, 874), (336, 868), (788, 862), (756, 872), (722, 874), (688, 868))],
         w.line([(470, 680), (484, 726), (512, 744), (540, 726), (554, 680)], GOLD[0], [5, 6, 6, 6, 5]), w.piece("amulet", w.oval(512, 760, 20, 20), "#5fd6d0", COAL, 7.5, w.flat(w.oval(505, 752, 7, 6), "#ffffff")),
     )),
@@ -446,6 +446,6 @@ ADIVINA = lucky(
     frame=(157, 0, 710),
 )  # fmt: skip
 
-LUCKY = [DUENDE, GATO, ADIVINA]
+LUCKY = [ELF, CAT, FORTUNE_TELLER]
 
 AVATARS = [*SHADOWS, *HUNTERS, *VOLTS, *LUCKY]

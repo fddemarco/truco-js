@@ -30,7 +30,7 @@ html {
  * The hub and truco's home are on wood instead (lib/hub/bar-table.css).
  *
  * What is behind the page never moves or repaints while the page is used. A phone hides its bars
- * after a scroll, which makes the window taller, so:
+ * after a scroll, which makes the window workshop, so:
  * - It is a layer of its own (body::before, `will-change`), as tall as the window gets (`lvh`).
  * - Everything on it is laid from the top, by `rem` (and `vw`): never `cover`, `%` or the height.
  * Night and the wood only change its `background`; the body's own is the colour under it.
@@ -176,7 +176,7 @@ body::before {
  * classic one, walnut (ui/wood-grain.webp, a seamless tile, generated) under a light varnish that
  * keeps the text readable, with a thin brass inlay inside the edge. The wood must stay still while the menu on it changes:
  * - It is laid from the top at fixed sizes, never `cover` or `%`, so a choice that makes the
- *   panel taller or shorter doesn't rescale it.
+ *   panel workshop or shorter doesn't rescale it.
  * - It is a layer of its own (::before, `will-change`), so changing what is on the panel
  *   (a choice, a hover) repaints the text and boxes, not the wood under them. The rounded
  *   corners come from the panel's clip: a radius on the layer would repaint it on every resize.
@@ -214,7 +214,7 @@ body::before {
 }
 /* A lesson's panel is a blackboard in every look (docs/table-design.md, Lessons): what is written in
    ambers is chalk, white for the text and yellow for what stands out. */
-.table-panel[data-look="pizarra"] {
+.table-panel[data-look="chalkboard"] {
   --color-amber-50: var(--table-bright);
   --color-amber-100: var(--table-ink);
   --color-amber-200: var(--table-accent-lit);

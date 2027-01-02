@@ -1,4 +1,4 @@
-# @juegos/lab
+# @games/lab
 
 The bot lab's engine, for any game: it measures bots on duplicate units over worker
 threads, compares a candidate with a baseline until the difference is clear, tunes params

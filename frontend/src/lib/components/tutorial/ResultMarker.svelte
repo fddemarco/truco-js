@@ -3,7 +3,7 @@
 
   /**
    * A round marker for a result seen from your side: win (blue, a check), lose (red, a
-   * cross) or draw (gray, an equals sign: parda). The label is read out and shown on hover.
+   * cross) or draw (gray, an equals sign: tie). The label is read out and shown on hover.
    */
   let {
     result,

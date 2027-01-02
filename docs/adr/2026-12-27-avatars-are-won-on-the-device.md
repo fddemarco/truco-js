@@ -11,11 +11,11 @@ The story's progress is only on the device ([the record](2026-12-27-story-progre
 
 ## Decision
 
-There is one cast for every game. What is won in the story can be worn in all of them, online too, with its señas.
+There is one cast for every game. What is won in the story can be worn in all of them, online too, with its signals.
 
 The lock is in the avatar picker, on the device. The API accepts any id of `Character` (`backend/app/games/characters.py`) without asking whether it was won.
 
-- A look in other clothes is an id of its own (`novata_barrial`), so a seat still has one field for its avatar.
+- A look in other clothes is an id of its own (`novice_neighborhood`), so a seat still has one field for its avatar.
 - The server gives seats at random only the ten that everybody has, and never someone who is at the table in other clothes.
 - The avatars of the story are never sold. The ten that were free stay free.
 

@@ -1,9 +1,9 @@
-"""A burako partida at the table: `app.burako`'s `Partida` played by the platform's seats.
+"""A burako match at the table: `app.burako`'s `Match` played by the platform's seats.
 
 Every human seat holds a token; server bots (a `BurakoLevel` each) play as soon as it is
 their turn. Each move is a step: taking tiles, putting some down, throwing one. A hand ends
-with a close or without mazo, scored at once; the table deals the next one by itself after a
-wait (`deal_at`). Rules cited as (U5.2) are in `docs/reglamento-burako.md`.
+with a close or without stock, scored at once; the table deals the next one by itself after a
+wait (`deal_at`). Rules cited as (U5.2) are in `docs/rulebook-burako.md`.
 """
 
 import random
@@ -12,7 +12,7 @@ from collections.abc import Iterable
 import structlog
 
 from app.burako.bots import BurakoLevel, choose
-from app.burako.game import BurakoError, Config, Event, Hand, Move, Partida, Phase
+from app.burako.game import BurakoError, Config, Event, Hand, Match, Move, Phase
 from app.burako.melds import Lay
 from app.burako.tiles import Tile, order
 from app.games.burako.schemas import (
@@ -41,13 +41,13 @@ DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 12000, "fast": 8000, "instant": 
 # `lib/burako/session.svelte.ts`, thinking included. A step is shown as the first of these
 # it has.
 SHOW_MS = {
-    "muerto": 1500,
-    "levantar": 1300,
+    "pot": 1500,
+    "take": 1300,
     "canasta": 1300,
-    "bajar": 1000,
-    "tirar": 600,
-    "cambiar": 900,
-    "robar": 650,
+    "lay": 1000,
+    "discard": 600,
+    "swap": 900,
+    "draw": 650,
 }
 SHOW_END_MS = 1800  # the close, before the count covers the table
 MAX_EVENTS = 60  # the table's event log
@@ -100,7 +100,7 @@ def to_move(body: BurakoPlay) -> Move:
 
 
 class BurakoSession(TableGame[BurakoView]):
-    """A burako partida at the table."""
+    """A burako match at the table."""
 
     game = "burako"
 
@@ -114,13 +114,13 @@ class BurakoSession(TableGame[BurakoView]):
         assisted: bool = False,
     ) -> None:
         if len(seats) != config.players:
-            raise GameError(f"this partida needs {config.players} seats")
+            raise GameError(f"this match needs {config.players} seats")
         if any(s.kind == "bot" and not isinstance(s.bot, BurakoLevel) for s in seats):
             raise GameError("every burako bot needs its level")
         super().__init__(game_id, seats, speed)
         self.config = config
         self.rng = rng or random.Random()
-        self.partida = Partida(config, self.rng)
+        self.match = Match(config, self.rng)
         self.assisted = assisted
         self._shown = 0  # the current hand's events already in the table's log
         self._last_hand: BurakoHandResultView | None = None
@@ -134,7 +134,7 @@ class BurakoSession(TableGame[BurakoView]):
         with self.lock:
             seat = self._seen(token)
             self._check_running()
-            hand = self.partida.hand
+            hand = self.match.hand
             if hand is None or hand.finished:
                 raise GameError("no hand is being played")
             self._play(seat, to_move(body))
@@ -146,33 +146,33 @@ class BurakoSession(TableGame[BurakoView]):
 
     @property
     def finished(self) -> bool:
-        return self.ended is not None or self.partida.finished
+        return self.ended is not None or self.match.finished
 
     def _side(self, seat: int) -> int:
         return self.config.team_of(seat)
 
     def describe(self) -> str:
-        p = self.partida
+        p = self.match
         out = [super().describe(), f"score {p.score} (target {p.config.target})"]
         hand = p.hand
         if hand is not None:
-            out.append(f"mazo {len(hand.mazo)}, pozo {[str(t) for t in hand.pozo]}")
+            out.append(f"stock {len(hand.stock)}, pile {[str(t) for t in hand.pile]}")
             for team, melds in enumerate(hand.melds):
-                down = [[str(t) for t in m.juego.tiles] for m in melds]
-                out.append(f"  team {team}: {down}, muerto {hand.bought[team]}")
+                down = [[str(t) for t in m.combo.tiles] for m in melds]
+                out.append(f"  team {team}: {down}, pot {hand.bought[team]}")
             for i, tiles in enumerate(hand.hands):
                 out.append(f"  seat {i} holds {[str(t) for t in sorted(tiles, key=order)]}")
             out.append(f"starter: {hand.starter}, to act: {hand.to_act} ({hand.phase})")
         return "\n".join(out)
 
     def _can_deal(self) -> bool:
-        hand = self.partida.hand
+        hand = self.match.hand
         return self.started and (hand is None or hand.finished) and not self.finished
 
     def _deal_wait_ms(self) -> int:
         """The time to read the count, after the moves still to be shown: bots can play out
         the rest of a hand in the request of a person's last move."""
-        if self.partida.hand is None or self.speed == "instant":
+        if self.match.hand is None or self.speed == "instant":
             return 0
         pending = SHOW_END_MS
         for step in reversed(self.steps):
@@ -184,7 +184,7 @@ class BurakoSession(TableGame[BurakoView]):
 
     def _deal(self) -> None:
         self.deal_at = None
-        hand = self.partida.deal()
+        hand = self.match.deal()
         self._shown = 0
         self._log_events()
         self._commit(None)
@@ -192,20 +192,20 @@ class BurakoSession(TableGame[BurakoView]):
         log.info(
             "game.dealt",
             game_id=self.id,
-            hand_number=len(self.partida.history) + 1,
+            hand_number=len(self.match.history) + 1,
             starter=hand.starter,
         )
         self._run_bots()
 
     def _bot_to_act(self) -> int | None:
-        hand = self.partida.hand
+        hand = self.match.hand
         if hand is None or hand.to_act is None:
             return None
         return hand.to_act if self.seats[hand.to_act].kind == "bot" else None
 
     def _bot_move(self, seat: int) -> bool:
         """A bot plays; one that fails is logged and makes the simplest legal move."""
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         try:
             move = choose(hand, seat, self.seats[seat].bot, self.rng)
@@ -216,12 +216,12 @@ class BurakoSession(TableGame[BurakoView]):
         return True
 
     def _add_steps(self, view: BurakoView, me: int | None, since: int | None) -> None:
-        hand = self.partida.hand
+        hand = self.match.hand
         steps, view.base = self._steps_since(me, since, hand is not None and not hand.finished)
         view.steps = [_step_view(s, me) for s in steps]
 
     def _build_view(self, me: int | None, look: int | None, now: int) -> BurakoView:
-        p, config = self.partida, self.config
+        p, config = self.match, self.config
         hand = p.hand
         view = BurakoView(
             id=self.id,
@@ -259,7 +259,7 @@ class BurakoSession(TableGame[BurakoView]):
         if hand is not None:
             view.starter = hand.starter
             view.phase = hand.phase
-            view.mazo, view.pozo = len(hand.mazo), models(hand.pozo)
+            view.stock, view.pile = len(hand.stock), models(hand.pile)
             view.sides = [_side_view(hand, t) for t in range(config.teams)]
             if me is not None:
                 view.my_tiles = models(sorted(hand.hands[me], key=order))
@@ -276,15 +276,15 @@ class BurakoSession(TableGame[BurakoView]):
         if hand.barred is not None and hand.barred not in hand.throwable(me):
             view.barred = tile_model(hand.barred)
         if self.assisted and self.seats[me].kind == "human":
-            key = len(self.partida.history), len(hand.events), me
+            key = len(self.match.history), len(hand.events), me
             if self._hint is None or self._hint[0] != key:
                 # Its own dice: the same view gives the same hint, and the deals don't change.
                 rng = random.Random(f"{self.id}:{key}")
-                self._hint = key, move_view(choose(hand, me, BurakoLevel.DIFICIL, rng))
+                self._hint = key, move_view(choose(hand, me, BurakoLevel.HARD, rng))
             view.hint = self._hint[1]
 
     def _play(self, seat: int, move: Move) -> None:
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         try:
             hand.play(seat, move)
@@ -306,7 +306,7 @@ class BurakoSession(TableGame[BurakoView]):
                     tiles=c.tiles,
                     canastas=c.canastas,
                     close=c.close,
-                    muerto=c.muerto,
+                    pot=c.pot,
                     left=c.left,
                     points=c.points,
                 )
@@ -314,17 +314,17 @@ class BurakoSession(TableGame[BurakoView]):
             ],
             left=[models(tiles) for tiles in result.left],
         )
-        self.partida.close()
-        p = self.partida
+        self.match.close()
+        p = self.match
         points = [c.points for c in result.counts]
         log.info("game.hand_counted", game_id=self.id, points=points)
         if p.finished:
-            self._event(BurakoEventView(kind="resultado", points=list(p.score), team=p.winner))
+            self._event(BurakoEventView(kind="result", points=list(p.score), team=p.winner))
             log.info("game.finished", game_id=self.id, winner=p.winner, score=list(p.score))
 
     def _log_events(self) -> None:
         """The hand's new events into the table's log (and the step being built)."""
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         for e in hand.events[self._shown :]:
             self._event(_event_view(e))
@@ -336,13 +336,13 @@ class BurakoSession(TableGame[BurakoView]):
 
 def _simplest(hand: Hand, seat: int) -> Move:
     """A legal move whatever the hand holds."""
-    if hand.phase == Phase.ROBAR:
-        return Move("robar")
-    return Move("tirar", tile=hand.throwable(seat)[0])
+    if hand.phase == Phase.DRAW:
+        return Move("draw")
+    return Move("discard", tile=hand.throwable(seat)[0])
 
 
 def _side_view(hand: Hand, team: int) -> BurakoSideView:
-    juegos = [m.juego for m in hand.melds[team]]
+    combos = [m.combo for m in hand.melds[team]]
     return BurakoSideView(
         melds=[
             BurakoMeldView(
@@ -353,15 +353,15 @@ def _side_view(hand: Hand, team: int) -> BurakoSideView:
                 canasta=j.canasta,
                 pure=j.pure,
             )
-            for j in juegos
+            for j in combos
         ],
         canastas=hand.canastas(team),
-        muerto=hand.bought[team],
+        pot=hand.bought[team],
     )
 
 
 def _event_view(e: Event) -> BurakoEventView:
-    single = e.kind in ("tirar", "cambiar")
+    single = e.kind in ("discard", "swap")
     return BurakoEventView(
         kind=e.kind,
         seat=e.seat,

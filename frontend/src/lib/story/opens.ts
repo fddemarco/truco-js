@@ -1,8 +1,9 @@
 /**
- * What the story opens in Partida local: a bot can be played once the player beat a rival who plays
+ * What the story opens in Match local: a bot can be played once the player beat a rival who plays
  * like it, or won the league (docs/ui-decisions/2026-12-28-the-story-comes-first.md). Where the
  * story is off, everything is open.
  */
+import { CHARACTER_NAMES } from "$lib/avatar/names";
 import { ratedBot, ROSTER } from "$lib/bots/roster";
 import { championLevel, loadTeamBots, TEAM_CORES } from "$lib/bots/teams";
 import type { BotCard } from "$lib/components/BotGrid.svelte";
@@ -11,23 +12,23 @@ import { t } from "$lib/i18n.svelte";
 import { comicsLeft, story, tierOf } from "./story.svelte";
 import { TIER_IDS, TIERS, type Rival, type TierId } from "./tiers";
 
-/** From the first day: any card at random, and what Roca's other pupil plays like, for whoever
+/** From the first day: any card at random, and what Rock's other pupil plays like, for whoever
  * waits for a league to start. */
-const FREE = ["random", "envidioso"];
+const FREE = ["random", "envido-lover"];
 
 /** The styles that no rival has, each with the rival who opens it. */
 const EXTRA: Record<string, string> = {
-  caller: "chispita",
-  prolijo: "cantera",
-  cauteloso: "payador",
-  ahorrativo: "baqueano",
+  caller: "sparkle",
+  tidy: "quarry",
+  cautious: "minstrel",
+  thrifty: "scout",
   // The former champions of the tables with partners, in the last league.
-  clasico: "cabulera",
-  peleador: "calculadora",
-  faltero: "voltio",
+  classic: "mystic",
+  brawler: "calculator",
+  "falta-lover": "volt",
 };
 
-/** `mentiroso~50` plays like `mentiroso`; the champion's own levels are bots by themselves. */
+/** `bluffer~50` plays like `bluffer`; the champion's own levels are bots by themselves. */
 const styleOf = (bot: string): string => ratedBot(bot)?.key ?? bot.replace(/~\d+$/, "");
 
 /** Every rival who opens each style, in the order of the story. */
@@ -65,7 +66,9 @@ export function keeperOf(choice: string): Rival | null {
 export const withLocks = (bots: BotCard[]): BotCard[] =>
   bots.map((bot) => {
     const keeper = keeperOf(bot.value);
-    return keeper ? { ...bot, locked: t("setup.lockedBot", { name: keeper.name }) } : bot;
+    return keeper
+      ? { ...bot, locked: t("setup.lockedBot", { name: CHARACTER_NAMES[keeper.character] }) }
+      : bot;
   });
 
 /** Where a shut bot is in the story: the next one to open comes first. */
@@ -86,6 +89,6 @@ export const openedBy = (id: string): string[] =>
     ({ key }) => !FREE.includes(key) && KEEPERS.get(key)?.some((keeper) => keeper.id === id),
   ).map(({ key }) => key);
 
-/** Partida local opens after the first league's comics and Roca's lesson, played or skipped. */
+/** Match local opens after the first league's comics and Rock's lesson, played or skipped. */
 export const localIsOpen = (): boolean =>
   !flags.story || (!!story().hero && !comicsLeft(TIER_IDS[0]));

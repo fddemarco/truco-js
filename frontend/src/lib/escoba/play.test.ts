@@ -7,9 +7,9 @@ import { beatsOf, READING, type EscobaBeat } from "./session.svelte";
 import type { EscobaStepView, EscobaView } from "./types";
 
 const c = (number: number, suit: string) => ({ number, suit });
-const SIETE = c(7, "oro");
+const SEVEN = c(7, "coin");
 const play = (card: object, cards: object[], escoba = false, seat = 0) => [
-  { kind: "jugar", seat, card, cards },
+  { kind: "play", seat, card, cards },
   ...(escoba ? [{ kind: "escoba", seat }] : []),
 ];
 const beat = (events: object[], my_cards: object[] = []) =>
@@ -23,45 +23,45 @@ const beat = (events: object[], my_cards: object[] = []) =>
 
 describe("the cards in the air", () => {
   it("go to what they lift, and then all to the pile", () => {
-    const flights = flightsOf(beat(play(c(5, "copa"), [c(10, "basto")], false, 1)), [])!;
+    const flights = flightsOf(beat(play(c(5, "cup"), [c(10, "club")], false, 1)), [])!;
     expect(flights.cards.map((f) => f.path)).toEqual([
       [
-        ["card-5-copa", "seat-1"],
-        ["card-10-basto", "felt"],
+        ["card-5-cup", "seat-1"],
+        ["card-10-club", "felt"],
         ["pile-1", "seat-1"],
       ],
-      [["card-10-basto"], ["card-10-basto"], ["pile-1", "seat-1"]],
+      [["card-10-club"], ["card-10-club"], ["pile-1", "seat-1"]],
     ]);
     expect(flights.ms).toBeLessThan(800);
   });
 
   it("go to the felt when they lift nothing", () => {
-    const [flight] = flightsOf(beat(play(c(5, "copa"), [])), [])!.cards;
+    const [flight] = flightsOf(beat(play(c(5, "cup"), [])), [])!.cards;
     expect(flight.path).toEqual([
-      ["card-5-copa", "seat-0"],
-      ["card-5-copa", "felt"],
+      ["card-5-cup", "seat-0"],
+      ["card-5-cup", "felt"],
     ]);
   });
 
   it("are dealt one after another, and only the new ones", () => {
-    const deal = beat([{ kind: "reparto", seat: 1, cards: [c(1, "oro")] }], [SIETE, c(2, "oro")]);
-    const { cards } = flightsOf(deal, [SIETE])!;
+    const deal = beat([{ kind: "deal", seat: 1, cards: [c(1, "coin")] }], [SEVEN, c(2, "coin")]);
+    const { cards } = flightsOf(deal, [SEVEN])!;
     expect(cards.map((f) => [f.id, f.after])).toEqual([
-      ["2-oro", 0],
-      ["1-oro", 0.07],
+      ["2-coin", 0],
+      ["1-coin", 0.07],
     ]);
   });
 });
 
-it("cheers a player's siete de oro and escobas, never a rival's", () => {
+it("cheers a player's seven of coins and escobas, never a rival's", () => {
   const level = (events: object[]) => cheers.level(beat(events), (seat) => seat === 0);
-  expect(level(play(c(5, "copa"), []))).toBe(0);
-  expect(level(play(c(5, "copa"), [c(10, "oro")]))).toBe(0);
-  expect(level(play(SIETE, [c(10, "basto")]))).toBe(1);
-  expect(level(play(c(5, "copa"), [c(12, "oro")], true))).toBe(1);
-  expect(level(play(c(5, "copa"), [c(6, "oro"), c(4, "oro")], true))).toBe(2);
-  expect(level(play(SIETE, [c(10, "basto")], true))).toBe(3);
-  expect(level(play(SIETE, [c(10, "basto")], true, 1))).toBe(0);
+  expect(level(play(c(5, "cup"), []))).toBe(0);
+  expect(level(play(c(5, "cup"), [c(10, "coin")]))).toBe(0);
+  expect(level(play(SEVEN, [c(10, "club")]))).toBe(1);
+  expect(level(play(c(5, "cup"), [c(12, "coin")], true))).toBe(1);
+  expect(level(play(c(5, "cup"), [c(6, "coin"), c(4, "coin")], true))).toBe(2);
+  expect(level(play(SEVEN, [c(10, "club")], true))).toBe(3);
+  expect(level(play(SEVEN, [c(10, "club")], true, 1))).toBe(0);
 });
 
 describe("the achievements", () => {
@@ -70,7 +70,7 @@ describe("the achievements", () => {
     cards: 50,
     escobas: 2,
     best_escobas: 2,
-    sietes: 1,
+    sevens: 1,
     ...more,
   });
   const over = (more = {}) =>
@@ -83,13 +83,13 @@ describe("the achievements", () => {
     }) as unknown as EscobaView;
   const deeds = (view: EscobaView) => achievements.deeds(view, { seats: [0], bots: {} });
 
-  it("count the win, the escobas and the sietes de oro of who played here", () => {
+  it("count the win, the escobas and the sevens de coin of who played here", () => {
     expect(deeds(over())).toEqual([
-      { id: "ganador", add: 1 },
-      { id: "barrendero", add: 2 },
-      { id: "siete_de_oro", add: 1 },
+      { id: "winner", add: 1 },
+      { id: "street_sweeper", add: 2 },
+      { id: "seven_of_coins", add: 1 },
     ]);
-    expect(deeds(over({ winner: 1, player_stats: [stats(0, { escobas: 0, sietes: 0 })] }))).toEqual(
+    expect(deeds(over({ winner: 1, player_stats: [stats(0, { escobas: 0, sevens: 0 })] }))).toEqual(
       [],
     );
   });
@@ -97,9 +97,9 @@ describe("the achievements", () => {
   it("know four escobas in one hand, and a hand with every point", () => {
     const view = over({ player_stats: [stats(0, { best_escobas: 4 })], full_hands: [1, 0] });
     expect(deeds(view).map((d) => d.id)).toEqual(
-      expect.arrayContaining(["cuatro_escobas", "la_cuenta_entera"]),
+      expect.arrayContaining(["four_escobas", "full_count"]),
     );
-    expect(deeds(over({ full_hands: [0, 2] })).map((d) => d.id)).not.toContain("la_cuenta_entera");
+    expect(deeds(over({ full_hands: [0, 2] })).map((d) => d.id)).not.toContain("full_count");
   });
 
   it("don't count a lesson", () => {
@@ -111,7 +111,7 @@ it("leaves the count to be read after a hand, but not at the end of the game", (
   const step = {
     index: 1,
     seat: 0,
-    events: [...play(SIETE, []), { kind: "fin_mano" }],
+    events: [...play(SEVEN, []), { kind: "hand_end" }],
     view: { finished: false },
   } as unknown as EscobaStepView;
   const [last, read] = beatsOf(step, 0);

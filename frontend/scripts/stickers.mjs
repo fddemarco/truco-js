@@ -20,7 +20,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
 import sharp from "sharp";
-import { CHARACTER_NAMES, CHARACTERS } from "../src/lib/avatar/avatar.ts";
+import { CHARACTER_LABELS, CHARACTERS } from "../src/lib/avatar/avatar.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(root, "static", "stickers");
@@ -30,10 +30,10 @@ const SIDE = 512;
 const EDGE = 8;
 const TRAY = 96;
 
-/* ---------- Señas: each of the avatars everybody has makes three ---------- */
+/* ---------- Signals: each of the avatars everybody has makes three ---------- */
 
-/** What each seña does and says, in English: it is what screen readers get in WhatsApp. */
-const SENAS = {
+/** What each signal does and says, in English: it is what screen readers get in WhatsApp. */
+const SIGNALS = {
   "01": {
     emojis: ["😳", "🤨"],
     text: "raises both eyebrows: the truco sign for the ace of swords.",
@@ -51,24 +51,24 @@ const SENAS = {
 };
 const EACH = 3;
 
-function senas() {
+function signals() {
   const names = ["01", "02", "03", "04", "05", "06", "07", "12"];
   const all = CHARACTERS.flatMap((who, i) =>
-    Array.from({ length: EACH }, (_, j) => ({ who, sena: names[(i * EACH + j) % names.length] })),
+    Array.from({ length: EACH }, (_, j) => ({ who, signal: names[(i * EACH + j) % names.length] })),
   );
   const drawings = join(root, "..", "assets", "work", "stickers");
-  const which = all.map(({ who, sena }) => `${who}-${sena}`);
+  const which = all.map(({ who, signal }) => `${who}-${signal}`);
   run("uv", ["run", join(root, "..", "tools", "stickers", "avatars.py"), drawings, ...which]);
-  return all.map(({ who, sena }) => ({
-    file: `${who}-${sena}`,
-    emojis: SENAS[sena].emojis,
-    text: `${CHARACTER_NAMES[who]} ${SENAS[sena].text}`,
-    draw: () => senaSticker(join(drawings, `${who}-${sena}.svg`)),
+  return all.map(({ who, signal }) => ({
+    file: `${who}-${signal}`,
+    emojis: SIGNALS[signal].emojis,
+    text: `${CHARACTER_LABELS[who].es} ${SIGNALS[signal].text}`,
+    draw: () => signalSticker(join(drawings, `${who}-${signal}.svg`)),
   }));
 }
 
 /** As big as it fits, standing on the sticker's edge. */
-async function senaSticker(drawing) {
+async function signalSticker(drawing) {
   const room = SIDE - 2 * EDGE;
   const face = await sharp(drawing).trim().resize(room, room, { fit: "inside" }).toBuffer();
   const { width, height } = await sharp(face).metadata();
@@ -189,14 +189,14 @@ function webm(frames, file) {
 // An `id` never changes: WhatsApp knows by it who has the pack.
 const PACKS = [
   {
-    id: "senas",
-    name: "Ignitro: señas",
-    tray: "tiburon-02",
-    shown: ["tiburon-02", "maniaca-06", "roca-12", "cabulera-04"],
-    stickers: senas(),
+    id: "signals",
+    name: "Ignitro: signals",
+    tray: "shark-02",
+    shown: ["shark-02", "maniac-06", "rock-12", "mystic-04"],
+    stickers: signals(),
   },
   {
-    id: "fuego",
+    id: "fire",
     name: "Ignitro: fuego",
     tray: "fire",
     shown: ["fire", "hot", "inferno"],

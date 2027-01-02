@@ -12,6 +12,7 @@
  * the next poll.
  * Tokens go in the X-Seat-Token header, never in URLs.
  */
+import { nameBots } from "$lib/avatar/names";
 import { api, errorMessage } from "$lib/api/client";
 import { DEVELOPER, flags } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
@@ -173,7 +174,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
           const seen = { before: this.view, again };
           this.seen = { ...this.seen, ...Object.fromEntries(kindsOf(b).map((k) => [k, seen])) };
         }
-        // The last step has played out: the next duelo's hand.
+        // The last step has played out: the next duel's hand.
         if (this.view && b.view !== this.view) this.turnToHand(this.handOf(this.view));
         this.beat = b;
         this.thinking = b.think > 0;
@@ -209,7 +210,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
 
   /**
    * Playing a whole team, the hand the game says must be in front, whatever was chosen (truco:
-   * whoever is in the duelo).
+   * whoever is in the duel).
    */
   protected handOf(view: V): number | null {
     void view;
@@ -233,7 +234,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     return this.mates.find((s) => s === turn) ?? null;
   }
 
-  /** The hand to see a deal from: the first of the team to play, if a rival opens the mano. */
+  /** The hand to see a deal from: the first of the team to play, if a rival opens the hand. */
   private handForDeal(view: V): number | null {
     const must = this.handOf(view);
     const turn = this.turnOf(view);
@@ -263,7 +264,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     return true;
   }
 
-  /** The same version again: what may change without a new version (truco: señas). */
+  /** The same version again: what may change without a new version (truco: signals). */
   protected refreshed(latest: V, next: V): V {
     void next;
     return latest;
@@ -493,6 +494,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       this.turned(next);
       return;
     }
+    nameBots(next);
     this.roomOpen = false;
     this.offset = next.server_ms - Date.now();
     const latest = this.latest;

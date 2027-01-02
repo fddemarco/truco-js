@@ -1,5 +1,5 @@
 /**
- * Conga's course: three short levels (juegos, the hand, cortar), each ending in a practice game
+ * Conga's course: three short levels (melds, the hand, cut), each ending in a practice game
  * against a bot. Every answer a rule decides is worked out by `rules.ts`, so a lesson can't
  * contradict the game (`course.test.ts` checks each one).
  */
@@ -9,19 +9,19 @@ import { arrange, cutScore, cutWith, isConga, isMeld } from "./rules";
 
 const yourHand = l("Tu mano", "Your hand");
 
-/** One human (the learner) against a fácil bot. */
+/** One human (the learner) against an easy bot. */
 const practice: Practice = {
   path: "/api/conga",
   body: ({ name, character }): Schemas["CongaCreate"] => ({
     game: "conga",
     deck: 40,
     limit: 100,
-    reenganche: true,
+    rejoin: true,
     speed: "normal",
     assisted: true,
     seats: [
       { kind: "human", name, character },
-      { kind: "bot", level: "facil" },
+      { kind: "bot", level: "easy" },
     ],
   }),
 };
@@ -32,7 +32,7 @@ const one = (c: Card) => ({ cards: [c] });
 const yesNo = [l("Sí", "Yes"), l("No", "No")];
 const saysNo = (text: (typeof yesNo)[number]) => text.es === "No";
 
-// --- level 1: juegos ---------------------------------------------------------------------
+// --- level 1: melds ---------------------------------------------------------------------
 
 const melds2 = [cards("6c 7c 10c"), cards("6c 7e 10c"), cards("12b 1b 2b")];
 const melds4 = [cards("5e 1o 7e"), cards("1o 4b"), cards("1o 4b 6b 10b")];
@@ -43,11 +43,11 @@ const hand5 = cards("1o 6b 7b 4c 4e 12c 2e");
 const opening = cards("5c 6c 7c 3e 3b 2o 4e 12b");
 const openers = [opening[7], opening[3], opening[1]];
 const waiting = cards("10o 11o 3c 3e 12b 5b 2c");
-const pozo = cards("12o")[0];
-const taking = Math.min(...waiting.map((out) => arrange([...without(waiting, out), pozo]).points));
-const sources = ["pozo", "mazo"] as const;
+const pile = cards("12o")[0];
+const taking = Math.min(...waiting.map((out) => arrange([...without(waiting, out), pile]).points));
+const sources = ["pile", "stock"] as const;
 
-// --- level 3: cortar ---------------------------------------------------------------------
+// --- level 3: cut ---------------------------------------------------------------------
 
 const cutting = cards("2o 3o 4o 7c 7e 7b 4b 11e");
 const cutters = [cutting[7], cutting[6], cutting[3]];
@@ -57,60 +57,59 @@ const congas = [cards("2c 3c 4c 5c 6c 7c 10c"), cards("1o 2c 3c 4c 5c 6c 7c")];
 export const CONGA_COURSE: Course = {
   game: "conga",
   base: "/conga",
-  name: "Conga",
   intro: l(
     "Tres niveles cortos: los juegos y el as de oros, cómo se juega la mano, y cuándo cortar. Cada uno termina con una partida de práctica contra un bot.",
-    "Three short levels: juegos and the as de oros, how a hand is played, and when to cut. Each one ends with a practice game against a bot.",
+    "Three short levels: melds and the ace of coins, how a hand is played, and when to cut. Each one ends with a practice game against a bot.",
   ),
   levels: [
     {
-      id: "juegos",
-      title: l("Juegos", "Juegos"),
+      id: "melds",
+      title: l("Juegos", "Melds"),
       summary: l(
         "Escaleras, piernas y el as de oros, que es el comodín.",
-        "Escaleras, piernas and the as de oros, which is the comodín.",
+        "Runs, groups and the ace of coins, which is the joker.",
       ),
       practice,
       steps: [
         {
           kind: "info",
-          title: l("Escaleras y piernas", "Escaleras and piernas"),
+          title: l("Escaleras y piernas", "Runs and groups"),
           body: l(
             "Tenés siete cartas y querés armar **juegos**: una **escalera** son tres o más cartas seguidas del mismo palo (después del 7 viene el 10); una **pierna**, tres o cuatro del mismo número. Lo que queda suelto suma puntos: el que pasa de 100 queda afuera y gana el último que sigue.",
-            "You hold seven cards and want to make **juegos**: an **escalera** is three or more cards in a row of one suit (the 10 follows the 7); a **pierna**, three or four of one number. What's left loose counts points: passing 100 puts you out, and the last one in wins.",
+            "You hold seven cards and want to make **melds**: a **run** is three or more cards in a row of one suit (the 10 follows the 7); a **group**, three or four of one number. What's left loose counts points: passing 100 puts you out, and the last one in wins.",
           ),
           rows: [
-            { caption: l("Escalera", "Escalera"), cards: cards("7o 10o 11o") },
-            { caption: l("Pierna", "Pierna"), cards: cards("4c 4e 4b") },
+            { caption: l("Escalera", "Run"), cards: cards("7o 10o 11o") },
+            { caption: l("Pierna", "Group"), cards: cards("4c 4e 4b") },
           ],
         },
         {
           kind: "choice",
-          prompt: l("¿Cuál es un juego?", "Which one is a juego?"),
+          prompt: l("¿Cuál es un juego?", "Which one is a meld?"),
           options: melds2.map((group) => ({ cards: group })),
           answer: answer(melds2, isMeld),
           explain: l(
             "6, 7 y 10 de copas van seguidas, porque no hay ochos ni nueves. La del medio mezcla palos, y la escalera no da la vuelta del rey al as.",
-            "6, 7 and 10 de copas are in a row, since there are no eights or nines. The middle one mixes suits, and an escalera doesn't wrap from the rey to the ace.",
+            "6, 7 and 10 of cups are in a row, since there are no eights or nines. The middle one mixes suits, and a run doesn't wrap from the king to the ace.",
           ),
         },
         {
           kind: "info",
-          title: l("El as de oros", "The as de oros"),
+          title: l("El as de oros", "The ace of coins"),
           body: l(
             "El **as de oros es el comodín**: reemplaza cualquier carta en un juego. No se tira al pozo, y suelto al final suma **25**, más que ninguna otra.",
-            "The **as de oros is the comodín**: it stands for any card in a juego. It is never thrown to the pozo, and left loose at the end it counts **25**, more than any other card.",
+            "The **ace of coins is the joker**: it stands for any card in a meld. It is never thrown to the pile, and left loose at the end it counts **25**, more than any other card.",
           ),
           rows: [{ cards: cards("1o") }],
         },
         {
           kind: "choice",
-          prompt: l("¿Cuál vale como juego?", "Which one counts as a juego?"),
+          prompt: l("¿Cuál vale como juego?", "Which one counts as a meld?"),
           options: melds4.map((group) => ({ cards: group })),
           answer: answer(melds4, isMeld),
           explain: l(
             "El as de oros hace de 6 de espadas: 5, 6, 7. Con dos cartas no alcanza, y a la última le faltan dos cartas, el 5 y el 7 de bastos.",
-            "The as de oros stands for the 6 de espadas: 5, 6, 7. Two cards aren't enough, and the last one is missing two cards, the 5 and the 7 de bastos.",
+            "The ace of coins stands for the 6 of swords: 5, 6, 7. Two cards aren't enough, and the last one is missing two cards, the 5 and the 7 of clubs.",
           ),
         },
         {
@@ -123,37 +122,40 @@ export const CONGA_COURSE: Course = {
           answer: arrange(hand5).points,
           explain: l(
             "El as de oros va con el 6 y el 7 de bastos, que son los que más suman: quedan 4 + 4 + 12 + 2 = 22. Con los cuatros quedarían 6 + 7 + 12 + 2 = 27.",
-            "The as de oros goes with the 6 and 7 de bastos, which add up to more: 4 + 4 + 12 + 2 = 22 is left. With the fours it would be 6 + 7 + 12 + 2 = 27.",
+            "The ace of coins goes with the 6 and 7 of clubs, which add up to more: 4 + 4 + 12 + 2 = 22 is left. With the fours it would be 6 + 7 + 12 + 2 = 27.",
           ),
         },
       ],
     },
     {
-      id: "la-mano",
+      id: "the-hand",
       title: l("La mano", "The hand"),
       summary: l(
         "El mano abre con ocho cartas; después, robar y tirar.",
-        "The mano opens with eight cards; then, draw and throw.",
+        "The hand opens with eight cards; then, draw and throw.",
       ),
       practice,
       steps: [
         {
           kind: "info",
-          title: l("El mano abre", "The mano opens"),
+          title: l("El mano abre", "The hand opens"),
           body: l(
             "El que sigue al que reparte es el **mano**: recibe **ocho cartas** y empieza tirando una, que abre el pozo. Los demás tienen siete.",
-            "The player after the dealer is the **mano**: they get **eight cards** and start by throwing one, which opens the pozo. Everyone else holds seven.",
+            "The player after the dealer is the **opener**: they get **eight cards** and start by throwing one, which opens the pile. Everyone else holds seven.",
           ),
         },
         {
           kind: "choice",
-          prompt: l("Sos mano. ¿Con cuál abrís?", "You are the mano. Which one do you open with?"),
+          prompt: l(
+            "Sos mano. ¿Con cuál abrís?",
+            "You are the opener. Which one do you open with?",
+          ),
           rows: [{ caption: yourHand, cards: opening }],
           options: openers.map(one),
           answer: lowest(openers, leaves(opening)),
           explain: l(
             "El rey de bastos no forma nada y es lo que más suma. El 6 es parte de la escalera, y los treses esperan un tercero.",
-            "The rey de bastos makes nothing and counts the most. The 6 is part of the escalera, and the threes wait for a third.",
+            "The king of clubs makes nothing and counts the most. The 6 is part of the run, and the threes wait for a third.",
           ),
         },
         {
@@ -161,51 +163,51 @@ export const CONGA_COURSE: Course = {
           title: l("Robar y tirar", "Draw and throw"),
           body: l(
             "Después, en tu turno robás una carta, la de arriba del **mazo** (no sabés cuál es) o la del **pozo** (la ven todos), y tirás una. No podés tirar la que acabás de levantar del pozo.",
-            "After that, on your turn you draw one card, the top of the **mazo** (unseen) or the top of the **pozo** (everyone sees it), and throw one. You can't throw the card you just took from the pozo.",
+            "After that, on your turn you draw one card, the top of the **stock** (unseen) or the top of the **pile** (everyone sees it), and throw one. You can't throw the card you just took from the pile.",
           ),
         },
         {
           kind: "choice",
           prompt: l(
             "En el pozo está el **rey de oros**. ¿De dónde robás?",
-            "The **rey de oros** is on the pozo. Where do you draw from?",
+            "The **king of coins** is on the pile. Where do you draw from?",
           ),
           rows: [
-            { caption: l("Pozo", "Pozo"), cards: [pozo] },
+            { caption: l("Pozo", "Pile"), cards: [pile] },
             { caption: yourHand, cards: waiting },
           ],
-          options: [{ text: l("Del pozo", "The pozo") }, { text: l("Del mazo", "The mazo") }],
+          options: [{ text: l("Del pozo", "The pile") }, { text: l("Del mazo", "The stock") }],
           answer: answer(
             [...sources],
-            (s) => s === (taking < arrange(waiting).points ? "pozo" : "mazo"),
+            (s) => s === (taking < arrange(waiting).points ? "pile" : "stock"),
           ),
           explain: l(
             "Con la sota y el caballo de oros te arma una escalera, y podés tirar el otro rey: tus sueltas bajan de 46 a 13.",
-            "With the sota and the caballo de oros it makes an escalera, and you can throw the other rey: your loose points drop from 46 to 13.",
+            "With the jack and the knight of coins it makes a run, and you can throw the other king: your loose points drop from 46 to 13.",
           ),
         },
         {
           kind: "choice",
           prompt: l(
             "El as de oros no te sirve para nada. ¿Lo podés tirar?",
-            "You have no use for the as de oros. Can you throw it?",
+            "You have no use for the ace of coins. Can you throw it?",
           ),
           rows: [{ cards: cards("1o") }],
           options: yesNo.map((text) => ({ text })),
           answer: answer(yesNo, saysNo),
           explain: l(
             "El comodín no se tira, y suelto suma 25. Guardá dos cartas que se lleven bien para ponerlo con ellas.",
-            "The comodín is never thrown, and loose it counts 25. Keep two cards that go together to put it with.",
+            "The joker is never thrown, and loose it counts 25. Keep two cards that go together to put it with.",
           ),
         },
       ],
     },
     {
-      id: "cortar",
+      id: "cut",
       title: l("Cortar", "Cutting"),
       summary: l(
         "Cuándo se puede, menos diez y la conga.",
-        "When you can, menos diez and the conga.",
+        "When you can, minus ten and the conga.",
       ),
       practice,
       steps: [
@@ -214,7 +216,7 @@ export const CONGA_COURSE: Course = {
           title: l("Cortar", "Cutting"),
           body: l(
             "En vez de tirar, podés **cortar** si, apartando una carta boca abajo, lo que te queda suelto suma **5 o menos**. Todos bajan sus juegos, los demás pueden agregar cartas a los que ya están en la mesa, y cada uno suma lo suelto.",
-            "Instead of throwing, you may **cut** if, putting one card face down, what's left loose adds up to **5 or less**. Everyone lays down their juegos, the others may add cards to those already on the table, and each counts what's loose.",
+            "Instead of throwing, you may **cut** if, putting one card face down, what's left loose adds up to **5 or less**. Everyone lays down their melds, the others may add cards to those already on the table, and each counts what's loose.",
           ),
         },
         {
@@ -225,7 +227,7 @@ export const CONGA_COURSE: Course = {
           answer: answer(cutters, (c) => cutWith(cutting, c) !== null),
           explain: l(
             "Apartando el caballo quedan la escalera de oros, la pierna de sietes y el 4 suelto: 4 puntos. Con las otras sobra el caballo.",
-            "Putting the caballo face down leaves the escalera de oros, the pierna of sevens and the loose 4: 4 points. With the others the caballo is left over.",
+            "Putting the knight face down leaves the run of coins, the group of sevens and the loose 4: 4 points. With the others the knight is left over.",
           ),
         },
         {
@@ -240,7 +242,7 @@ export const CONGA_COURSE: Course = {
           kind: "choice",
           prompt: l(
             "Sos mano y tus ocho cartas ya alcanzan para cortar. ¿Podés cortar ahora?",
-            "You are the mano and your eight cards are already enough to cut. Can you cut now?",
+            "You are the opener and your eight cards are already enough to cut. Can you cut now?",
           ),
           options: yesNo.map((text) => ({ text })),
           answer: answer(yesNo, saysNo),
@@ -251,36 +253,36 @@ export const CONGA_COURSE: Course = {
         },
         {
           kind: "info",
-          title: l("Menos diez", "Menos diez"),
+          title: l("Menos diez", "Minus ten"),
           body: l(
             "Si cortás con las siete cartas en juegos, **restás 10**, y además nadie puede agregar cartas a los juegos de la mesa.",
-            "If you cut with all seven cards in juegos, you **take 10 off**, and nobody may add cards to the juegos on the table.",
+            "If you cut with all seven cards in melds, you **take 10 off**, and nobody may add cards to the melds on the table.",
           ),
         },
         {
           kind: "number",
           prompt: l(
             "Cortás con el rey de bastos. ¿Cuánto te anotás?",
-            "You cut with the rey de bastos. What do you score?",
+            "You cut with the king of clubs. What do you score?",
           ),
           rows: [{ caption: yourHand, cards: clean }],
           answer: cutScore(cutWith(clean, clean[7])!),
           explain: l(
             "El as de oros completa la escalera de espadas con el 5 y el 6, y las cuatro sotas son una pierna: menos diez, −10.",
-            "The as de oros completes the escalera de espadas with the 5 and 6, and the four sotas are a pierna: menos diez, −10.",
+            "The ace of coins completes the run of swords with the 5 and 6, and the four jacks are a group: minus ten, −10.",
           ),
         },
         {
           kind: "choice",
           prompt: l(
             "Siete cartas en **una sola escalera sin comodín** son **conga**: ganás la partida en el acto. ¿Cuál es una conga?",
-            "Seven cards in **one escalera with no comodín** are a **conga**: you win the partida on the spot. Which one is a conga?",
+            "Seven cards in **one run with no joker** are a **conga**: you win the match on the spot. Which one is a conga?",
           ),
           options: congas.map((group) => ({ cards: group })),
           answer: answer(congas, isConga),
           explain: l(
             "Del 2 al 10 de copas, sin saltos. La otra lleva el as de oros, así que vale menos diez.",
-            "From the 2 to the 10 de copas, with no gaps. The other uses the as de oros, so it counts as menos diez.",
+            "From the 2 to the 10 of cups, with no gaps. The other uses the ace of coins, so it counts as minus ten.",
           ),
         },
       ],

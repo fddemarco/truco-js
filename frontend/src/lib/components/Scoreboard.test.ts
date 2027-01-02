@@ -7,7 +7,7 @@ import Scoreboard from "./Scoreboard.svelte";
 const view = {
   score: [13, 4],
   team_names: ["Los Pumas", "Los Teros"],
-  hand_kind: "redonda",
+  hand_kind: "full_table",
   hand_number: 3,
   started: true,
   results: [],
@@ -25,7 +25,7 @@ const view = {
 } as unknown as GameView;
 
 describe("Scoreboard", () => {
-  it("says whether the mano is a redonda or a duelo de pica-pica", async () => {
+  it("says whether the hand is a full table or a duel de pica-pica", async () => {
     const { rerender } = render(Scoreboard, { view, myTeam: 0, nameOf: (s: number) => `P${s}` });
     // An icon, named for screen readers and on hover.
     const kind = () => screen.getByTestId("hand-kind").querySelector("svg")!;
@@ -55,7 +55,7 @@ describe("Scoreboard", () => {
     expect(screen.queryByTestId("gain-0")).toBeNull();
   });
 
-  it("marks the envido and truco of the mano, from nothing to accepted or not", () => {
+  it("marks the envido and truco of the hand, from nothing to accepted or not", () => {
     render(Scoreboard, {
       view: {
         ...view,

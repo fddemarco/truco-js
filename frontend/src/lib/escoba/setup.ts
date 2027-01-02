@@ -7,17 +7,16 @@ import { FORMATS, TARGETS, type EscobaFormat } from "./types";
 
 export const ESCOBA = cardGame<Schemas["EscobaOptions"]>({
   id: "escoba",
-  name: "escoba de 15",
   path: "/api/escoba",
   size: {
     key: "format",
     values: FORMATS.map((f) => f.id),
-    start: "mano_a_mano",
+    start: "heads_up",
     name: (format) => t(`escoba.size.${format as EscobaFormat}`),
   },
   places: ({ format }) => FORMATS.find((f) => f.id === format)?.players ?? 2,
-  teams: ({ format }) => format === "parejas",
-  title: ({ format }) => t(`escoba.format.${format ?? "mano_a_mano"}`),
+  teams: ({ format }) => format === "pairs",
+  title: ({ format }) => t(`escoba.format.${format ?? "heads_up"}`),
   options: [
     {
       key: "target",

@@ -12,7 +12,7 @@ from app.games.entry import GameEntry
 
 ENTRY = GameEntry(
     id="domino",
-    about=("Dominó: create a partida and move (play a tile or draw one)."),
+    about=("Dominó: create a match and move (play a tile or draw one)."),
     options=DominoOptions,
     create=DominoCreate,
     seat=DominoSeatSetup,

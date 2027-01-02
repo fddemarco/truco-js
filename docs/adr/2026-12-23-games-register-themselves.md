@@ -24,7 +24,7 @@ The steps to add a game are in `docs/adding-a-game.md`.
 
 - **Keep the lists, sorted, with a game per line:** two games next to each other in the order still conflict.
 - **A script that writes the lists from the folders:** plain imports, easy to follow, but the generated files are again what every branch changes.
-- **Decorators that register a class when it is imported,** as Modo Fiesta's modifiers do: something still has to import each module, which is the list again.
+- **Decorators that register a class when it is imported,** as Party mode's modifiers do: something still has to import each module, which is the list again.
 - **Keep `schema.d.ts` in git and regenerate it on a conflict:** GitHub still marks the pull request as conflicted, and each merge of another game needs a commit by hand.
 - **Find the files** (chosen).
 

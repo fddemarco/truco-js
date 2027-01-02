@@ -23,8 +23,8 @@
               ? 'opacity-55'
               : ''}"
         >
-          {#if c.suit === "comodin"}
-            <PlayingCard comodin={c.number === 2 ? 2 : 1} class="block w-full" />
+          {#if c.suit === "joker"}
+            <PlayingCard joker={c.number === 2 ? 2 : 1} class="block w-full" />
           {:else}
             <PlayingCard number={c.number} suit={c.suit as Suit} class="block w-full" />
           {/if}

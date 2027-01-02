@@ -5,30 +5,32 @@
  * checks that exactly one option is right), and the kit plays them (`LessonPlayer`, `Course`).
  * Truco's learning tree (`$lib/tutorial`) is older and richer; it stays its own.
  */
+import { t } from "$lib/i18n.svelte";
 import type { Component } from "svelte";
 import type { Character } from "$lib/avatar/avatar";
-import { cardName, type Suit } from "$lib/cards";
+import { cardName } from "$lib/cardText";
+import { type Suit } from "$lib/cards";
 import type { Locale } from "$lib/i18n.svelte";
 
 export type Text = Record<Locale, string>;
 export const l = (es: string, en: string): Text => ({ es, en });
 
-/** A card on screen: a Spanish card, or a comodín (suit `comodin`, number 1 or 2). */
+/** A card on screen: a Spanish card, or a joker (suit `joker`, number 1 or 2). */
 export interface Card {
   number: number;
   suit: string;
 }
 
-const SUITS: Record<string, string> = { o: "oro", c: "copa", e: "espada", b: "basto" };
+const SUITS: Record<string, string> = { o: "coin", c: "cup", e: "sword", b: "club" };
 
-/** Cards from codes: `7o 12e 1b`, and `J1` / `J2` for the comodines. */
+/** Cards from codes: `7o 12e 1b`, and `J1` / `J2` for the jokers. */
 export function cards(codes: string): Card[] {
   return codes
     .split(/\s+/)
     .filter(Boolean)
     .map((code) => {
       const joker = code.match(/^J([12])$/);
-      if (joker) return { number: Number(joker[1]), suit: "comodin" };
+      if (joker) return { number: Number(joker[1]), suit: "joker" };
       const m = code.match(/^(1[0-2]|[1-9])([ocebOCEB])$/);
       if (!m) throw new Error(`bad card code ${code}`);
       return { number: Number(m[1]), suit: SUITS[m[2].toLowerCase()] };
@@ -36,9 +38,9 @@ export function cards(codes: string): Card[] {
 }
 
 export const cardLabel = (c: Card) =>
-  c.suit === "comodin" ? "comodín" : cardName(c.number, c.suit as Suit);
+  c.suit === "joker" ? t("card.joker") : cardName(c.number, c.suit as Suit);
 
-/** A row of cards with a caption above it (the table, your hand, a juego...). */
+/** A row of cards with a caption above it (the table, your hand, a game...). */
 export interface CardRow {
   caption?: Text;
   cards: Card[];
@@ -113,8 +115,7 @@ export interface LearnPath {
   game: string;
   /** Its home, e.g. `/escoba`: lessons live under `<base>/learn`. */
   base: string;
-  /** The game's name, and a line on what the course teaches. */
-  name: string;
+  /** A line on what the course teaches. */
   intro: Text;
   levels: Pick<Level, "id" | "title" | "summary">[];
 }

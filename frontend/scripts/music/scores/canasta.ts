@@ -1,7 +1,7 @@
 /** Canasta: the fifties' tea-room craze. A small dance band, a bolero and a foxtrot. */
 import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
-const teConCanasta: Song = {
+const teaWithCanasta: Song = {
   tempo: 132,
   bar: 4,
   swing: 0.64,
@@ -30,7 +30,7 @@ const teConCanasta: Song = {
   const tea =
     "d5/4. f5/8 g5/4 bb5 | db5/4. f5/8 g5/4 bb5 | a5/4 f5/8 c5 r/2 | r/8 a4 c5 d5 f5/4 a5 | b5/4. a5/8 g5/4 f5 | d5/8 f5 g5 b5 r/2 | bb5/4 a5/8 g5 f5 d5 bb4/4 | c5/4 e5/8 g5 bb5/4 r";
   const rhythm = { guitar: four, bass: low, kit };
-  teConCanasta.form = [
+  teaWithCanasta.form = [
     { chords: "F6 D7 | Gm7 C7 | F6 D7 | Gm7 C7", parts: { piano: stabs, ...rhythm } },
     { chords: a, parts: { clarinet: invite, ...rhythm } },
     { chords: a2, parts: { clarinet: invite2, piano: stabs, ...rhythm } },
@@ -59,7 +59,7 @@ const teConCanasta: Song = {
   ];
 }
 
-const elPozo: Song = {
+const thePile: Song = {
   tempo: 92,
   bar: 4,
   band: {
@@ -93,7 +93,7 @@ const elPozo: Song = {
   const keys =
     "bb5/8 g5 eb5 c5 g5/4 eb5 | a5/8 f5 c5 a4 eb5/4 c5 | d5/8 f5 a5 f5 d6/4 a5 | bb5/2. r/4 | g5/8 eb5 c5 a4 eb5/4 c5 | f#5/8 c5 a4 f#4 c5/4 a4 | bb4/8 d5 g5 d5 bb5/4 g5 | f#5/2 a5";
   const rhythm = { guitar: pluck, bass: low, kit };
-  elPozo.form = [
+  thePile.form = [
     { chords: "Gm | D7", parts: { guitar: pluck, bass: low } },
     { chords: a, parts: { piano: desire, ...rhythm } },
     { chords: a2, parts: { violin: desire2, strings: pad, ...rhythm } },
@@ -117,7 +117,7 @@ const elPozo: Song = {
   ];
 }
 
-const comodin: Song = {
+const theJoker: Song = {
   tempo: 118,
   bar: 4,
   swing: 0.62,
@@ -148,7 +148,7 @@ const comodin: Song = {
     "a5/4. f#5/8 r d5 f#5/4 | a5/8 f#5 d5 c5 a4/2 | b5/4. g5/8 r f5 d5/4 | b4/8 d5 f5 g5 f5/2 | g5/4. e5/8 r c5 e5/4 | bb5/8 g5 e5 c5 bb4/2 | a4/8 c5 eb5 f5 a5/4 f5 | eb5/8 c5 a4 g4 f4/4 r";
   const line = "d4/2 f4 | f4/2 d4 | e4/2 bb3 | c4/2 a3 | d4/2 f4 | f4/2 b3 | bb3/2 a3 | bb3/2 r";
   const rhythm = { piano: stride, bass: low, kit };
-  comodin.form = [
+  theJoker.form = [
     { chords: "Bbmaj7 G7 | C7 F7 | Bbmaj7 G7 | C7 F7", parts: rhythm },
     { chords: a, parts: { trumpet: joker, ...rhythm } },
     { chords: a, parts: { trumpet: joker, sax: line, ...rhythm } },
@@ -170,7 +170,7 @@ const comodin: Song = {
 }
 
 export default {
-  "te-con-canasta": teConCanasta,
-  "el-pozo-es-mio": elPozo,
-  comodin,
+  "tea-with-canasta": teaWithCanasta,
+  "the-pile-is-mine": thePile,
+  joker: theJoker,
 } satisfies Record<string, Song>;

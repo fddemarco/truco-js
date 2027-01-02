@@ -4,7 +4,7 @@
  * x goes right and z towards the player. An arm's own things are worked out for the one at the
  * bottom left and turned into place: a quarter turn clockwise per arm.
  */
-import { ARM, CASA, LAST, META, SALIDA, square, STAR, type Side } from "./rules";
+import { ARM, HOME, LAST, GOAL, START, square, STAR, type Side } from "./rules";
 
 /** The printed board's half side: fifteen squares. */
 export const HALF = 7.5;
@@ -22,26 +22,26 @@ export function turned([x, z]: Spot, times: number): Spot {
   return at;
 }
 
-/** The first arm's thirteen squares, from its salida to the one before the next salida. */
+/** The first arm's thirteen squares, from its start to the one before the next start. */
 const WAY: readonly Spot[] = [
   ...[6, 5, 4, 3, 2].map((z): Spot => [-1, z]),
   ...[-2, -3, -4, -5, -6, -7].map((x): Spot => [x, 1]),
   [-7, 0],
   [-7, -1],
 ];
-const CASA_AT: Spot = [-4.5, 4.5];
+const HOME_AT: Spot = [-4.5, 4.5];
 
 const squareAt = (n: number): Spot => turned(WAY[n % ARM], Math.floor(n / ARM));
 
-/** Where a token of `arm` stands; `token` tells apart the ones in the casa and on the meta. */
+/** Where a token of `arm` stands; `token` tells apart the ones in the home and on the goal. */
 export function spotOf(arm: number, step: number, token = 0): Spot {
   const on = square(arm, step);
   if (on !== null) return squareAt(on);
-  if (step === CASA) {
-    const [x, z] = CASA_AT;
+  if (step === HOME) {
+    const [x, z] = HOME_AT;
     return turned([x + (token % 2 ? 1 : -1), z + (token > 1 ? 1 : -1)], arm);
   }
-  if (step === META) return turned([(token - 1.5) * 0.46, 1.16], arm);
+  if (step === GOAL) return turned([(token - 1.5) * 0.46, 1.16], arm);
   return turned([0, 6 - (step - LAST - 1)], arm);
 }
 
@@ -67,7 +67,7 @@ export function placed(sides: readonly Side[], home: number): Placed[] {
       seat,
       token,
       at: turned(spotOf(arm, step, token), -home),
-      crowd: step >= SALIDA && step < META,
+      crowd: step >= START && step < GOAL,
     })),
   );
   return all.map(({ seat, token, at, crowd }) => {
@@ -143,10 +143,10 @@ export function print(home: number): Shape[] {
     const circle = (at: Spot, r: number, fill: string) =>
       shapes.push({ kind: "circle", at: turned(at, arm - home), r, fill });
 
-    poly(box(CASA_AT, 2.97), colour);
-    circle(CASA_AT, 2.45, PAPER);
+    poly(box(HOME_AT, 2.97), colour);
+    circle(HOME_AT, 2.45, PAPER);
     for (let token = 0; token < 4; token++) {
-      const at = turned(spotOf(arm, CASA, token), -arm);
+      const at = turned(spotOf(arm, HOME, token), -arm);
       circle(at, 0.62, colour);
       circle(at, 0.5, PAPER);
     }

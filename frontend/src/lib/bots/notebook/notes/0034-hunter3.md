@@ -9,14 +9,14 @@ Attribution for note 0033: a fresh hunter against rl-pfsp (before ES), trained t
 ## Command
 
 ```
-pnpm lab rl --iterations 15 --updates 30 --batch 400 --partidos 1 --memory 1 --init rl-pfsp --lr 0.003 --self 0 --league 0 --pool rl-pfsp --eval-pool rl-pfsp --gate smart-tuned-1 --seed 33 --workers 2 --slug hunter3 --hypothesis 'Attribution for note 0033: a fresh hunter against rl-pfsp (before ES), trained the same way, exploits it about as much as note 0029'\''s hunter exploited rl-maniac2-mem (67%). If it exploits it much less than note 0033'\''s hunter exploits es-pfsp, ES made the policy brittle.'
+pnpm lab rl --iterations 15 --updates 30 --batch 400 --matches 1 --memory 1 --init rl-pfsp --lr 0.003 --self 0 --league 0 --pool rl-pfsp --eval-pool rl-pfsp --gate smart-tuned-1 --seed 33 --workers 2 --slug hunter3 --hypothesis 'Attribution for note 0033: a fresh hunter against rl-pfsp (before ES), trained the same way, exploits it about as much as note 0029'\''s hunter exploited rl-maniac2-mem (67%). If it exploits it much less than note 0033'\''s hunter exploits es-pfsp, ES made the policy brittle.'
 ```
 
 ## Results
 
-Gate: smart-tuned-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, over rl-pfsp.
+Gate: smart-tuned-1; eval: 2,000 duplicate match pairs per opponent, seed 7, over rl-pfsp.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | --------------- |
 | 1         | 140,683       | 0.034       | 0.34    | 60.3%             | +36.9% +/- 1.6   | yes (league 1)  |
 | 2         | 288,278       | 0.134       | 0.32    | 69.5%             | +46.0% +/- 1.7   | yes (league 2)  |

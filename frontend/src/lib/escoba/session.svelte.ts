@@ -30,10 +30,10 @@ export function stepBeat(step: EscobaStepView, me: number | null): EscobaBeat {
   const at = timesOf("escoba", TIMES, paceOf(profile.timing));
   const kinds = step.events.map((e) => e.kind);
   const think = step.seat !== null && step.seat !== me ? at.think : 0;
-  let ms = kinds.includes("jugar") ? at.play : at.deal;
+  let ms = kinds.includes("play") ? at.play : at.deal;
   if (kinds.includes("escoba")) ms += at.escoba;
-  if (kinds.includes("fin_mano")) ms += at.count;
-  const kind = kinds.find((k) => k !== "reparto") ?? kinds[0] ?? "reparto";
+  if (kinds.includes("hand_end")) ms += at.count;
+  const kind = kinds.find((k) => k !== "deal") ?? kinds[0] ?? "deal";
   return {
     id: nextId++,
     seat: step.seat ?? null,
@@ -48,7 +48,7 @@ export function stepBeat(step: EscobaStepView, me: number | null): EscobaBeat {
 /** After a hand, its count stays to be read, however soon the next deal comes. */
 export function beatsOf(step: EscobaStepView, me: number | null): EscobaBeat[] {
   const beat = stepBeat(step, me);
-  if (step.view.finished || !step.events.some((e) => e.kind === "fin_mano")) return [beat];
+  if (step.view.finished || !step.events.some((e) => e.kind === "hand_end")) return [beat];
   const ms = timesOf("escoba", TIMES, paceOf(profile.timing)).read;
   return [beat, { ...beat, id: nextId++, seat: null, kind: READING, ms, think: 0, events: [] }];
 }
@@ -81,9 +81,9 @@ export class EscobaSession extends TableSession<EscobaView, EscobaBeat> {
     this.flights = flightsOf(b, held);
     const has = (kind: string) => b.events.some((e) => e.kind === kind);
     if (has("escoba")) sound("sweep");
-    else if (b.events.some((e) => e.kind === "jugar" && e.cards?.length)) sound("capture");
-    else if (has("jugar")) sound("card");
-    else if (has("reparto")) sound("shuffle");
+    else if (b.events.some((e) => e.kind === "play" && e.cards?.length)) sound("capture");
+    else if (has("play")) sound("card");
+    else if (has("deal")) sound("shuffle");
   }
 
   /** Play `card` from this seat's hand, lifting `take` from the table (empty: drop it). */
@@ -103,4 +103,4 @@ export class EscobaSession extends TableSession<EscobaView, EscobaBeat> {
   }
 }
 
-type EscobaCardBody = { number: number; suit: "espada" | "basto" | "oro" | "copa" };
+type EscobaCardBody = { number: number; suit: "sword" | "club" | "coin" | "cup" };

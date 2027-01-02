@@ -1,9 +1,9 @@
-"""A canasta partida at the table: `app.canasta`'s `Partida` played by the platform's seats.
+"""A canasta match at the table: `app.canasta`'s `Match` played by the platform's seats.
 
 Every human seat holds a token; server bots (a `CanastaLevel` each) play as soon as it is
 their turn. Each move is a step: taking cards, putting some down, throwing one. A hand ends
-with a cut or without mazo, scored at once; the table deals the next one by itself after a
-wait (`deal_at`). Rules cited as (T5.2) are in `docs/reglamento-canasta.md`.
+with a cut or without stock, scored at once; the table deals the next one by itself after a
+wait (`deal_at`). Rules cited as (T5.2) are in `docs/rulebook-canasta.md`.
 """
 
 import random
@@ -18,8 +18,8 @@ from app.canasta.game import (
     Config,
     Event,
     Hand,
+    Match,
     Move,
-    Partida,
     Phase,
 )
 from app.canasta.melds import Lay
@@ -50,13 +50,13 @@ DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 12000, "fast": 8000, "instant": 
 # `lib/canasta/session.svelte.ts`, thinking included. A step is shown as the first of these
 # it has.
 SHOW_MS = {
-    "levantar": 1300,
+    "take": 1300,
     "canasta": 1300,
-    "bajar": 800,
-    "tirar": 550,
-    "robar": 650,
-    "preguntar": 900,
-    "responder": 900,
+    "lay": 800,
+    "discard": 550,
+    "draw": 650,
+    "ask": 900,
+    "answer": 900,
 }
 SHOW_END_MS = 1800  # the cut, before the count covers the table
 MAX_EVENTS = 60  # the table's event log
@@ -116,7 +116,7 @@ def to_move(body: CanastaPlay) -> Move:
 
 
 class CanastaSession(TableGame[CanastaView]):
-    """A canasta partida at the table."""
+    """A canasta match at the table."""
 
     game = "canasta"
 
@@ -130,13 +130,13 @@ class CanastaSession(TableGame[CanastaView]):
         assisted: bool = False,
     ) -> None:
         if len(seats) != config.players:
-            raise GameError(f"this partida needs {config.players} seats")
+            raise GameError(f"this match needs {config.players} seats")
         if any(s.kind == "bot" and not isinstance(s.bot, CanastaLevel) for s in seats):
             raise GameError("every canasta bot needs its level")
         super().__init__(game_id, seats, speed)
         self.config = config
         self.rng = rng or random.Random()
-        self.partida = Partida(config, self.rng)
+        self.match = Match(config, self.rng)
         self.assisted = assisted
         self._shown = 0  # the current hand's events already in the table's log
         self._last_hand: CanastaHandResultView | None = None
@@ -150,7 +150,7 @@ class CanastaSession(TableGame[CanastaView]):
         with self.lock:
             seat = self._seen(token)
             self._check_running()
-            hand = self.partida.hand
+            hand = self.match.hand
             if hand is None or hand.finished:
                 raise GameError("no hand is being played")
             self._play(seat, to_move(body))
@@ -162,17 +162,17 @@ class CanastaSession(TableGame[CanastaView]):
 
     @property
     def finished(self) -> bool:
-        return self.ended is not None or self.partida.finished
+        return self.ended is not None or self.match.finished
 
     def _side(self, seat: int) -> int:
         return self.config.team_of(seat)
 
     def describe(self) -> str:
-        p = self.partida
+        p = self.match
         out = [super().describe(), f"score {p.score} (target {p.config.target})"]
         hand = p.hand
         if hand is not None:
-            out.append(f"mazo {len(hand.mazo)}, pozo {[str(c) for c in hand.pozo]}")
+            out.append(f"stock {len(hand.stock)}, pile {[str(c) for c in hand.pile]}")
             for t, melds in enumerate(hand.melds):
                 down = {n: [str(c) for c in m.cards] for n, m in melds.items()}
                 out.append(f"  team {t}: {down}, red threes {len(hand.red_threes[t])}")
@@ -182,13 +182,13 @@ class CanastaSession(TableGame[CanastaView]):
         return "\n".join(out)
 
     def _can_deal(self) -> bool:
-        hand = self.partida.hand
+        hand = self.match.hand
         return self.started and (hand is None or hand.finished) and not self.finished
 
     def _deal_wait_ms(self) -> int:
         """The time to read the count, after the moves still to be shown: bots can play out
         the rest of a hand in the request of a person's last move."""
-        if self.partida.hand is None or self.speed == "instant":
+        if self.match.hand is None or self.speed == "instant":
             return 0
         pending = SHOW_END_MS
         for step in reversed(self.steps):
@@ -200,7 +200,7 @@ class CanastaSession(TableGame[CanastaView]):
 
     def _deal(self) -> None:
         self.deal_at = None
-        hand = self.partida.deal()
+        hand = self.match.deal()
         self._shown = 0
         self._log_events()
         self._commit(None)
@@ -208,20 +208,20 @@ class CanastaSession(TableGame[CanastaView]):
         log.info(
             "game.dealt",
             game_id=self.id,
-            hand_number=len(self.partida.history) + 1,
+            hand_number=len(self.match.history) + 1,
             starter=hand.starter,
         )
         self._run_bots()
 
     def _bot_to_act(self) -> int | None:
-        hand = self.partida.hand
+        hand = self.match.hand
         if hand is None or hand.to_act is None:
             return None
         return hand.to_act if self.seats[hand.to_act].kind == "bot" else None
 
     def _bot_move(self, seat: int) -> bool:
         """A bot plays; one that fails is logged and makes the simplest legal move."""
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         try:
             move = choose(hand, seat, self.seats[seat].bot, self.rng)
@@ -232,12 +232,12 @@ class CanastaSession(TableGame[CanastaView]):
         return True
 
     def _add_steps(self, view: CanastaView, me: int | None, since: int | None) -> None:
-        hand = self.partida.hand
+        hand = self.match.hand
         steps, view.base = self._steps_since(me, since, hand is not None and not hand.finished)
         view.steps = [_step_view(s, me) for s in steps]
 
     def _build_view(self, me: int | None, look: int | None, now: int) -> CanastaView:
-        p, config = self.partida, self.config
+        p, config = self.match, self.config
         hand = p.hand
         view = CanastaView(
             id=self.id,
@@ -277,8 +277,8 @@ class CanastaSession(TableGame[CanastaView]):
         if hand is not None:
             view.starter = hand.starter
             view.phase = hand.phase
-            view.mazo, view.pozo = len(hand.mazo), len(hand.pozo)
-            view.pozo_top = card_model(hand.pozo[-1]) if hand.pozo else None
+            view.stock, view.pile = len(hand.stock), len(hand.pile)
+            view.pile_top = card_model(hand.pile[-1]) if hand.pile else None
             view.frozen = hand.frozen
             view.sides = [_side_view(hand, t) for t in range(config.teams)]
             if me is not None:
@@ -302,15 +302,15 @@ class CanastaSession(TableGame[CanastaView]):
         view.can_ask = hand.can_ask(me)
         view.answer = hand.answer
         if self.assisted and self.seats[me].kind == "human":
-            key = len(self.partida.history), len(hand.events), me
+            key = len(self.match.history), len(hand.events), me
             if self._hint is None or self._hint[0] != key:
                 # Its own dice: the same view gives the same hint, and the deals don't change.
                 rng = random.Random(f"{self.id}:{key}")
-                self._hint = key, move_view(choose(hand, me, CanastaLevel.DIFICIL, rng))
+                self._hint = key, move_view(choose(hand, me, CanastaLevel.HARD, rng))
             view.hint = self._hint[1]
 
     def _play(self, seat: int, move: Move) -> None:
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         try:
             hand.play(seat, move)
@@ -340,17 +340,17 @@ class CanastaSession(TableGame[CanastaView]):
             ],
             left=[models(cards) for cards in result.left],
         )
-        self.partida.close()
-        p = self.partida
+        self.match.close()
+        p = self.match
         points = [c.points for c in result.counts]
         log.info("game.hand_counted", game_id=self.id, points=points)
         if p.finished:
-            self._event(CanastaEventView(kind="resultado", points=list(p.score), team=p.winner))
+            self._event(CanastaEventView(kind="result", points=list(p.score), team=p.winner))
             log.info("game.finished", game_id=self.id, winner=p.winner, score=list(p.score))
 
     def _log_events(self) -> None:
         """The hand's new events into the table's log (and the step being built)."""
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         for e in hand.events[self._shown :]:
             self._event(_event_view(e))
@@ -362,11 +362,11 @@ class CanastaSession(TableGame[CanastaView]):
 
 def _simplest(hand: Hand, seat: int) -> Move:
     """A legal move whatever the hand holds."""
-    if hand.phase == Phase.RESPONDER:
-        return Move("responder", yes=True)
-    if hand.phase == Phase.ROBAR:
-        return Move("robar") if hand.mazo else Move("terminar")
-    return Move("tirar", card=min(hand.hands[seat], key=order))
+    if hand.phase == Phase.ANSWER:
+        return Move("answer", yes=True)
+    if hand.phase == Phase.DRAW:
+        return Move("draw") if hand.stock else Move("finish")
+    return Move("discard", card=min(hand.hands[seat], key=order))
 
 
 def _side_view(hand: Hand, team: int) -> CanastaSideView:
@@ -389,7 +389,7 @@ def _side_view(hand: Hand, team: int) -> CanastaSideView:
 
 
 def _event_view(e: Event) -> CanastaEventView:
-    single = e.kind in ("levantar", "tirar")
+    single = e.kind in ("take", "discard")
     return CanastaEventView(
         kind=e.kind,
         seat=e.seat,

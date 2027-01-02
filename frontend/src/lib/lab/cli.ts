@@ -1,6 +1,6 @@
 /**
  * The bot lab's command line for the card games other than truco (escoba, chinchón), over the
- * `@juegos/lab` engine:
+ * `@games/lab` engine:
  *
  *   pnpm games-lab <game> bots                          the baselines and saved bots
  *   pnpm games-lab <game> eval <cand> [--vs <base>]     paired against the pool, up a ladder
@@ -16,11 +16,11 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_LADDER, evaluate, format } from "@juegos/lab/eval";
-import type { Spec } from "@juegos/lab/game";
-import { Pool } from "@juegos/lab/pool";
-import { misfits, roundRobin, type Ratings } from "@juegos/lab/ratings";
-import { tune, type Space } from "@juegos/lab/tune";
+import { DEFAULT_LADDER, evaluate, format } from "@games/lab/eval";
+import type { Spec } from "@games/lab/game";
+import { Pool } from "@games/lab/pool";
+import { misfits, roundRobin, type Ratings } from "@games/lab/ratings";
+import { tune, type Space } from "@games/lab/tune";
 import { LAB_GAMES, type LabEntry } from "./games.ts";
 
 function parse(argv: string[]): { pos: string[]; flags: Record<string, string> } {
@@ -73,7 +73,7 @@ function poolOf(e: LabEntry, f: Record<string, string>, leave: Spec[]): Spec[] {
 }
 
 const common = (e: LabEntry, f: Record<string, string>) => ({
-  metric: f.metric ?? "partida",
+  metric: f.metric ?? "match",
   seed: Number(f.seed ?? 1),
   target: Number(f.target ?? e.target),
 });
@@ -199,7 +199,7 @@ async function eloCommand(e: LabEntry, f: Record<string, string>): Promise<void>
     const ratings = await roundRobin(
       bots,
       {
-        metric: f.metric ?? "partida",
+        metric: f.metric ?? "match",
         units: Number(f.units ?? 400),
         seed,
         target,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nameOf } from "$lib/avatar/names";
   import { avatarSrc, countryOf, type Character } from "$lib/avatar/avatar";
   import Flag from "$lib/avatar/Flag.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -39,7 +40,7 @@
     </thead>
     <tbody>
       {#each rows as row, i (row.team)}
-        {@const { name, character } = teamOf(row.team)}
+        {@const who = teamOf(row.team)}
         <tr class:mine={row.team === PLAYER}>
           <td class="min-w-8 pr-2 pl-2 text-right font-bold text-amber-100/80 tabular-nums"
             >{i + 1}</td
@@ -47,11 +48,11 @@
           <td class="w-full max-w-0">
             <span class="flex items-center gap-2 py-1.5">
               <img
-                src={avatarSrc(character)}
+                src={avatarSrc(who.character)}
                 alt=""
                 class="h-8 w-8 shrink-0 rounded-full bg-amber-950 object-cover"
               />
-              <span class="truncate font-semibold text-amber-50">{name}</span>
+              <span class="truncate font-semibold text-amber-50">{nameOf(who)}</span>
               {#if hasFlags(tier.id)}<Flag
                   country={row.team === PLAYER
                     ? "ar"

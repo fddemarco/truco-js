@@ -3,9 +3,9 @@
   "params": {
     "escoba": 0.934,
     "card": 0.152,
-    "oro": 0.331,
-    "siete": 0.837,
-    "setenta": 0.138,
+    "coin": 0.331,
+    "seven": 0.837,
+    "seventy": 0.138,
     "risk": 1.654,
     "keep": 0.236,
     "last": 0.279

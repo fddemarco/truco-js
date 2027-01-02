@@ -1,26 +1,26 @@
 {
   "side": 10,
   "lengths": {
-    "portaaviones": 5,
-    "acorazado": 4,
-    "crucero": 3,
-    "submarino": 3,
-    "destructor": 2,
-    "lancha": 1
+    "carrier": 5,
+    "battleship": 4,
+    "cruiser": 3,
+    "submarine": 3,
+    "destroyer": 2,
+    "patrol_boat": 1
   },
   "fleets": {
-    "clasica": ["portaaviones", "acorazado", "crucero", "submarino", "destructor"],
-    "cuaderno": [
-      "acorazado",
-      "crucero",
-      "crucero",
-      "destructor",
-      "destructor",
-      "destructor",
-      "lancha",
-      "lancha",
-      "lancha",
-      "lancha"
+    "classic": ["carrier", "battleship", "cruiser", "submarine", "destroyer"],
+    "notebook": [
+      "battleship",
+      "cruiser",
+      "cruiser",
+      "destroyer",
+      "destroyer",
+      "destroyer",
+      "patrol_boat",
+      "patrol_boat",
+      "patrol_boat",
+      "patrol_boat"
     ]
   }
 }

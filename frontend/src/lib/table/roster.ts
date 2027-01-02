@@ -15,7 +15,7 @@ export type RosterBot = {
 };
 export type Roster = { units: number; bots: RosterBot[] };
 
-/** A bot a seat can have: `level:<facil|normal|dificil>` on the server, `bot:<name>` in this
+/** A bot a seat can have: `level:<easy|normal|hard>` on the server, `bot:<name>` in this
  * browser. */
 export type BotChoice = { value: string; name: string; elo?: number; browser: boolean };
 export type Tier = "high" | "medium" | "low";
@@ -38,9 +38,9 @@ export const browserChoice = (name: string) => `bot:${name}`;
 export const levelGroups = (label: (name: string) => string): BotChoiceGroup[] =>
   (
     [
-      ["high", "dificil"],
+      ["high", "hard"],
       ["medium", "normal"],
-      ["low", "facil"],
+      ["low", "easy"],
     ] as const
   ).map(([tier, level]) => ({
     tier,

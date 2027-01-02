@@ -1,6 +1,6 @@
 /**
- * The server's local strategy (`backend/app/bots/strategy.py`), strict one against one: cantos
- * by thresholds on the tanto and on the best card left, a card order, and a bluff rate. Its
+ * The server's local strategy (`backend/app/bots/strategy.py`), strict one against one: calls
+ * by thresholds on the tally and on the best card left, a card order, and a bluff rate. Its
  * params are `BotSettings`, and PRESETS are the server's five presets.
  */
 
@@ -46,10 +46,10 @@ export const DEFAULTS: Settings = {
 
 /** The server's presets (`backend/app/bots/settings.py`). */
 export const PRESETS: BotSpec[] = [
-  { family: "threshold", name: "prolijo", params: {} },
+  { family: "threshold", name: "tidy", params: {} },
   {
     family: "threshold",
-    name: "envidioso",
+    name: "envido-lover",
     params: {
       envido_sing: "always",
       envido_accept: "always",
@@ -60,7 +60,7 @@ export const PRESETS: BotSpec[] = [
   },
   {
     family: "threshold",
-    name: "cauteloso",
+    name: "cautious",
     params: {
       card_order: "weakest_first",
       envido_sing: "never",
@@ -71,7 +71,7 @@ export const PRESETS: BotSpec[] = [
   },
   {
     family: "threshold",
-    name: "mentiroso",
+    name: "bluffer",
     params: {
       card_order: "random",
       envido_sing_threshold: 21,
@@ -85,7 +85,7 @@ export const PRESETS: BotSpec[] = [
   },
   {
     family: "threshold",
-    name: "ahorrativo",
+    name: "thrifty",
     params: {
       card_order: "cheapest_winner",
       envido_sing_threshold: 28,
@@ -144,20 +144,20 @@ export class ThresholdBot implements Bot {
     const n = obs.myCards(this.cards);
     let best = 0;
     for (let i = 0; i < n; i++) if (RANK[this.cards[i]] > best) best = RANK[this.cards[i]];
-    const tanto = obs.myTanto();
+    const tally = obs.myTally();
     const chanter = d.phase === ANSWERING ? d.answerableChanter() : NOBODY;
     const answering = chanter !== NOBODY && chanter !== seat;
     const envidoCall = this.envidoCall(obs);
     const trucoCall = obs.isLegal(A.TRUCO + d.trucoLevel) ? A.TRUCO + d.trucoLevel : -1;
 
     if (answering && d.envidoPending !== NOBODY) {
-      if (envidoCall >= 0 && s.envido_raise_threshold !== null && tanto >= s.envido_raise_threshold)
+      if (envidoCall >= 0 && s.envido_raise_threshold !== null && tally >= s.envido_raise_threshold)
         return envidoCall;
-      return decide(s.envido_accept, tanto, s.envido_accept_threshold) ? A.QUIERO : A.NO_QUIERO;
+      return decide(s.envido_accept, tally, s.envido_accept_threshold) ? A.QUIERO : A.NO_QUIERO;
     }
-    const wantsEnvido = decide(s.envido_sing, tanto, s.envido_sing_threshold);
+    const wantsEnvido = decide(s.envido_sing, tally, s.envido_sing_threshold);
     if (answering) {
-      if (envidoCall >= 0 && wantsEnvido) return envidoCall; // el envido está primero (11.11)
+      if (envidoCall >= 0 && wantsEnvido) return envidoCall; // the envido comes first (11.11)
       if (trucoCall >= 0 && s.truco_raise_threshold !== null && best >= s.truco_raise_threshold)
         return trucoCall;
       return decide(s.truco_accept, best, s.truco_accept_threshold) ? A.QUIERO : A.NO_QUIERO;
@@ -195,8 +195,8 @@ export class ThresholdBot implements Bot {
     if (order === "weakest_first") return c[lo];
     // Cheapest winner: beat the table's best card as cheaply as possible, else the lowest.
     const d = obs.d;
-    if (d.inRonda === 0) return c[hi];
-    const toBeat = RANK[d.played[d.rondas * 2]];
+    if (d.inRound === 0) return c[hi];
+    const toBeat = RANK[d.played[d.rounds * 2]];
     let pick = -1;
     for (let i = 0; i < n; i++) {
       if (RANK[c[i]] > toBeat && (pick < 0 || RANK[c[i]] < RANK[c[pick]])) pick = i;

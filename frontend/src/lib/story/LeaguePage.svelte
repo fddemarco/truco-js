@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import type { Character } from "$lib/avatar/avatar";
@@ -7,14 +8,14 @@
   import { warmLocalTable } from "$lib/local/server";
   import { variantsOf } from "$lib/setup/variants";
   import { canStillWin, matchesEach, standings } from "./league";
-  import { deal, lookBack, scoringFor } from "./partido";
+  import { deal, lookBack, scoringFor } from "./match";
   import { ratedBot } from "$lib/bots/roster";
   import { openedBy } from "./opens";
   import Practice from "./Practice.svelte";
   import Positions from "./Positions.svelte";
   import Prizes from "./Prizes.svelte";
   import { leaguePrizes, SECRET } from "./prizes";
-  import RocaSays from "./RocaSays.svelte";
+  import RockSays from "./RockSays.svelte";
   import {
     catchUp,
     nextIn,
@@ -29,7 +30,7 @@
     versionIn,
     type Kind,
   } from "./story.svelte";
-  import { championOf, FINAL_TARGET, hasFlags, ROCA, TIER_IDS, toWin, type TierId } from "./tiers";
+  import { championOf, FINAL_TARGET, hasFlags, ROCK, TIER_IDS, toWin, type TierId } from "./tiers";
   import StoryWait from "./StoryWait.svelte";
   import Versus from "./Versus.svelte";
 
@@ -42,7 +43,7 @@
   }: {
     id: TierId;
     me: { name: string; character: Character };
-    /** The milliseconds until the next partido can be played. */
+    /** The milliseconds until the next match can be played. */
     left: number;
   } = $props();
 
@@ -54,14 +55,14 @@
   const next = $derived(nextIn(id));
   const rows = $derived(league ? standings(tier, league) : []);
   const series = $derived(seriesState(id));
-  const partidos = $derived<[number, number]>(story().series[id] ?? [0, 0]);
+  const matches = $derived<[number, number]>(story().series[id] ?? [0, 0]);
   const after = $derived(TIER_IDS[TIER_IDS.indexOf(id) + 1]);
-  /** The partido left on a table: this league's goes on, and another's comes first. */
+  /** The match left on a table: this league's goes on, and another's comes first. */
   const table = $derived(story().table);
 
   const atLeague = $derived(table?.tier === id && ["match", "playoff"].includes(table.kind));
 
-  /** The bots that the last partido opened. */
+  /** The bots that the last match opened. */
   const opened = $derived(
     openedBy(newlyBested() ?? "").flatMap((key) => ratedBot(key)?.label[i18n.locale] ?? []),
   );
@@ -122,13 +123,13 @@
   {#if champion && tier.series && series !== "locked"}
     <section class="box space-y-4 text-center" aria-labelledby="story-series">
       <h2 id="story-series" class="text-xl font-black text-amber-200">
-        {t("truco.story.series", { name: champion.name })}
+        {t("truco.story.series", { name: CHARACTER_NAMES[champion.character] })}
       </h2>
-      <Versus {me} rival={champion} won={partidos} flags={hasFlags(id)} />
+      <Versus {me} rival={champion} won={matches} flags={hasFlags(id)} />
       {#if series === "playing"}
         <p class="mx-auto max-w-prose">
           {t("truco.story.seriesText", {
-            name: champion.name,
+            name: CHARACTER_NAMES[champion.character],
             need: toWin(tier.series.bestOf),
           })}
         </p>
@@ -136,9 +137,9 @@
       {:else}
         <p>
           {t(series === "won" ? "truco.story.seriesWon" : "truco.story.seriesLost", {
-            name: champion.name,
-            mine: partidos[0],
-            theirs: partidos[1],
+            name: CHARACTER_NAMES[champion.character],
+            mine: matches[0],
+            theirs: matches[1],
           })}
         </p>
         {#if series === "won"}<Prizes won={[champion.character]} />{/if}
@@ -153,11 +154,11 @@
 {/snippet}
 
 <!-- After the world champion, the true one. -->
-{#snippet lastPartido()}
+{#snippet lastMatch()}
   <section class="box space-y-4 text-center" aria-labelledby="story-final">
     <h2 id="story-final" class="text-xl font-black text-amber-200">{t("truco.story.final")}</h2>
-    <div class="text-left"><RocaSays was text={t("truco.story.final.roca")} /></div>
-    <Versus {me} rival={ROCA} flags />
+    <div class="text-left"><RockSays was text={t("truco.story.final.rock")} /></div>
+    <Versus {me} rival={ROCK} flags />
     {#if story().final}
       <p>{t("truco.story.finalWon")}</p>
       <Prizes won={[SECRET]} />
@@ -172,7 +173,7 @@
 {/snippet}
 
 <div class="min-w-0 space-y-5">
-  {#if after === undefined && finalIsOpen()}{@render lastPartido()}{/if}
+  {#if after === undefined && finalIsOpen()}{@render lastMatch()}{/if}
   {#if gone}
     <div class="box" role="status">
       <p class="font-bold text-amber-200">{t("truco.story.goneTitle")}</p>
@@ -188,7 +189,7 @@
   {/if}
 
   {#if !league}
-    <RocaSays text={t(`truco.story.${id}.roca`)} />
+    <RockSays text={t(`truco.story.${id}.rock`)} />
     <button type="button" class="btn btn-primary big" onclick={restart}
       >{t("truco.story.begin")}</button
     >

@@ -1,7 +1,7 @@
 /**
  * What the player has done towards each achievement, on this device
  * (docs/adr/2026-12-26-achievements-are-counted-on-the-phone.md). Storage can be missing or
- * blocked: it then lives for the session. It is sealed like the purse, since its levels pay fósforos.
+ * blocked: it then lives for the session. It is sealed like the purse, since its levels pay matchsticks.
  */
 import { DEVELOPER } from "$lib/flags";
 import { sealed, unsealed } from "$lib/shop/seal";

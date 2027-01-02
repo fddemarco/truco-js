@@ -5,7 +5,7 @@ import "../bots/deepsearch.ts";
 import { build, Observation, observe } from "../bots/index.ts";
 import type { RlBot } from "../bots/rl.ts";
 import { SmartBot } from "../bots/smart.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { Rng } from "../sim/rng.ts";
 import { defaultPool, nameOf, resolve } from "./catalog.ts";
 import { HELD_OUT } from "./compare.ts";
@@ -20,13 +20,13 @@ import {
   type LossStats,
 } from "./deep.ts";
 
-/** Real positions of one partido, with made-up worths. */
+/** Real positions of one match, with made-up worths. */
 function episode(net: DeepNet, rng: Rng): Episode {
   const bot = new DeepBot(net, true, true);
   const rival = build({ family: "scorekeeper" });
   const obs = new Observation();
   const e: Episode = { tokens: [], steps: [] };
-  const p = new Partido(30, 0);
+  const p = new Match(30, 0);
   while (!p.finished && e.steps.length < 25) {
     const d = p.deal(rng);
     while (!d.finished) {
@@ -124,7 +124,7 @@ describe("the teacher's policy", () => {
     const rule = new SmartBot({ lead1: "low", lead2: "low" });
     const obs = new Observation();
     const rng = new Rng(5);
-    const p = new Partido(30, 0);
+    const p = new Match(30, 0);
     let seen = 0;
     while (!p.finished) {
       const d = p.deal(rng);
@@ -159,13 +159,13 @@ describe("a training thread", () => {
     const pool = [{ family: "scorekeeper", name: "scorekeeper" }];
     const hand = new DeepHand();
     hand.handle({ do: "start", o: { ...DEFAULTS, shape, pool, learn }, w, avg, g, hand: 0 });
-    // A chance of the partido that grows with the lead is all this needs.
+    // A chance of the match that grows with the lead is all this needs.
     const W = new Float64Array(31 * 31 * 2);
     for (let a = 0; a < 31; a++)
       for (let b = 0; b < 31; b++)
         W.fill(0.5 + (a - b) / 60, (a * 31 + b) * 2, (a * 31 + b) * 2 + 2);
     hand.handle({ do: "rivals", W, poolW: [W] });
-    const got = hand.handle({ do: "collect", partidos: 6, wins: [0.5] }) as Collected;
+    const got = hand.handle({ do: "collect", matches: 6, wins: [0.5] }) as Collected;
     expect(got.steps).toBeGreaterThan(20);
     expect(got.squares).toBeGreaterThan(0);
     const all = [0, 1].map(
@@ -187,7 +187,7 @@ describe("the search on top of a deep net", () => {
     const search = build({ family: "deepsearch", params: { ...params, samples: 4 } });
     const obs = new Observation();
     const rng = new Rng(4);
-    const p = new Partido(30, 0);
+    const p = new Match(30, 0);
     while (!p.finished) {
       const d = p.deal(rng);
       while (!d.finished) {

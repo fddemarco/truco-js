@@ -1,18 +1,18 @@
 /**
  * Heuristic v2: the threshold strategy plus what it ignores.
  *
- * - Card play by ronda: what to lead in the first ronda (`lead1`) and after winning it
- *   (`lead2`); answering, the cheapest card that wins, or a parda when it is as good as a win
- *   (the first ronda, or after winning it: 7.6), else the lowest.
- * - Truco strength that counts the rondas: after winning the first ronda the best card is
+ * - Card play by round: what to lead in the first round (`lead1`) and after winning it
+ *   (`lead2`); answering, the cheapest card that wins, or a tie when it is as good as a win
+ *   (the first round, or after winning it: 7.6), else the lowest.
+ * - Truco strength that counts the rounds: after winning the first round the best card is
  *   worth `won1_bonus` more; after losing it the second best card is what has to win.
- * - The score (`score_logic`): quiero when no quiero would hand the rival the partido anyway;
+ * - The score (`score_logic`): quiero when no quiero would hand the rival the match anyway;
  *   falta envido from `falta_threshold`.
  */
 
 import * as A from "../sim/actions.ts";
 import { RANK } from "../sim/cards.ts";
-import { ANSWERING, NOBODY, PARDA } from "../sim/duel.ts";
+import { ANSWERING, NOBODY, TIE } from "../sim/duel.ts";
 import type { Rng } from "../sim/rng.ts";
 import { register, type Bot, type Params } from "./bot.ts";
 import type { Observation } from "./obs.ts";
@@ -67,22 +67,22 @@ export class SmartBot implements Bot {
     const seat = obs.seat;
     const n = this.sortedCards(obs);
     const strength = this.strength(obs, n);
-    const tanto = obs.myTanto();
+    const tally = obs.myTally();
     const chanter = d.phase === ANSWERING ? d.answerableChanter() : NOBODY;
     const answering = chanter !== NOBODY && chanter !== seat;
-    const envidoCall = this.envidoCall(obs, tanto);
+    const envidoCall = this.envidoCall(obs, tally);
     const trucoCall = obs.isLegal(A.TRUCO + d.trucoLevel) ? A.TRUCO + d.trucoLevel : -1;
     const rivalLacks = d.target - d.liveScore(obs.rival);
 
     if (answering && d.envidoPending !== NOBODY) {
-      if (envidoCall >= 0 && s.envido_raise_threshold !== null && tanto >= s.envido_raise_threshold)
+      if (envidoCall >= 0 && s.envido_raise_threshold !== null && tally >= s.envido_raise_threshold)
         return envidoCall;
       if (s.score_logic && d.envidoValue(false, chanter) >= rivalLacks) return A.QUIERO;
-      return tanto >= s.envido_accept_threshold ? A.QUIERO : A.NO_QUIERO;
+      return tally >= s.envido_accept_threshold ? A.QUIERO : A.NO_QUIERO;
     }
-    const wantsEnvido = tanto >= s.envido_sing_threshold;
+    const wantsEnvido = tally >= s.envido_sing_threshold;
     if (answering) {
-      if (envidoCall >= 0 && wantsEnvido) return envidoCall; // el envido está primero (11.11)
+      if (envidoCall >= 0 && wantsEnvido) return envidoCall; // the envido comes first (11.11)
       if (trucoCall >= 0 && s.truco_raise_threshold !== null && strength >= s.truco_raise_threshold)
         return trucoCall;
       if (s.score_logic && d.trucoAccepted + 1 >= rivalLacks) return A.QUIERO; // nothing to lose
@@ -118,21 +118,21 @@ export class SmartBot implements Bot {
     return n;
   }
 
-  /** The truco strength in ranks (1-14, more after winning a ronda). */
+  /** The truco strength in ranks (1-14, more after winning a round). */
   private strength(obs: Observation, n: number): number {
     const d = obs.d;
     if (n === 0) return 0;
     const best = RANK[this.cards[0]];
-    if (d.rondas === 0) return best;
+    if (d.rounds === 0) return best;
     const first = d.results[0];
     if (first === obs.seat) return best + this.s.won1_bonus;
-    if (first === PARDA) return best;
-    return n >= 2 && d.rondas === 1 ? RANK[this.cards[1]] : best - 4;
+    if (first === TIE) return best;
+    return n >= 2 && d.rounds === 1 ? RANK[this.cards[1]] : best - 4;
   }
 
-  private envidoCall(obs: Observation, tanto: number): number {
+  private envidoCall(obs: Observation, tally: number): number {
     const s = this.s;
-    if (s.falta_threshold !== null && tanto >= s.falta_threshold && obs.isLegal(A.FALTA_ENVIDO)) {
+    if (s.falta_threshold !== null && tally >= s.falta_threshold && obs.isLegal(A.FALTA_ENVIDO)) {
       return A.FALTA_ENVIDO;
     }
     const preferred = CALL[s.envido_call];
@@ -144,19 +144,19 @@ export class SmartBot implements Bot {
   private chooseCard(obs: Observation, n: number): number {
     const c = this.cards; // strongest first
     const d = obs.d;
-    if (d.inRonda === 0) {
-      if (d.rondas === 0) {
+    if (d.inRound === 0) {
+      if (d.rounds === 0) {
         const lead = this.s.lead1;
         return lead === "high" ? c[0] : lead === "low" ? c[n - 1] : c[n >> 1];
       }
       if (d.results[0] === obs.seat) return this.s.lead2 === "high" ? c[0] : c[n - 1];
-      return c[0]; // after a parda (or a loss) this ronda decides: play the best
+      return c[0]; // after a tie (or a loss) this round decides: play the best
     }
-    const toBeat = RANK[d.played[d.rondas * 2]];
+    const toBeat = RANK[d.played[d.rounds * 2]];
     for (let i = n - 1; i >= 0; i--) if (RANK[c[i]] > toBeat) return c[i]; // cheapest winner
-    // No winner: a parda is as good as a win in the first ronda (the next decides) and after
+    // No winner: a tie is as good as a win in the first round (the next decides) and after
     // winning the first one (7.6).
-    if (d.rondas === 0 || d.results[0] === obs.seat) {
+    if (d.rounds === 0 || d.results[0] === obs.seat) {
       for (let i = n - 1; i >= 0; i--) if (RANK[c[i]] === toBeat) return c[i];
     }
     return c[n - 1];

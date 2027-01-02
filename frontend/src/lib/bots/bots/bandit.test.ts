@@ -3,31 +3,31 @@ import { describe, expect, it } from "vitest";
 import { resolve } from "../lab/catalog.ts";
 import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { Rng } from "../sim/rng.ts";
 import { BANDIT_DEFAULTS, BanditBot, Beliefs, standingChance } from "./bandit.ts";
 import { build, Observation, observe, PRESETS, type Bot, type BotSpec } from "./index.ts";
 
 const half = () => Float64Array.from([0.5, 0.5]);
 const arms = (...specs: BotSpec[]) => JSON.stringify(specs);
-const PASIVO: BotSpec = { family: "pasivo", name: "pasivo" };
+const PASSIVE: BotSpec = { family: "passive", name: "passive" };
 const MANIAC: BotSpec = { family: "maniac", name: "maniac" };
 
-/** Plays `partidos` between them; `after` runs at the end of each mano. */
-function play(me: Bot, rival: Bot, partidos: number, after: (mano: number) => void): void {
+/** Plays `matches` between them; `after` runs at the end of each hand. */
+function play(me: Bot, rival: Bot, matches: number, after: (handId: number) => void): void {
   const rng = new Rng(4);
   const obs = new Observation();
-  for (let g = 0; g < partidos; g++) {
+  for (let g = 0; g < matches; g++) {
     me.reset?.();
     rival.reset?.();
-    const p = new Partido(30, g & 1);
+    const p = new Match(30, g & 1);
     while (!p.finished) {
       const d = p.deal(rng);
       while (!d.finished) {
         const seat = d.toAct;
         d.apply((seat === 0 ? me : rival).act(observe(d, seat, obs), rng));
       }
-      after(p.manos);
+      after(p.hands);
       p.close();
     }
   }
@@ -61,7 +61,7 @@ describe("beliefs", () => {
     return { b, first };
   };
 
-  it("play the arm that brings more, and forget it at the next partido", () => {
+  it("play the arm that brings more, and forget it at the next match", () => {
     for (const rule of ["thompson", "exp3"] as const) {
       const { b, first } = taught(rule);
       expect(first).toBeGreaterThan(950);
@@ -83,19 +83,19 @@ describe("beliefs", () => {
 });
 
 describe("bandit", () => {
-  it("lets one arm play a whole mano", () => {
-    const bot = new BanditBot({ arms: arms(PASIVO, MANIAC), rule: "fixed" });
+  it("lets one arm play a whole hand", () => {
+    const bot = new BanditBot({ arms: arms(PASSIVE, MANIAC), rule: "fixed" });
     const seen = new Set<number>();
     play(bot, build(PRESETS[0]), 5, () => {
       seen.add(bot.playing);
-      // The arm that played made every move of the mano.
+      // The arm that played made every move of the hand.
       expect(bot.agrees[bot.playing]).toBe(1);
     });
     expect(seen.size).toBe(2);
   });
 
   it("gives the result to every arm that would have played the same", () => {
-    const bot = new BanditBot({ arms: arms(PASIVO, PASIVO, MANIAC) });
+    const bot = new BanditBot({ arms: arms(PASSIVE, PASSIVE, MANIAC) });
     let most = 0;
     play(bot, build(PRESETS[0]), 5, () => {
       const { count, sum } = bot.beliefs;
@@ -106,45 +106,45 @@ describe("bandit", () => {
     expect(most).toBeGreaterThan(BANDIT_DEFAULTS.strength);
   });
 
-  it("learns nothing from a mano that went by without it", () => {
-    const bot = new BanditBot({ arms: arms(PASIVO) });
+  it("learns nothing from a hand that went by without it", () => {
+    const bot = new BanditBot({ arms: arms(PASSIVE) });
     const cards = [
-      c(4, "oro"),
-      c(5, "oro"),
-      c(6, "copa"),
-      c(1, "espada"),
-      c(1, "basto"),
-      c(3, "oro"),
+      c(4, "coin"),
+      c(5, "coin"),
+      c(6, "cup"),
+      c(1, "sword"),
+      c(1, "club"),
+      c(3, "coin"),
     ];
-    const turn = (mano: number, theirs: number) =>
+    const turn = (handId: number, theirs: number) =>
       bot.act(
-        observe(new Duel().deal(cards, mano, 0, theirs, 30), 0, new Observation()),
+        observe(new Duel().deal(cards, handId, 0, theirs, 30), 0, new Observation()),
         new Rng(1),
       );
     turn(0, 0);
-    turn(0, 3); // seat 0 is mano again: seat 1's mano ended before it moved
+    turn(0, 3); // seat 0 leads again: seat 1's hand ended before it moved
     expect(bot.beliefs.count[0]).toBe(BANDIT_DEFAULTS.strength);
   });
 
   it("moves to the arm the rival has no answer to", () => {
-    // odds2-pool-1 refuses nearly every falta envido, so faltero beats it; caller pays them.
+    // odds2-pool-1 refuses nearly every falta envido, so falta lover beats it; caller pays them.
     const late = (rival: string) => {
-      const bot = new BanditBot(resolve("veleta-2").params);
-      const faltero = bot.names.indexOf("faltero");
-      let manos = 0;
+      const bot = new BanditBot(resolve("weathervane-2").params);
+      const faltaLover = bot.names.indexOf("falta-lover");
+      let hands = 0;
       let played = 0;
-      play(bot, build(resolve(rival)), 150, (mano) => {
-        if (mano < 6) return;
-        manos++;
-        if (bot.playing === faltero) played++;
+      play(bot, build(resolve(rival)), 150, (handId) => {
+        if (handId < 6) return;
+        hands++;
+        if (bot.playing === faltaLover) played++;
       });
-      return played / manos;
+      return played / hands;
     };
     expect(late("odds2-pool-1")).toBeGreaterThan(late("caller") + 0.15);
   });
 
   it("asks for a weight above 0 for each arm", () => {
-    expect(() => new BanditBot({ arms: arms(PASIVO, MANIAC), prior: "1" })).toThrow(/prior/);
-    expect(() => new BanditBot({ arms: arms(PASIVO, MANIAC), prior: "1,0" })).toThrow(/prior/);
+    expect(() => new BanditBot({ arms: arms(PASSIVE, MANIAC), prior: "1" })).toThrow(/prior/);
+    expect(() => new BanditBot({ arms: arms(PASSIVE, MANIAC), prior: "1,0" })).toThrow(/prior/);
   });
 });

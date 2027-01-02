@@ -1,10 +1,10 @@
 /**
  * The card games the generic lab command line drives (`pnpm games-lab <game> ...`): each with
- * its `@juegos/lab` adapter, its baselines and where its saved bots, tuning spaces and ratings
+ * its `@games/lab` adapter, its baselines and where its saved bots, tuning spaces and ratings
  * live. Truco keeps its own, richer command line (`pnpm lab`). Plain Node TypeScript.
  */
 
-import type { LabGame, Spec } from "@juegos/lab/game";
+import type { LabGame, Spec } from "@games/lab/game";
 import { BASELINES as CHINCHON_BASELINES } from "../chinchon/bots/bots.ts";
 import chinchon from "../chinchon/lab/play.ts";
 import { BASELINES as ESCOBA_BASELINES } from "../escoba/bots/bots.ts";

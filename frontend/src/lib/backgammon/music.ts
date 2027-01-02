@@ -5,19 +5,19 @@ export default {
   playlist: "mediterranean",
   songs: [
     {
-      title: "Bazar de Estambul",
+      title: { es: "Bazar de Estambul", en: "Istanbul Bazaar" },
       category: "mediterranean",
-      file: "/audio/backgammon/dos-dados-en-estambul.ogg",
+      file: "/audio/backgammon/two-dice-in-istanbul.ogg",
     },
     {
-      title: "Puerto del Egeo",
+      title: { es: "Puerto del Egeo", en: "Aegean Harbour" },
       category: "mediterranean",
-      file: "/audio/backgammon/la-barra-del-puerto.ogg",
+      file: "/audio/backgammon/harbour-bar.ogg",
     },
     {
-      title: "Caravana de arena",
+      title: { es: "Caravana de arena", en: "Sand Caravan" },
       category: "mediterranean",
-      file: "/audio/backgammon/de-vuelta-a-casa.ogg",
+      file: "/audio/backgammon/heading-home.ogg",
     },
   ],
 } satisfies GameMusic;

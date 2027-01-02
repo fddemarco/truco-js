@@ -36,8 +36,8 @@ describe("offline games", () => {
     expect(isLocalRequest(new Request("http://x/api/games/Ab-9_xyz"))).toBe(false);
     expect(isLocalRequest(new Request("http://x/api/games"))).toBe(false);
     // any game's own routes, with no list to keep
-    expect(isLocalRequest(new Request("http://x/api/chancho/local.abc/play"))).toBe(true);
-    expect(isLocalRequest(new Request("http://x/api/chancho/abc/play"))).toBe(false);
+    expect(isLocalRequest(new Request("http://x/api/pig/local.abc/play"))).toBe(true);
+    expect(isLocalRequest(new Request("http://x/api/pig/abc/play"))).toBe(false);
     expect(isLocalRequest(new Request("http://x/local.abc/play"))).toBe(false);
   });
 

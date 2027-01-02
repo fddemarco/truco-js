@@ -33,7 +33,7 @@ describe("GamesHub", () => {
     const matches = (id: string) => container.querySelectorAll(`.matchbox.${id} .head`).length;
     expect(matches("truco")).toBe(6);
     expect(matches("naval")).toBe(2);
-    expect(matches("bolita")).toBe(1);
+    expect(matches("ball")).toBe(1);
   });
 
   it("has Nocturna by night on a wide screen, with nothing in her mouth, and never by day", () => {
@@ -69,7 +69,7 @@ describe("GamesHub", () => {
     expect(screen.queryByTestId("purse")).toBeNull();
   });
 
-  it("has the fósforos in the corner where there is a shop, and the profile in the bar", () => {
+  it("has the matchsticks in the corner where there is a shop, and the profile in the bar", () => {
     (flags as Flags).shop = true;
     try {
       render(GamesHub);

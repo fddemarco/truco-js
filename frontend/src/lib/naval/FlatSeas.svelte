@@ -69,7 +69,7 @@
         shots.forEach((shot, i) =>
           after(calm() ? 0 : landsAt(i), () => {
             if (volley) volley = { ...volley, landed: i + 1 };
-            if (shot.result === "agua") splash();
+            if (shot.result === "miss") splash();
             else hit();
           }),
         );
@@ -98,8 +98,8 @@
       ...sea,
       ships: [...sea.ships, ...sunk.filter((s) => !known(sea.ships, s))],
       sunk: [...sea.sunk, ...sunk],
-      hits: [...sea.hits, ...down.filter((s) => s.result !== "agua").map((s) => s.cell)],
-      water: [...sea.water, ...down.filter((s) => s.result === "agua").map((s) => s.cell)],
+      hits: [...sea.hits, ...down.filter((s) => s.result !== "miss").map((s) => s.cell)],
+      water: [...sea.water, ...down.filter((s) => s.result === "miss").map((s) => s.cell)],
     };
   }
   const aimedAt = (side: Side) => {

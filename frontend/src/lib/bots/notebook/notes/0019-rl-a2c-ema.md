@@ -14,9 +14,9 @@ pnpm lab rl --iterations 20 --updates 50 --batch 4000 --lr 0.001 --ema 0.98 --in
 
 ## Results
 
-Gate: odds2-pool-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, mentiroso, envidioso, prolijo.
+Gate: odds2-pool-1; eval: 2,000 duplicate match pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, bluffer, envido lover, tidy.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | -------------- |
 | 1         | 200,000       | 0.161       | 0.21    | 76.0%             | -3.2% +/- 0.7    | yes (league 1) |
 | 2         | 400,000       | 0.089       | 0.20    | 76.0%             | -3.2% +/- 0.8    | no             |

@@ -1,9 +1,9 @@
-"""An escoba partida at the table: `app.escoba`'s `Partida` played by the platform's seats.
+"""An escoba match at the table: `app.escoba`'s `Match` played by the platform's seats.
 
 Every human seat holds a token; server bots (a `EscobaLevel` each) play as soon as it is their
 turn. A hand ends with its count (E8), added to the score at once; the table deals the next
 one by itself after a wait (`deal_at`), long enough to read the count. Rules cited as (E5.2)
-are in `docs/reglamento-escoba-15.md`.
+are in `docs/rulebook-escoba-15.md`.
 """
 
 import random
@@ -12,8 +12,8 @@ import structlog
 
 from app.cards import Suit
 from app.escoba.bots import EscobaLevel, choose
-from app.escoba.cards import SIETE_DE_ORO, Card, setenta
-from app.escoba.game import Config, EscobaError, Event, Hand, Move, Partida
+from app.escoba.cards import SEVEN_OF_COINS, Card, seventy
+from app.escoba.game import Config, EscobaError, Event, Hand, Match, Move
 from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.escoba.schemas import (
     EscobaCardIn,
@@ -68,7 +68,7 @@ def to_card(card: EscobaCardIn) -> Card:
     try:
         return Card(card.number, Suit(card.suit))
     except ValueError as e:
-        raise GameError(f"no such card: {card.number} de {card.suit}") from e
+        raise GameError(f"no such card: {card.number} of {card.suit}s") from e
 
 
 def move_view(hand: Hand, move: Move) -> EscobaMoveView:
@@ -85,20 +85,20 @@ def count_view(team: int, pile: list[Card], escobas: int, hand: Hand) -> TeamCou
     return TeamCountView(
         team=team,
         cards=len(pile),
-        oros=sum(card.suit == Suit.ORO for card in pile),
-        siete_de_oro=SIETE_DE_ORO in pile,
-        setenta=setenta(pile),
+        coins=sum(card.suit == Suit.COIN for card in pile),
+        seven_of_coins=SEVEN_OF_COINS in pile,
+        seventy=seventy(pile),
         escobas=escobas,
-        points_cartas=c.cartas,
-        points_oros=c.oros,
-        points_siete=c.siete,
-        points_setenta=c.setenta,
+        points_cards=c.cards,
+        points_coins=c.coins,
+        points_seven=c.seven,
+        points_seventy=c.seventy,
         total=c.total,
     )
 
 
 class EscobaSession(TableGame[EscobaView]):
-    """An escoba partida at the table."""
+    """An escoba match at the table."""
 
     game = "escoba"
 
@@ -112,7 +112,7 @@ class EscobaSession(TableGame[EscobaView]):
         assisted: bool = False,
     ) -> None:
         if len(seats) != config.players:
-            raise GameError(f"this partida needs {config.players} seats")
+            raise GameError(f"this match needs {config.players} seats")
         if any(
             s.kind == "bot" and s.client_bot is None and not isinstance(s.bot, EscobaLevel)
             for s in seats
@@ -121,7 +121,7 @@ class EscobaSession(TableGame[EscobaView]):
         super().__init__(game_id, seats, speed)
         self.config = config
         self.rng = rng or random.Random()
-        self.partida = Partida(config, self.rng)
+        self.match = Match(config, self.rng)
         self._shown = 0  # the current hand's events already in the table's log
         self.assisted = assisted
         self._stats = [EscobaPlayerStats(seat=i) for i in range(config.players)]
@@ -137,7 +137,7 @@ class EscobaSession(TableGame[EscobaView]):
         with self.lock:
             seat = self._seen(token)
             self._check_running()
-            hand = self.partida.hand
+            hand = self.match.hand
             if hand is None or hand.finished:
                 raise GameError("no hand is being played")
             self._play(seat, Move(to_card(card), tuple(to_card(c) for c in take)))
@@ -149,13 +149,13 @@ class EscobaSession(TableGame[EscobaView]):
 
     @property
     def finished(self) -> bool:
-        return self.ended is not None or self.partida.finished
+        return self.ended is not None or self.match.finished
 
     def _side(self, seat: int) -> int:
         return self.config.team_of(seat)
 
     def describe(self) -> str:
-        p = self.partida
+        p = self.match
         out = [super().describe(), f"score {p.score} (target {p.config.target}), dealer {p.dealer}"]
         hand = p.hand
         if hand is not None:
@@ -166,15 +166,15 @@ class EscobaSession(TableGame[EscobaView]):
         return "\n".join(out)
 
     def _can_deal(self) -> bool:
-        hand = self.partida.hand
+        hand = self.match.hand
         return self.started and (hand is None or hand.finished) and not self.finished
 
     def _deal_wait_ms(self) -> int:
-        return 0 if self.partida.hand is None else DEAL_WAIT_MS[self.speed]
+        return 0 if self.match.hand is None else DEAL_WAIT_MS[self.speed]
 
     def _deal(self) -> None:
         self.deal_at = None
-        self.partida.deal()
+        self.match.deal()
         self._shown = 0
         self._log_events()
         self._commit(None)
@@ -182,13 +182,13 @@ class EscobaSession(TableGame[EscobaView]):
         log.info(
             "game.dealt",
             game_id=self.id,
-            hand_number=len(self.partida.history) + 1,
-            dealer=self.partida.dealer,
+            hand_number=len(self.match.history) + 1,
+            dealer=self.match.dealer,
         )
         self._run_bots()
 
     def _bot_to_act(self) -> int | None:
-        hand = self.partida.hand
+        hand = self.match.hand
         if hand is None or hand.to_act is None:
             return None
         seat = hand.to_act
@@ -198,7 +198,7 @@ class EscobaSession(TableGame[EscobaView]):
 
     def _bot_move(self, seat: int) -> bool:
         """A bot plays; one that fails is logged and plays its first legal move."""
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         try:
             self._play(seat, choose(hand, seat, self.seats[seat].bot, self.rng))
@@ -212,12 +212,12 @@ class EscobaSession(TableGame[EscobaView]):
         return True
 
     def _add_steps(self, view: EscobaView, me: int | None, since: int | None) -> None:
-        hand = self.partida.hand
+        hand = self.match.hand
         steps, view.base = self._steps_since(me, since, hand is not None and not hand.finished)
         view.steps = [_step_view(s, me) for s in steps]
 
     def _build_view(self, me: int | None, look: int | None, now: int) -> EscobaView:
-        p, config = self.partida, self.config
+        p, config = self.match, self.config
         hand = p.hand
         view = EscobaView(
             id=self.id,
@@ -265,7 +265,7 @@ class EscobaSession(TableGame[EscobaView]):
             if me is not None and self.ended is None:
                 view.moves = [move_view(hand, m) for m in hand.legal(me)]
                 if self.assisted and hand.to_act == me and self.seats[me].kind == "human":
-                    hint = choose(hand, me, EscobaLevel.DIFICIL, self._hint_rng())
+                    hint = choose(hand, me, EscobaLevel.HARD, self._hint_rng())
                     view.hint = move_view(hand, hint)
         view.last_count = self._last_count
         if self.finished and self._stats is not None:
@@ -281,11 +281,11 @@ class EscobaSession(TableGame[EscobaView]):
 
     def _hint_rng(self) -> random.Random:
         """A hint's own dice, seeded by the table's version: the same view gives the same
-        hint, and the partida's rng (the deals) is never touched."""
+        hint, and the match's rng (the deals) is never touched."""
         return random.Random(f"{self.id}:{self.version}")
 
     def _play(self, seat: int, move: Move) -> None:
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         try:
             hand.play(seat, move)
@@ -297,19 +297,19 @@ class EscobaSession(TableGame[EscobaView]):
                 count_view(t, hand.piles[t], hand.escobas[t], hand)
                 for t in range(self.config.teams)
             ]
-            self.partida.close()
-            p = self.partida
+            self.match.close()
+            p = self.match
             log.info(
                 "game.hand_counted", game_id=self.id, points=[c.total for c in hand.result or []]
             )
             if p.finished:
-                self._event(EventView(kind="resultado", points=list(p.score), team=p.winner))
+                self._event(EventView(kind="result", points=list(p.score), team=p.winner))
                 log.info("game.finished", game_id=self.id, winner=p.winner, score=list(p.score))
         self._commit(seat)
 
     def _log_events(self) -> None:
         """The hand's new events into the table's log (and the step being built)."""
-        hand = self.partida.hand
+        hand = self.match.hand
         assert hand is not None
         for e in hand.events[self._shown :]:
             self._count(e)
@@ -321,12 +321,12 @@ class EscobaSession(TableGame[EscobaView]):
         """What an event adds to each seat's numbers."""
         if self._stats is None:
             return
-        if e.kind == "fin_mano":
-            assert self.partida.hand is not None and self.partida.hand.result is not None
+        if e.kind == "hand_end":
+            assert self.match.hand is not None and self.match.hand.result is not None
             self._hand_escobas = [0] * self.config.players
-            for team, c in enumerate(self.partida.hand.result):
-                self._full_hands[team] += bool(c.cartas and c.oros and c.siete and c.setenta)
-        if e.kind not in ("muestra", "jugar", "resto") or e.seat is None or not e.cards:
+            for team, c in enumerate(self.match.hand.result):
+                self._full_hands[team] += bool(c.cards and c.coins and c.seven and c.seventy)
+        if e.kind not in ("opening_cards", "play", "rest") or e.seat is None or not e.cards:
             return
         lifted = [*e.cards, e.card] if e.card is not None else list(e.cards)
         before = self._stats[e.seat]
@@ -337,7 +337,7 @@ class EscobaSession(TableGame[EscobaView]):
             cards=before.cards + len(lifted),
             escobas=before.escobas + e.escoba,
             best_escobas=max(before.best_escobas, self._hand_escobas[e.seat]),
-            sietes=before.sietes + (SIETE_DE_ORO in lifted),
+            sevens=before.sevens + (SEVEN_OF_COINS in lifted),
         )
 
     def _event(self, event: EventView) -> None:  # type: ignore[override]

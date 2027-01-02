@@ -12,21 +12,21 @@ import {
 } from "$lib/learn/course";
 import Figure from "./Figure.svelte";
 import { FINAL, LEFT, LUDO_EXAMPLES, OUT } from "./guide";
-import { eaten, isSafe, META, square, landing, type Side } from "./rules";
+import { eaten, isSafe, GOAL, square, landing, type Side } from "./rules";
 import type { LudoCreate } from "./types";
 
-/** The learner against a fácil bot, with hints and two tokens each, so it is short. */
+/** The learner against an easy bot, with hints and two tokens each, so it is short. */
 const practice: TablePractice = {
   path: "/api/ludo",
   body: ({ name, character }): LudoCreate => ({
-    fichas: 2,
-    barreras: true,
-    premio: true,
+    pieces: 2,
+    blockades: true,
+    bonus: true,
     speed: "normal",
     assisted: true,
     seats: [
       { kind: "human", name, character },
-      { kind: "bot", level: "facil" },
+      { kind: "bot", level: "easy" },
     ],
   }),
 };
@@ -39,7 +39,7 @@ const { leaving, eating, barrier } = LUDO_EXAMPLES;
 // --- level 1: the way round -------------------------------------------------------------------
 
 const DICE = [1, 5, 6];
-const near = [side(0, META - 4, META, META, META)];
+const near = [side(0, GOAL - 4, GOAL, GOAL, GOAL)];
 const all = [1, 2, 3, 4, 5, 6];
 
 // --- level 2: meeting the others --------------------------------------------------------------
@@ -66,14 +66,13 @@ const safe = (token: number) => isSafe(square(0, landing(risky, 0, token, 2)!)!)
 export const LUDO_COURSE: Course = {
   game: "ludo",
   base: "/ludo",
-  name: "Ludo",
   intro: l(
     "Tres niveles cortos: la vuelta, los encuentros con los demás y qué ficha conviene mover. Cada uno termina con una partida de práctica contra un bot.",
     "Three short levels: the way round, meeting the others and which token to move. Each one ends with a practice game against a bot.",
   ),
   levels: [
     {
-      id: "vuelta",
+      id: "lap",
       title: l("La vuelta", "The way round"),
       summary: l(
         "Salir con un 6, avanzar y llegar justo.",
@@ -83,25 +82,25 @@ export const LUDO_COURSE: Course = {
       steps: [
         {
           kind: "info",
-          title: l("De la casa a la meta", "From the casa to the meta"),
+          title: l("De la casa a la meta", "From home to the goal"),
           body: l(
             "Cada ficha sale de su casa, da la vuelta al tablero en el sentido del reloj y sube por la recta de su color hasta la meta. Gana el que lleva todas primero.",
-            "Each token leaves its casa, goes round the board clockwise and climbs the straight of its colour to the meta. Whoever gets them all there first wins.",
+            "Each token leaves its home, goes round the board clockwise and climbs the home stretch of its colour to the goal. Whoever gets them all there first wins.",
           ),
-          figure: draw({ sides: [side(0, 1, 18, 53, META), side(2, 0, 0, 0, 30)] }),
+          figure: draw({ sides: [side(0, 1, 18, 53, GOAL), side(2, 0, 0, 0, 30)] }),
         },
         {
           kind: "choice",
           prompt: l(
             "Tenés todas las fichas en la casa. ¿Con qué número sacás una?",
-            "All your tokens are in their casa. Which number brings one out?",
+            "All your tokens are in their home. Which number brings one out?",
           ),
           figure: draw({ sides: leaving, crop: OUT }),
           options: DICE.map(number),
           answer: answer(DICE, (die) => landing(leaving, 0, 0, die) !== null),
           explain: l(
             "Solo con un 6 (L3.2). La ficha queda en la salida, y como sacaste un 6 tirás otra vez (L3.4).",
-            "Only a 6 (L3.2). The token stops on the salida, and since you rolled a 6 you roll again (L3.4).",
+            "Only a 6 (L3.2). The token stops on the start, and since you rolled a 6 you roll again (L3.4).",
           ),
         },
         {
@@ -116,19 +115,19 @@ export const LUDO_COURSE: Course = {
           kind: "number",
           prompt: l(
             "A tu última ficha le falta poco. ¿Qué número tiene que salir para llegar a la meta?",
-            "Your last token is nearly there. Which number takes it to the meta?",
+            "Your last token is nearly there. Which number takes it to the goal?",
           ),
           figure: draw({ sides: near, crop: FINAL }),
-          answer: all.find((die) => landing(near, 0, 0, die) === META)!,
+          answer: all.find((die) => landing(near, 0, 0, die) === GOAL)!,
           explain: l(
             "Se llega con el número exacto (L6.2): tres casillas de la recta y la meta. Con más, esa ficha no se mueve.",
-            "It takes the exact number (L6.2): three squares of the straight and the meta. With more, that token doesn't move.",
+            "It takes the exact number (L6.2): three squares of the home stretch and the goal. With more, that token doesn't move.",
           ),
         },
       ],
     },
     {
-      id: "encuentros",
+      id: "meetings",
       title: l("Los encuentros", "Meeting the others"),
       summary: l(
         "Comer, casillas seguras y barreras.",
@@ -146,7 +145,7 @@ export const LUDO_COURSE: Course = {
           answer: takes[0],
           explain: l(
             "Hay que terminar justo en su casilla (L4.1); pasarla por encima no la come (L4.4). Vuelve a su casa y vos tirás otra vez (L3.6).",
-            "You have to stop exactly on its square (L4.1); going past doesn't take it (L4.4). It goes back to its casa and you roll again (L3.6).",
+            "You have to stop exactly on its square (L4.1); going past doesn't take it (L4.4). It goes back to its home and you roll again (L3.6).",
           ),
         },
         {
@@ -154,7 +153,7 @@ export const LUDO_COURSE: Course = {
           title: l("Donde nadie come", "Where nobody is taken"),
           body: l(
             "En las cuatro salidas y en las cuatro estrellas las fichas están a salvo y comparten la casilla (L4.2). En la recta de cada color tampoco entra nadie más (L4.3).",
-            "On the four salidas and the four stars tokens are safe and share the square (L4.2). Nobody else enters each colour's straight either (L4.3).",
+            "On the four starts and the four stars tokens are safe and share the square (L4.2). Nobody else enters each colour's home stretch either (L4.3).",
           ),
           figure: draw({ sides: LUDO_EXAMPLES.star, crop: LEFT }),
         },
@@ -174,7 +173,7 @@ export const LUDO_COURSE: Course = {
       ],
     },
     {
-      id: "elegir",
+      id: "choose",
       title: l("Qué ficha mover", "Which token to move"),
       summary: l(
         "Comer cuando se puede y descansar donde es seguro.",

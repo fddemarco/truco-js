@@ -14,7 +14,7 @@ The app for phones is built with its features, and has no server to ask.
 - What each build has is data: `frontend/src/lib/published.json`, with a value per feature for the site and for the app, the games the app has or announces, and how long each event of a game is shown, where that isn't what the game comes with. The code says what each flag is, and why the app can't have it, if it can't.
 - A feature or a game can be **deprecated**: nobody has it, on the site either, and it stays in the file until its code is deleted.
 - `/dev` keeps a draft in the browser with only what is different, and shows the site with it, as the site or as the app.
-- **Publicar** opens a pull request that changes that file. It takes effect like any other change: merged, and released with a version tag.
+- **Publish** opens a pull request that changes that file. It takes effect like any other change: merged, and released with a version tag.
 - The pull request is made by the person, signed in with a GitHub App. GitHub decides who may, so the site has no administrators or passwords of its own. The backend only swaps GitHub's code for a token, which needs the app's secret, and keeps nothing. The browser uses the token once and forgets it.
 - The Android release builds the `production` branch, so the app is made of what the site runs.
 

@@ -24,7 +24,7 @@
   const MOVES = [
     { name: "No quiero", color: INK.noQuiero },
     { name: "Quiero", color: INK.quiero },
-    { name: "Retruco", color: INK.canto },
+    { name: "Retruco", color: INK.call },
   ];
   const best = $derived(q.indexOf(Math.max(...q)));
   const settled = $derived(path.findIndex((policy) => policy[best] > 0.5));

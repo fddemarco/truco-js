@@ -42,7 +42,7 @@
     "@capgo/native-purchases": "^8.11.2",
     "@fontsource-variable/rubik": "^5.3.1",
     "@fontsource/ranchers": "^5.3.1",
-    "@juegos/lab": "workspace:*",
+    "@games/lab": "workspace:*",
     "@mediapipe/tasks-vision": "^1.4.0",
     "@noble/hashes": "^2.5.1",
     "katex": "^0.19.1",

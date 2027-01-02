@@ -6,9 +6,9 @@
  */
 
 import { RANK } from "../sim/cards.ts";
-import { ANSWERING, NOBODY, PARDA } from "../sim/duel.ts";
+import { ANSWERING, NOBODY, TIE } from "../sim/duel.ts";
 import { register, type BotSpec, type Params } from "./bot.ts";
-import { actionOf, DeepBot, DeepNet, MAZO, NO_QUIERO, shapeOf, SLOTS } from "./deep.ts";
+import { actionOf, DeepBot, DeepNet, DECK, NO_QUIERO, shapeOf, SLOTS } from "./deep.ts";
 import type { Observation } from "./obs.ts";
 
 const ENVIDO = SLOTS;
@@ -17,21 +17,21 @@ const FALTA = SLOTS + 2;
 const TRUCO = SLOTS + 3;
 const QUIERO = SLOTS + 4;
 
-/** Truco ranks where a card starts to be good: an ancho falso, a 2 or a 3; and a brava. */
+/** Truco ranks where a card starts to be good: a false ancho, a 2 or a 3; and a top card. */
 export const GOOD = 8;
-export const BRAVA = 11;
+export const TOP_CARD = 11;
 
 /** A decision as the habits read it. */
 export type Moment = {
-  /** The net's move (`deep.ts`: a card's place, strongest first, or a canto). */
+  /** The net's move (`deep.ts`: a card's place, strongest first, or a call). */
   best: number;
-  mano: boolean;
+  opener: boolean;
   /** My cards' truco ranks, strongest first. */
   ranks: number[];
-  tanto: number;
-  /** The rondas so far, from my side: W won, L lost, P parda. */
-  rondas: string;
-  /** The rank of the rival's card on the table this ronda, 0 when I lead. */
+  tally: number;
+  /** The rounds so far, from my side: W won, L lost, P tie. */
+  rounds: string;
+  /** The rank of the rival's card on the table this round, 0 when I lead. */
   toBeat: number;
   /** What I have to answer, if anything. */
   answering: "envido" | "truco" | null;
@@ -44,15 +44,15 @@ export function momentOf(obs: Observation, bot: DeepBot): Moment {
   const pending = d.phase === ANSWERING;
   return {
     best: bot.best(),
-    mano: d.mano === me,
+    opener: d.opener === me,
     ranks: Array.from(bot.slots)
       .filter((c) => c >= 0)
       .map((c) => RANK[c]),
-    tanto: obs.myTanto(),
-    rondas: Array.from(d.results.slice(0, d.rondas), (w) =>
-      w === me ? "W" : w === PARDA ? "P" : "L",
+    tally: obs.myTally(),
+    rounds: Array.from(d.results.slice(0, d.rounds), (w) =>
+      w === me ? "W" : w === TIE ? "P" : "L",
     ).join(""),
-    toBeat: d.inRonda === 1 ? RANK[d.played[d.rondas * 2]] : 0,
+    toBeat: d.inRound === 1 ? RANK[d.played[d.rounds * 2]] : 0,
     answering: !pending ? null : d.envidoPending !== NOBODY ? "envido" : "truco",
     legal: bot.mask,
   };
@@ -66,9 +66,9 @@ const isCard = (move: number) => move < SLOTS;
 /** The place of the first card of this rank: equal ranks are one move. */
 const place = (m: Moment, rank: number) => m.ranks.indexOf(rank);
 const lowest = (m: Moment) => place(m, m.ranks[m.ranks.length - 1]);
-const leads = (m: Moment, rondas: string) =>
-  isCard(m.best) && m.toBeat === 0 && m.rondas === rondas;
-const losing = (m: Moment) => m.rondas.length === 2 && m.toBeat > m.ranks[0];
+const leads = (m: Moment, rounds: string) =>
+  isCard(m.best) && m.toBeat === 0 && m.rounds === rounds;
+const losing = (m: Moment) => m.rounds.length === 2 && m.toBeat > m.ranks[0];
 
 export const HABITS: Record<string, Rule> = {
   /** Never sings truco with nothing better than a 12, unless that card already wins. */
@@ -76,31 +76,31 @@ export const HABITS: Record<string, Rule> = {
     m.best === TRUCO &&
     m.answering !== "truco" &&
     m.ranks[0] < GOOD &&
-    !(m.rondas.length === 2 && m.toBeat > 0 && m.ranks[0] > m.toBeat)
+    !(m.rounds.length === 2 && m.toBeat > 0 && m.ranks[0] > m.toBeat)
       ? { not: [TRUCO] }
       : null,
-  /** Never sings truco in the last ronda once the rival's card beats its own. */
+  /** Never sings truco in the last round once the rival's card beats its own. */
   lastBluff: (m) =>
     m.best === TRUCO && m.answering !== "truco" && losing(m) ? { not: [TRUCO] } : null,
-  /** Refuses every first-ronda truco without a brava. */
+  /** Refuses every first-round truco without a top card. */
   pay: (m) =>
-    m.best === QUIERO && m.answering === "truco" && m.rondas === "" && m.ranks[0] < BRAVA
+    m.best === QUIERO && m.answering === "truco" && m.rounds === "" && m.ranks[0] < TOP_CARD
       ? NO_QUIERO
       : null,
-  /** Accepts every first-ronda truco it would refuse. */
+  /** Accepts every first-round truco it would refuse. */
   fold: (m) =>
-    (m.best === NO_QUIERO || m.best === MAZO) && m.answering === "truco" && m.rondas === ""
+    (m.best === NO_QUIERO || m.best === DECK) && m.answering === "truco" && m.rounds === ""
       ? QUIERO
       : null,
   /** Always opens with its highest card, or its lowest. */
   leadHigh: (m) => (leads(m, "") ? 0 : null),
   leadLow: (m) => (leads(m, "") ? lowest(m) : null),
-  /** After winning the first ronda, always leads its higher card, or its lower. */
+  /** After winning the first round, always leads its higher card, or its lower. */
   secondHigh: (m) => (leads(m, "W") ? 0 : null),
   secondLow: (m) => (leads(m, "W") ? lowest(m) : null),
-  /** Wins the first ronda whenever it can, instead of tying it to keep a better card. */
+  /** Wins the first round whenever it can, instead of tying it to keep a better card. */
   tie: (m) => {
-    if (!isCard(m.best) || m.rondas !== "" || m.ranks[m.best] !== m.toBeat) return null;
+    if (!isCard(m.best) || m.rounds !== "" || m.ranks[m.best] !== m.toBeat) return null;
     const winners = m.ranks.filter((r) => r > m.toBeat);
     return winners.length ? place(m, winners[winners.length - 1]) : null;
   },
@@ -111,19 +111,21 @@ export const HABITS: Record<string, Rule> = {
       : null,
   /** Sings envido where it sings real envido. */
   real: (m) => (m.best === REAL && m.legal[ENVIDO] ? ENVIDO : null),
-  /** As mano with 27 or more, sings real envido at once instead of waiting for the rival. */
+  /** Leading with 27 or more, sings real envido at once instead of waiting for the rival. */
   wait: (m) =>
-    isCard(m.best) && m.mano && m.answering === null && m.tanto >= 27 && m.legal[REAL]
+    isCard(m.best) && m.opener && m.answering === null && m.tally >= 27 && m.legal[REAL]
       ? REAL
       : null,
-  /** Never goes to the mazo. */
-  mazo: (m) => (m.best === MAZO ? { not: [MAZO] } : null),
-  /** Sings truco as soon as it wins the first ronda with a brava left. */
+  /** Never folds. */
+  deck: (m) => (m.best === DECK ? { not: [DECK] } : null),
+  /** Sings truco as soon as it wins the first round with a top card left. */
   hide: (m) =>
-    leads(m, "W") && m.ranks[0] >= BRAVA && m.legal[TRUCO] && m.answering === null ? TRUCO : null,
+    leads(m, "W") && m.ranks[0] >= TOP_CARD && m.legal[TRUCO] && m.answering === null
+      ? TRUCO
+      : null,
 };
 
-/** Forgets the rival every mano: a habit of memory, not of one move. */
+/** Forgets the rival every hand: a habit of memory, not of one move. */
 export const MEMORY_HABIT = "memory";
 export const HABIT_NAMES = [...Object.keys(HABITS), MEMORY_HABIT];
 
@@ -139,7 +141,7 @@ export class HabitBot extends DeepBot {
 
   override act(obs: Observation): number {
     if (this.habit === MEMORY_HABIT) {
-      const key = (obs.d.scores[0] * 64 + obs.d.scores[1]) * 2 + obs.d.mano;
+      const key = (obs.d.scores[0] * 64 + obs.d.scores[1]) * 2 + obs.d.opener;
       if (key !== this.key) this.recall.reset();
       this.key = key;
       return super.act(obs);

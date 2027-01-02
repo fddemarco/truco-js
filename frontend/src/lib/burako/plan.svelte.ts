@@ -40,21 +40,20 @@ export class Plan {
       (this.side?.melds ?? []).map((m) => m.tiles as Tile[]),
     ),
   );
-  /** Where the "Bajar" button puts them: a new juego, or the only one they fit; null: nowhere. */
+  /** Where the "Lay" button puts them: a new meld, or the only one they fit; null: nowhere. */
   readonly target = $derived.by((): { meld: number | null } | null => {
     if (this.reading.fresh) return { meld: null };
     return this.reading.onto.length === 1 ? { meld: this.reading.onto[0] } : null;
   });
 
   /**
-   * Whether putting the picked tiles on `meld` (null: a new juego) leaves enough to go on: with
-   * the muerto taken and no canasta, two tiles have to stay (U8.3).
+   * Whether putting the picked tiles on `meld` (null: a new meld) leaves enough to go on: with
+   * the pot taken and no canasta, two tiles have to stay (U8.3).
    */
   leavesEnough = (meld: number | null): boolean => {
     const side = this.side;
     if (!side) return false;
-    if (this.hand.length - this.picked.length >= 2 || !side.muerto || side.canastas > 0)
-      return true;
+    if (this.hand.length - this.picked.length >= 2 || !side.pot || side.canastas > 0) return true;
     const before = meld === null ? 0 : side.melds[meld].tiles.length;
     return before + this.picked.length >= CANASTA;
   };

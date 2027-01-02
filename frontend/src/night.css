@@ -16,7 +16,7 @@
     url("/ui/pattern.webp") top / 88rem;
 }
 
-/* The reglamentos and the lessons' text, by night and in any theme (the typography plugin has its own
+/* The rulebooks and the lessons' text, by night and in any theme (the typography plugin has its own
    colours). */
 :root:is([data-theme="night"], [data-dressed]) .theme-table .prose {
   --tw-prose-body: color-mix(in srgb, var(--table-ink) 95%, transparent);

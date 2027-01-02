@@ -26,7 +26,7 @@ const leavesAtTheEnd = (steps: Step[]) => {
 };
 
 describe("the visits", () => {
-  it("brings Nocturna by night and Pochoclo by day", () => {
+  it("brings Nocturna by night and Popcorn by day", () => {
     expect([mascotOf(true), mascotOf(false)]).toEqual(["cat", "dog"]);
   });
 

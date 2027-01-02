@@ -25,10 +25,10 @@ src/
     hub/ look/         the hub, themes and looks      mascots/ cheers/ victory/   what comes to the table
     local/             offline games                  solo/           saving one-player games
     shop/ achievements/ flags.ts      the app for phones
-    voice/ senas/      voice cantos and camera señas
+    voice/ signals/      voice calls and camera signals
     api/client.ts      the typed API client; schema.d.ts is generated
     messages/          the shared texts, es.ts (the keys) and en.ts
-    rules/             truco's reglamento, page by page
+    rules/             truco's rulebook, page by page
     profile.svelte.ts  this device's player and settings        profile/        the player's page, and the username
 packages/lab/          the bot lab for any game; imports nothing from src/
 scripts/               art, music, Pyodide, the app's build
@@ -47,7 +47,7 @@ static/                imported and generated files: change their source, never 
 ## Texts
 
 - Every string goes through `t("key")`, in Spanish and in English: `messages/` for the shared ones, `lib/<game>/messages.ts` for a game's own.
-- Truco's rules pages (`lib/rules/es/` and `en/`) tell a player what `docs/reglamento-truco.md` says, shorter and without its numbers. Change the three together. A new page needs its entry in `SECTIONS`, with the file's `# heading` as its title.
+- Truco's rules pages (`lib/rules/es/` and `en/`) tell a player what `docs/rulebook-truco.md` says, shorter and without its numbers. Change the three together. A new page needs its entry in `SECTIONS`, with the file's `# heading` as its title.
 
 ## Layout and style
 
@@ -69,6 +69,6 @@ static/                imported and generated files: change their source, never 
 ## Commands
 
 - `pnpm test`, `pnpm lint` (svelte-check and prettier), `pnpm build`.
-- `pnpm vosk-model`: the speech model of the voice cantos, once.
+- `pnpm vosk-model`: the speech model of the voice calls, once.
 - `pnpm dev:app`: the Android app's build, in the browser (`docs/android.md`).
 - Art, music and the bot labs are in `art.md`, `music.md`, `bots.md` and `card-game-bots.md`.

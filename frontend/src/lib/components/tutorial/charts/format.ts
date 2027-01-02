@@ -12,17 +12,17 @@ export function signed(v: number, digits = 1): string {
 
 export const PERCENT_TICKS = [0, 0.25, 0.5, 0.75, 1];
 
-/** The stakes a chart can be about: querido, no querido, and what the mano was worth before. */
-export type Stake = { name: string; querido: number; noQuerido: number; base: number };
+/** The stakes a chart can be about: accepted, not accepted, and what the hand was worth before. */
+export type Stake = { name: string; accepted: number; noAccepted: number; base: number };
 export const TRUCOS: Stake[] = [
-  { name: "Truco", querido: 2, noQuerido: 1, base: 1 },
-  { name: "Retruco", querido: 3, noQuerido: 2, base: 2 },
-  { name: "Vale cuatro", querido: 4, noQuerido: 3, base: 3 },
+  { name: "Truco", accepted: 2, noAccepted: 1, base: 1 },
+  { name: "Retruco", accepted: 3, noAccepted: 2, base: 2 },
+  { name: "Vale cuatro", accepted: 4, noAccepted: 3, base: 3 },
 ];
 export const ENVIDOS: Stake[] = [
-  { name: "Envido", querido: 2, noQuerido: 1, base: 0 },
-  { name: "Real envido", querido: 3, noQuerido: 1, base: 0 },
-  { name: "Envido, envido", querido: 4, noQuerido: 2, base: 0 },
+  { name: "Envido", accepted: 2, noAccepted: 1, base: 0 },
+  { name: "Real envido", accepted: 3, noAccepted: 1, base: 0 },
+  { name: "Envido, envido", accepted: 4, noAccepted: 2, base: 0 },
 ];
 
 /** 10 to the `n`, as an axis writes it. */

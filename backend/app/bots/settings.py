@@ -1,7 +1,7 @@
 """Configurable bot settings and the built-in presets.
 
 Bots play "local" strategies: they decide from their own cards and the cards on the table,
-never coordinating with teammates (no señas, no reading a partner's play).
+never coordinating with teammates (no signals, no reading a partner's play).
 """
 
 from enum import StrEnum
@@ -25,8 +25,8 @@ class Policy(StrEnum):
 
 
 class BotSettings(BaseModel):
-    """Envido thresholds are tantos (0–33). Truco thresholds compare the bot's best remaining
-    card on the truco hierarchy, 1 (a 4) to 14 (1 de espadas), Anexo A."""
+    """Envido thresholds are tallies (0–33). Truco thresholds compare the bot's best remaining
+    card on the truco hierarchy, 1 (a 4) to 14 (1 of swords), Annex A."""
 
     # Every field is always present in responses (non-optional generated TS types).
     model_config = ConfigDict(json_schema_serialization_defaults_required=True)
@@ -55,9 +55,9 @@ class BotPreset(BaseModel):
 
 
 PRESETS: list[BotPreset] = [
-    BotPreset(key="prolijo", name="Prolijo", settings=BotSettings()),
+    BotPreset(key="tidy", name="Prolijo", settings=BotSettings()),
     BotPreset(
-        key="envidioso",
+        key="envido-lover",
         name="Envidioso",
         settings=BotSettings(
             envido_sing=Policy.ALWAYS,
@@ -68,7 +68,7 @@ PRESETS: list[BotPreset] = [
         ),
     ),
     BotPreset(
-        key="cauteloso",
+        key="cautious",
         name="Cauteloso",
         settings=BotSettings(
             card_order=CardOrder.WEAKEST_FIRST,
@@ -79,7 +79,7 @@ PRESETS: list[BotPreset] = [
         ),
     ),
     BotPreset(
-        key="mentiroso",
+        key="bluffer",
         name="Mentiroso",
         settings=BotSettings(
             card_order=CardOrder.RANDOM,
@@ -93,7 +93,7 @@ PRESETS: list[BotPreset] = [
         ),
     ),
     BotPreset(
-        key="ahorrativo",
+        key="thrifty",
         name="Ahorrativo",
         settings=BotSettings(
             card_order=CardOrder.CHEAPEST_WINNER,

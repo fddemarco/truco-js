@@ -4,17 +4,17 @@
 
 ## Hypothesis
 
-Evolution strategies on the champion's weights, with the greedy policy's partido wins as fitness (antithetic pairs on common deals), improve on policy-gradient training: the champion gains at least 1% over the pool against itself within 30 generations.
+Evolution strategies on the champion's weights, with the greedy policy's match wins as fitness (antithetic pairs on common deals), improve on policy-gradient training: the champion gains at least 1% over the pool against itself within 30 generations.
 
 ## Command
 
 ```
-pnpm lab es --init rl-maniac2-mem --gate rl-maniac2-mem --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo,maniac,scorekeeper,mirror --generations 30 --pairs 16 --sigma 0.02 --lr 0.002 --units 60 --every 5 --workers 2 --seed 3 --slug es-champ --hypothesis 'Evolution strategies on the champion'\''s weights, with the greedy policy'\''s partido wins as fitness (antithetic pairs on common deals), improve on policy-gradient training: the champion gains at least 1% over the pool against itself within 30 generations.'
+pnpm lab es --init rl-maniac2-mem --gate rl-maniac2-mem --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,bluffer,envido-lover,tidy,maniac,scorekeeper,mirror --generations 30 --pairs 16 --sigma 0.02 --lr 0.002 --units 60 --every 5 --workers 2 --seed 3 --slug es-champ --hypothesis 'Evolution strategies on the champion'\''s weights, with the greedy policy'\''s match wins as fitness (antithetic pairs on common deals), improve on policy-gradient training: the champion gains at least 1% over the pool against itself within 30 generations.'
 ```
 
 ## Results
 
-Gate: rl-maniac2-mem; eval every 5 generations: 2,000 duplicate partido pairs per opponent, seed 7.
+Gate: rl-maniac2-mem; eval every 5 generations: 2,000 duplicate match pairs per opponent, seed 7.
 
 | Generation | Mean fitness (pairs) | vs gate (paired) | Saved |
 | ---------- | -------------------- | ---------------- | ----- |
@@ -51,9 +51,9 @@ Gate: rl-maniac2-mem; eval every 5 generations: 2,000 duplicate partido pairs pe
 
 ### Fresh-seed check against the champion rl-maniac2-mem (seed 1001)
 
-**es-champ vs rl-maniac2-mem: +0.8% +/- 0.2 (better)**, partidos won, paired over the pool
+**es-champ vs rl-maniac2-mem: +0.8% +/- 0.2 (better)**, matches won, paired over the pool
 
-4,000 duplicate partido pairs per opponent, seed 1001, target 30, 15.1 s. ms per decision: es-champ mean 0.0045, p50 0.0041, p95 0.0050; rl-maniac2-mem mean 0.0043, p50 0.0041, p95 0.0049.
+4,000 duplicate match pairs per opponent, seed 1001, target 30, 15.1 s. ms per decision: es-champ mean 0.0045, p50 0.0041, p95 0.0050; rl-maniac2-mem mean 0.0043, p50 0.0041, p95 0.0049.
 
 | Opponent      | es-champ       | rl-maniac2-mem | Difference    |
 | ------------- | -------------- | -------------- | ------------- |
@@ -62,19 +62,19 @@ Gate: rl-maniac2-mem; eval every 5 generations: 2,000 duplicate partido pairs pe
 | odds-tuned-1  | 71.0% +/- 0.8  | 68.5% +/- 0.8  | +2.5% +/- 0.6 |
 | scorekeeper   | 77.3% +/- 0.8  | 74.5% +/- 0.8  | +2.8% +/- 0.7 |
 | mirror        | 83.5% +/- 0.8  | 80.2% +/- 0.8  | +3.4% +/- 0.7 |
-| mentiroso     | 84.2% +/- 0.7  | 83.0% +/- 0.7  | +1.2% +/- 0.6 |
+| bluffer       | 84.2% +/- 0.7  | 83.0% +/- 0.7  | +1.2% +/- 0.6 |
 | sheriff       | 86.1% +/- 0.7  | 85.1% +/- 0.7  | +1.0% +/- 0.5 |
 | caller        | 88.5% +/- 0.7  | 86.7% +/- 0.7  | +1.7% +/- 0.5 |
 | maniac        | 91.3% +/- 0.6  | 90.7% +/- 0.6  | +0.6% +/- 0.5 |
-| ahorrativo    | 92.9% +/- 0.5  | 94.0% +/- 0.5  | -1.1% +/- 0.4 |
-| envidioso     | 94.3% +/- 0.5  | 93.8% +/- 0.5  | +0.5% +/- 0.3 |
-| prolijo       | 94.3% +/- 0.5  | 95.0% +/- 0.5  | -0.8% +/- 0.3 |
+| thrifty       | 92.9% +/- 0.5  | 94.0% +/- 0.5  | -1.1% +/- 0.4 |
+| envido lover  | 94.3% +/- 0.5  | 93.8% +/- 0.5  | +0.5% +/- 0.3 |
+| tidy          | 94.3% +/- 0.5  | 95.0% +/- 0.5  | -0.8% +/- 0.3 |
 | random        | 95.5% +/- 0.4  | 96.0% +/- 0.4  | -0.5% +/- 0.4 |
-| cauteloso     | 100.0% +/- 0.0 | 100.0% +/- 0.0 | 0.0% +/- 0.0  |
+| cautious      | 100.0% +/- 0.0 | 100.0% +/- 0.0 | 0.0% +/- 0.0  |
 | pool          | 85.0% +/- 0.3  | 84.2% +/- 0.3  | +0.8% +/- 0.2 |
 
 ## Verdict
 
 Verdict: iterate
 
-Confirmed, smaller than hoped: 30 generations of ES (16 antithetic pairs, sigma 0.02, 60 duplicate pairs per opponent, about 3 min) gain +0.8% +/- 0.2 over the champion on a fresh seed, the same as 0026's policy gradient in about the same time, and with no reward design: it optimizes the greedy policy's partido wins directly. It still climbed at generation 30; ES fine-tunes on top of policy gradient (note 0032).
+Confirmed, smaller than hoped: 30 generations of ES (16 antithetic pairs, sigma 0.02, 60 duplicate pairs per opponent, about 3 min) gain +0.8% +/- 0.2 over the champion on a fresh seed, the same as 0026's policy gradient in about the same time, and with no reward design: it optimizes the greedy policy's match wins directly. It still climbed at generation 30; ES fine-tunes on top of policy gradient (note 0032).

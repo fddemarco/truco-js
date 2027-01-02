@@ -1,19 +1,19 @@
 /**
- * The lab for team bots (2 v 2 and 3 v 3, `sim/mesa.ts`, `bots/team.ts`): duplicate partidos,
+ * The lab for team bots (2 v 2 and 3 v 3, `sim/teamTable.ts`, `bots/team.ts`): duplicate matches,
  * paired evaluation over a pool and Elo for a team format. Single-threaded: the team sim is
  * fast and the bots are cheap.
  *
- * A duplicate unit plays the same deals twice with the teams swapped: in one partido bot A
- * holds the even seats (team 0), in the other the odd ones. The cards of the k-th mano come
- * from a stream keyed by (seed, unit, k), so both partidos see the same deals as far as they
- * both go; señas and the bots' own draws have their own streams.
+ * A duplicate unit plays the same deals twice with the teams swapped: in one match bot A
+ * holds the even seats (team 0), in the other the odd ones. The cards of the k-th hand come
+ * from a stream keyed by (seed, unit, k), so both matches see the same deals as far as they
+ * both go; signals and the bots' own draws have their own streams.
  *
  * A team is a lineup: `a+b` (2 v 2) or `a+b+c` (3 v 3) puts a different bot in each seat of the
  * team, so mixed-strength teams (strong with weak, and so on) are measured, not just three of
  * a kind; a single name fills every seat. Each lineup member plays from its own seat, and the
- * mano rotates, so each plays from every position. A bot name is a `TEAM_BOTS` entry, a
+ * hand rotates, so each plays from every position. A bot name is a `TEAM_BOTS` entry, a
  * `<core>@<layer>` composition (`local-sheriff@lean`: a threshold baseline as the core and a
- * seña layer of `LAYERS`), or `family:k=v,...`.
+ * signal layer of `LAYERS`), or `family:k=v,...`.
  */
 
 import {
@@ -30,13 +30,13 @@ import "../bots/teamdeep.ts";
 import "../bots/teamsearch.ts";
 import { BASELINES, SAVED } from "./catalog.ts";
 import { registerFaltaReaders } from "./faltaReader.ts";
-import { expected, fit, tierOf } from "@juegos/lab/elo";
-import { isSena, Mesa, MesaPartido, SENA } from "../sim/mesa.ts";
+import { expected, fit, tierOf } from "@games/lab/elo";
+import { isSignal, TeamTable, TeamTableMatch, SIGNAL } from "../sim/teamTable.ts";
 import { mix, Rng } from "../sim/rng.ts";
 import { existsSync, readFileSync } from "node:fs";
 import type { Params } from "../bots/bot.ts";
 
-/** Team bots by name: the baselines and the socio's ablations. */
+/** Team bots by name: the baselines and the partner's ablations. */
 export const TEAM_BOTS: Record<string, TeamSpec> = {
   "team-random": { family: "team-random" },
   // The threshold baselines (the server's presets and the lab's styles), each seat alone.
@@ -46,18 +46,18 @@ export const TEAM_BOTS: Record<string, TeamSpec> = {
       { family: "team-local", params: b.params ?? {} },
     ]),
   ),
-  socio: { family: "socio" },
+  partner: { family: "partner" },
   // One planner over all the team's cards (bots/planner.ts): the coordination gap's bound.
   planner: { family: "planner", params: { samples: 64 } },
   "planner-solo": { family: "planner", params: { samples: 64, share: 0 } },
-  "socio-mute": { family: "socio", params: { signal: 0 } },
-  "socio-deaf": { family: "socio", params: { read: 0 } },
-  "socio-blind": { family: "socio", params: { spy: 0 } },
-  "socio-nocover": { family: "socio", params: { cover: 0 } },
-  "socio-alone": { family: "socio", params: { signal: 0, read: 0, spy: 0, cover: 0 } },
-  // The socio on the best local bot's thresholds.
-  "socio-sheriff": {
-    family: "socio",
+  "partner-mute": { family: "partner", params: { signal: 0 } },
+  "partner-deaf": { family: "partner", params: { read: 0 } },
+  "partner-blind": { family: "partner", params: { spy: 0 } },
+  "partner-nocover": { family: "partner", params: { cover: 0 } },
+  "partner-alone": { family: "partner", params: { signal: 0, read: 0, spy: 0, cover: 0 } },
+  // The partner on the best local bot's thresholds.
+  "partner-sheriff": {
+    family: "partner",
     params: BASELINES.find((b) => b.name === "sheriff")?.params ?? {},
   },
 };
@@ -76,7 +76,7 @@ const SPARRING: Record<string, Params> = {
     truco_raise_threshold: 11,
   },
   // Falta envido at every chance.
-  faltero: {
+  "falta-lover": {
     card_order: "cheapest_winner",
     envido_sing: "always",
     envido_call: "falta_envido",
@@ -93,7 +93,7 @@ const SPARRING: Record<string, Params> = {
     truco_raise_threshold: 12,
   },
   // Never opens the truco: waits to raise.
-  callado: {
+  quiet: {
     card_order: "cheapest_winner",
     envido_accept_threshold: 24,
     envido_raise_threshold: 28,
@@ -101,7 +101,7 @@ const SPARRING: Record<string, Params> = {
     truco_accept_threshold: 6,
     truco_raise_threshold: 11,
   },
-  farolero: {
+  bluffCaller: {
     card_order: "cheapest_winner",
     envido_sing_threshold: 23,
     envido_accept_threshold: 25,
@@ -158,9 +158,9 @@ export function resolveTeam(name: string): TeamSpec {
 
 registerFaltaReaders(resolveTeam);
 
-/** The table's seña odds (strict mode: `GameConfig.sena_notice_p`, `sena_leak_q`,
- * `sena_error_e`), for experiments on what coordination leaks and how noise hurts it. */
-export const TABLE = { noticeP: 0.8, leakQ: 0.15, errorE: 0, senasPerTurn: 3, offTurn: false };
+/** The table's signal odds (strict mode: `GameConfig.signal_notice_p`, `signal_leak_q`,
+ * `signal_error_e`), for experiments on what coordination leaks and how noise hurts it. */
+export const TABLE = { noticeP: 0.8, leakQ: 0.15, errorE: 0, signalsPerTurn: 3, offTurn: false };
 
 /** A team: one bot per seat of the team, in seat order (or one bot for every seat). */
 export type Lineup = TeamBot[];
@@ -179,9 +179,9 @@ function lineupOf(x: TeamBot | Lineup): Lineup {
   return Array.isArray(x) ? x : [x];
 }
 
-/** One partido: team t's k-th seat (seats t, t + 2, t + 4) is played by `teams[t][k]` (the
+/** One match: team t's k-th seat (seats t, t + 2, t + 4) is played by `teams[t][k]` (the
  * lineup repeats if it is shorter). Returns the winning team. */
-export function playPartido(
+export function playMatch(
   teams: [TeamBot | Lineup, TeamBot | Lineup],
   players: number,
   seed: number,
@@ -190,10 +190,10 @@ export function playPartido(
   target = 30,
   table = TABLE,
 ): { winner: number; score: [number, number] } {
-  const p = new MesaPartido(players, target, unit % players);
+  const p = new TeamTableMatch(players, target, unit % players);
   const obs = new TeamObservation();
   const botRng = [new Rng(mix(seed, unit, game, 1)), new Rng(mix(seed, unit, game, 2))];
-  const senaRng = new Rng(mix(seed, unit, game, 3));
+  const signalRng = new Rng(mix(seed, unit, game, 3));
   const lineups = [lineupOf(teams[0]), lineupOf(teams[1])];
   const seats: TeamBot[] = [];
   for (let s = 0; s < players; s++) {
@@ -202,30 +202,30 @@ export function playPartido(
   }
   for (const l of lineups) for (const b of l) b.reset?.();
   while (!p.finished) {
-    const m = p.deal(new Rng(mix(seed, unit, p.manos, 0)));
-    m.rng = senaRng;
+    const m = p.deal(new Rng(mix(seed, unit, p.hands, 0)));
+    m.rng = signalRng;
     m.noticeP = table.noticeP;
     m.leakQ = table.leakQ;
     m.errorE = table.errorE;
-    m.senasPerTurn = table.senasPerTurn;
+    m.signalsPerTurn = table.signalsPerTurn;
     m.offTurn = table.offTurn;
-    if (m.offTurn) offTurnSenas(m, seats, obs, botRng);
+    if (m.offTurn) offTurnSignals(m, seats, obs, botRng);
     while (!m.finished) {
       const seat = m.toAct;
       const a = seats[seat].act(observeTeam(m, seat, obs), botRng[seat & 1]);
       m.apply(a);
-      // After each move of the game, the others may make señas (the seat to act signals
+      // After each move of the game, the others may make signals (the seat to act signals
       // with its own moves).
-      if (m.offTurn && !isSena(a) && !m.finished) offTurnSenas(m, seats, obs, botRng);
+      if (m.offTurn && !isSignal(a) && !m.finished) offTurnSignals(m, seats, obs, botRng);
     }
     p.close();
   }
   return { winner: p.winner, score: [p.score[0], p.score[1]] };
 }
 
-/** Off-turn señas: every other active seat, in order from the seat to act, makes the señas
+/** Off-turn signals: every other active seat, in order from the seat to act, makes the signals
  * it wants (up to the table's limit). */
-function offTurnSenas(m: Mesa, seats: TeamBot[], obs: TeamObservation, rng: Rng[]): void {
+function offTurnSignals(m: TeamTable, seats: TeamBot[], obs: TeamObservation, rng: Rng[]): void {
   for (let k = 1; k < m.players; k++) {
     const seat = (m.toAct + k) % m.players;
     const bot = seats[seat];
@@ -233,12 +233,12 @@ function offTurnSenas(m: Mesa, seats: TeamBot[], obs: TeamObservation, rng: Rng[
     while (m.canSignalOffTurn(seat)) {
       const s = bot.signal(observeTeam(m, seat, obs), rng[seat & 1]);
       if (s < 0) break;
-      m.signalFrom(seat, s - SENA);
+      m.signalFrom(seat, s - SIGNAL);
     }
   }
 }
 
-/** A duplicate unit: A's partidos won (0, 1 or 2) over the two team assignments. */
+/** A duplicate unit: A's matches won (0, 1 or 2) over the two team assignments. */
 export function playUnit(
   a: TeamBot | Lineup,
   b: TeamBot | Lineup,
@@ -246,15 +246,15 @@ export function playUnit(
   seed: number,
   unit: number,
 ): number {
-  const g0 = playPartido([a, b], players, seed, unit, 0);
-  const g1 = playPartido([b, a], players, seed, unit, 1);
+  const g0 = playMatch([a, b], players, seed, unit, 0);
+  const g1 = playMatch([b, a], players, seed, unit, 1);
   return (g0.winner === 0 ? 1 : 0) + (g1.winner === 1 ? 1 : 0);
 }
 
 export type Matchup = { opponent: string; cand: number; base: number; diff: number; ci: number };
 
 /** Candidate vs baseline over a pool: each against every opponent on the same units, paired
- * by unit. Rates are partidos won; `diff` and its 95% interval in points of win rate. */
+ * by unit. Rates are matches won; `diff` and its 95% interval in points of win rate. */
 export function evaluateTeam(
   cand: TeamSpec | TeamSpec[],
   base: TeamSpec | TeamSpec[],
@@ -318,7 +318,7 @@ export function formatEval(
   units: number,
   seed: number,
 ): string {
-  const head = `**${candName} vs ${baseName} (${players === 4 ? "2 v 2" : "3 v 3"}): ${signed(r.pool.diff)} +/- ${(100 * r.pool.ci).toFixed(1)}**, partidos won, paired over the pool\n\n${units.toLocaleString("en")} duplicate partido pairs per opponent, seed ${seed}.\n`;
+  const head = `**${candName} vs ${baseName} (${players === 4 ? "2 v 2" : "3 v 3"}): ${signed(r.pool.diff)} +/- ${(100 * r.pool.ci).toFixed(1)}**, matches won, paired over the pool\n\n${units.toLocaleString("en")} duplicate match pairs per opponent, seed ${seed}.\n`;
   const rows = [...r.matchups, r.pool].map(
     (x) =>
       `| ${x.opponent} | ${pct(x.cand)} | ${pct(x.base)} | ${signed(x.diff)} +/- ${(100 * x.ci).toFixed(1)} |`,
@@ -360,10 +360,10 @@ export function teamElo(names: string[], players: number, units: number, seed: n
       pairs++;
     }
   }
-  return `Elo from a round robin of ${n} team bots, ${players === 4 ? "2 v 2" : "3 v 3"}: ${units.toLocaleString("en")} duplicate partido pairs per matchup, seed ${seed}. Anchored on ${anchor} = 1000. Elo's predicted win rate is off by ${((100 * miss) / pairs).toFixed(1)} points on average.\n\n| # | Bot | Elo | +/- | Tier | Won |\n| --- | --- | --- | --- | --- | --- |\n${rows.join("\n")}`;
+  return `Elo from a round robin of ${n} team bots, ${players === 4 ? "2 v 2" : "3 v 3"}: ${units.toLocaleString("en")} duplicate match pairs per matchup, seed ${seed}. Anchored on ${anchor} = 1000. Elo's predicted win rate is off by ${((100 * miss) / pairs).toFixed(1)} points on average.\n\n| # | Bot | Elo | +/- | Tier | Won |\n| --- | --- | --- | --- | --- | --- |\n${rows.join("\n")}`;
 }
 
-/** The seña grids: log (1, 2, 4 ... 64%) and linear (0, 10 ... 100%). */
+/** The signal grids: log (1, 2, 4 ... 64%) and linear (0, 10 ... 100%). */
 export const GRIDS: Record<string, number[]> = {
   log: [0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64],
   linear: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
@@ -373,9 +373,9 @@ export const GRIDS: Record<string, number[]> = {
 export type Comparison = { cand: string; base: string; opp: string };
 
 /** Transmission error (rows) by leak (columns): for each cell, each comparison's paired
- * difference in partidos won (cand minus base, both against opp, on the same units). The
+ * difference in matches won (cand minus base, both against opp, on the same units). The
  * table's notice chance stays at `TABLE.noticeP`. */
-export function senaSweep(
+export function signalSweep(
   comparisons: Comparison[],
   grid: number[],
   players: number,
@@ -408,7 +408,7 @@ export function senaSweep(
     const all = cells[k].flat();
     const ci = all.reduce((s, x) => s + x.ci, 0) / all.length;
     out.push(
-      `**${c.cand} minus ${c.base}, both against ${c.opp}** (points of partidos won; rows: transmission error e, columns: leak q; notice p = ${pc(TABLE.noticeP)}; 95% interval about +/- ${(100 * ci).toFixed(1)}; * marks a cell outside it)\n`,
+      `**${c.cand} minus ${c.base}, both against ${c.opp}** (points of matches won; rows: transmission error e, columns: leak q; notice p = ${pc(TABLE.noticeP)}; 95% interval about +/- ${(100 * ci).toFixed(1)}; * marks a cell outside it)\n`,
     );
     out.push(`| e \\ q | ${grid.map(pc).join(" | ")} |`);
     out.push(`| --- | ${grid.map(() => "---").join(" | ")} |`);
@@ -421,10 +421,10 @@ export function senaSweep(
     }
     out.push("");
   });
-  return `${units.toLocaleString("en")} duplicate partido pairs per cell and comparison, ${players === 4 ? "2 v 2" : "3 v 3"}, seed ${seed}.\n\n${out.join("\n")}`;
+  return `${units.toLocaleString("en")} duplicate match pairs per cell and comparison, ${players === 4 ? "2 v 2" : "3 v 3"}, seed ${seed}.\n\n${out.join("\n")}`;
 }
 
-/** The coordination gap: each seña layer on one core, and the clique oracle (every teammate
+/** The coordination gap: each signal layer on one core, and the clique oracle (every teammate
  * sees the team's cards), against the same core playing alone, paired over `pool`. A layer's
  * share is how much of the oracle's gain over playing alone it reaches. */
 export function coordinationGap(
@@ -437,7 +437,7 @@ export function coordinationGap(
   bound = "oracle",
 ): string {
   const base = lineupSpecs(`${core}@alone`);
-  // The bound: a seña layer (the clique oracle) or a whole team bot (the joint planner).
+  // The bound: a signal layer (the clique oracle) or a whole team bot (the joint planner).
   const team = (layer: string) =>
     layerNames().includes(layer) ? lineupSpecs(`${core}@${layer}`) : lineupSpecs(layer);
   const rows = [bound, ...layers].map((layer) => {
@@ -449,5 +449,5 @@ export function coordinationGap(
     (r) =>
       `| ${r.layer} | ${signed(r.diff)} +/- ${(100 * r.ci).toFixed(1)} | ${Math.round((100 * r.diff) / gap)}% |`,
   );
-  return `**Coordination gap, ${players === 4 ? "2 v 2" : "3 v 3"}, core ${core}: the ${bound === "oracle" ? "clique oracle" : bound} wins ${signed(gap)} of partidos over the same core playing alone.** Each layer's gain over playing alone and its share of that gap, paired over a pool of ${pool.length} teams (${pool.map(lineupName).join(", ")}), ${units.toLocaleString("en")} duplicate partido pairs per opponent, seed ${seed}.\n\n| Layer | Over alone | Share of the gap |\n| --- | --- | --- |\n${lines.join("\n")}`;
+  return `**Coordination gap, ${players === 4 ? "2 v 2" : "3 v 3"}, core ${core}: the ${bound === "oracle" ? "clique oracle" : bound} wins ${signed(gap)} of matches over the same core playing alone.** Each layer's gain over playing alone and its share of that gap, paired over a pool of ${pool.length} teams (${pool.map(lineupName).join(", ")}), ${units.toLocaleString("en")} duplicate match pairs per opponent, seed ${seed}.\n\n| Layer | Over alone | Share of the gap |\n| --- | --- | --- |\n${lines.join("\n")}`;
 }

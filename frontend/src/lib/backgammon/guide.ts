@@ -59,7 +59,7 @@ export const BACKGAMMON_GUIDE: Guide = {
       title: l("Es una carrera", "It is a race"),
       body: l(
         "Tus fichas son las claras. Avanzan de la casilla más alta a la más baja, hasta tu **casa**: las casillas 1 a 6, abajo a la derecha. Las del rival van al revés. Gana el primero que lleva las quince a su casa y las **saca del tablero**.",
-        "Yours are the light checkers. They go from the highest point down to the lowest, to your **home** (casa): points 1 to 6, at the bottom right. The rival's go the other way. The first to bring all fifteen home and **take them off the board** wins.",
+        "Yours are the light checkers. They go from the highest point down to the lowest, to your **home**: points 1 to 6, at the bottom right. The rival's go the other way. The first to bring all fifteen home and **take them off the board** wins.",
       ),
       figure: draw(OPENING),
       result: l("Así empieza siempre", "It always starts like this"),
@@ -92,7 +92,7 @@ export const BACKGAMMON_GUIDE: Guide = {
       title: l("Comer una ficha sola", "Hitting a lone checker"),
       body: l(
         "Si caés donde el rival tiene **una sola** ficha, la comés: va a la **barra**, el borde del medio, y tiene que empezar su camino de nuevo. A vos te puede pasar lo mismo, así que conviene dejar las fichas de a dos.",
-        "If you land where the rival has **only one** checker, you hit it: it goes to the **bar** (barra), the strip in the middle, and has to start its way again. The same can happen to you, so it is good to keep your checkers in pairs.",
+        "If you land where the rival has **only one** checker, you hit it: it goes to the **bar**, the strip in the middle, and has to start its way again. The same can happen to you, so it is good to keep your checkers in pairs.",
       ),
       figure: draw(ALONE, { dice: [HIT.die], picked: HIT.start }),
       result: l(

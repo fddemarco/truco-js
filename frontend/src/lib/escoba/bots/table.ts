@@ -8,7 +8,7 @@ import { cardId, type SuitName } from "$lib/bots/sim/cards";
 import { log } from "$lib/log";
 import type { HostedBot, SeatBotPlayer } from "$lib/table/seatBots";
 import { specIn } from "$lib/table/roster";
-import { Rng, mix } from "@juegos/lab/rng";
+import { Rng, mix } from "@games/lab/rng";
 import type { Move } from "../sim/game";
 import type { Card, EscobaView } from "../types";
 import { BASELINES, build, type Bot, type Obs } from "./bots";
@@ -42,7 +42,7 @@ const bots = new Map<string, Bot>();
 function botFor(name: string): Bot {
   let bot = bots.get(name);
   if (!bot) {
-    bot = build(specIn(ROSTER, name) ?? BASELINES[name] ?? BASELINES.dificil);
+    bot = build(specIn(ROSTER, name) ?? BASELINES[name] ?? BASELINES.hard);
     bots.set(name, bot);
   }
   return bot;
@@ -74,4 +74,4 @@ export const playEscoba: SeatBotPlayer<EscobaView> = async (view: EscobaView, bo
   return (res.data as EscobaView | undefined) ?? null;
 };
 
-type EscobaCardBody = { number: number; suit: "espada" | "basto" | "oro" | "copa" };
+type EscobaCardBody = { number: number; suit: "sword" | "club" | "coin" | "cup" };

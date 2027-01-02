@@ -3,10 +3,10 @@ import type { GameEntry } from "$lib/games";
 
 export default {
   id: "generala",
-  name: "Generala",
-  group: "mesa",
+  name: { es: "Generala", en: "Generala" },
+  group: "table",
   order: 11,
   hint: "hub.generala",
   players: [2, 6],
-  art: ["/generala/dados.svg"],
+  art: ["/generala/dice.svg"],
 } satisfies GameEntry;

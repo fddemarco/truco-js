@@ -35,7 +35,7 @@
       item.price === 0 ? !lacksPet(item) : item.price !== null || flags.payments || has(item),
     );
   const tap = (item: Item) => (has(item) ? use(item) : openSheet(item.id));
-  // Bought, with fósforos or with money: back to the shelf, to see it on.
+  // Bought, with matchsticks or with money: back to the shelf, to see it on.
   $effect(() => {
     if (open && has(open)) closeSheets();
   });

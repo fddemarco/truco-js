@@ -7,7 +7,7 @@ const shaker = fill(
 );
 
 export const GLYPHS = {
-  ganador: CUP,
+  winner: CUP,
   generalas: [
     die(13, 15, 5, 14, -8),
     die(37, 15, 5, 14, 8),
@@ -15,10 +15,10 @@ export const GLYPHS = {
     die(13, 38, 5, 14, 8),
     die(37, 38, 5, 14, -8),
   ].join(""),
-  puntaje: star(32, 23, 1.5) + digits("250", 32, 51, 13, INK),
-  servida: shaker + die(37, 32, 6, 15, 18),
-  doble: die(12, 16, 6, 18, -10) + die(34, 16, 6, 18, 10) + digits("x2", 32, 52, 15, RED),
-  tachada:
+  best_score: star(32, 23, 1.5) + digits("250", 32, 51, 13, INK),
+  served: shaker + die(37, 32, 6, 15, 18),
+  double: die(12, 16, 6, 18, -10) + die(34, 16, 6, 18, 10) + digits("x2", 32, 52, 15, RED),
+  crossed_out:
     die(21, 20, 1, 22) +
     `<path d="M15 47 L49 16" stroke="${RED}" stroke-width="4.5" stroke-linecap="round"/>`,
 };

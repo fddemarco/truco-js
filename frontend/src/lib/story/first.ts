@@ -1,4 +1,4 @@
-/** The story on truco's home: the first way to play, and what opens Partida local after it. */
+/** The story on truco's home: the first way to play, and what opens Match local after it. */
 import { flags } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
 import { localIsOpen } from "./opens";

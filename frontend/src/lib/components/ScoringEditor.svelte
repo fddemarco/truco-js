@@ -2,7 +2,7 @@
   import type { ChainSetup, ScoringInfo } from "$lib/api/client";
   import { t } from "$lib/i18n.svelte";
   import {
-    CANTO_LABELS,
+    CALL_LABELS,
     chainKey,
     chainLabel,
     DEFAULT_TARGET,
@@ -12,7 +12,7 @@
     MAX_POINTS,
     MAX_TARGET,
     MIN_TARGET,
-    nextCantos,
+    nextCalls,
     removeChain,
     setChain,
     type Family,
@@ -20,7 +20,7 @@
   } from "$lib/scoring";
 
   interface Props {
-    /** The chains that can be sung, with the reglamento's points (GET /api/games/scoring). */
+    /** The chains that can be sung, with the rulebook's points (GET /api/games/scoring). */
     info: ScoringInfo;
     value: ScoringPrefs;
     onChange: (value: ScoringPrefs) => void;
@@ -29,7 +29,7 @@
 
   const TARGETS = [15, 18, 24, 30, 40];
 
-  /** The chain being built in each family, one canto at a time. */
+  /** The chain being built in each family, one call at a time. */
   let building = $state<Record<Family, string[] | null>>({ envido: null, truco: null });
 
   const defined = $derived(new Set(value.chains.map((c) => chainKey(c.chain))));
@@ -66,14 +66,14 @@
       {#if i > 0}<span class="text-amber-300/70" aria-hidden="true">→</span>{/if}
       <span
         class="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-100 ring-1 ring-amber-300/30"
-        >{CANTO_LABELS[c] ?? c}</span
+        >{CALL_LABELS[c] ?? c}</span
       >
     {/each}
   </span>
 {/snippet}
 
 <div class="space-y-6">
-  <!-- the partido length -->
+  <!-- the match length -->
   <section class="felt-inset rounded-xl p-4">
     <div class="flex flex-wrap items-center gap-3">
       <label for="target" class="font-bold text-amber-50">{t("scoring.target")}</label>
@@ -117,14 +117,14 @@
       </div>
     </div>
     <p class="mt-2 text-xs text-amber-100/70">
-      {t("scoring.targetHint", { malas: Math.floor(value.target / 2), target: value.target })}
+      {t("scoring.targetHint", { lowerHalf: Math.floor(value.target / 2), target: value.target })}
       {#if value.target !== DEFAULT_TARGET}<span class="text-amber-300"
-          >{t("scoring.notReglamento")}</span
+          >{t("scoring.notRulebook")}</span
         >{/if}
     </p>
   </section>
 
-  <!-- points per canto chain -->
+  <!-- points per call chain -->
   <section class="space-y-3">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
@@ -205,7 +205,7 @@
               onclick={() => (building[family] = [])}>+ {t("scoring.add")}</button
             >
           {:else}
-            {@const next = nextCantos(info, family, chain)}
+            {@const next = nextCalls(info, family, chain)}
             {@const taken = chain.length > 0 && defined.has(chainKey(chain))}
             <div class="space-y-2 rounded-lg bg-black/25 p-2.5" data-testid="builder-{family}">
               <div class="flex min-h-7 flex-wrap items-center gap-2">
@@ -231,7 +231,7 @@
                       type="button"
                       class="rounded-full bg-amber-400/10 px-2.5 py-0.5 text-xs font-bold ring-1 ring-amber-300/40 hover:bg-amber-400/25"
                       onclick={() => (building[family] = [...chain, c])}
-                      >{chain.length ? "→ " : ""}{CANTO_LABELS[c] ?? c}</button
+                      >{chain.length ? "→ " : ""}{CALL_LABELS[c] ?? c}</button
                     >
                   {/each}
                 </div>

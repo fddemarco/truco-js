@@ -21,9 +21,9 @@ def start(api: Api, seats, **options) -> tuple[str, str]:
 
 
 @pytest.mark.parametrize(
-    ("fmt", "bots"), [("mano_a_mano", 1), ("tres", 2), ("cuatro", 3), ("parejas", 3)]
+    ("fmt", "bots"), [("heads_up", 1), ("three", 2), ("four", 3), ("pairs", 3)]
 )
-def test_a_partida_plays_to_the_end(api, fmt, bots):
+def test_a_match_plays_to_the_end(api, fmt, bots):
     game, token = start(api, [HUMAN, *[bot()] * bots], format=fmt, target=50)
     for _ in range(2000):
         view = api.get(f"/api/games/{game}", token).json()
@@ -33,9 +33,9 @@ def test_a_partida_plays_to_the_end(api, fmt, bots):
             res = api.post(f"/api/domino/{game}/play", view["moves"][0], token)
             assert res.status_code == 200, res.json()
     else:
-        pytest.fail("the partida didn't end")
+        pytest.fail("the match didn't end")
     assert view["game"] == "domino" and view["score"][view["winner"]] >= 50
-    assert view["last_hand"]["left"] and view["events"][-1]["kind"] == "resultado"
+    assert view["last_hand"]["left"] and view["events"][-1]["kind"] == "result"
 
 
 def test_the_table_is_read_and_joined_like_any_game(api):
@@ -50,15 +50,15 @@ def test_the_table_is_read_and_joined_like_any_game(api):
 def test_bad_moves_and_setups(api):
     game, token = start(api, [HUMAN, bot()])
     path = f"/api/domino/{game}/play"
-    assert api.post(path, {"kind": "robar"}, "nope").status_code == 403
-    assert api.post(path, {"kind": "robar"}).status_code == 422
-    assert api.post(path, {"kind": "pasar"}, token).status_code == 422
-    assert api.post(path, {"kind": "jugar", "tile": {"a": 7, "b": 0}}, token).status_code == 422
-    assert api.post(path, {"kind": "jugar"}, token).status_code == 400
+    assert api.post(path, {"kind": "draw"}, "nope").status_code == 403
+    assert api.post(path, {"kind": "draw"}).status_code == 422
+    assert api.post(path, {"kind": "pass"}, token).status_code == 422
+    assert api.post(path, {"kind": "play", "tile": {"a": 7, "b": 0}}, token).status_code == 422
+    assert api.post(path, {"kind": "play"}, token).status_code == 400
     assert api.post("/api/domino", {"seats": [HUMAN, bot(), bot()]}).status_code == 422
     assert api.post("/api/domino", {"seats": [HUMAN, bot()], "target": 70}).status_code == 422
     assert api.post("/api/domino", {"seats": [bot(), bot()]}).status_code == 422
-    other = api.post("/api/chancho", {"seats": [HUMAN, bot(), bot()]}).json()["id"]
+    other = api.post("/api/pig", {"seats": [HUMAN, bot(), bot()]}).json()["id"]
     other_token = api.post(f"/api/games/{other}/join", {"seat": 0}).json()["token"]
-    res = api.post(f"/api/domino/{other}/play", {"kind": "robar"}, other_token)
+    res = api.post(f"/api/domino/{other}/play", {"kind": "draw"}, other_token)
     assert res.status_code == 404

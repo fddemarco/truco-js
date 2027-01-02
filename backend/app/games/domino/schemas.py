@@ -29,12 +29,12 @@ class DominoOptions(BaseModel):
     """How a dominó table plays, whoever sits at it."""
 
     game: Literal["domino"] = "domino"
-    # mano_a_mano: 1 v 1; parejas: 2 v 2, partners across; tres, cuatro: everyone alone
-    format: DominoFormat = DominoFormat.MANO_A_MANO
-    target: Literal[50, 100] = 100  # the points that win the partida
+    # heads_up: 1 v 1; pairs: 2 v 2, partners across; three, cuatro: everyone alone
+    format: DominoFormat = DominoFormat.HEADS_UP
+    target: Literal[50, 100] = 100  # the points that win the match
     # The wait after a hand before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
-    # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
+    # Assisted: each human seat's view carries a `hint`, the move a hard bot would make.
     assisted: bool = False
 
 
@@ -50,10 +50,10 @@ class TileModel(BaseModel):
 
 
 class DominoPlay(BaseModel):
-    """`jugar`: put `tile` at `side` of the line (default: the right). `robar`: draw one from
-    the pozo. The legal moves are the view's `moves`; the table passes by itself."""
+    """`play`: put `tile` at `side` of the line (default: the right). `draw`: draw one from
+    the boneyard. The legal moves are the view's `moves`; the table passes by itself."""
 
-    kind: Literal["jugar", "robar"]
+    kind: Literal["play", "draw"]
     tile: TileModel | None = None
     side: Side | None = None
     since: int | None = None  # the last step the client has (see DominoView.steps)
@@ -62,13 +62,13 @@ class DominoPlay(BaseModel):
 class DominoMoveView(BaseModel):
     model_config = READ
 
-    kind: Literal["jugar", "robar"]
+    kind: Literal["play", "draw"]
     tile: TileModel | None = None
     side: Side | None = None
 
 
 class DominoSeatView(TableSeatView):
-    team: int  # parejas: 0 or 1 (partners sit across); everyone alone: the seat
+    team: int  # pairs: 0 or 1 (partners sit across); everyone alone: the seat
     tiles: int  # how many tiles the seat holds
     # Numbers it showed it doesn't have, by drawing or passing (everyone saw it).
     lacks: list[int] = []
@@ -84,7 +84,7 @@ class DominoHandResultView(BaseModel):
 
     model_config = READ
 
-    out: int | None  # who went out (dominó); None: a cierre
+    out: int | None  # who went out (dominó); None: a block
     winner: int | None  # the team that won it; None: a tie, nobody scores
     points: list[int]  # what each team scored
     left: list[list[TileModel]]  # the tiles each seat was left with
@@ -104,9 +104,9 @@ class DominoStepView(BaseModel):
 
 class DominoView(TableView[DominoSeatView]):
     """The dominó table as one seat (or a spectator) sees it. `score` is by team (each seat's
-    own in formats without partners). Events: `reparto` (`seat` opens the hand), `jugar`
-    (`tile` put at `side`), `robar`, `pasar`, `domino` (`seat` went out), `cierre`,
-    `fin_mano` (`points` per team, `team` the hand's winner, if any) and `resultado`
+    own in formats without partners). Events: `deal` (`seat` opens the hand), `play`
+    (`tile` put at `side`), `draw`, `pass`, `domino` (`seat` went out), `block`,
+    `hand_end` (`points` per team, `team` the hand's winner, if any) and `result`
     (`points`: the final score, `team` the winner)."""
 
     game: str = "domino"
@@ -116,17 +116,17 @@ class DominoView(TableView[DominoSeatView]):
     teams: int
     hand_number: int  # 0 before the first deal
     opener: int | None = None  # who opened the hand
-    salida: TileModel | None = None  # before the first tile: the one that has to open
+    start: TileModel | None = None  # before the first tile: the one that has to open
     line: list[TileModel] = []  # from left to right, as they lie
-    first: int = 0  # where the salida is in `line`: the line grew from it both ways
+    first: int = 0  # where the start is in `line`: the line grew from it both ways
     my_tiles: list[TileModel] = []
-    pozo: int = 0  # tiles face down
+    boneyard: int = 0  # tiles face down
     drawable: int = 0  # how many of them can still be drawn
     moves: list[DominoMoveView] = []  # the viewer's legal moves, on their turn
-    assisted: bool = False  # the partida gives hints
-    hint: DominoMoveView | None = None  # assisted: a dificil bot's move, on their turn
+    assisted: bool = False  # the match gives hints
+    hint: DominoMoveView | None = None  # assisted: a hard bot's move, on their turn
     last_hand: DominoHandResultView | None = None
-    winner: int | None = None  # the team that won the partida
+    winner: int | None = None  # the team that won the match
     finished: bool = False
     # The steps after the request's `since` (on arrival: the hand's since the viewer's last
     # move, played from `base`, the table before them).

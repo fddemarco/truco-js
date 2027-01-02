@@ -1,0 +1,468 @@
+<script lang="ts">
+  import { page } from "$app/state";
+  import Icon from "$lib/components/Icon.svelte";
+  import ScreenButton from "$lib/components/ScreenButton.svelte";
+  import { i18n, t } from "$lib/i18n.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
+  import { closeSheets, openSheet } from "$lib/setup/sheets";
+  import type { Insets } from "$lib/stage/stage";
+  import StageCanvas from "$lib/stage/StageCanvas.svelte";
+  import { hasWebGL } from "$lib/stage/webgl";
+  import Key from "$lib/table/Key.svelte";
+  import { tableKeys } from "$lib/table/keys.svelte";
+  import Summary from "$lib/table/Summary.svelte";
+  import TableMenu from "$lib/table/TableMenu.svelte";
+  import FlatCups from "./FlatCups.svelte";
+  import { MISSES, type Options } from "./game";
+  import NewGame from "./NewGame.svelte";
+  import { BALL_GUIDE } from "./guide";
+  import { SURPRISE_ICONS } from "./party";
+  import rulesEn from "./rules/en.md?raw";
+  import rulesEs from "./rules/es.md?raw";
+  import { BallSession } from "./session.svelte";
+  import { summaryOf } from "./summary";
+
+  // The cup game's table: the 3D stage fills the window (the flat table where there is no
+  // WebGL), the counts on top and two buttons at the bottom that never move (at the side on
+  // a phone lying down). A cup is chosen with a tap or its number.
+  let { session = new BallSession() }: { session?: BallSession } = $props();
+
+  let flat = $state(!hasWebGL());
+  let bar = $state<HTMLElement>();
+  let barHeight = $state(0);
+  let dock = $state<HTMLElement>();
+
+  const rules = $derived(i18n.locale === "en" ? rulesEn : rulesEs);
+  const sheet = $derived(page.state.sheet);
+  const latest = $derived(session.happened.at(-1));
+  const busy = $derived(session.phase === "busy");
+  const picking = $derived(session.phase === "pick");
+  const going = $derived(session.game.found + session.game.missed > 0 && session.phase !== "over");
+
+  async function open(canvas: HTMLCanvasElement, insets: () => Insets) {
+    const { openCups } = await import("./scene");
+    return openCups(canvas, {
+      insets,
+      mutter: session.mutter,
+      choose: (place) => void session.choose(place),
+    });
+  }
+  /** The controls are along the bottom, or on the right of a phone lying down. */
+  const edges = () => {
+    const side = dock !== undefined && dock.offsetLeft > window.innerWidth / 2;
+    return {
+      top: side ? undefined : bar,
+      bottom: side ? undefined : dock,
+      right: side ? dock : undefined,
+    };
+  };
+
+  // A shuffle can't be paused: one that starts over says so by itself (B6.2).
+  const choose = (n: number) => [String(n + 1), () => void session.choose(n)] as const;
+  const keydown = tableKeys(() =>
+    sheet
+      ? {}
+      : {
+          ...Object.fromEntries(Array.from({ length: 9 }, (_, n) => choose(n))),
+          r: () => void session.replay(),
+          " ": () => void session.shuffle(),
+        },
+  );
+
+  function start(options: Options) {
+    closeSheets();
+    session.start(options);
+  }
+
+  const line = $derived(t(...(session.says as [never, never])));
+  const stat = "rounded-full bg-black/45 px-2.5 py-1 font-bold tabular-nums whitespace-nowrap";
+</script>
+
+<svelte:window onkeydown={keydown} />
+
+<div class="scene theme-table fixed inset-0 z-30 text-amber-50 select-none">
+  <div class="board" class:flat>
+    {#if flat}
+      <FlatCups
+        onready={(show) => session.attach(show)}
+        onTap={(place) => void session.choose(place)}
+      />
+    {:else}
+      <StageCanvas
+        label={t("ball.table")}
+        {open}
+        {edges}
+        onready={(show) => session.attach(show)}
+        onfail={() => (flat = true)}
+      />
+    {/if}
+  </div>
+  <div class="vignette"></div>
+
+  <!-- nobody comes while there are cups to follow -->
+  <MascotFloor
+    game="ball"
+    gameId={String(session.game.seed)}
+    over={session.phase === "over"}
+    wait={busy}
+    ceiling={dock}
+  />
+  <header class="bar" bind:this={bar} bind:offsetHeight={barHeight}>
+    <TableMenu
+      home="/ball"
+      guide={BALL_GUIDE}
+      {rules}
+      more={[
+        {
+          label: t("ball.options"),
+          icon: "sliders",
+          disabled: busy,
+          choose: () => openSheet("ball"),
+        },
+      ]}
+    />
+    <div class="stats" data-testid="ball-stats">
+      <span class={stat}>{t("ball.count", { n: session.game.found })}</span>
+      <span class={stat}>{t("ball.bestShort", { n: session.best })}</span>
+      <span
+        class={stat}
+        role="img"
+        aria-label={t("ball.missesLeft", { n: MISSES - session.game.missed })}
+      >
+        {#each { length: MISSES } as _, i (i)}<span
+            class="life"
+            class:lost={i < session.game.missed}
+          ></span>{/each}
+      </span>
+      {#if session.game.options.party}
+        <span class={stat} title={t("play.party")}
+          ><Icon name="devil" class="h-4 w-4 text-[#ff7a59]" /><span class="sr-only"
+            >{t("play.party")}</span
+          ></span
+        >
+      {/if}
+    </div>
+    <ScreenButton class="table-corner" />
+  </header>
+
+  <!-- Party mode: what this round has thrown in so far, the last one in words. -->
+  {#if latest}
+    <div
+      class="surprise"
+      style="--bar: {barHeight}px"
+      role="status"
+      aria-label={t("ball.happened")}
+      data-testid="surprises"
+    >
+      {#each session.happened as id (id)}
+        <span class="badge" class:latest={id === latest} title={t(`ball.party.${id}`)}>
+          <Icon name={SURPRISE_ICONS[id]} class="h-5 w-5" />
+        </span>
+      {/each}
+      {#key latest}
+        <span class="said">
+          <b>{t(`ball.party.${latest}`)}</b>
+          <small>{t(`ball.party.${latest}Hint`)}</small>
+        </span>
+      {/key}
+    </div>
+  {/if}
+
+  <!-- The cups by number, for a keyboard or a screen reader: the drawn ones are not elements. -->
+  <div class="picks" role="group" aria-label={t("ball.where")} inert={!picking}>
+    {#each { length: session.choices } as _, i (i)}
+      <button
+        type="button"
+        class="btn"
+        aria-pressed={session.picks.includes(i)}
+        onclick={() => void session.choose(i)}>{t("ball.cup", { n: i + 1 })}</button
+      >
+    {/each}
+  </div>
+
+  {#if session.phase === "over"}
+    <Summary
+      view={{ id: String(session.game.seed), game: "ball" }}
+      end={summaryOf(session.game, session.best, session.isBest)}
+      cards={false}
+    >
+      {#snippet nav()}
+        <button type="button" class="next" onclick={() => session.start()}
+          >{t("ball.playAgain")}</button
+        >
+        <button type="button" class="other" onclick={() => void session.replay()}
+          >{t("ball.replayLast")}</button
+        >
+        <a href="/ball" class="other">{t("game.leave")}</a>
+      {/snippet}
+    </Summary>
+  {/if}
+
+  <footer class="dock" bind:this={dock}>
+    <p class="line" role="status">{line}</p>
+    <div class="tools">
+      <button
+        type="button"
+        class="tool"
+        disabled={!session.canReplay}
+        onclick={() => void session.replay()}
+        ><Icon name="eye" class="h-6 w-6" /><span>{t("ball.replay")}</span><Key
+          corner
+          k="R"
+        /></button
+      >
+      <button
+        type="button"
+        class="tool main"
+        disabled={session.phase !== "ready"}
+        onclick={() => void session.shuffle()}
+        ><Icon name="shuffle" class="h-6 w-6" /><span>{t("ball.shuffle")}</span><Key
+          corner
+          k="␣"
+        /></button
+      >
+    </div>
+  </footer>
+</div>
+
+{#if sheet === "ball"}
+  <NewGame
+    options={session.game.options}
+    records={session.records}
+    loses={going}
+    onStart={start}
+    onClose={closeSheets}
+  />
+{/if}
+
+<style>
+  .scene {
+    overflow: clip;
+    background: #080403;
+  }
+  .board,
+  .vignette {
+    position: absolute;
+    inset: 0;
+  }
+  .board.flat {
+    background: var(--table-floor);
+  }
+  .vignette {
+    pointer-events: none;
+    background: radial-gradient(ellipse 75% 75% at 50% 48%, transparent 55%, rgb(5 2 1 / 0.7) 100%);
+  }
+  .bar {
+    position: absolute;
+    top: max(0.5rem, env(safe-area-inset-top));
+    right: max(0.5rem, env(safe-area-inset-right));
+    left: max(0.5rem, env(safe-area-inset-left));
+    z-index: 10;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+  .bar > :global(*) {
+    pointer-events: auto;
+  }
+  .stats {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    pointer-events: none !important;
+  }
+  .stats > :global(*) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 1.75rem;
+  }
+  .life {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #ff8a1f;
+  }
+  .life.lost {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
+  }
+  .dock {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    width: min(100%, 30rem);
+    margin-inline: auto;
+    padding: 0 0.5rem max(0.6rem, env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .line {
+    min-height: 1.4rem;
+    padding: 0.3rem 1rem;
+    border-radius: 999px;
+    background: var(--table-plate);
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr;
+    gap: 0.4rem;
+    width: 100%;
+    pointer-events: auto;
+  }
+  .tool {
+    position: relative;
+    display: flex;
+    min-height: 3.25rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--table-line) 22%, transparent);
+    background: var(--table-tool);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .tool:hover:not(:disabled) {
+    background: var(--table-tool-lit);
+  }
+  .tool.main {
+    border-color: #b57a12;
+    background: #fbbf24;
+    color: #2b1602;
+    font-size: 0.9rem;
+  }
+  .tool.main:hover:not(:disabled) {
+    background: #fcd34d;
+  }
+  .tool:focus-visible {
+    outline: 2px solid #fde68a;
+    outline-offset: 2px;
+  }
+  .tool:disabled {
+    filter: grayscale(1);
+    opacity: 0.5;
+  }
+  .surprise {
+    position: absolute;
+    top: calc(max(0.5rem, env(safe-area-inset-top)) + var(--bar) + 0.5rem);
+    left: 50%;
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: max-content;
+    max-width: 94%;
+    padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+    border: 1px solid color-mix(in srgb, var(--table-line) 35%, transparent);
+    border-radius: 999px;
+    background: rgb(28 14 6 / 0.88);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .badge {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .badge.latest {
+    background: #ff7a59;
+    color: #2b0d04;
+  }
+  .said {
+    display: grid;
+    margin-left: 0.2rem;
+    line-height: 1.15;
+    animation: said 0.25s ease-out;
+  }
+  .said small {
+    color: color-mix(in srgb, var(--table-ink) 85%, transparent);
+    font-size: 0.8rem;
+  }
+  @keyframes said {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .said {
+      animation: none;
+    }
+  }
+  /* Out of sight until the keyboard gets there. */
+  .picks {
+    position: absolute;
+    top: 4rem;
+    left: 50%;
+    z-index: 11;
+    display: flex;
+    gap: 0.4rem;
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .picks:focus-within {
+    opacity: 1;
+  }
+  @media (min-width: 640px) and (min-height: 501px) {
+    .stats {
+      font-size: 1rem;
+    }
+    .line {
+      font-size: 1.1rem;
+    }
+    .tool {
+      font-size: 0.85rem;
+    }
+    .dock {
+      padding-bottom: 1.2rem;
+    }
+  }
+  /* A phone lying down: everything at the right, so the cups get the whole height. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .dock {
+      top: 0;
+      left: auto;
+      align-content: end;
+      width: 8.5rem;
+      margin: 0;
+      padding-right: max(0.5rem, env(safe-area-inset-right));
+    }
+    .bar {
+      right: 9rem;
+    }
+    .surprise {
+      left: calc(50% - 4.5rem);
+      max-width: calc(100% - 10rem);
+    }
+    .line {
+      border-radius: 0.9rem;
+      padding-inline: 0.5rem;
+      font-size: 0.8rem;
+    }
+    .tools {
+      grid-template-columns: 1fr;
+    }
+    .tool {
+      min-height: 2.9rem;
+    }
+  }
+</style>

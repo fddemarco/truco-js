@@ -1,4 +1,4 @@
-"""A player's account: signing in with Google, the fósforos and things it has, and deleting it.
+"""A player's account: signing in with Google, the matchsticks and things it has, and deleting it.
 
 Everyone in the app has one. The app keeps a copy of what `AccountRead` says and shows that; it only
 asks to spend, or says what was won, and this server does the sums (app/accounts/ledger.py).
@@ -55,7 +55,7 @@ class Spend(BaseModel):
     # The thing's id or, for what isn't kept, one the app makes up for this payment.
     what: Id
     # What the player was shown.
-    fosforos: int = Field(gt=0, le=2**31 - 1)
+    matchsticks: int = Field(gt=0, le=2**31 - 1)
 
 
 def _hash(token: str) -> str:
@@ -125,7 +125,7 @@ def _answer(session: Session, account_id: str) -> AccountRead:
 @router.post("/sign-in", dependencies=[rate_limited("accounts")], summary="Sign in with Google")
 def sign_in(body: FromGoogle, session: Session = Depends(get_session)) -> SignedInRead:
     """`id_token` is the one Google gave the player's device for this app. The first time, it makes
-    the account, with its first fósforos. Keep `token`: it is given only here. 401: the ID token
+    the account, with its first matchsticks. Keep `token`: it is given only here. 401: the ID token
     isn't good. 503: this server has no accounts, or Google can't be asked."""
     account_id = _open(session, _google(body.id_token))
     token = secrets.token_urlsafe(32)
@@ -147,14 +147,14 @@ def give(body: Gifts, account_id: SignedIn, session: Session = Depends(get_sessi
     return _answer(session, account_id)
 
 
-@router.post("/spend", summary="Pay with fósforos")
+@router.post("/spend", summary="Pay with matchsticks")
 def spend(
     body: Spend, account_id: SignedIn, session: Session = Depends(get_session)
 ) -> AccountRead:
     """Asking again with the same `kind` and `what` doesn't pay twice. 409: there aren't enough, or
     the thing has another price here."""
     try:
-        ledger.spend(session, account_id, Movement(body.kind), body.what, body.fosforos)
+        ledger.spend(session, account_id, Movement(body.kind), body.what, body.matchsticks)
     except ledger.CantPay as e:
         raise HTTPException(409, str(e)) from e
     return _answer(session, account_id)

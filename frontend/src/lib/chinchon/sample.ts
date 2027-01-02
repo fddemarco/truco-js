@@ -2,7 +2,7 @@
 import type { SetupSample } from "$lib/setup/samples";
 
 export default {
-  options: { deck: 50, limit: 100, menos_diez: true, reenganche: false },
+  options: { deck: 50, limit: 100, minus_ten: true, rejoin: false },
   places: 2,
   bot: "heur-tuned-1",
 } satisfies SetupSample;

@@ -9,14 +9,14 @@ A fresh hunter trained against es-pfsp exploits it less than note 0029's hunter 
 ## Command
 
 ```
-pnpm lab rl --iterations 15 --updates 30 --batch 400 --partidos 1 --memory 1 --init es-pfsp --lr 0.003 --self 0 --league 0 --pool es-pfsp --eval-pool es-pfsp --gate smart-tuned-1 --seed 33 --workers 2 --slug hunter2 --hypothesis 'A fresh hunter trained against es-pfsp exploits it less than note 0029'\''s hunter exploited rl-maniac2-mem (67%): prioritized opponents and ES made the champion harder to exploit. Below 60% confirms.'
+pnpm lab rl --iterations 15 --updates 30 --batch 400 --matches 1 --memory 1 --init es-pfsp --lr 0.003 --self 0 --league 0 --pool es-pfsp --eval-pool es-pfsp --gate smart-tuned-1 --seed 33 --workers 2 --slug hunter2 --hypothesis 'A fresh hunter trained against es-pfsp exploits it less than note 0029'\''s hunter exploited rl-maniac2-mem (67%): prioritized opponents and ES made the champion harder to exploit. Below 60% confirms.'
 ```
 
 ## Results
 
-Gate: smart-tuned-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, over es-pfsp.
+Gate: smart-tuned-1; eval: 2,000 duplicate match pairs per opponent, seed 7, over es-pfsp.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | --------------- |
 | 1         | 138,360       | -0.048      | 0.37    | 59.0%             | +40.1% +/- 1.6   | yes (league 1)  |
 | 2         | 281,399       | 0.090       | 0.34    | 63.1%             | +44.1% +/- 1.6   | yes (league 2)  |
@@ -40,7 +40,7 @@ Gate: smart-tuned-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, o
 | -------------- | ------------- | ------------- | -------------- |
 | rl-maniac2-mem | 61.2% +/- 0.8 | 30.8% +/- 0.8 | +30.4% +/- 1.2 |
 | caller         | 70.8% +/- 0.8 | 77.4% +/- 0.8 | -6.6% +/- 1.0  |
-| prolijo        | 72.3% +/- 0.8 | 96.5% +/- 0.4 | -24.1% +/- 0.9 |
+| tidy           | 72.3% +/- 0.8 | 96.5% +/- 0.4 | -24.1% +/- 0.9 |
 | rl-pfsp        | 82.8% +/- 0.7 | 23.8% +/- 0.8 | +59.0% +/- 1.2 |
 | es-pfsp        | 86.1% +/- 0.7 | 19.3% +/- 0.8 | +66.8% +/- 1.1 |
 

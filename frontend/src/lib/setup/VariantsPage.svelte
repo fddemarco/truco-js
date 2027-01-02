@@ -6,7 +6,7 @@
   import Toggle from "./Toggle.svelte";
   import { envidoFlat, setEnvidoFlat } from "./variants";
 
-  /** Truco's variants one by one, a page inside Personalizar. */
+  /** Truco's variants one by one, a page inside Customize. */
   interface Props {
     options: GameOptions;
     onChange: (options: GameOptions) => void;
@@ -62,15 +62,15 @@
   {@render toggle(t("variant.flat.name"), t("variant.flat"), envidoFlat(scoring), (on) =>
     onChange(withScoring(options, setEnvidoFlat(scoring, on))),
   )}
-  {@render toggle(t("variant.mazo.name"), t("variant.mazo"), scoring.early_mazo === 2, (on) =>
-    set({ early_mazo: on ? 2 : 1 }),
+  {@render toggle(t("variant.deck.name"), t("variant.deck"), scoring.early_fold === 2, (on) =>
+    set({ early_fold: on ? 2 : 1 }),
   )}
   {#if playsPicaPica(table.setup)}
     {@render toggle(
-      t("variant.diferencia.name"),
-      t("variant.diferencia"),
-      scoring.pica_pica === "diferencia",
-      (on) => set({ pica_pica: on ? "diferencia" : "suma" }),
+      t("variant.difference.name"),
+      t("variant.difference"),
+      scoring.pica_pica === "difference",
+      (on) => set({ pica_pica: on ? "difference" : "sum" }),
     )}
   {/if}
 </div>

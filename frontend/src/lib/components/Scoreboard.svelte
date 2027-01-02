@@ -3,7 +3,7 @@
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
   import type { GameView } from "$lib/api/client";
-  import { status, tally } from "$lib/game";
+  import { status, tallyMarks } from "$lib/game";
   import HandKindIcon from "./HandKindIcon.svelte";
   import { t } from "$lib/i18n.svelte";
   import { off } from "$lib/view";
@@ -41,7 +41,7 @@
     last = score;
   });
 
-  const mano = $derived(status(view));
+  const current = $derived(status(view));
 
   // Five points make a square: four sides, then the diagonal. Same plain strokes for both
   // teams, drawn in that order as points come in.
@@ -108,22 +108,16 @@
       <div class="flex items-center gap-2">
         <span class="h-2.5 w-2.5 shrink-0 rounded-full {TEAM[team].dot}"></span>
         <p class="min-w-0 flex-1 truncate text-sm font-bold">{view.team_names[team]}</p>
-        <!-- rondas won this mano, fighting-game style -->
-        <span class="flex gap-1" aria-label={t("game.rondas")}>
-          {#each mano.rondas as r, i (i)}
+        <!-- rounds won this hand, fighting-game style -->
+        <span class="flex gap-1" aria-label={t("game.rounds")}>
+          {#each current.rounds as r, i (i)}
             <span
               class="h-2 w-2 rotate-45 {r === team
                 ? TEAM[team].dot
-                : r === 'parda'
+                : r === 'tie'
                   ? 'bg-slate-300/80'
                   : 'border border-amber-100/30'}"
-              data-ronda={r === null
-                ? "open"
-                : r === team
-                  ? "won"
-                  : r === "parda"
-                    ? "parda"
-                    : "lost"}
+              data-round={r === null ? "open" : r === team ? "won" : r === "tie" ? "tie" : "lost"}
             ></span>
           {/each}
         </span>
@@ -145,14 +139,14 @@
         </span>
       </div>
       <div class="mt-1 flex items-center gap-1 pl-4" aria-hidden="true">
-        {#each tally(score, view.target) as count, i (i)}
-          {#if i > 0 && i === Math.ceil(view.malas_max / 5)}<span
+        {#each tallyMarks(score, view.target) as count, i (i)}
+          {#if i > 0 && i === Math.ceil(view.lower_half_max / 5)}<span
               class="mx-0.5 h-5 w-px bg-amber-100/30"
             ></span>{/if}
           <svg
             viewBox="0 0 18 18"
             class="size-4.5 shrink-0 rounded-sm ring-1 ring-amber-100/10"
-            data-testid="tally-{team}"
+            data-testid="tallyMarks-{team}"
             data-count={count}
           >
             {#each SIDES.slice(0, count) as d, j (j)}
@@ -189,11 +183,11 @@
     </div>
   {/each}
 
-  <!-- the mano: which one, and how the envido and truco stand, in the middle of the plaque -->
+  <!-- the hand: which one, and how the envido and truco stand, in the middle of the plaque -->
   <div
     class="flex items-center justify-center gap-3 border-t border-amber-100/15 px-2 pt-2 text-[length:calc(var(--u)*0.65)]"
   >
-    <!-- which mano, and whether it is a redonda or a duelo de pica-pica (an icon, named on hover) -->
+    <!-- which hand, and whether it is a full table or a duel de pica-pica (an icon, named on hover) -->
     <span class="flex items-center gap-1.5 font-semibold text-amber-100/70" {...off(!view.started)}>
       {t("game.handNumber", { n: view.hand_number })}
       {#if view.hand_kind}
@@ -210,16 +204,16 @@
       {@render marker(
         "envido",
         "E",
-        mano.envido?.state ?? "none",
-        mano.envido
-          ? `${mano.envido.label}: ${t(`game.${mano.envido.state}`)}${"points" in mano.envido && mano.envido.points ? ` (${mano.envido.tanto != null ? `${mano.envido.tanto}, ` : ""}+${mano.envido.points})` : ""}`
+        current.envido?.state ?? "none",
+        current.envido
+          ? `${current.envido.label}: ${t(`game.${current.envido.state}`)}${"points" in current.envido && current.envido.points ? ` (${current.envido.tally != null ? `${current.envido.tally}, ` : ""}+${current.envido.points})` : ""}`
           : "Envido",
       )}
       {@render marker(
         "truco",
         TRUCO_SHORT[view.truco_level] || "T",
-        mano.truco?.state ?? "none",
-        mano.truco ? `${mano.truco.label}: ${t(`game.${mano.truco.state}`)}` : "Truco",
+        current.truco?.state ?? "none",
+        current.truco ? `${current.truco.label}: ${t(`game.${current.truco.state}`)}` : "Truco",
       )}
     </span>
   </div>

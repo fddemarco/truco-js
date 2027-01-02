@@ -10,7 +10,7 @@ Game theory says equilibria in hidden-information games are mixed. Playing the R
 
 ```
 pnpm lab eval hunter2 --vs smart-tuned-1 --seed 1001 --ladder 4000 --pool es-pfsp-mixed,rl-maniac2-mem-mixed
-pnpm lab eval es-pfsp-mixed --vs rl-maniac2-mem --seed 2001 --ladder 4000 --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo,cauteloso,ahorrativo,random,maniac,scorekeeper,mirror
+pnpm lab eval es-pfsp-mixed --vs rl-maniac2-mem --seed 2001 --ladder 4000 --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,bluffer,envido-lover,tidy,cautious,thrifty,random,maniac,scorekeeper,mirror
 ```
 
 (`<bot>-mixed.json` is the bot with `greedy: 0`.)

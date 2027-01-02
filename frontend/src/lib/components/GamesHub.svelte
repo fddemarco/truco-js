@@ -18,7 +18,7 @@
   // The app's home (/): a bar's table with a matchbox per game, since truco is scored with
   // matches, and the app's name laid out with them. By day the sun comes through the window; by
   // night the matches of the title are lit and give the table its light. Truco is one of the games, the
-  // first: its box is a matchbook, taller than the others. A game still being built shows shut,
+  // first: its box is a matchbook, workshop than the others. A game still being built shows shut,
   // as coming soon. Each game's own home (/truco...) has its play, learn and rules.
 
   const groups = GROUPS.map((g) => ({ ...g, games: gamesIn(g.id) })).filter(
@@ -123,7 +123,7 @@
   }
 
   /* Every picture of a row stands on the same line, with the captions under it: truco's
-     matchbook is taller than a box. */
+     matchbook is workshop than a box. */
   li {
     display: grid;
     grid-row: span 2;

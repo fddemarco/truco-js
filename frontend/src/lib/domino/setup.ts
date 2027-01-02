@@ -7,17 +7,16 @@ import { FORMATS, TARGETS, type DominoFormat } from "./types";
 
 export const DOMINO = cardGame<Schemas["DominoOptions"]>({
   id: "domino",
-  name: "dominó",
   path: "/api/domino",
   size: {
     key: "format",
     values: FORMATS.map((f) => f.id),
-    start: "mano_a_mano",
+    start: "heads_up",
     name: (format) => t(`domino.size.${format as DominoFormat}`),
   },
   places: ({ format }) => FORMATS.find((f) => f.id === format)?.players ?? 2,
-  teams: ({ format }) => format === "parejas",
-  title: ({ format }) => t(`domino.format.${format ?? "mano_a_mano"}`),
+  teams: ({ format }) => format === "pairs",
+  title: ({ format }) => t(`domino.format.${format ?? "heads_up"}`),
   options: [
     {
       key: "target",

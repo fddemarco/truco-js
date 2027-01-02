@@ -13,26 +13,26 @@ export type HandResult = Schemas["BurakoHandResultView"];
 export type MeldView = Schemas["BurakoMeldView"];
 export type TileSuit = Schemas["BurakoTileBody"]["suit"];
 
-/** A tile: 1 to 13 of a colour, or a comodín (suit `comodin`, number 0). */
+/** A tile: 1 to 13 of a colour, or a joker (suit `joker`, number 0). */
 export interface Tile {
   number: number;
   suit: string;
 }
 
-/** Tiles of the hand that go down together: a new juego, or more for the side's juego `meld`. */
+/** Tiles of the hand that go down together: a new meld, or more for the side's meld `meld`. */
 export interface Lay {
   tiles: Tile[];
   meld: number | null;
 }
 
 export const FORMATS: readonly { id: BurakoFormat; players: number }[] = [
-  { id: "mano_a_mano", players: 2 },
-  { id: "parejas", players: 4 },
+  { id: "heads_up", players: 2 },
+  { id: "pairs", players: 4 },
 ];
 export const TARGETS = [1500, 2000, 3000] as const;
 
 /** The colours, in the order a hand is sorted. */
-export const COLORS = ["negro", "azul", "rojo", "amarillo"] as const;
+export const COLORS = ["black", "blue", "red", "yellow"] as const;
 
 export const sameTile = (x: Tile, y: Tile) => x.number === y.number && x.suit === y.suit;
 

@@ -26,9 +26,9 @@
   } from "./types";
 
   // Canasta's table, inside the table kit's shell: the other players across the top; on the
-  // felt the rivals' juegos, the mazo and the pozo, and ours; the buttons and this seat's hand
+  // felt the rivals' melds, the stock and the pile, and ours; the buttons and this seat's hand
   // at the bottom. You pick cards in the hand and say what to do with them; until the side has
-  // opened, juegos are set aside on the felt until they are worth enough.
+  // opened, melds are set aside on the felt until they are worth enough.
   let {
     view,
     events,
@@ -69,10 +69,10 @@
       ? view.seats
       : Array.from({ length: n - 1 }, (_, i) => view.seats[(me + 1 + i) % n]),
   );
-  const pairs = $derived(view.format === "parejas");
+  const pairs = $derived(view.format === "pairs");
   const teams = $derived(Array.from({ length: view.teams }, (_, i) => i));
   const teamOfMe = $derived(me !== null ? view.seats[me].team : null);
-  /** Whose juegos are in our place: a spectator sees the last team there. */
+  /** Whose melds are in our place: a spectator sees the last team there. */
   const near = $derived(teamOfMe ?? view.teams - 1);
   const rivals = $derived(teams.filter((x) => x !== near));
   const sideName = (team: number) => {
@@ -83,10 +83,10 @@
 
   let sending = $state(false); // a move is on its way: a second tap must not send another
   const myTurn = $derived(me !== null && view.to_act === me && !busy && !sending);
-  const drawing = $derived(myTurn && view.phase === "robar");
-  const playing = $derived(myTurn && view.phase === "jugar");
-  const answering = $derived(myTurn && view.phase === "responder");
-  const handOver = $derived(view.phase === "terminada" || view.finished);
+  const drawing = $derived(myTurn && view.phase === "draw");
+  const playing = $derived(myTurn && view.phase === "play");
+  const answering = $derived(myTurn && view.phase === "answer");
+  const handOver = $derived(view.phase === "over" || view.finished);
 
   const plan = new Plan(() => view);
   $effect(() => {
@@ -99,7 +99,7 @@
     untrack(() => plan.clear());
   });
 
-  let choosing = $state(false); // how to take the pozo
+  let choosing = $state(false); // how to take the pile
   $effect(() => {
     if (!drawing) choosing = false;
   });
@@ -116,7 +116,7 @@
 
   // --- taking cards ---
 
-  const top = $derived((view.pozo_top ?? null) as Card | null);
+  const top = $derived((view.pile_top ?? null) as Card | null);
   const takes = $derived.by((): Lay[][] => {
     const own = plan.takeAside;
     const server = view.takes as Lay[][];
@@ -124,14 +124,14 @@
     return [own, ...server.filter((x) => takeText(x) !== takeText(own))];
   });
   const canTake = $derived(drawing && takes.length > 0);
-  const canDraw = $derived(drawing && view.mazo > 0);
+  const canDraw = $derived(drawing && view.stock > 0);
   const oneToThrow = $derived(plan.picked.length === 1 ? plan.selected[0] : null);
   const canThrow = $derived(playing && oneToThrow !== null);
 
   function take(lays: Lay[]) {
     void send(() => onTake(lays));
   }
-  function tapPozo() {
+  function tapPile() {
     if (canThrow) return throwCard();
     if (!canTake) return;
     // Nothing leaves the hand: there is nothing to choose.
@@ -142,7 +142,7 @@
   // --- laying down, throwing, cutting ---
 
   const layable = $derived(plan.lays.length > 0 && plan.why === null);
-  /** Whether the "Bajar" button sends the juegos, or sets the picked ones aside. */
+  /** Whether the "Lay" button sends the melds, or sets the picked ones aside. */
   const sends = $derived(playing && plan.enough);
   const keepsTwo = $derived(plan.left >= 2);
   const canLay = $derived(
@@ -176,7 +176,7 @@
     if (canThrow && card) void send(() => onThrow(card));
   }
 
-  const canStop = $derived(drawing && view.mazo === 0);
+  const canStop = $derived(drawing && view.stock === 0);
   const canCut = $derived(playing && !!view.way_out);
   const canAsk = $derived(playing && view.can_ask);
 
@@ -219,7 +219,7 @@
     return found;
   }
 
-  // Assisted mode: the server's hint for this turn, on the mazo, the pozo, a button or cards.
+  // Assisted mode: the server's hint for this turn, on the stock, the pile, a button or cards.
   const hint = $derived(myTurn ? (view.hint ?? null) : null);
   const hinted = $derived(
     hint
@@ -249,7 +249,7 @@
       return t("canasta.turnOf", { name: view.seats[view.to_act].name });
     if (answering) return "";
     if (drawing) {
-      if (view.mazo === 0) return t("canasta.lastTake");
+      if (view.stock === 0) return t("canasta.lastTake");
       return t(canTake ? "canasta.drawOrTake" : "canasta.drawHint");
     }
     if (trouble) return trouble;
@@ -275,9 +275,9 @@
     return e ? SAID[e.kind](e) : null;
   };
   const SAID: Record<string, (e: CanastaEvent) => string> = {
-    preguntar: () => t("canasta.ask"),
-    responder: (e) => t(e.yes ? "canasta.yes" : "canasta.no"),
-    cortar: () => t("canasta.said.cut"),
+    ask: () => t("canasta.ask"),
+    answer: (e) => t(e.yes ? "canasta.yes" : "canasta.no"),
+    cut: () => t("canasta.said.cut"),
   };
   const freshOf = (team: number) =>
     thinking
@@ -285,7 +285,7 @@
       : events
           .filter(
             (e) =>
-              (e.kind === "bajar" || e.kind === "canasta") &&
+              (e.kind === "lay" || e.kind === "canasta") &&
               e.seat !== null &&
               e.seat !== undefined &&
               view.seats[e.seat].team === team,
@@ -392,7 +392,7 @@
     {/each}
   </section>
 
-  <!-- the felt: the rivals' juegos, the mazo and the pozo, ours -->
+  <!-- the felt: the rivals' melds, the stock and the pile, ours -->
   <section data-solid class="felt felt-inset relative min-h-0 flex-1 rounded-3xl">
     <div class="board">
       <div class="flex min-h-0 min-w-0 gap-3 rivals" data-testid="rivals">
@@ -413,29 +413,29 @@
           <button
             type="button"
             class="pileCard relative rounded-lg transition {canDraw
-              ? `ring-4 hover:-translate-y-1 ${isHint('robar') ? 'ring-emerald-300' : 'ring-amber-300'}`
+              ? `ring-4 hover:-translate-y-1 ${isHint('draw') ? 'ring-emerald-300' : 'ring-amber-300'}`
               : ''}"
             disabled={!canDraw}
-            aria-label={t("canasta.mazo")}
-            data-testid="mazo"
+            aria-label={t("canasta.stock")}
+            data-testid="stock"
             onclick={() => void send(onDraw)}
           >
-            {@render bulb(isHint("robar"))}
-            {#if view.mazo > 0}
+            {@render bulb(isHint("draw"))}
+            {#if view.stock > 0}
               <EnglishCard faceDown class="w-full" />
             {:else}
               <span class="hole"></span>
             {/if}
           </button>
           <span class="text-xs text-emerald-50/80 tabular-nums"
-            >{t("canasta.mazo")} · {view.mazo}</span
+            >{t("canasta.stock")} · {view.stock}</span
           >
         </div>
         <div class="flex flex-col items-center gap-1">
           <button
             type="button"
             class="pileCard relative rounded-lg transition {canTake
-              ? `ring-4 hover:-translate-y-1 ${isHint('levantar') ? 'ring-emerald-300' : 'ring-amber-300'}`
+              ? `ring-4 hover:-translate-y-1 ${isHint('take') ? 'ring-emerald-300' : 'ring-amber-300'}`
               : canThrow
                 ? 'ring-2 ring-amber-300/70'
                 : ''}"
@@ -443,15 +443,15 @@
             disabled={!canTake && !canThrow}
             aria-expanded={choosing}
             aria-label={top
-              ? t("canasta.pozoTop", { n: view.pozo, card: cardText(top) })
-              : t("canasta.emptyPozo")}
-            data-testid="pozo"
-            onclick={tapPozo}
+              ? t("canasta.pileTop", { n: view.pile, card: cardText(top) })
+              : t("canasta.emptyPile")}
+            data-testid="pile"
+            onclick={tapPile}
           >
-            {@render bulb(isHint("levantar"))}
+            {@render bulb(isHint("take"))}
             {#if top}
-              {#key `${view.pozo} ${top.number} ${top.suit}`}
-                <CardFace card={top} class="pozo-in w-full" />
+              {#key `${view.pile} ${top.number} ${top.suit}`}
+                <CardFace card={top} class="pile-in w-full" />
               {/key}
             {:else}
               <span class="hole"></span>
@@ -461,7 +461,7 @@
             >
           </button>
           <span class="text-xs text-emerald-50/80 tabular-nums"
-            >{t("canasta.pozo")} · {view.pozo}</span
+            >{t("canasta.pile")} · {view.pile}</span
           >
         </div>
       </div>
@@ -483,9 +483,9 @@
     </div>
 
     {#if choosing && canTake}
-      <div class="ask" role="dialog" aria-label={t("canasta.takeTitle", { n: view.pozo })}>
+      <div class="ask" role="dialog" aria-label={t("canasta.takeTitle", { n: view.pile })}>
         <div class="panel table-glass" data-testid="takes">
-          <h3 class="text-center font-black">{t("canasta.takeTitle", { n: view.pozo })}</h3>
+          <h3 class="text-center font-black">{t("canasta.takeTitle", { n: view.pile })}</h3>
           {#each takes as lays, i (i)}
             {@const down = lays.flatMap((x) => x.cards)}
             <button type="button" class="btn w-full justify-start gap-2" onclick={() => take(lays)}>
@@ -514,7 +514,7 @@
                 type="button"
                 class="btn relative min-h-11 flex-1 justify-center"
                 onclick={() => void send(() => onAnswer(yes))}
-                >{@render bulb(isHint("responder") && hint?.yes === yes)}{t(
+                >{@render bulb(isHint("answer") && hint?.yes === yes)}{t(
                   yes ? "canasta.yes" : "canasta.no",
                 )}</button
               >
@@ -549,17 +549,17 @@
         data-testid="actions"
       >
         <button class="btn act" disabled={!canLay} onclick={lay}
-          >{@render bulb(isHint("bajar"))}<span>{layLabel}</span>{#if !plan.opened}<span
+          >{@render bulb(isHint("lay"))}<span>{layLabel}</span>{#if !plan.opened}<span
               class="text-[0.7rem] font-semibold opacity-80 tabular-nums"
               data-testid="opening">{plan.points}/{plan.minimum}</span
             >{/if}</button
         >
         <button class="btn act" disabled={!canThrow} onclick={throwCard}
-          >{@render bulb(isHint("tirar"))}{t("canasta.throw")}</button
+          >{@render bulb(isHint("discard"))}{t("canasta.throw")}</button
         >
         {#if pairs}
           <button class="btn act" disabled={!canAsk} onclick={() => void send(onAsk)}
-            >{@render bulb(isHint("preguntar"))}<span class="text-xs leading-tight"
+            >{@render bulb(isHint("ask"))}<span class="text-xs leading-tight"
               >{t("canasta.ask")}</span
             ></button
           >
@@ -568,7 +568,7 @@
           class="btn act"
           disabled={!canCut && !canStop}
           onclick={() => void send(canStop ? onStop : onCut)}
-          >{@render bulb(isHint("cortar") || isHint("terminar"))}<span
+          >{@render bulb(isHint("cut") || isHint("finish"))}<span
             class={canStop ? "text-xs leading-tight" : ""}
             >{t(canStop ? "canasta.stop" : "canasta.cut")}</span
           ></button
@@ -715,17 +715,17 @@
     transform: translateY(calc(var(--card) * -0.24));
     box-shadow: 0 0 0 3px #fcd34d;
   }
-  :global(.pozo-in) {
-    animation: pozo-in calc(0.3s / var(--pace, 1)) ease-out;
+  :global(.pile-in) {
+    animation: pile-in calc(0.3s / var(--pace, 1)) ease-out;
   }
-  @keyframes pozo-in {
+  @keyframes pile-in {
     from {
       transform: translateY(-1rem) rotate(-6deg);
       opacity: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(.pozo-in) {
+    :global(.pile-in) {
       animation: none;
     }
     .mine {

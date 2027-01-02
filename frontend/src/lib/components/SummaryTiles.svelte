@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { CardModel } from "$lib/api/client";
-  import { cardName, tantoCards, type Suit } from "$lib/cards";
+  import { cardName } from "$lib/cardText";
+  import { tallyCards, type Suit } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
   import { luck, luckMedal, signed, type Summary } from "$lib/summary";
   import StatTile from "./StatTile.svelte";
@@ -26,8 +27,8 @@
       | "unluckiest"
       | "even_luck"
       | "strongest_hand"
-      | "best_tanto"
-      | "rondas"
+      | "best_tally"
+      | "rounds"
       | "envido_king"
       | "loudest"
       | "liar"
@@ -43,35 +44,35 @@
 
   // In the general summary's order.
   const tiles = $derived<Tile[]>([
-    // a partido that was halfway when the points began to be counted has none
+    // a match that was halfway when the points began to be counted has none
     ...(s.points == null ? [] : [{ key: "mvp" as const, value: s.points }]),
     { key: luckMedal(lucky), value: signed(lucky) },
     {
       key: "strongest_hand",
       cards: s.best_hand.cards,
-      vars: { mano: s.best_hand.mano, cards: words(s.best_hand.cards) },
+      vars: { hand: s.best_hand.hand_no, cards: words(s.best_hand.cards) },
     },
     {
-      key: "best_tanto",
-      cards: tantoCards(s.best_tanto.cards),
+      key: "best_tally",
+      cards: tallyCards(s.best_tally.cards),
       vars: {
-        value: s.best_tanto.value,
-        mano: s.best_tanto.mano,
-        cards: words(s.best_tanto.cards),
+        value: s.best_tally.value,
+        hand: s.best_tally.hand_no,
+        cards: words(s.best_tally.cards),
       },
     },
-    { key: "rondas", value: s.rondas },
+    { key: "rounds", value: s.rounds },
     { key: "envido_king", value: s.envidos },
     {
       key: "loudest",
-      value: s.truco_cantos + s.envido_cantos,
-      vars: { truco: s.truco_cantos, envido: s.envido_cantos },
+      value: s.truco_calls + s.envido_calls,
+      vars: { truco: s.truco_calls, envido: s.envido_calls },
     },
     { key: "liar", value: s.bluffs },
     {
       key: "prudent",
-      value: s.no_quieros + s.mazos,
-      vars: { no: s.no_quieros, mazo: s.mazos, quiero: s.quieros },
+      value: s.no_quieros + s.decks,
+      vars: { no: s.no_quieros, deck: s.decks, quiero: s.quieros },
     },
   ]);
 </script>

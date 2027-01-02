@@ -17,7 +17,7 @@ import ShareGame from "./ShareGame.svelte";
 
 const sunday = new Date(2026, 11, 27, 23, 59);
 const monday = new Date(2026, 11, 28, 0, 0);
-const earned = () => purse.fosforos - WELCOME;
+const earned = () => purse.matchsticks - WELCOME;
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
 beforeEach(() => {

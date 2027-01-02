@@ -5,7 +5,7 @@ import {
   ENGLISH_BACK,
   ENGLISH_NUMBERS,
   ENGLISH_SUITS,
-  englishCardName,
+  englishCardLabel,
   englishCardSrc,
   isRed,
   JOKERS,
@@ -34,11 +34,12 @@ describe("the English deck", () => {
     }
   });
 
-  it("names cards in Spanish, by the letter in their corner", () => {
-    expect(englishCardName(1, "spade")).toBe("A de picas");
-    expect(englishCardName(10, "heart")).toBe("10 de corazones");
-    expect(englishCardName(12, "diamond")).toBe("Q de diamantes");
-    expect(englishCardName(13, "club")).toBe("K de tréboles");
+  it("names cards in the player's language, by the letter in their corner", () => {
+    expect(englishCardLabel(1, "spade", "es")).toBe("A de picas");
+    expect(englishCardLabel(10, "heart", "es")).toBe("10 de corazones");
+    expect(englishCardLabel(12, "diamond", "es")).toBe("Q de diamantes");
+    expect(englishCardLabel(13, "club", "es")).toBe("K de tréboles");
+    expect(englishCardLabel(13, "club", "en")).toBe("K of clubs");
   });
 
   it("knows the red suits", () => {

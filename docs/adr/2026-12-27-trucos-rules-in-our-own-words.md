@@ -5,7 +5,7 @@
 
 ## Context
 
-The reglamento is the spec, and truco's was a copy of a tournament's: the 2026 text of Se Pica Truco Series Argentina.
+The rulebook is the spec, and truco's was a copy of a tournament's: the 2026 text of Se Pica Truco Series Argentina.
 The app showed it whole, translated it, and named the tournament on truco's home page.
 Their site says that the text is theirs, and nobody asked for permission. Rules belong to nobody, but a text does, and their name in the app could look like they back it.
 Half of it was also about running a tournament (enrolment, prizes, judges, cameras), which the app doesn't do.
@@ -14,10 +14,10 @@ The engine, its tests, the tutorial and the docs cite the rules by number, in hu
 
 ## Decision
 
-- **`docs/reglamento-truco.md` replaces it.** We wrote it, and it says only what the engine does, in both rule modes.
+- **`docs/rulebook-truco.md` replaces it.** We wrote it, and it says only what the engine does, in both rule modes.
 - **A rule keeps the number it had.** The numbers have gaps, and a new rule takes a free one: they are never moved.
 - **The players' pages (`frontend/src/lib/rules/`) are ours too:** shorter, by topic, without numbers.
-- **The app doesn't name Se Pica.** The reglamento cites it once, as its source.
+- **The app doesn't name Se Pica.** The rulebook cites it once, as its source.
 
 ## Options considered
 
@@ -28,6 +28,6 @@ The engine, its tests, the tutorial and the docs cite the rules by number, in hu
 ## Consequences
 
 - Nothing changes in how the game plays.
-- When a rule of a real table changes, nobody updates ours for us: the reglamento is what we decide.
+- When a rule of a real table changes, nobody updates ours for us: the rulebook is what we decide.
 - The decision logs, the bot lab's notes and git's history still name the old document. They are history.
 - The same holds for every game: read the sources, and write the rules again.

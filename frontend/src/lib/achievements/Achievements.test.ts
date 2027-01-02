@@ -20,21 +20,21 @@ const tile = (id: string) => within(screen.getByTestId(`achievement-${id}`));
 const sheet = () => screen.getByTestId("achievement-sheet").textContent;
 
 it("says the name and the level of each achievement, and the rest on a tap", async () => {
-  setCounts({ "truco.ganador": 12, "truco.mano_a_mano": 2, "truco.paliza": 1 });
+  setCounts({ "truco.winner": 12, "truco.heads_up": 2, "truco.thrashing": 1 });
   render(Achievements, { game: "truco" });
-  tile("ganador").getByText("Piedra");
-  tile("mano_a_mano").getByText("Plata");
-  tile("paliza").getByText("Lograda");
-  expect(tile("mudo").queryByText("Lograda")).toBeNull();
+  tile("winner").getByText("Piedra");
+  tile("heads_up").getByText("Plata");
+  tile("thrashing").getByText("Lograda");
+  expect(tile("silent").queryByText("Lograda")).toBeNull();
   expect(screen.queryByText("Partidos ganados")).toBeNull();
 
-  await fireEvent.click(tile("ganador").getByRole("button", { name: /Ganador/ }));
-  expect(openSheet).toHaveBeenCalledWith("ganador");
-  shallowPage.state = { sheet: "ganador" };
+  await fireEvent.click(tile("winner").getByRole("button", { name: /Ganador/ }));
+  expect(openSheet).toHaveBeenCalledWith("winner");
+  shallowPage.state = { sheet: "winner" };
   await tick();
   expect(sheet()).toContain("Partidos ganados");
   expect(sheet()).toContain("12 de 25 para Bronce");
-  shallowPage.state = { sheet: "mano_a_mano" };
+  shallowPage.state = { sheet: "heads_up" };
   await tick();
   expect(sheet()).toContain("Sigue: Campeón nacional");
 });
@@ -45,12 +45,12 @@ it("pays what an achievement has won when it is collected", async () => {
   try {
     switches.shop = true;
     emptyPurse();
-    setCounts({ "truco.ganador": 1 });
+    setCounts({ "truco.winner": 1 });
     render(Achievements, { game: "truco" });
-    const had = purse.fosforos;
-    await fireEvent.click(tile("ganador").getByRole("button", { name: /^Cobrar/ }));
-    expect(purse.fosforos).toBe(had + 20);
-    expect(tile("ganador").queryByRole("button", { name: /^Cobrar/ })).toBeNull();
+    const had = purse.matchsticks;
+    await fireEvent.click(tile("winner").getByRole("button", { name: /^Cobrar/ }));
+    expect(purse.matchsticks).toBe(had + 20);
+    expect(tile("winner").queryByRole("button", { name: /^Cobrar/ })).toBeNull();
   } finally {
     switches.shop = before;
     emptyPurse();

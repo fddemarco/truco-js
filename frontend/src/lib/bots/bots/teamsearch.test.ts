@@ -1,23 +1,23 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { MesaPartido } from "../sim/mesa.ts";
+import { TeamTableMatch } from "../sim/teamTable.ts";
 import { Rng } from "../sim/rng.ts";
 import { DeepNet } from "./deep.ts";
 import { observeTeam, TeamObservation } from "./team.ts";
 import { TeamDeepBot, teamParts, teamShape } from "./teamdeep.ts";
-import { partidoChance, TeamSearchBot } from "./teamsearch.ts";
+import { matchChance, TeamSearchBot } from "./teamsearch.ts";
 
 const paramsOf = (share: number) => {
   const shape = { hidden: 8, share };
   return { ...shape, weights: new DeepNet(teamShape(shape)).init(new Rng(7)).toString() };
 };
 
-/** Plays whole manos, `bot` in every seat, and hands each turn's move to `each`. */
-function play(bot: TeamSearchBot, manos: number, each?: (o: TeamObservation, a: number) => void) {
+/** Plays whole hands, `bot` in every seat, and hands each turn's move to `each`. */
+function play(bot: TeamSearchBot, hands: number, each?: (o: TeamObservation, a: number) => void) {
   const rng = new Rng(3);
   const obs = new TeamObservation();
-  const p = new MesaPartido(4, 30, 0);
-  for (let k = 0; k < manos; k++) {
+  const p = new TeamTableMatch(4, 30, 0);
+  for (let k = 0; k < hands; k++) {
     const m = p.deal(rng);
     while (!m.finished) {
       const o = observeTeam(m, m.toAct, obs);
@@ -49,17 +49,17 @@ describe("the net that thinks before it plays", () => {
     const cards = [0, 11, 22, 3, 14, 25, 6, 17, 28, 9, 30, 1];
     const other = [0, 11, 22, 4, 15, 26, 6, 17, 28, 10, 31, 2];
     const act = (dealt: number[]) => {
-      const m = new MesaPartido(4, 30, 3).deal(null, dealt);
+      const m = new TeamTableMatch(4, 30, 3).deal(null, dealt);
       const o = observeTeam(m, m.toAct, new TeamObservation());
       return new TeamSearchBot(params).act(o, new Rng(5));
     };
     expect(act(other)).toBe(act(cards));
   });
 
-  it("knows a partido already won or lost, and that more points are better", () => {
-    expect(partidoChance(30, 12, 30, 1)).toBe(1);
-    expect(partidoChance(12, 30, 30, 1)).toBe(0);
-    expect(partidoChance(10, 10, 30, 0)).toBeCloseTo(0.5);
-    expect(partidoChance(20, 10, 30, 0)).toBeGreaterThan(partidoChance(15, 10, 30, 0));
+  it("knows a match already won or lost, and that more points are better", () => {
+    expect(matchChance(30, 12, 30, 1)).toBe(1);
+    expect(matchChance(12, 30, 30, 1)).toBe(0);
+    expect(matchChance(10, 10, 30, 0)).toBeCloseTo(0.5);
+    expect(matchChance(20, 10, 30, 0)).toBeGreaterThan(matchChance(15, 10, 30, 0));
   });
 });

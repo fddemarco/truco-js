@@ -1,4 +1,4 @@
-/** How a truco table is set up: its formats, the points of each canto, and the rated and
+/** How a truco table is set up: its formats, the points of each call, and the rated and
  * team bots that play from this browser. */
 import { api, type BotPreset, type GameOptions } from "$lib/api/client";
 import { speedOf } from "$lib/animation";
@@ -56,7 +56,7 @@ function bots(options: GameOptions, local = false): BotMenu {
         sub: [sub, elo && t("play.elo", { elo: shownElo(elo) })].filter(Boolean).join(" · "),
       };
     },
-    // A style shows no seña layer here: only its best one is listed.
+    // A style shows no signal layer here: only its best one is listed.
     short: shortlist(src).map((b) => (b.value.includes("@") ? { ...b, sub: undefined } : b)),
     groups: (chosen) => botGroups(src, chosen),
     more: true,
@@ -70,7 +70,6 @@ function bots(options: GameOptions, local = false): BotMenu {
 
 export const TRUCO: SetupGame<GameOptions> = {
   id: "truco",
-  name: "truco",
   load() {
     const kept = loadSetup();
     const last = {
@@ -94,14 +93,14 @@ export const TRUCO: SetupGame<GameOptions> = {
   facts(options) {
     const { setup } = read(options);
     const scoring = scoringInPlay(options);
-    const redondas = setup.size > 2 && setup.soloRedondas;
+    const fullTables = setup.size > 2 && setup.soloFullTables;
     const version = versionOf(scoring);
     return [
-      ...(version === "reglamento"
+      ...(version === "rulebook"
         ? []
         : [version ? t(`version.${version}`) : t("setup.ownVariants")]),
-      ...(redondas ? [t("setup.onlyRedondas")] : []),
-      t(redondas ? "setup.alsoTo" : "setup.to", { target: scoring.target }),
+      ...(fullTables ? [t("setup.onlyFullTables")] : []),
+      t(fullTables ? "setup.alsoTo" : "setup.to", { target: scoring.target }),
       ...(flags.interactive
         ? [t(`play.modeTitle.${setup.mode}`).toLocaleLowerCase(i18n.locale)]
         : []),
@@ -139,13 +138,13 @@ export const TRUCO: SetupGame<GameOptions> = {
       });
     if (setup.size > 2)
       fields.unshift({
-        id: "redondas",
+        id: "full_tables",
         kind: "toggle",
-        label: t("setup.onlyRedondas"),
-        hint: t("setup.onlyRedondasHint"),
-        on: setup.soloRedondas,
-        changed: setup.soloRedondas,
-        set: (soloRedondas) => change(options, { soloRedondas }),
+        label: t("setup.onlyFullTables"),
+        hint: t("setup.onlyFullTablesHint"),
+        on: setup.soloFullTables,
+        changed: setup.soloFullTables,
+        set: (soloFullTables) => change(options, { soloFullTables }),
       });
     if (local && setup.size > 2)
       fields.unshift({
@@ -169,7 +168,7 @@ export const TRUCO: SetupGame<GameOptions> = {
       hint: version ? t(`version.${version}.hint`) : t("version.own.hint"),
       options: VERSIONS.map((v) => ({ value: v, label: t(`version.${v}`) })),
       value: version,
-      changed: version !== "reglamento",
+      changed: version !== "rulebook",
       set: (v) => withScoring(options, withVersion(scoring, v as VersionId)),
     });
     const variants = variantsOf(played);

@@ -1,5 +1,5 @@
 /**
- * Which packs the player has added, and the fósforos for the first one: once ever, whichever the
+ * Which packs the player has added, and the matchsticks for the first one: once ever, whichever the
  * pack and the app. WhatsApp says what it has. Telegram doesn't, so opening its link is enough.
  */
 import { flags } from "$lib/flags";

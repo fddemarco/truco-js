@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nameOfGame } from "$lib/games";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { play } from "$lib/audio.svelte";
@@ -35,7 +36,7 @@
   });
 </script>
 
-<TableShell {game} gameName={VARIANTS[played].name} {cheers}>
+<TableShell {game} gameName={nameOfGame(played)} {cheers}>
   {#snippet table(view)}
     <ChinchonTable
       {view}

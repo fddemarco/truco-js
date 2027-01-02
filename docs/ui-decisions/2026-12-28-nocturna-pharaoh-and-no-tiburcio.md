@@ -10,4 +10,4 @@ He was redrawn first, facing the player, and in the end he was taken out all the
 His `id` and his `product` (`pet-carpincho`, `pet_carpincho`) are never used again.
 
 The app wasn't published yet, so nobody lost anything they had bought.
-He was the only thing sold for money, so now everything in the shop costs fósforos, and the button that restores purchases shows only when something is sold for money.
+He was the only thing sold for money, so now everything in the shop costs matchsticks, and the button that restores purchases shows only when something is sold for money.

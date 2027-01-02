@@ -1,13 +1,13 @@
 /**
  * The bot lab's command line (`pnpm lab <command>`).
  *
- *   eval <cand> [--vs <base>] [--pool a,b,...] [--metric partido|mano] [--seed N]
+ *   eval <cand> [--vs <base>] [--pool a,b,...] [--metric match|hand] [--seed N]
  *        [--ladder 2000,10000,...] [--min-effect X] [--target 30] [--workers N]
  *        [--hypothesis "..." --slug name]        evaluate, with a note when there's a hypothesis
  *   tune <space> [--pool a,b,...] [--units 1000] [--population 24] [--generations 8] [--validate 3]
  *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
  *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
- *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5 --credit 0.5 --versus 1 --situations 18 --scramble 0.5 --replay 4 --replay-share 0.5] [--eval-every 5] [--memory 1 --recent 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
+ *      [--reward points|match] [--ema 0.99] [--matches 1 --random-start 0.5 --credit 0.5 --versus 1 --situations 18 --scramble 0.5 --replay 4 --replay-share 0.5] [--eval-every 5] [--memory 1 --recent 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
  *                                                  self-play RL; each iteration is gated by an eval
  *   deep [--minutes 30] [--hidden 128] [--history stats|set|gru] [--cards 1] [--learn policy|value]
  *        [--teacher <rl bot> --teach 40000 | --init <deep bot>] [--lr 0.0005] [--batch 400] [--epochs 3]
@@ -24,33 +24,33 @@
  *                                                  --keep saves it at those minutes too.
  *                                                  --share 1: the kind that sees its team's cards
  *                                                  --falta-gap 0.3: a falta lost costs more the
- *                                                  farther its tanto was from the rivals'
- *                                                  --risk 0.2: a mano that swings the partido
+ *                                                  farther its tally was from the rivals'
+ *                                                  --risk 0.2: a hand that swings the match
  *                                                  costs, won or lost
  *                                                  --widen 128: --init's net with more units
  *                                                  --teacher <net> --teach 200000: also after --init
- *                                                  --partidos 3000000: so many, instead of --minutes
+ *                                                  --matches 3000000: so many, instead of --minutes
  *                                                  --state <file>: go on from there after a stop
  *   team compare "<a;b;...>" [--players 4|6] [--share 1] [--vs local-sheriff-table@liar] [--units 1000] [--rows 1]
- *                                                  team bots side by side: pool, held out, no señas
- *   team falta "<a;b;...>" [--players 4|6] [--rivals "socio;..."] [--units 1000]
+ *                                                  team bots side by side: pool, held out, no signals
+ *   team falta "<a;b;...>" [--players 4|6] [--rivals "partner;..."] [--units 1000]
  *                                                  how often each sings the falta envido, with
- *                                                  what tanto and how it ends (faltaReport.ts)
+ *                                                  what tally and how it ends (faltaReport.ts)
  *                                                  --pool may name `sampled/<net>`: it draws
  *                                                  its moves instead of playing the likeliest
  *   team offer <net> --as <key> [--players 4|6]    puts it among the table's other nets (TEAM_NETS)
  *   hedge <a,b,...> [--units 500] [--seed 7000] [--slug name --hypothesis "..."]
  *                                                  how little each bot suffers against its worst
  *                                                  rivals; list a bandit with its arms (hedge.ts)
- *   style <a,b,...> [--partidos 200] [--seed 7000] [--slug name --hypothesis "..."]
+ *   style <a,b,...> [--matches 200] [--seed 7000] [--slug name --hypothesis "..."]
  *                                                  how differently each bot plays from the table's
  *                                                  bots, and whether that is a style of its own
  *   es --init <rl bot> [--generations 20] [--pairs 16] [--sigma 0.02] [--lr 0.01] [--units 60]
  *      [--gate champion] [--slug es] [--hypothesis "..."]
  *                                                  evolution strategies on an rl net's weights
- *   leaks [<bot>] [--manos 200000] [--seed 1] [--show 15]
+ *   leaks [<bot>] [--hands 200000] [--seed 1] [--show 15]
  *                                                  the bot's costliest decisions
- *   habits [--units 1000] [--partidos 500] [--seed 9000] [--slug name --hypothesis "..."]
+ *   habits [--units 1000] [--matches 500] [--seed 9000] [--slug name --hypothesis "..."]
  *                                                  what each habit of the champion is worth,
  *                                                  for the tutorial (tutorial/habits.json)
  *   improve [--cycles 1] [--updates 300] [--seed 1000]
@@ -62,34 +62,34 @@
  *   promote <bot>                                  make it the champion (the old one joins the hall of fame)
  *   status                                         the notebook's state and the next step
  *   cfr [--iterations 200000] [--min-visits 20] [--chances champion]
- *                                                  MCCFR on the 1v1 mano, writes cfr.json
+ *                                                  MCCFR on the 1v1 hand, writes cfr.json
  *   roster                                         the table's rated bots (roster.json) from ratings.json
  *   tables [--deals 2000000] [--seed 1]            rebuild the win-chance tables (tables.json)
  *          [--policy random|smart] [--out file]    who plays the cards (random: pure statistics)
- *          [--version 2 --bot a,b,...]             v2 (tables2.json): bots drawn from the list, with cantos
- *   play <a> <b> [--seed N]                        one partido, move by move
+ *          [--version 2 --bot a,b,...]             v2 (tables2.json): bots drawn from the list, with calls
+ *   play <a> <b> [--seed N]                        one match, move by move
  *   human new <slug> [--bot champion] [--target 30]  play a bot yourself, one move per command,
  *   human show|move <slug> [move]                  seeing only your own cards (human.ts)
  *   human review <slug> [--advisor champion]       a finished game: both hands, the champion's
- *                                                  picks in your seat, the mano it would have scored
+ *                                                  picks in your seat, the hand it would have scored
  *   human stats                                    every game played by hand
  *   bots                                           the baselines and bot families
  *
- * Bots are named as in `catalog.ts`: a baseline (`prolijo`), a JSON file, inline JSON, or
+ * Bots are named as in `catalog.ts`: a baseline (`tidy`), a JSON file, inline JSON, or
  * `family:key=value,...`.
  */
 
 import { actionName } from "../sim/actions.ts";
 import { cardName } from "../sim/cards.ts";
 import { logAction, logSeat } from "../sim/duel.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { Rng, mix } from "../sim/rng.ts";
 import { build, families, Observation, observe, type BotSpec } from "../bots/index.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
 import * as champions from "./champions.ts";
-import { tune, type Space } from "@juegos/lab/tune";
-import { partidoChances } from "./rl.ts";
+import { tune, type Space } from "@games/lab/tune";
+import { matchChances } from "./rl.ts";
 import { roster, roundRobin, write as writeRatings } from "./ratings.ts";
 import { formatLeaks } from "./leaks.ts";
 import { Crew, CrewTrainer } from "./crew.ts";
@@ -111,7 +111,7 @@ import {
   coordinationGap,
   GRIDS,
   lineupSpecs,
-  senaSweep,
+  signalSweep,
   TABLE,
   TEAM_BOTS,
   teamElo,
@@ -126,11 +126,11 @@ import {
   TABLES_PATH,
   TABLES2_PATH,
 } from "./tables.ts";
-import { DEFAULT_LADDER, evaluate, format as formatReport, type Report } from "@juegos/lab/eval";
+import { DEFAULT_LADDER, evaluate, format as formatReport, type Report } from "@games/lab/eval";
 import * as notebook from "./notebook.ts";
 import * as human from "./human.ts";
 import { truco, type Metric } from "./play.ts";
-import { Pool } from "@juegos/lab/pool";
+import { Pool } from "@games/lab/pool";
 
 const format = (r: Report) => formatReport(r, truco);
 
@@ -155,11 +155,11 @@ async function evalCommand(pos: string[], f: Record<string, string>): Promise<vo
     cand,
     base,
     pool,
-    metric: (f.metric ?? "partido") as Metric,
+    metric: (f.metric ?? "match") as Metric,
     seed: Number(f.seed ?? 1),
     target: Number(f.target ?? 30),
     ladder: f.ladder ? f.ladder.split(",").map(Number) : DEFAULT_LADDER,
-    minEffect: Number(f["min-effect"] ?? (f.metric === "mano" ? 0.02 : 0.01)),
+    minEffect: Number(f["min-effect"] ?? (f.metric === "hand" ? 0.02 : 0.01)),
   };
   const note = f.hypothesis
     ? notebook.open(
@@ -189,7 +189,7 @@ async function tuneCommand(pos: string[], f: Record<string, string>): Promise<vo
   const pool = (f.pool ? f.pool.split(",").map(resolve) : defaultPool()).filter(
     (b) => nameOf(b) !== nameOf(space.bot),
   );
-  const metric = (f.metric ?? "partido") as Metric;
+  const metric = (f.metric ?? "match") as Metric;
   const seed = Number(f.seed ?? 1);
   const target = Number(f.target ?? 30);
   const note = f.hypothesis
@@ -260,10 +260,9 @@ async function tuneCommand(pos: string[], f: Record<string, string>): Promise<vo
 }
 
 /** Bots too slow to train or measure leaks against. */
-const SLOW = ["pimc-cards", "calculista"];
+const SLOW = ["pimc-cards", "reckoner"];
 
-const RL_POOL =
-  "odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo";
+const RL_POOL = "odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,bluffer,envido-lover,tidy";
 
 /** Self-play RL (`lab/rl.ts`): train, eval against the gate after every iteration, keep the best. */
 async function rlCommand(f: Record<string, string>): Promise<void> {
@@ -286,7 +285,7 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
       selfShare: Number(f.self ?? 0.3),
       leagueShare: Number(f.league ?? 0.3),
       ema: Number(f.ema ?? 0),
-      partidos: f.partidos === "1",
+      matches: f.matches === "1",
       randomStart: Number(f["random-start"] ?? 0.5),
       credit: f.credit === undefined ? undefined : Number(f.credit),
       situations: f.situations ? Number(f.situations) : undefined,
@@ -301,7 +300,7 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
     crew,
     init ? Net.parse(hidden, String(init.params?.weights)) : undefined,
   );
-  const priced = f.reward === "partido" || f.credit !== undefined || !!f.replay;
+  const priced = f.reward === "match" || f.credit !== undefined || !!f.replay;
   const W = priced ? (await crew.chances(gate, [undefined], 400_000, 99))[0] : null;
   // Against each rival, not against itself: `--versus 1`.
   const versus = (bot: BotSpec) =>
@@ -320,9 +319,9 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
     : null;
   const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
   const lines = [
-    `Gate: ${nameOf(gate)}; eval: 2,000 duplicate partido pairs per opponent, seed 7, over ${evalPool.map(nameOf).join(", ")}.`,
+    `Gate: ${nameOf(gate)}; eval: 2,000 duplicate match pairs per opponent, seed 7, over ${evalPool.map(nameOf).join(", ")}.`,
     "",
-    "| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot |",
+    "| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot |",
     "| --- | --- | --- | --- | --- | --- | --- |",
   ];
   let best = -Infinity;
@@ -349,7 +348,7 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
           cand,
           base: gate,
           pool: evalPool,
-          metric: "partido",
+          metric: "match",
           seed: 7,
           target: 30,
           ladder: [2000],
@@ -367,10 +366,10 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
           JSON.stringify({ family: "rl", params: cand.params }) + "\n",
         );
       }
-      // Partido values are wins - 1 per duplicate pair (see eval.ts format).
+      // Match values are wins - 1 per duplicate pair (see eval.ts format).
       const pct = (x: number) => `${x >= 0 ? "+" : ""}${(x * 50).toFixed(1)}%`;
       const rate = ((report.overall.cand.mean + 1) * 50).toFixed(1);
-      const row = `| ${it} | ${trainer.t.manos.toLocaleString("en")} | ${mean.toFixed(3)} | ${entropy.toFixed(2)} | ${rate}% | ${pct(diff.mean)} +/- ${(diff.ci * 50).toFixed(1)} | ${better ? `yes (league ${trainer.t.league.length})` : "no"} |`;
+      const row = `| ${it} | ${trainer.t.hands.toLocaleString("en")} | ${mean.toFixed(3)} | ${entropy.toFixed(2)} | ${rate}% | ${pct(diff.mean)} +/- ${(diff.ci * 50).toFixed(1)} | ${better ? `yes (league ${trainer.t.league.length})` : "no"} |`;
       lines.push(row);
       console.log(row);
     }
@@ -424,9 +423,9 @@ async function deepCommand(f: Record<string, string>): Promise<void> {
       JSON.stringify({ family: "deep", params: trainer.spec(slug).params }) + "\n",
     );
   const lines = [
-    `Gate: ${nameOf(gate)}; checks: 1,000 duplicate partido pairs per opponent, seed 7, over the training pool.`,
+    `Gate: ${nameOf(gate)}; checks: 1,000 duplicate match pairs per opponent, seed 7, over the training pool.`,
     "",
-    "| Minutes | Partidos trained | Won in training | Entropy | Won over the pool | vs gate (paired) |",
+    "| Minutes | Matches trained | Won in training | Entropy | Won over the pool | vs gate (paired) |",
     "| --- | --- | --- | --- | --- | --- |",
   ];
   const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
@@ -438,7 +437,7 @@ async function deepCommand(f: Record<string, string>): Promise<void> {
           cand: trainer.spec(slug),
           base: gate,
           pool: evalPool,
-          metric: "partido",
+          metric: "match",
           seed: 7,
           target: 30,
           ladder: [1000],
@@ -449,21 +448,21 @@ async function deepCommand(f: Record<string, string>): Promise<void> {
       const diff = report.overall.diff!;
       const rate = ((report.overall.cand.mean + 1) * 50).toFixed(1);
       const gain = `${diff.mean >= 0 ? "+" : ""}${(diff.mean * 50).toFixed(1)}% +/- ${(diff.ci * 50).toFixed(1)}`;
-      const row = `| ${label} | ${trainer.partidos.toLocaleString("en")} | ${(won * 100).toFixed(1)}% | ${entropy.toFixed(2)} | ${rate}% | ${gain} |`;
+      const row = `| ${label} | ${trainer.matches.toLocaleString("en")} | ${(won * 100).toFixed(1)}% | ${entropy.toFixed(2)} | ${rate}% | ${gain} |`;
       lines.push(row);
       console.log(row);
     };
     if (!init) {
       const teacher = resolve(f.teacher ?? "champion");
-      const partidos = num("teach", 40_000);
+      const matches = num("teach", 40_000);
       const per = 800;
       let loss = 0;
-      for (let k = 0; k < partidos; k += per) {
-        const lr = 0.002 * (1 - (0.9 * k) / partidos);
+      for (let k = 0; k < matches; k += per) {
+        const lr = 0.002 * (1 - (0.9 * k) / matches);
         loss = (await trainer.imitate(teacher, per, 0.1, lr)).loss;
       }
       lines.unshift(
-        `Started by imitating ${nameOf(teacher)} over ${partidos.toLocaleString("en")} partidos (cross-entropy ${loss.toFixed(3)}).`,
+        `Started by imitating ${nameOf(teacher)} over ${matches.toLocaleString("en")} matches (cross-entropy ${loss.toFixed(3)}).`,
         "",
       );
       console.log(lines[0]);
@@ -501,7 +500,7 @@ async function deepCommand(f: Record<string, string>): Promise<void> {
         kl += s.kl;
         if (updates % 100 === 0)
           console.log(
-            `${spent.toFixed(1)} min, ${trainer.partidos} partidos: won ${((won / updates) * 100).toFixed(1)}%, kl ${(kl / updates).toFixed(4)}, scale ${s.scale.toFixed(4)}`,
+            `${spent.toFixed(1)} min, ${trainer.matches} matches: won ${((won / updates) * 100).toFixed(1)}%, kl ${(kl / updates).toFixed(4)}, scale ${s.scale.toFixed(4)}`,
           );
       }
       save();
@@ -539,7 +538,7 @@ async function hedgeCommand(pos: string[], f: Record<string, string>): Promise<v
     ] as const) {
       const { rows } = await hedge(bots, rivals, units, seed, workers);
       lines.push(
-        `${title}: ${rivals.length} rivals, ${units.toLocaleString("en")} duplicate partido pairs each, seed ${seed}.`,
+        `${title}: ${rivals.length} rivals, ${units.toLocaleString("en")} duplicate match pairs each, seed ${seed}.`,
         "",
         formatHedge(rows),
         "",
@@ -562,7 +561,7 @@ function styleCommand(pos: string[], f: Record<string, string>): void {
     ownStyle(
       cands.map(resolve),
       offered.filter((k) => !cands.includes(k)).map(resolve),
-      Number(f.partidos ?? 200),
+      Number(f.matches ?? 200),
       Number(f.seed ?? 7000),
     ),
   );
@@ -603,7 +602,7 @@ async function compareCommand(pos: string[], f: Record<string, string>): Promise
   }
 }
 
-/** Where a bot loses the partido by its choices (`lab/leaks.ts`). */
+/** Where a bot loses the match by its choices (`lab/leaks.ts`). */
 async function leaksCommand(pos: string[], f: Record<string, string>): Promise<void> {
   const bot = resolve(pos[0] ?? "champion");
   const pool = (f.pool ? f.pool.split(",").map(resolve) : defaultPool()).filter(
@@ -613,7 +612,7 @@ async function leaksCommand(pos: string[], f: Record<string, string>): Promise<v
   try {
     const chances = await crew.chances(bot, pool, 60_000, 99);
     const r = await crew.leaks(bot, pool, chances, {
-      manos: Number(f.manos ?? 200_000),
+      hands: Number(f.hands ?? 200_000),
       seed: Number(f.seed ?? 1),
     });
     console.log(formatLeaks(r, nameOf(bot), Number(f.show ?? 15)));
@@ -640,7 +639,7 @@ async function habitsCommand(f: Record<string, string>): Promise<void> {
       [resolve("champion"), ...HELD_OUT.map(resolve)],
       {
         units: Number(f.units ?? 1000),
-        partidos: Number(f.partidos ?? 500),
+        matches: Number(f.matches ?? 500),
         seed: Number(f.seed ?? 9000),
       },
       workers,
@@ -682,8 +681,8 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
           slow: SLOW,
           updates: Number(f.updates ?? 300),
           batch: Number(f.batch ?? 400),
-          leakManos: Number(f["leak-manos"] ?? 200_000),
-          chanceManos: 30_000,
+          leakHands: Number(f["leak-hands"] ?? 200_000),
+          chanceHands: 30_000,
           ladder: f.ladder ? f.ladder.split(",").map(Number) : [2000, 10_000],
           focus: Number(f.focus ?? 200),
           seed: seed + 100 * i,
@@ -712,11 +711,11 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
   }
 }
 
-/** MCCFR on the 1v1 mano (`lab/cfr.ts`): trains and writes the cfr bot's table (cfr.json). */
+/** MCCFR on the 1v1 hand (`lab/cfr.ts`): trains and writes the cfr bot's table (cfr.json). */
 function cfrCommand(f: Record<string, string>): void {
   const iterations = Number(f.iterations ?? 200_000);
   const minVisits = Number(f["min-visits"] ?? 20);
-  const chances = partidoChances(resolve(f.chances ?? "champion"), 400_000, 99);
+  const chances = matchChances(resolve(f.chances ?? "champion"), 400_000, 99);
   const m = new Mccfr(chances, Number(f.seed ?? 1));
   const t0 = performance.now();
   const step = Math.min(iterations, 20_000);
@@ -755,7 +754,7 @@ async function esCommand(f: Record<string, string>): Promise<void> {
     : null;
   const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
   const lines = [
-    `Gate: ${nameOf(gate)}; eval every ${f.every ?? 5} generations: 2,000 duplicate partido pairs per opponent, seed 7.`,
+    `Gate: ${nameOf(gate)}; eval every ${f.every ?? 5} generations: 2,000 duplicate match pairs per opponent, seed 7.`,
     "",
     "| Generation | Mean fitness (pairs) | vs gate (paired) | Saved |",
     "| --- | --- | --- | --- |",
@@ -778,7 +777,7 @@ async function esCommand(f: Record<string, string>): Promise<void> {
             cand,
             base: gate,
             pool,
-            metric: "partido",
+            metric: "match",
             seed: 7,
             target: 30,
             ladder: [2000],
@@ -847,13 +846,13 @@ function quote(s: string): string {
 function playCommand(pos: string[], f: Record<string, string>): void {
   const bots = [build(resolve(pos[0])), build(resolve(pos[1]))];
   const seed = Number(f.seed ?? 1);
-  const p = new Partido(Number(f.target ?? 30), 0);
+  const p = new Match(Number(f.target ?? 30), 0);
   const rngs = [new Rng(mix(seed, 0)), new Rng(mix(seed, 1))];
   const obs = new Observation();
   for (let k = 0; !p.finished; k++) {
     const d = p.deal(new Rng(mix(seed, k, 3)));
     const hand = (s: number) => [...d.dealt.slice(s * 3, s * 3 + 3)].map(cardName).join(" ");
-    console.log(`mano ${k + 1}, ${p.score[0]}-${p.score[1]}, mano seat ${d.mano}`);
+    console.log(`hand ${k + 1}, ${p.score[0]}-${p.score[1]}, hand seat ${d.opener}`);
     console.log(`  ${bots[0].name}: ${hand(0)} | ${bots[1].name}: ${hand(1)}`);
     while (!d.finished) {
       const s = d.toAct;
@@ -921,7 +920,7 @@ async function main(): Promise<void> {
       if (flags.notice) TABLE.noticeP = Number(flags.notice);
       if (flags.leak) TABLE.leakQ = Number(flags.leak);
       if (flags.error) TABLE.errorE = Number(flags.error);
-      if (flags["senas-per-turn"]) TABLE.senasPerTurn = Number(flags["senas-per-turn"]);
+      if (flags["signals-per-turn"]) TABLE.signalsPerTurn = Number(flags["signals-per-turn"]);
       if (flags["off-turn"]) TABLE.offTurn = flags["off-turn"] !== "0";
       // The hypothesis is written before the run.
       const note = flags.hypothesis
@@ -935,19 +934,19 @@ async function main(): Promise<void> {
       let text: string;
       if (pos[0] === "eval") {
         const cand = lineupSpecs(pos[1]);
-        const base = lineupSpecs(flags.vs ?? "socio-alone");
+        const base = lineupSpecs(flags.vs ?? "partner-alone");
         const pool = (
           flags.pool ??
           // Homogeneous and mixed-strength teams (notes 0049, 0050); a lineup shorter than
           // the team repeats, so `a+b` in 3 v 3 seats a, b, a.
-          "team-random,local-prolijo,local-envidioso,local-mentiroso,local-sheriff,socio-alone," +
-            "local-sheriff+local-prolijo,local-mentiroso+local-prolijo,socio-sheriff+local-prolijo"
+          "team-random,local-tidy,local-envido-lover,local-bluffer,local-sheriff,partner-alone," +
+            "local-sheriff+local-tidy,local-bluffer+local-tidy,partner-sheriff+local-tidy"
         )
           .split(",")
           .map(lineupSpecs);
         text = formatEval(
           pos[1],
-          flags.vs ?? "socio-alone",
+          flags.vs ?? "partner-alone",
           evaluateTeam(cand, base, pool, players, units, seed),
           players,
           units,
@@ -960,7 +959,7 @@ async function main(): Promise<void> {
         if (!flags.bots)
           writeFileSync(
             new URL(
-              `../notebook/ratings-${players === 4 ? "parejas" : "redonda"}.md`,
+              `../notebook/ratings-${players === 4 ? "pairs" : "full_table"}.md`,
               import.meta.url,
             ),
             `# Team bot ratings\n\n${text}\n`,
@@ -971,8 +970,8 @@ async function main(): Promise<void> {
         const out: Record<string, unknown> = { units, seed };
         const lines: string[] = [];
         for (const [format, n] of [
-          ["parejas", 4],
-          ["redonda", 6],
+          ["pairs", 4],
+          ["full_table", 6],
         ] as const) {
           const r = await teamRoster(n, units, seed);
           out[format] = r;
@@ -990,14 +989,14 @@ async function main(): Promise<void> {
         );
         text = lines.join("\n");
       } else if (pos[0] === "gap") {
-        // How far each seña layer gets toward the clique oracle (`--layers a,b --core c`).
+        // How far each signal layer gets toward the clique oracle (`--layers a,b --core c`).
         const pool = (
           flags.pool ??
-          "local-sheriff@socio,local-sheriff@alone,local-mentiroso,local-sheriff+local-prolijo,socio-sheriff+local-prolijo"
+          "local-sheriff@partner,local-sheriff@alone,local-bluffer,local-sheriff+local-tidy,partner-sheriff+local-tidy"
         )
           .split(",")
           .map(lineupSpecs);
-        const layers = (flags.layers ?? "socio,lean,clique").split(",");
+        const layers = (flags.layers ?? "partner,lean,clique").split(",");
         text = coordinationGap(
           flags.core ?? "local-sheriff",
           layers,
@@ -1008,17 +1007,17 @@ async function main(): Promise<void> {
           flags.bound ?? "oracle",
         );
       } else if (pos[0] === "sweep") {
-        // Seña noise: `--compare cand/base/opp;...` over the error x leak grid.
+        // Signal noise: `--compare cand/base/opp;...` over the error x leak grid.
         const comparisons = (
           flags.compare ??
-          "local-sheriff@socio/local-sheriff@mute/local-sheriff@socio;local-sheriff@lean/local-sheriff@socio/local-sheriff@socio;local-sheriff@liar/local-sheriff@socio/local-sheriff@socio"
+          "local-sheriff@partner/local-sheriff@mute/local-sheriff@partner;local-sheriff@lean/local-sheriff@partner/local-sheriff@partner;local-sheriff@liar/local-sheriff@partner/local-sheriff@partner"
         )
           .split(";")
           .map((x) => {
             const [cand, base, opp] = x.split("/");
             return { cand, base, opp };
           });
-        text = senaSweep(comparisons, GRIDS[flags.grid ?? "log"], players, units, seed);
+        text = signalSweep(comparisons, GRIDS[flags.grid ?? "log"], players, units, seed);
       } else if (pos[0] === "deep") text = await teamDeep(flags, console.log);
       else if (pos[0] === "compare")
         text = await teamCompare(pos[1].split(";"), flags, console.log);
@@ -1026,7 +1025,8 @@ async function main(): Promise<void> {
         text = faltaTable(
           pos[1].split(";"),
           (
-            flags.rivals ?? "socio;local-sheriff-table@live;reads-falta/90/local-sheriff-table@live"
+            flags.rivals ??
+            "partner;local-sheriff-table@live;reads-falta/90/local-sheriff-table@live"
           ).split(";"),
           players,
           units,

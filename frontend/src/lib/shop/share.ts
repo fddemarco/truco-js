@@ -1,5 +1,5 @@
 /**
- * Sharing the game pays fósforos: a lot the first times, less each time, and then a little every week
+ * Sharing the game pays matchsticks: a lot the first times, less each time, and then a little every week
  * (docs/adr/2026-12-27-sharing-pays-not-installing.md). Nobody can tell from here whether the link
  * was sent or anyone installed the app, so what pays is choosing where to send it.
  */
@@ -53,19 +53,19 @@ export function offerAt(now = new Date()): Offer {
 /** Pay for sharing it now. What it paid: 0 when there is nothing more until Monday. */
 export function payShare(now = new Date()): number {
   const { prizes, earned, over } = offerAt(now);
-  const fosforos = over ? 0 : prizes[earned];
-  if (fosforos) {
+  const matchsticks = over ? 0 : prizes[earned];
+  if (matchsticks) {
     const week = weekOf(now);
     const isFirst = prizes === FIRST;
-    earnShared(fosforos, {
+    earnShared(matchsticks, {
       first: isFirst ? earned + 1 : FIRST.length,
       week,
       // The first ones take up the week they end in.
       times: isFirst ? WEEKLY.length : earned + 1,
     });
   }
-  log.info("shop.shared", { fosforos });
-  return fosforos;
+  log.info("shop.shared", { matchsticks });
+  return matchsticks;
 }
 
 /** `closed`: they opened the menu and chose nothing. */

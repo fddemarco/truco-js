@@ -1,5 +1,5 @@
 /**
- * Actions as small ints: 0-39 play that card (`cards.ts` ids), then the cantos and answers.
+ * Actions as small ints: 0-39 play that card (`cards.ts` ids), then the calls and answers.
  * The same codes as `experiments/golden_games.py`.
  */
 
@@ -11,9 +11,9 @@ export const RETRUCO = 44;
 export const VALE_CUATRO = 45;
 export const QUIERO = 46;
 export const NO_QUIERO = 47;
-export const MAZO = 48;
+export const DECK = 48;
 export const ACTIONS = 49;
-/** Most legal moves a seat can have at once (3 cards + 3 envidos + truco + mazo...). */
+/** Most legal moves a seat can have at once (3 cards + 3 envidos + truco + deck...). */
 export const MAX_LEGAL = 12;
 
 export function isPlay(action: number): boolean {
@@ -37,7 +37,7 @@ const NAMES: Record<number, string> = {
   [VALE_CUATRO]: "vale_cuatro",
   [QUIERO]: "quiero",
   [NO_QUIERO]: "no_quiero",
-  [MAZO]: "me_voy_al_mazo",
+  [DECK]: "fold",
 };
 
 export function actionName(action: number, card: (id: number) => string): string {

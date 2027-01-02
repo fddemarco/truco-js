@@ -3,14 +3,22 @@ import { describe, expect, it } from "vitest";
 import { LEVELS } from "../levels.ts";
 import * as A from "../sim/actions.ts";
 import { cardId as c, DECK_SIZE, RANK } from "../sim/cards.ts";
-import { ANSWERING, isSena, Mesa, MesaPartido, NOBODY, NOS_VAMOS, SENA } from "../sim/mesa.ts";
+import {
+  ANSWERING,
+  isSignal,
+  TeamTable,
+  TeamTableMatch,
+  NOBODY,
+  TEAM_FOLD,
+  SIGNAL,
+} from "../sim/teamTable.ts";
 import { Rng } from "../sim/rng.ts";
 import { championSpec } from "../teamChampions.ts";
 import { MOVES, Sparse } from "./deep.ts";
 import {
   buildTeam,
   observeTeam,
-  SENA_RANK,
+  SIGNAL_RANK,
   sureEnvido,
   surelyWon,
   TeamObservation,
@@ -20,7 +28,7 @@ import { forgetTeam, readTeam, TEAM_INPUTS, type TeamForgets } from "./teamdeep.
 
 const KINDS = ["team:champion", "team:shared"];
 
-/** Whole partidos of `bots`, one per seat; `each` sees every move before it is made. */
+/** Whole matches of `bots`, one per seat; `each` sees every move before it is made. */
 function play(
   bots: TeamBot[],
   games: number,
@@ -29,7 +37,7 @@ function play(
   const rng = new Rng(3);
   const obs = new TeamObservation();
   for (let g = 0; g < games; g++) {
-    const p = new MesaPartido(bots.length, 30, g % bots.length);
+    const p = new TeamTableMatch(bots.length, 30, g % bots.length);
     for (const b of bots) b.reset?.();
     while (!p.finished) {
       const m = p.deal(rng);
@@ -47,17 +55,19 @@ describe.each([4, 6])("the levels with partners, %i players", (players) => {
   const levels = Object.keys(LEVELS).filter((l) => championSpec(`team:champion~${l}`, players));
   const bot = (key: string) => buildTeam(championSpec(key, players)!);
   const table = (key: string) =>
-    Array.from({ length: players }, (_, s) => (s % 2 ? buildTeam({ family: "socio" }) : bot(key)));
+    Array.from({ length: players }, (_, s) =>
+      s % 2 ? buildTeam({ family: "partner" }) : bot(key),
+    );
 
-  it.each(KINDS)("%s: play legal moves, and never the mazo", (kind) => {
+  it.each(KINDS)("%s: play legal moves, and never fold", (kind) => {
     for (const level of levels) {
       const check = (obs: TeamObservation, a: number) => {
         expect(obs.isLegal(a)).toBe(true);
-        if (obs.seat % 2 === 0) expect([A.MAZO, NOS_VAMOS]).not.toContain(a);
+        if (obs.seat % 2 === 0) expect([A.DECK, TEAM_FOLD]).not.toContain(a);
       };
       play(table(`${kind}~${level}`), 2, check);
       // The lab sits one bot in all of its team's places.
-      const [one, rival] = [bot(`${kind}~${level}`), buildTeam({ family: "socio" })];
+      const [one, rival] = [bot(`${kind}~${level}`), buildTeam({ family: "partner" })];
       play(
         Array.from({ length: players }, (_, s) => (s % 2 ? rival : one)),
         2,
@@ -75,7 +85,7 @@ describe.each([4, 6])("the levels with partners, %i players", (players) => {
     let sure = 0;
     for (let g = 0; g < 1500; g++) {
       rng.shuffle(deck);
-      const m = new Mesa().deal(deck, players, 0, 10, 10);
+      const m = new TeamTable().deal(deck, players, 0, 10, 10);
       while (!m.finished) {
         observeTeam(m, m.toAct, obs);
         if (m.phase === ANSWERING) {
@@ -85,27 +95,29 @@ describe.each([4, 6])("the levels with partners, %i players", (players) => {
             for (const b of bots) expect(b.act(obs, rng)).not.toBe(A.NO_QUIERO);
           }
         }
-        // Any move but the ones that end the mano early.
+        // Any move but the ones that end the hand early.
         const moves = [...obs.legal.subarray(0, obs.nLegal)];
-        const on = moves.filter((a) => ![A.MAZO, NOS_VAMOS, A.NO_QUIERO].includes(a) && !isSena(a));
+        const on = moves.filter(
+          (a) => ![A.DECK, TEAM_FOLD, A.NO_QUIERO].includes(a) && !isSignal(a),
+        );
         m.apply(on.length ? on[rng.int(on.length)] : moves[0]);
       }
     }
     expect(sure).toBeGreaterThan(20);
   });
 
-  it("make their señas on the cards they really have", () => {
-    let senas = 0;
+  it("make their signals on the cards they really have", () => {
+    let signals = 0;
     play(table("team:champion~50"), 20, (obs, a) => {
-      if (obs.seat % 2 || !isSena(a)) return;
+      if (obs.seat % 2 || !isSignal(a)) return;
       const cards: number[] = [];
       obs.myCards(cards);
-      const rank = SENA_RANK[a - SENA];
-      if (!rank) expect(obs.myTanto()).toBeGreaterThanOrEqual(28);
+      const rank = SIGNAL_RANK[a - SIGNAL];
+      if (!rank) expect(obs.myTally()).toBeGreaterThanOrEqual(28);
       else expect(cards.some((card) => RANK[card] === rank)).toBe(true);
-      senas++;
+      signals++;
     });
-    expect(senas).toBeGreaterThan(20);
+    expect(signals).toBeGreaterThan(20);
   });
 });
 
@@ -124,15 +136,15 @@ it("can't forget what a net doesn't read", () => {
 });
 
 describe("what the team net forgets", () => {
-  const mine = [c(3, "oro"), c(4, "copa"), c(5, "basto")];
-  const others = [c(6, "oro"), c(12, "copa"), c(7, "basto"), c(4, "oro"), c(5, "oro")].concat([
-    c(10, "oro"),
-    c(11, "oro"),
-    c(12, "basto"),
-    c(6, "copa"),
+  const mine = [c(3, "coin"), c(4, "cup"), c(5, "club")];
+  const others = [c(6, "coin"), c(12, "cup"), c(7, "club"), c(4, "coin"), c(5, "coin")].concat([
+    c(10, "coin"),
+    c(11, "coin"),
+    c(12, "club"),
+    c(6, "cup"),
   ]);
 
-  function inputs(m: Mesa, what: TeamForgets[]): number[] {
+  function inputs(m: TeamTable, what: TeamForgets[]): number[] {
     const x = new Sparse(TEAM_INPUTS);
     const obs = observeTeam(m, 0, new TeamObservation());
     readTeam(obs, x, new Uint8Array(MOVES), new Int8Array(3));
@@ -140,7 +152,7 @@ describe("what the team net forgets", () => {
     return Array.from({ length: x.n }, (_, k) => x.at[k] * 1000 + x.value[k]);
   }
   const after = (score: number, ...moves: number[]) => {
-    const m = new Mesa().deal([...mine, ...others], 4, 0, 10, score);
+    const m = new TeamTable().deal([...mine, ...others], 4, 0, 10, score);
     for (const move of moves) m.apply(move);
     return m;
   };
@@ -150,12 +162,12 @@ describe("what the team net forgets", () => {
     expect(inputs(after(5), ["score"])).toEqual(inputs(after(29), ["score"]));
   });
 
-  it("is what was sung and said in the mano", () => {
+  it("is what was sung and said in the hand", () => {
     const m = after(10, A.TRUCO, A.QUIERO);
     expect(inputs(m, ["said"]).length).toBeLessThan(inputs(m, []).length);
   });
 
-  it("is the cards of the rondas closed, not the ones on the table", () => {
+  it("is the cards of the rounds closed, not the ones on the table", () => {
     const one = after(10, mine[0], others[0], others[3]);
     expect(inputs(one, ["played"])).toEqual(inputs(one, []));
     one.apply(others[6]);

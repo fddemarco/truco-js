@@ -7,7 +7,7 @@ import { artUrl } from "$lib/art";
 declare const __MEDIA__: string[];
 
 export type Kind = "images" | "sounds";
-/** The files of a kind, by folder: `{ "avatars/roca": ["avatars/roca/neutral.webp", ...] }`. */
+/** The files of a kind, by folder: `{ "avatars/rock": ["avatars/rock/neutral.webp", ...] }`. */
 export type Folders = Record<string, string[]>;
 
 export function foldersOf(kind: Kind, files: readonly string[] = __MEDIA__): Folders {

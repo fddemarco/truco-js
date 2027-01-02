@@ -24,10 +24,10 @@ const IDS = join(lib, "achievements", "play.json");
 const ZIP = join(root, "play-achievements.zip");
 
 /** Google Play gives a game 2000 points to share out: 5 to 200 each, in fives. */
-const POINTS = { madera: 5, piedra: 5, bronce: 10, plata: 10, oro: 15, diamante: 25 };
-const HAZANA_POINTS = 40;
-/** Of a game with few achievements (`small`): a level, and a hazaña. */
-const SMALL = { level: 5, hazana: 10 };
+const POINTS = { wood: 5, stone: 5, bronze: 10, silver: 10, gold: 15, diamond: 25 };
+const FEAT_POINTS = 40;
+/** Of a game with few achievements (`small`): a level, and a feat. */
+const SMALL = { level: 5, feat: 10 };
 const MAX_POINTS = 2000;
 
 interface PlayAchievement {
@@ -65,10 +65,10 @@ export async function playAchievements(
           es: word("es"),
           en: word("en"),
           points: small
-            ? SMALL[material ? "level" : "hazana"]
+            ? SMALL[material ? "level" : "feat"]
             : material
               ? POINTS[material]
-              : HAZANA_POINTS,
+              : FEAT_POINTS,
           svg: medal(material, each.glyph, 512),
         });
       }

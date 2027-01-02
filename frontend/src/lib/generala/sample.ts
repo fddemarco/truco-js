@@ -2,7 +2,7 @@
 import type { SetupSample } from "$lib/setup/samples";
 
 export default {
-  options: { doble: true },
+  options: { double: true },
   places: 2,
   bot: null,
 } satisfies SetupSample;

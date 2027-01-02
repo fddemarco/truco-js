@@ -4,7 +4,7 @@ from typing import Any
 from uuid import uuid4
 
 from pydantic import ConfigDict
-from sqlalchemy import BigInteger
+from sqlalchemy import BigInteger, Column, Integer
 from sqlmodel import Field, SQLModel
 
 
@@ -93,7 +93,7 @@ class Movement(StrEnum):
 
 
 class AccountMovement(SQLModel, table=True):
-    """Fósforos that came into an account or left it (app/accounts/ledger.py). Rows are added and
+    """Matchsticks that came into an account or left it (app/accounts/ledger.py). Rows are added and
     never changed, and one of the same kind for the same thing can't be twice. Internal."""
 
     __tablename__ = "account_movement"  # pyright: ignore[reportAssignmentType] (SQLModel types it as declared_attr)
@@ -102,13 +102,14 @@ class AccountMovement(SQLModel, table=True):
     # Text, not a database enum: a new kind needs no migration.
     kind: str = Field(primary_key=True, max_length=20)
     what: str = Field(primary_key=True, max_length=80)
-    fosforos: int  # negative when they are spent
+    # Negative when they are spent. The column kept the name it was made with (migration 0007).
+    matchsticks: int = Field(sa_column=Column("fosforos", Integer, nullable=False))
     at: datetime = Field(default_factory=utcnow)
 
 
 class AccountRead(SQLModel):
     model_config = READ_CONFIG
 
-    fosforos: int
+    matchsticks: int
     items: list[str]  # the shop's things it has, by id
     gifts: list[str]  # what was given only once and was, by id

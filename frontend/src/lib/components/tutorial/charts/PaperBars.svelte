@@ -23,7 +23,7 @@
 
   const number = (v: number, digits: number) =>
     v.toLocaleString(i18n.locale, { maximumFractionDigits: digits });
-  const one = (name: string, value: number, text: string, color: string = INK.canto): BarRow => ({
+  const one = (name: string, value: number, text: string, color: string = INK.call): BarRow => ({
     name,
     bars: [{ value, text, color }],
   });
@@ -52,14 +52,14 @@
             max: cut ? 2.5 : 12,
             legend: [
               { name: t("learn.seminar.guesses.rules"), color: INK.quiero },
-              { name: t("learn.seminar.guesses.itself"), color: INK.canto },
+              { name: t("learn.seminar.guesses.itself"), color: INK.call },
             ],
             rows: GUESSES.map(({ id, rules, itself }) => ({
               name: t(`learn.paper.guesses.${id}`),
               bars: [rules, itself].map((nats, i) => ({
                 value: cut ? nats : Math.exp(nats),
                 text: cut ? number(nats, 2) : number(Math.exp(nats), 1),
-                color: i ? INK.canto : INK.quiero,
+                color: i ? INK.call : INK.quiero,
               })),
             })),
           };
@@ -71,7 +71,7 @@
                 t(`learn.paper.habit.${id}`),
                 wins / 100,
                 percent(wins / 100, 1),
-                wins > 50 ? INK.canto : INK.quiet,
+                wins > 50 ? INK.call : INK.quiet,
               ),
             ),
           };
@@ -82,7 +82,7 @@
             rows: PLAYERS.flatMap((id, i) => {
               const wins = MATCHES[cut][i];
               if (wins === null) return [];
-              const color = wins >= 50 ? INK.canto : INK.quiet;
+              const color = wins >= 50 ? INK.call : INK.quiet;
               return one(t(`learn.paper.${id}`), wins / 100, percent(wins / 100), color);
             }),
           };
@@ -100,7 +100,7 @@
             cuts: [t("learn.seminar.origins.people"), t("learn.seminar.origins.hunter")],
             max: cut ? 20 : 100,
             legend: [
-              { name: t("learn.seminar.origins.winner"), color: INK.canto },
+              { name: t("learn.seminar.origins.winner"), color: INK.call },
               { name: t("learn.seminar.origins.loser"), color: INK.quiet },
             ],
             rows: (["envido", "truco"] as const).map((bet) => ({
@@ -108,7 +108,7 @@
               bars: from[bet].map((points, i) => ({
                 value: points,
                 text: number(points, 1),
-                color: i ? INK.quiet : INK.canto,
+                color: i ? INK.quiet : INK.call,
               })),
             })),
           };

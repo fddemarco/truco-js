@@ -10,7 +10,7 @@ type Stats = EscobaView["player_stats"][number];
 export function summaryOf(view: EscobaView): End {
   const { winner, me } = view;
   const mine = me == null ? null : view.seats[me].team;
-  const tile = (id: "escobas" | "sietes" | "cartas", glyph: string, of: (s: Stats) => number) => {
+  const tile = (id: "escobas" | "sevens" | "cards", glyph: string, of: (s: Stats) => number) => {
     const best = most(view.player_stats, of);
     if (!best) return [];
     const face = faceOf(view.seats[best.seat]);
@@ -33,9 +33,9 @@ export function summaryOf(view: EscobaView): End {
       }))
       .sort((a, b) => Number(b.won) - Number(a.won) || b.score - a.score),
     tiles: [
-      ...tile("escobas", GLYPHS.barrendero, (s) => s.escobas),
-      ...tile("sietes", GLYPHS.siete_de_oro, (s) => s.sietes),
-      ...tile("cartas", GLYPHS.cartas, (s) => s.cards),
+      ...tile("escobas", GLYPHS.street_sweeper, (s) => s.escobas),
+      ...tile("sevens", GLYPHS.seven_of_coins, (s) => s.sevens),
+      ...tile("cards", GLYPHS.cards, (s) => s.cards),
     ],
   };
 }

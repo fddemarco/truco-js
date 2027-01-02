@@ -44,8 +44,8 @@ Ring = list[Point]
 # The blocks of the neighbourhood that aren't houses, by column and row.
 BLOCKS = {
     "pupil": (0, 0),  # the plaza
-    "chispita": (2, 0),  # la canchita
-    "cantera": (2, 2),  # the club
+    "sparkle": (2, 0),  # la canchita
+    "quarry": (2, 2),  # the club
 }
 BLOCK, STREET, TILT = 84, 16, -8
 
@@ -63,7 +63,7 @@ def on_block(col: float, row: float) -> Point:
 # The places with a rival. The city and the Malvinas are part of the province they go with.
 WITH_RIVALS = {
     "provincial": {"Buenos Aires Province", "Buenos Aires"},
-    "nacional": {
+    "national": {
         "Mendoza",
         "Tucumán",
         "Córdoba",
@@ -72,7 +72,7 @@ WITH_RIVALS = {
         "Tierra del Fuego",
         "Islas Malvinas",
     },
-    "mundial": {
+    "world": {
         "Uruguay",
         "Brazil",
         "Venezuela",
@@ -86,35 +86,35 @@ WITH_RIVALS = {
 
 # Longitude and latitude. The neighbourhood's are its own, from 0 to 400.
 HOMES: dict[str, Point] = {
-    "barrial": on_block(0, 2),
+    "neighborhood": on_block(0, 2),
     "provincial": (-58.45, -34.72),
-    "nacional": (-58.45, -34.72),
-    "mundial": (-58.45, -34.72),
+    "national": (-58.45, -34.72),
+    "world": (-58.45, -34.72),
 }
 RIVALS: dict[str, dict[str, Point]] = {
-    "barrial": {name: on_block(*at) for name, at in BLOCKS.items()},
+    "neighborhood": {name: on_block(*at) for name, at in BLOCKS.items()},
     "provincial": {
-        "payador": (-57.14, -37.0),  # General Madariaga
-        "baqueano": (-62.0, -38.13),  # Sierra de la Ventana
-        "promesera": (-59.1, -34.57),  # Luján
-        "escribana": (-57.95, -34.92),  # La Plata
+        "minstrel": (-57.14, -37.0),  # General Madariaga
+        "scout": (-62.0, -38.13),  # Sierra de la Ventana
+        "pilgrim": (-59.1, -34.57),  # Luján
+        "notary": (-57.95, -34.92),  # La Plata
     },
-    "nacional": {
-        "chispa": (-68.84, -32.89),  # Mendoza
+    "national": {
+        "spark": (-68.84, -32.89),  # Mendoza
         "penumbra": (-65.22, -26.82),  # San Miguel de Tucumán
-        "timbera": (-64.19, -31.42),  # Córdoba
-        "cometa": (-57.55, -38.0),  # Mar del Plata
+        "gambler": (-64.19, -31.42),  # Córdoba
+        "comet": (-57.55, -38.0),  # Mar del Plata
         "barracuda": (-68.3, -54.8),  # Ushuaia
     },
-    "mundial": {
-        "fanfarron": (-56.16, -34.9),  # Montevideo
-        "maniaca": (-43.2, -22.9),  # Rio de Janeiro
-        "cazadora": (-66.9, 10.5),  # Caracas
-        "cabulera": (14.25, 40.85),  # Naples
-        "sombra": (-8.4, 43.36),  # A Coruña
-        "calculadora": (24.94, 60.17),  # Helsinki
-        "voltio": (139.7, 35.68),  # Tokyo
-        "tiburon": (151.2, -33.87),  # Sydney
+    "world": {
+        "braggart": (-56.16, -34.9),  # Montevideo
+        "maniac": (-43.2, -22.9),  # Rio de Janeiro
+        "huntress": (-66.9, 10.5),  # Caracas
+        "mystic": (14.25, 40.85),  # Naples
+        "shadow": (-8.4, 43.36),  # A Coruña
+        "calculator": (24.94, 60.17),  # Helsinki
+        "volt": (139.7, 35.68),  # Tokyo
+        "shark": (151.2, -33.87),  # Sydney
     },
 }
 
@@ -299,8 +299,8 @@ def neighbourhood() -> str:
             f'<path d="M-42 -42L42 42M42 -42L-42 42" stroke-width="7"/>'
             f'<circle r="13" fill="{SEA}" stroke-width="7"/>',
         )
-        + inside("chispita", '<path d="M-32 -24h64v48h-64zM0 -24v48"/><circle r="9"/>')
-        + inside("cantera", '<path d="M-28 28v-32L0 -26L28 -4v32z"/><path d="M-8 28v-18h16v18"/>')
+        + inside("sparkle", '<path d="M-32 -24h64v48h-64zM0 -24v48"/><circle r="9"/>')
+        + inside("quarry", '<path d="M-28 28v-32L0 -26L28 -4v32z"/><path d="M-8 28v-18h16v18"/>')
     )
     return (
         f'<path fill="{BORDER}" d="M0 0h{SIZE}v{SIZE}H0z"/>'
@@ -329,10 +329,10 @@ def main() -> None:
 
     frames = {
         "provincial": Frame(-64.3, -55.9, -41.3, -33.0),
-        "nacional": Frame(-79, -48, -56.6, -21.4),
-        "mundial": Frame(-129, 166, -57, 74),
+        "national": Frame(-79, -48, -56.6, -21.4),
+        "world": Frame(-129, 166, -57, 74),
     }
-    save("barrial", neighbourhood())
+    save("neighborhood", neighbourhood())
     save(
         "provincial",
         sea()
@@ -341,18 +341,18 @@ def main() -> None:
         + compass(362, 362, 24),
     )
     save(
-        "nacional",
+        "national",
         sea()
-        + shapes(near, frames["nacional"], 0.4, set(), 0.8)
-        + shapes(inside, frames["nacional"], 0.3, WITH_RIVALS["nacional"], 0.8)
+        + shapes(near, frames["national"], 0.4, set(), 0.8)
+        + shapes(inside, frames["national"], 0.3, WITH_RIVALS["national"], 0.8)
         + compass(352, 356, 26),
     )
     world.pop("Antarctica", None)
     world["Argentina"] += world.pop("Falkland Is.")
     save(
-        "mundial",
+        "world",
         sea()
-        + shapes(world, frames["mundial"], 0.35, WITH_RIVALS["mundial"], 0.5)
+        + shapes(world, frames["world"], 0.35, WITH_RIVALS["world"], 0.5)
         + compass(44, 330, 26),
     )
 
@@ -361,7 +361,7 @@ def main() -> None:
 
     out = {}
     before = ""
-    centre = {"nacional": (-60.2, -37.2), "mundial": (-65, -38)}
+    centre = {"national": (-60.2, -37.2), "world": (-65, -38)}
     for league, rivals in RIVALS.items():
         at = frames.get(league, lambda point: point)
         out[league] = {

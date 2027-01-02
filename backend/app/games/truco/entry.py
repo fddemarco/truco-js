@@ -1,6 +1,6 @@
 """Registers truco (`app/games/entry.py`). It was here before there were others, so its table is
 `app/games/session.py`, its models `app/games/schemas.py`, and its routes are the shared ones of
-`/api/games`: it has no `play`, but `act` and the señas."""
+`/api/games`: it has no `play`, but `act` and the signals."""
 
 from collections.abc import Sequence
 from typing import Any

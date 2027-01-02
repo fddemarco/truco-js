@@ -11,7 +11,7 @@ paths:
   A game overrides `beatsFor`, `land`, `refreshed` and `arrived`. It asks one thing at a time: 2 s after the last answer (`pollMs`), right at `deal_at`, and never while the page is hidden.
 - A room and its game are two kinds of view at one address: `onTurned` hands the page over, and `again` goes back to the room.
 - **`TableShell`** draws what isn't the game: errors, the ping, the lobby, the wait for who left, giving up, the screen after an early end, the seat switcher and the curtain between two people on one device (none between `mates`, the seats that one person plays at once). The game's table is its snippet.
-  It also calls what every finished game does: the MVP's scene and the achievements, which pay the fósforos.
+  It also calls what every finished game does: the MVP's scene and the achievements, which pay the matchsticks.
 - **`TableMenu`** is the ☰ of every table but truco's, which has its own. `more` are the rows that only one game has.
 - **`CardTable`** is the table of a card game with a felt and a hand: its rows depend only on the screen, and the game fills them with snippets (`docs/adr/2027-01-01-a-card-table-of-the-kit.md`). `CardHand` is the hand, `ScorePlate` a side's score.
   Cards fly between the places that the page names with `data-spot`: the game's `flights.ts` turns a beat into `Flights`.

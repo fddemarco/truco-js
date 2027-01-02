@@ -1,7 +1,7 @@
 {
-  "peleador": {
-    "parejas": {
-      "bot": "team-deep-parejas",
+  "brawler": {
+    "pairs": {
+      "bot": "team-deep-pairs",
       "spec": {
         "family": "team-deep",
         "params": {
@@ -11,8 +11,8 @@
         }
       }
     },
-    "redonda": {
-      "bot": "team-deep-redonda",
+    "full_table": {
+      "bot": "team-deep-full-table",
       "spec": {
         "family": "team-deep",
         "params": {
@@ -23,9 +23,9 @@
       }
     }
   },
-  "clasico": {
-    "parejas": {
-      "bot": "team-senas-parejas",
+  "classic": {
+    "pairs": {
+      "bot": "team-signals-pairs",
       "spec": {
         "family": "team-deep",
         "params": {
@@ -35,8 +35,8 @@
         }
       }
     },
-    "redonda": {
-      "bot": "team-senas-redonda",
+    "full_table": {
+      "bot": "team-signals-full-table",
       "spec": {
         "family": "team-deep",
         "params": {
@@ -47,9 +47,9 @@
       }
     }
   },
-  "faltero": {
-    "parejas": {
-      "bot": "team-senas-parejas-2",
+  "falta-lover": {
+    "pairs": {
+      "bot": "team-signals-pairs-2",
       "spec": {
         "family": "team-deep",
         "params": {
@@ -59,8 +59,8 @@
         }
       }
     },
-    "redonda": {
-      "bot": "team-senas-redonda-2",
+    "full_table": {
+      "bot": "team-signals-full-table-2",
       "spec": {
         "family": "team-deep",
         "params": {

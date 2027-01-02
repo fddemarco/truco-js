@@ -18,7 +18,7 @@ beforeEach(() => (i18n.locale = "en"));
 afterEach(() => (i18n.locale = before));
 
 describe("the formulas' charts", () => {
-  it("accepts from the break-even on, whatever the canto", async () => {
+  it("accepts from the break-even on, whatever the call", async () => {
     show("breakEven");
     await slide(/chance of winning/, 26);
     expect(verdict()).toMatch(/^Quiero Accepting is worth −1 points and refusing −1/);
@@ -61,17 +61,17 @@ describe("the formulas' charts", () => {
     expect(verdict()).toMatch(/^Sing/);
   });
 
-  it("asks for more tanto against someone who never bluffs", async () => {
+  it("asks for more tally against someone who never bluffs", async () => {
     show("envidoOdds");
-    await fireEvent.click(screen.getByRole("button", { name: "Pie" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Last" }));
     await slide(/bluffs below/, 0);
-    await slide(/tanto/, 27);
+    await slide(/tally/, 27);
     expect(verdict()).toMatch(/^No quiero/);
     await slide(/bluffs below/, 60);
     expect(verdict()).toMatch(/^Quiero/);
   });
 
-  it("asks for nothing when refusing loses the partido", async () => {
+  it("asks for nothing when refusing loses the match", async () => {
     show("score");
     await slide(/rival's points/, 29);
     expect(verdict()).toMatch(/^Quiero from 0%/);
@@ -94,9 +94,9 @@ describe("the formulas' charts", () => {
   });
 
   it.each<[StatKey, number]>([
-    ["tantoChart", 3],
-    ["tantoRivals", 1],
-    ["manoPie", 1],
+    ["tallyChart", 3],
+    ["tallyRivals", 1],
+    ["openerLast", 1],
     ["breakEven", 1],
     ["bluff", 1],
     ["singValue", 1],
@@ -118,17 +118,19 @@ describe("the bars", () => {
   const rows = () =>
     screen.getAllByRole("listitem").map((li) => li.textContent!.replace(/\s+/g, " ").trim());
 
-  it("draws what each canto pays, querido and no querido", () => {
+  it("draws what each call pays, accepted and not accepted", () => {
     show("trucoPoints");
     expect(rows()).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^Truco Querido: ?2 No querido: ?1$/)]),
+      expect.arrayContaining([expect.stringMatching(/^Truco Accepted: ?2 Not accepted: ?1$/)]),
     );
     expect(document.querySelector("table")).toBeNull();
   });
 
-  it("adds an envido up canto by canto", () => {
+  it("adds an envido up call by call", () => {
     show("envidoPoints");
-    expect(rows().at(-1)).toMatch(/^Envido \+ envido \+ real envido Querido: ?7 No querido: ?4$/);
+    expect(rows().at(-1)).toMatch(
+      /^Envido \+ envido \+ real envido Accepted: ?7 Not accepted: ?4$/,
+    );
   });
 
   it("asks for less chance the more it costs to refuse", () => {
@@ -143,19 +145,19 @@ describe("the bars", () => {
     expect(rows().at(-1)).toContain("2.2%");
   });
 
-  it("gives the mano one more point", async () => {
-    show("manoPie");
-    await slide(/tanto/, 28);
-    expect(verdict()).toContain("With 28 you win 87% as mano and 83% as pie");
-    await slide(/tanto/, 27);
-    expect(verdict()).toContain("With 27 you win 83% as mano");
+  it("gives the hand one more point", async () => {
+    show("openerLast");
+    await slide(/tally/, 28);
+    expect(verdict()).toContain("With 28 you win 87% leading and 83% playing last");
+    await slide(/tally/, 27);
+    expect(verdict()).toContain("With 27 you win 83% leading");
     expect(screen.getByTestId("thumb").textContent).toContain("6%");
   });
 
   it("tells one rival from three", async () => {
-    show("tantoRivals");
+    show("tallyRivals");
     expect(verdict()).toContain("25% with one rival, 58% with three");
-    await slide(/tanto/, 30);
+    await slide(/tally/, 30);
     expect(verdict()).toContain("9% with one rival, 24% with three");
   });
 });

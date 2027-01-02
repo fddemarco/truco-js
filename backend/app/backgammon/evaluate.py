@@ -1,9 +1,9 @@
 """What a board is worth, as the network `tools/backgammon/train.py` taught sees it.
 
 The network looks at the board as the player about to roll does and answers how likely each
-ending is. In a partido those are worth what they do to the chance of winning it: a gammon is
-nothing more than a partida to a player who needs one point (B7.2). Rules cited as (B6.2) are in
-`docs/reglamento-backgammon.md`.
+ending is. In a match those are worth what they do to the chance of winning it: a gammon is
+nothing more than a game to a player who needs one point (B7.2). Rules cited as (B6.2) are in
+`docs/rulebook-backgammon.md`.
 """
 
 from collections.abc import Sequence
@@ -21,7 +21,7 @@ SCALE = 1000  # the weights are whole thousandths
 PER_POINT = 4
 PER_SIDE = PER_POINT * POINTS + 2
 OUTPUTS = 5
-# How often a partida between good players ends in a gammon or a backgammon.
+# How often a game between good players ends in a gammon or a backgammon.
 GAMMONS, BACKGAMMONS = 0.26, 0.01
 
 
@@ -47,9 +47,9 @@ class Chances(NamedTuple):
 
 @dataclass(frozen=True)
 class Stakes:
-    """What a partida is played for, as one of the players sees it."""
+    """What a game is played for, as one of the players sees it."""
 
-    mine: int = 1  # points I need to win the partido
+    mine: int = 1  # points I need to win the match
     theirs: int = 1
     cube: int = 1
 
@@ -57,14 +57,14 @@ class Stakes:
         return Stakes(self.theirs, self.mine, self.cube)
 
     def won(self, times: int = 1) -> float:
-        """My chance of winning the partido after winning this partida, worth `times` the cube."""
-        return partido(self.mine - times * self.cube, self.theirs)
+        """My chance of winning the match after winning this game, worth `times` the cube."""
+        return match(self.mine - times * self.cube, self.theirs)
 
     def lost(self, times: int = 1) -> float:
-        return partido(self.mine, self.theirs - times * self.cube)
+        return match(self.mine, self.theirs - times * self.cube)
 
     def worth(self, c: Chances) -> float:
-        """My chance of winning the partido, by how this partida may end."""
+        """My chance of winning the match, by how this game may end."""
         win, lose = c.win, 1 - c.win
         gammon, lose_gammon = min(c.gammon, win), min(c.lose_gammon, lose)
         back, lose_back = min(c.backgammon, gammon), min(c.lose_backgammon, lose_gammon)
@@ -79,8 +79,8 @@ class Stakes:
 
 
 @cache
-def partido(mine: int, theirs: int) -> float:
-    """The chance of winning a partido when I need `mine` points and the rival `theirs`,
+def match(mine: int, theirs: int) -> float:
+    """The chance of winning a match when I need `mine` points and the rival `theirs`,
     between two who play as well."""
     if mine <= 0:
         return 1.0
@@ -88,7 +88,7 @@ def partido(mine: int, theirs: int) -> float:
         return 0.0
     ways = ((1, 1 - GAMMONS - BACKGAMMONS), (2, GAMMONS), (3, BACKGAMMONS))
     return sum(
-        chance * (partido(mine - n, theirs) + partido(mine, theirs - n)) / 2 for n, chance in ways
+        chance * (match(mine - n, theirs) + match(mine, theirs - n)) / 2 for n, chance in ways
     )
 
 
@@ -143,7 +143,7 @@ def _squash(x: float) -> float:
 
 
 def think(at: Position) -> Chances:
-    """How the partida ends, when the player about to roll is `at.mine`."""
+    """How the game ends, when the player about to roll is `at.mine`."""
     pulls = map(add, map(add, _half(False, at.mine), _half(True, at.theirs)), _BIAS)
     hidden = list(map(_squash, pulls))
     return Chances(

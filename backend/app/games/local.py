@@ -40,7 +40,7 @@ from app.games.schemas import (
     BotMove,
     Joined,
     JoinRequest,
-    SenaRequest,
+    SignalRequest,
 )
 from app.games.session import GameSession
 from app.games.views import to_action
@@ -148,11 +148,11 @@ class LocalTables:
             action = to_action(act.action)
             t = need_token()
             fn = truco(lambda g: g.act(t, action, act.look, act.since))
-        elif method == "POST" and rest == "/sena":
-            s = SenaRequest.model_validate(body)
+        elif method == "POST" and rest == "/signal":
+            s = SignalRequest.model_validate(body)
             t = need_token()
             fn = truco(
-                lambda g: g.sena(t, s.sena, s.spot, s.duration_ms, s.target, s.look, s.since)
+                lambda g: g.signal(t, s.signal, s.spot, s.duration_ms, s.target, s.look, s.since)
             )
         elif method == "GET" and rest == "/bot":
             t = need_token()

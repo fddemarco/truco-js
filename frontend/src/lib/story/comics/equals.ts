@@ -1,36 +1,36 @@
 /**
  * Chapter 6 of the story, "Otro cuatro", shot by shot (docs/story-script.md): the last night
- * against Roca until the sun comes up, the bluff he believes, the three old cards and the last
+ * against Rock until the sun comes up, the bluff he believes, the three old cards and the last
  * match, and another night with a chair for everybody. It is written like `opening.ts`. It is seen
- * once, after the last partido is won, and the story ends with it.
+ * once, after the last match is won, and the story ends with it.
  */
 import type { Shot } from "./comics";
 
 /** The same picture twice, for the truco with the ancho and for the one with a four: nothing in it
  * may be different, because nothing in your face was. */
-const CANTO = {
-  picture: "equals/canto",
+const CALL = {
+  picture: "equals/call",
   tall: [0.2, 0.55],
   words: [{ text: "truco", as: "shout", x: 67.2, y: 28, width: 26, size: 9.5, tilt: -4 }],
 } satisfies Partial<Shot>;
 
 export const EQUALS: Shot[] = [
-  { id: "rain", says: [null], music: "lluvia", rain: true, enter: "dark", tall: [0.35, 0.35] },
-  { id: "dawn", says: [null], music: "lluvia", enter: "fade", tall: [0.35, 0.35], slow: 6 },
+  { id: "rain", says: [null], music: "drizzle", rain: true, enter: "dark", tall: [0.35, 0.35] },
+  { id: "dawn", says: [null], music: "drizzle", enter: "fade", tall: [0.35, 0.35], slow: 6 },
   {
     id: "still",
     says: [null, null],
-    music: "partido",
+    music: "match",
     enter: "fade",
     tall: [0.1, 0.95],
     wide: [{ x: 0.5, y: 0.6, z: 1.3 }, { z: 1 }],
     slow: 7,
   },
-  { id: "canto", says: [null], enter: "flash", ...CANTO },
-  { id: "studies", says: [null, "roca"], enter: "fade", tall: [0.5, 0.5] },
+  { id: "call", says: [null], enter: "flash", ...CALL },
+  { id: "studies", says: [null, "rock"], enter: "fade", tall: [0.5, 0.5] },
   { id: "ancho", says: [null], enter: "push", tall: [0.5, 0.5] },
   { id: "deals", says: [null], enter: "fade", tall: [0.6, 0.6] },
-  { id: "cards", says: [null, null], music: "silencio", enter: "push", tall: [0.5, 0.5] },
+  { id: "cards", says: [null, null], music: "silence", enter: "push", tall: [0.5, 0.5] },
   {
     id: "lip",
     says: [null],
@@ -39,7 +39,7 @@ export const EQUALS: Shot[] = [
     wide: [{ z: 1 }, { x: 0.5, y: 0.45, z: 1.3 }],
   },
   { id: "mirror", says: [null, null], enter: "fade", tall: [0.5, 0.5] },
-  { id: "bluff", says: [null], enter: "flash", ...CANTO },
+  { id: "bluff", says: [null], enter: "flash", ...CALL },
   {
     id: "looks",
     says: [null, null],
@@ -56,7 +56,7 @@ export const EQUALS: Shot[] = [
     wide: [{ z: 1 }, { x: 0.47, y: 0.45, z: 1.5 }],
     slow: 6,
   },
-  { id: "folds", says: ["roca"], enter: "fade", tall: [0.5, 0.5] },
+  { id: "folds", says: ["rock"], enter: "fade", tall: [0.5, 0.5] },
   {
     id: "four",
     says: [null, null],
@@ -76,44 +76,44 @@ export const EQUALS: Shot[] = [
   {
     id: "laughs",
     says: [null],
-    music: "risa",
+    music: "laughter",
     enter: "flash",
     tall: [0.1, 1],
     words: [{ text: "laughs", as: "speech", x: 75.6, y: 8.6, width: 22, size: 6.4 }],
   },
   { id: "breaks", says: [null], enter: "push", tall: [0.5, 0.5] },
-  { id: "spies", says: [null, "novata"], enter: "wipe", tall: [1, 0.15], slow: 5 },
-  { id: "around", says: [null], music: "silencio", enter: "fade", tall: [0.8, 0], slow: 6 },
+  { id: "spies", says: [null, "novice"], enter: "wipe", tall: [1, 0.15], slow: 5 },
+  { id: "around", says: [null], music: "silence", enter: "fade", tall: [0.8, 0], slow: 6 },
   {
     id: "parcel",
     says: [null, null],
-    music: "maestro",
+    music: "master",
     enter: "fade",
     tall: [0.5, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.95, z: 1.4 }],
     slow: 7,
   },
   { id: "turned", says: [null, null], enter: "fade", tall: [0.45, 0.6], slow: 6 },
-  { id: "missed", says: ["roca", "roca"], enter: "fade", tall: [0.2, 0.5], slow: 6 },
+  { id: "missed", says: ["rock", "rock"], enter: "fade", tall: [0.2, 0.5], slow: 6 },
   { id: "keeps", says: [null, null], enter: "fade", tall: [0.5, 0.55] },
-  { id: "drop", says: [null, null], music: "roca", enter: "push", tall: [0.5, 0.6] },
+  { id: "drop", says: [null, null], music: "rock", enter: "push", tall: [0.5, 0.6] },
   { id: "walks", says: [null], enter: "fade", tall: [0.5, 0.5] },
-  { id: "match", says: [null], music: "maestro", enter: "flash", tall: [0.5, 0.5] },
+  { id: "match", says: [null], music: "master", enter: "flash", tall: [0.5, 0.5] },
   { id: "gas", hold: 2600, enter: "fade", tall: [0.5, 0.5] },
   { id: "ring", says: [null], enter: "fade", tall: [0.5, 0.5] },
   { id: "kettle", says: [null], enter: "fade", tall: [0.4, 0.75], slow: 6 },
-  { id: "mate", says: ["roca"], enter: "push", tall: [0.55, 0.55] },
+  { id: "mate", says: ["rock"], enter: "push", tall: [0.55, 0.55] },
   {
     id: "jacket",
-    says: [null, "roca", "roca", null],
-    music: "roca",
+    says: [null, "rock", "rock", null],
+    music: "rock",
     enter: "fade",
     tall: [0.5, 0.5],
     wide: [{ x: 0.5, y: 0.2, z: 1.4 }, { z: 1 }],
     slow: 7,
   },
-  { id: "big", says: [null, "roca"], enter: "fade", tall: [0.5, 0.5] },
-  { id: "camera", says: [null], music: "mesa", enter: "flash", tall: [0.1, 0.85], slow: 5 },
+  { id: "big", says: [null, "rock"], enter: "fade", tall: [0.5, 0.5] },
+  { id: "camera", says: [null], music: "table", enter: "flash", tall: [0.1, 0.85], slow: 5 },
   {
     id: "photos",
     says: [null, null],
@@ -122,11 +122,11 @@ export const EQUALS: Shot[] = [
     wide: [{ x: 0.1, y: 0.4, z: 1.5 }, { z: 1 }],
     slow: 7,
   },
-  { id: "glass", says: [null], music: "lluvia", rain: true, enter: "dark", tall: [0.5, 0.5] },
+  { id: "glass", says: [null], music: "drizzle", rain: true, enter: "dark", tall: [0.5, 0.5] },
   {
-    id: "tiburon",
+    id: "shark",
     says: [null, null],
-    music: "silencio",
+    music: "silence",
     rain: true,
     enter: "fade",
     tall: [0.5, 0.65],
@@ -139,7 +139,7 @@ export const EQUALS: Shot[] = [
   {
     id: "everyone",
     says: [null, null, null],
-    music: "mesa",
+    music: "table",
     rain: true,
     enter: "dark",
     tall: [0.1, 0.5],

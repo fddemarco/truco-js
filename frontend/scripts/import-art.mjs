@@ -2,14 +2,14 @@
 // Run with `pnpm import-art` (or `pnpm import-art --partial`); the output is committed.
 //
 // assets/avatars/<character>/<variant>.png  ->  static/avatars/<character>/<variant>.webp
-//   base + one per seña, already cut out and aligned to one 512² head frame by
+//   base + one per signal, already cut out and aligned to one 512² head frame by
 //   tools/art/avatars.py, plus portrait.png: the full character for avatar selection.
 // assets/cards/<suit plural>_<NN>.svg  ->  static/cards/<n>-<suit>.webp   (400×600)
-// assets/cards/dorso.svg               ->  static/cards/dorso.webp
-// assets/cards/card-back.jpg           ->  static/cards/dorso.webp  (wins over dorso.svg: a
+// assets/cards/back.svg               ->  static/cards/back.webp
+// assets/cards/card-back.jpg           ->  static/cards/back.webp  (wins over back.svg: a
 //   painted back, cropped to the card and given the cards' rounded corners)
 //   The card SVGs are the source; they are served as WebP because their paper texture is an
-//   SVG filter, slow to repaint with many cards on the table. Comodines are optional (truco
+//   SVG filter, slow to repaint with many cards on the table. Jokers are optional (truco
 //   plays without them).
 //
 // assets/cards/english/<suit>s_<NN>.svg, joker-{red,black}.svg, back.svg
@@ -46,7 +46,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "..", "assets");
 const STATIC = join(ROOT, "static");
 const EXTS = [".svg", ".png", ".webp", ".jpg", ".jpeg"];
-const PLURAL = { espada: "espadas", basto: "bastos", oro: "oros", copa: "copas" };
+const PLURAL = { sword: "swords", club: "clubs", coin: "coins", cup: "cups" };
 // --only hub: just the images whose output is under static/hub (the rest, sounds included, is
 // left alone: importing writes every file again, with other bytes).
 const onlyAt = process.argv.indexOf("--only");
@@ -90,12 +90,12 @@ const expected = [
   ),
   {
     // The painted back (848×1264, the card on a paper background) wins over the SVG one.
-    src: ["cards/card-back", "cards/dorso"],
-    name: "cards/dorso",
+    src: ["cards/card-back", "cards/back"],
+    name: "cards/back",
     size: CARD,
     crop: { "cards/card-back": { left: 58, top: 53, width: 732, height: 1150 } },
   },
-  ...["comodin-1", "comodin-2"].map((n) => ({
+  ...["joker-1", "joker-2"].map((n) => ({
     src: `cards/${n}`,
     name: `cards/${n}`,
     size: CARD,
@@ -279,7 +279,7 @@ for (const { name, path, from, size, trim, crop, cutout, quality } of found) {
   const box = crop?.[from];
   if (box) img = sharp(await img.extract(box).toBuffer());
   // Only the portrait is trimmed: the variants share one head frame, and trimming each one
-  // separately would make the head jump between señas.
+  // separately would make the head jump between signals.
   if (trim) img = sharp(await img.trim({ threshold: 10 }).toBuffer());
   img = img.resize({ ...size, background: { r: 0, g: 0, b: 0, alpha: 0 } });
   // A cropped raster card gets the rounded corners an SVG card draws itself.

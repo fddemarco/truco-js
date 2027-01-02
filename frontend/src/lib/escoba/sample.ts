@@ -2,7 +2,7 @@
 import type { SetupSample } from "$lib/setup/samples";
 
 export default {
-  options: { format: "mano_a_mano", target: 30 },
+  options: { format: "heads_up", target: 30 },
   places: 2,
   bot: "pimc",
 } satisfies SetupSample;

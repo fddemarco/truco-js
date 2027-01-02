@@ -34,7 +34,7 @@ import {
   type Placed,
   type Spot,
 } from "./board";
-import { CASA, type Side } from "./rules";
+import { HOME, type Side } from "./rules";
 import {
   between,
   DROP_S,
@@ -325,7 +325,7 @@ class LudoBoard extends Table3D implements LudoShow {
       knock({ pitch: 240, volume: 0.6, length: 0.12 });
       if (!calm()) await this.sendHome(eaten, mine);
       if (mine !== this.walk) return;
-      for (const e of eaten) this.put(e.seat, e.token, CASA);
+      for (const e of eaten) this.put(e.seat, e.token, HOME);
     }
     this.stand(true);
   }
@@ -401,7 +401,7 @@ class LudoBoard extends Table3D implements LudoShow {
   private sendHome(eaten: Hop["eaten"], mine: number): Promise<void> {
     const flying = eaten.map((e) => {
       const { arm } = this.sides[e.seat];
-      const [from, to] = [spotOf(arm, e.start), spotOf(arm, CASA, e.token)].map(this.near);
+      const [from, to] = [spotOf(arm, e.start), spotOf(arm, HOME, e.token)].map(this.near);
       return { token: this.find(e.seat, e.token), from, to };
     });
     return this.stage.animate(EATEN_S * this.options.pace(), (t) => {

@@ -1,13 +1,13 @@
 """Canasta's server bots, at three levels, each choosing from what its seat may know: its
-cards, the juegos on the table, the pozo (everyone saw every card go into it), how many cards
-the others hold and which ones they took with the pozo.
+cards, the melds on the table, the pile (everyone saw every card go into it), how many cards
+the others hold and which ones they took with the pile.
 
-- `facil`: puts down whatever it can, comodines included, takes only a big pozo and throws
+- `easy`: puts down whatever it can, jokers included, takes only a big pile and throws
   almost any card.
-- `normal`: takes a pozo with more cards than a draw, keeps its pairs, uses comodines to
+- `normal`: takes a pile with more cards than a draw, keeps its pairs, uses jokers to
   finish canastas and doesn't throw what the next player has on the table.
-- `dificil`: also counts the cards seen to throw what nobody waits for, blocks a big pozo
-  with a black three or freezes it, and weighs what matters most (taking the pozo, what to
+- `hard`: also counts the cards seen to throw what nobody waits for, blocks a big pile
+  with a black three or freezes it, and weighs what matters most (taking the pile, what to
   throw, whether to cut) by dealing the hidden cards in ways that fit what was seen and
   playing each choice out to the end of the hand.
 """
@@ -22,7 +22,7 @@ from app.canasta.cards import Card, is_black_three, is_wild, order, total, value
 from app.canasta.game import Hand, Move, Phase
 from app.canasta.melds import CANASTA, MAX_WILDS, Lay, Meld, by_number, opening
 
-WORLDS = 12  # deals of the hidden cards `dificil` tries
+WORLDS = 12  # deals of the hidden cards `hard` tries
 THROWS = 3  # the discards it weighs, the best ones at first sight
 SURE = 1.0  # standard errors another choice has to be ahead by
 ASK_FROM = 7  # cards the partner holds for a bot to ask before it cuts
@@ -30,21 +30,21 @@ YES_UP_TO = 60  # points in the hand with which a bot still says yes
 
 
 class CanastaLevel(StrEnum):
-    FACIL = "facil"
+    EASY = "easy"
     NORMAL = "normal"
-    DIFICIL = "dificil"
+    HARD = "hard"
 
 
 @dataclass(frozen=True)
 class Style:
-    careless: bool = False  # any card out, comodines anywhere, and only a big pozo taken
+    careless: bool = False  # any card out, jokers anywhere, and only a big pile taken
     counts: bool = False  # counts the cards seen, blocks and freezes
 
 
 STYLES = {
-    CanastaLevel.FACIL: Style(careless=True),
+    CanastaLevel.EASY: Style(careless=True),
     CanastaLevel.NORMAL: Style(),
-    CanastaLevel.DIFICIL: Style(counts=True),
+    CanastaLevel.HARD: Style(counts=True),
 }
 
 
@@ -52,7 +52,7 @@ def choose(hand: Hand, seat: int, level: CanastaLevel, rng: random.Random) -> Mo
     """The bot's move for `seat`, always one the rules allow."""
     style = STYLES[level]
     first = _play(hand, seat, style, rng)
-    if level != CanastaLevel.DIFICIL:
+    if level != CanastaLevel.HARD:
         return first
     others = [m for m in _options(hand, seat, first, style, rng) if m != first]
     return _search(hand, seat, [first, *others], style, rng) if others else first
@@ -60,35 +60,35 @@ def choose(hand: Hand, seat: int, level: CanastaLevel, rng: random.Random) -> Mo
 
 def _play(hand: Hand, seat: int, style: Style, rng: random.Random) -> Move:
     """A move by rules of thumb."""
-    if hand.phase == Phase.RESPONDER:
-        return Move("responder", yes=total(hand.hands[seat]) <= YES_UP_TO)
-    if hand.phase == Phase.ROBAR:
+    if hand.phase == Phase.ANSWER:
+        return Move("answer", yes=total(hand.hands[seat]) <= YES_UP_TO)
+    if hand.phase == Phase.DRAW:
         ways = hand.takes(seat)
         if ways and _wants(hand, ways[0], style):
-            return Move("levantar", ways[0])
-        return Move("robar") if hand.mazo else Move("terminar")
+            return Move("take", ways[0])
+        return Move("draw") if hand.stock else Move("finish")
     if hand.way_out(seat) is not None:
         return _cut(hand, seat)
     lays = _lays(hand, seat, style)
     if lays:
-        return Move("bajar", lays)
-    return Move("tirar", card=_throws(hand, seat, style, rng)[0])
+        return Move("lay", lays)
+    return Move("discard", card=_throws(hand, seat, style, rng)[0])
 
 
 def _cut(hand: Hand, seat: int) -> Move:
     """Cutting, or asking first if the partner holds many cards."""
     partner = hand.config.partner(seat)
     crowded = partner is not None and len(hand.hands[partner]) >= ASK_FROM
-    return Move("preguntar" if crowded and hand.can_ask(seat) else "cortar")
+    return Move("ask" if crowded and hand.can_ask(seat) else "cut")
 
 
 def _wants(hand: Hand, lays: tuple[Lay, ...], style: Style) -> bool:
-    """Whether the pozo is worth taking with `lays`: more cards than a draw gives, and two
-    more for each comodín it costs."""
+    """Whether the pile is worth taking with `lays`: more cards than a draw gives, and two
+    more for each joker it costs."""
     if style.careless:
-        return len(hand.pozo) >= 6
+        return len(hand.pile) >= 6
     wilds = sum(1 for lay in lays for c in lay.cards if is_wild(c))
-    return not hand.mazo or len(hand.pozo) > hand.config.draws + 2 * wilds
+    return not hand.stock or len(hand.pile) > hand.config.draws + 2 * wilds
 
 
 # --- playing the hand out -------------------------------------------------------------------
@@ -97,19 +97,19 @@ def _wants(hand: Hand, lays: tuple[Lay, ...], style: Style) -> bool:
 def _options(hand: Hand, seat: int, first: Move, style: Style, rng: random.Random) -> list[Move]:
     """The choices worth weighing against `first`, what the rules of thumb say."""
     match first.kind:
-        case "responder":
-            return [Move("responder", yes=not first.yes)]
-        case "robar" | "terminar" | "levantar":
-            pass_by = Move("robar") if hand.mazo else Move("terminar")
-            return [pass_by, *(Move("levantar", lays) for lays in hand.takes(seat))]
-        case "cortar" | "preguntar" if len(hand.hands[seat]) > 1:
+        case "answer":
+            return [Move("answer", yes=not first.yes)]
+        case "draw" | "finish" | "take":
+            pass_by = Move("draw") if hand.stock else Move("finish")
+            return [pass_by, *(Move("take", lays) for lays in hand.takes(seat))]
+        case "cut" | "ask" if len(hand.hands[seat]) > 1:
             # Going on, for more canastas.
             lays = _lays(hand, seat, style)
             if lays:
-                return [Move("bajar", lays)]
-            return [Move("tirar", card=_throws(hand, seat, style, rng)[0])]
-        case "tirar":
-            return [Move("tirar", card=c) for c in _throws(hand, seat, style, rng)[:THROWS]]
+                return [Move("lay", lays)]
+            return [Move("discard", card=_throws(hand, seat, style, rng)[0])]
+        case "discard":
+            return [Move("discard", card=c) for c in _throws(hand, seat, style, rng)[:THROWS]]
         case _:
             return []
 
@@ -137,7 +137,7 @@ def _deal_hidden(hand: Hand, seat: int, rng: random.Random) -> Hand:
     the ones everyone knows they hold."""
     world = hand.copy()
     others = [s for s in range(hand.config.players) if s != seat]
-    hidden = list(hand.mazo)
+    hidden = list(hand.stock)
     for s in others:
         rest = list(hand.hands[s])
         for c in hand.known[s]:
@@ -149,15 +149,15 @@ def _deal_hidden(hand: Hand, seat: int, rng: random.Random) -> Hand:
     for s in others:
         need = len(hand.hands[s]) - len(hand.known[s])
         world.hands[s] = [*hand.known[s], *(plain.pop() for _ in range(need))]
-    world.mazo = [*plain, *reds]  # a red three is never in a hand
-    rng.shuffle(world.mazo)
+    world.stock = [*plain, *reds]  # a red three is never in a hand
+    rng.shuffle(world.stock)
     return world
 
 
 def _play_out(world: Hand, seat: int, move: Move, style: Style, rng: random.Random) -> float:
     """What `seat`'s side gains over the best of the others if it makes `move` here."""
     extra = 0
-    if move.kind == "responder" and move.yes:
+    if move.kind == "answer" and move.yes:
         # The partner knows how to cut, but not with the cards dealt here: they all go down.
         asker = world.config.partner(seat)
         assert asker is not None
@@ -195,13 +195,13 @@ def _lays(hand: Hand, seat: int, style: Style) -> tuple[Lay, ...]:
 
 
 def _after(melds: dict[int, Meld], lays: dict[int, list[Card]], n: int) -> tuple[int, int]:
-    """How many cards, and comodines, the juego of `n` would have."""
+    """How many cards, and jokers, the meld of `n` would have."""
     cards = [*(melds[n].cards if n in melds else []), *lays.get(n, [])]
     return len(cards), sum(1 for c in cards if is_wild(c))
 
 
 def _complete(melds: dict[int, Meld], lays: dict[int, list[Card]], wilds: list[Card]) -> None:
-    """Comodines only where they finish a canasta, the closest first."""
+    """Jokers only where they finish a canasta, the closest first."""
     sizes = {n: _after(melds, lays, n) for n in sorted({*melds, *lays})}
     for n, (size, used) in sorted(sizes.items(), key=lambda x: -x[1][0]):
         gap = CANASTA - size
@@ -211,7 +211,7 @@ def _complete(melds: dict[int, Meld], lays: dict[int, list[Card]], wilds: list[C
 
 
 def _spend(melds: dict[int, Meld], lays: dict[int, list[Card]], wilds: list[Card]) -> None:
-    """A comodín on the first juego that takes it."""
+    """A joker on the first meld that takes it."""
     for n in sorted({*melds, *lays}):
         if wilds and _after(melds, lays, n)[1] < MAX_WILDS:
             lays.setdefault(n, []).append(wilds[0])
@@ -247,22 +247,22 @@ def _cost(hand: Hand, seat: int, c: Card, style: Style) -> float:
     """How much throwing `c` would hurt: what the hand loses and what it may give away."""
     config = hand.config
     team, cards = config.team_of(seat), hand.hands[seat]
-    pozo = total(hand.pozo) + 5 * len(hand.pozo)  # what the next player would take
+    pile = total(hand.pile) + 5 * len(hand.pile)  # what the next player would take
     if is_wild(c):
-        # Freezing is worth a comodín only for a big pozo the rivals could take and we can't.
+        # Freezing is worth a joker only for a big pile the rivals could take and we can't.
         rivals = any(hand.opened(t) for t in range(config.teams) if t != team)
         freeze = style.counts and rivals and not hand.frozen and not hand.opened(team)
-        return 90 - (min(60, pozo / 2) if freeze else 0) + value(c)
+        return 90 - (min(60, pile / 2) if freeze else 0) + value(c)
     if is_black_three(c):
-        # It stops the next player: kept for a pozo worth stopping.
-        return 25 - pozo if style.counts else 5
+        # It stops the next player: kept for a pile worth stopping.
+        return 25 - pile if style.counts else 5
     same = sum(1 for x in cards if x.number == c.number and not is_wild(x))
     kept = {1: 0, 2: 25}.get(same, 40) + (30 if c.number in hand.melds[team] else 0)
-    return kept - value(c) / 5 + _danger(hand, seat, c, style) * (20 + pozo)
+    return kept - value(c) / 5 + _danger(hand, seat, c, style) * (20 + pile)
 
 
 def _danger(hand: Hand, seat: int, c: Card, style: Style) -> float:
-    """How likely the next player is to take the pozo with `c` on top, 0 to 1."""
+    """How likely the next player is to take the pile with `c` on top, 0 to 1."""
     after = (seat + 1) % hand.config.players
     team = hand.config.team_of(after)
     if not hand.frozen_for(team) and c.number in hand.melds[team]:
@@ -272,10 +272,10 @@ def _danger(hand: Hand, seat: int, c: Card, style: Style) -> float:
     if sum(1 for x in hand.known[after] if x.number == c.number) >= 2:
         return 1
     down = [x for melds in hand.melds for m in melds.values() for x in m.cards]
-    seen: Sequence[Card] = [*hand.hands[seat], *hand.pozo, *down]
+    seen: Sequence[Card] = [*hand.hands[seat], *hand.pile, *down]
     unseen = 8 - sum(1 for x in seen if x.number == c.number and not is_wild(x))
     # How many the next player holds, on average.
     held = len(hand.hands[after]) * unseen / max(1, 108 - len(seen))
     pair = min(1.0, held * held / 2)
-    single = 0.0 if hand.frozen_for(team) else min(1.0, held) / 4  # with a comodín
+    single = 0.0 if hand.frozen_for(team) else min(1.0, held) / 4  # with a joker
     return min(1.0, pair + single)

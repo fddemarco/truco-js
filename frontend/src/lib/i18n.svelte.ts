@@ -1,5 +1,6 @@
 /**
- * UI language. Game terms (mano, envido, truco, pica-pica...) stay in Spanish in every locale.
+ * UI language. The calls of truco, pica-pica and a few games' names are the same in every locale
+ * (docs/vocabulary.md); everything else is in the player's language.
  * The shared messages live in ./messages/ (es.ts is the source of the keys, en.ts follows it), and
  * a game's own in its folder (./<id>/messages.ts).
  */
@@ -67,6 +68,19 @@ export function setLocale(locale: Locale): void {
   } catch {
     // Not persisted; the choice still applies to this session.
   }
+}
+
+/** Words in every language, kept with what they name: `inLocale` picks the player's. */
+export type Label = Record<Locale, string>;
+export const inLocale = <T>(label: Record<Locale, T>): T => label[i18n.locale];
+
+/** A table of words by id that reads as the player's language: `NAMES.shark` follows `i18n.locale`. */
+export function localized<K extends string>(words: Record<K, Label>): Readonly<Record<K, string>> {
+  const out = {} as Record<K, string>;
+  for (const key of Object.keys(words) as K[]) {
+    Object.defineProperty(out, key, { enumerable: true, get: () => inLocale(words[key]) });
+  }
+  return out;
 }
 
 /** How many play a game: "2 a 6 jugadores", "4 jugadores", "1 jugador". */

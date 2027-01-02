@@ -1,9 +1,9 @@
-"""A partida of ludo at the table: `app.ludo`'s `Partida` played by the platform's seats.
+"""A match of ludo at the table: `app.ludo`'s `Match` played by the platform's seats.
 
 Every human seat holds a token; server bots (a `LudoLevel` each) play as soon as it is their
 turn. The server rolls (docs/adr/0017), and it moves for anyone who has only one move. Nothing
 is dealt twice, so there is no wait between hands. Rules cited as (L3.3) are in
-`docs/reglamento-ludo.md`.
+`docs/rulebook-ludo.md`.
 """
 
 import random
@@ -23,7 +23,7 @@ from app.games.ludo.schemas import (
 from app.games.platform import GameError, Seat, TableGame
 from app.games.table_schemas import EventView, GameSpeed
 from app.ludo.bots import LudoLevel, choose
-from app.ludo.game import Config, Event, LudoError, Partida
+from app.ludo.game import Config, Event, LudoError, Match
 
 log = structlog.get_logger("game")
 
@@ -32,7 +32,7 @@ TURN_STEPS = 4  # the steps of a long turn, but for the rare one: two rolls and 
 
 
 def config(body: LudoCreate) -> Config:
-    return Config(len(body.seats), body.fichas, body.barreras, body.premio)
+    return Config(len(body.seats), body.pieces, body.blockades, body.bonus)
 
 
 def seats(body: LudoCreate) -> list[Seat]:
@@ -49,7 +49,7 @@ def seats(body: LudoCreate) -> list[Seat]:
 
 
 class LudoSession(TableGame[LudoView]):
-    """A partida of ludo at the table."""
+    """A match of ludo at the table."""
 
     game = "ludo"
 
@@ -63,12 +63,12 @@ class LudoSession(TableGame[LudoView]):
         assisted: bool = False,
     ) -> None:
         if len(seats) != config.players:
-            raise GameError(f"this partida needs {config.players} seats")
+            raise GameError(f"this match needs {config.players} seats")
         if any(s.kind == "bot" and not isinstance(s.bot, LudoLevel) for s in seats):
             raise GameError("every bot needs its level")
         super().__init__(game_id, seats, speed)
         self.rng = rng or random.Random()
-        self.partida = Partida(config, self.rng)
+        self.match = Match(config, self.rng)
         self.assisted = assisted
 
     # --- requests -------------------------------------------------------------------
@@ -79,15 +79,15 @@ class LudoSession(TableGame[LudoView]):
             seat = self._seen(token)
             self._check_running()
             self._check_unfinished()
-            if not self.partida.dealt:
-                raise GameError("the partida hasn't started")
+            if not self.match.dealt:
+                raise GameError("the match hasn't started")
             try:
-                if body.kind == "tirar":
-                    self.partida.roll(seat)
+                if body.kind == "roll":
+                    self.match.roll(seat)
                 elif body.token is None:
                     raise GameError("which token?")
                 else:
-                    self.partida.move(seat, body.token)
+                    self.match.move(seat, body.token)
             except LudoError as e:
                 raise GameError(str(e)) from e
             self._moved(seat)
@@ -99,10 +99,10 @@ class LudoSession(TableGame[LudoView]):
 
     @property
     def finished(self) -> bool:
-        return self.ended is not None or self.partida.finished
+        return self.ended is not None or self.match.finished
 
     def describe(self) -> str:
-        p = self.partida
+        p = self.match
         return "\n".join(
             [
                 super().describe(),
@@ -112,29 +112,29 @@ class LudoSession(TableGame[LudoView]):
         )
 
     def _can_deal(self) -> bool:
-        return self.started and not self.partida.dealt and not self.finished
+        return self.started and not self.match.dealt and not self.finished
 
     def _deal_wait_ms(self) -> int:
         return 0
 
     def _deal(self) -> None:
         self.deal_at = None
-        self.partida.deal()
+        self.match.deal()
         self._log_events()
         self._commit(None)
-        log.info("game.dealt", game_id=self.id, first=self.partida.to_act)
+        log.info("game.dealt", game_id=self.id, first=self.match.to_act)
         self._run_bots()
 
     def _bot_to_act(self) -> int | None:
         """A bot with the turn, or anyone with a single move: the table makes it (L3.3)."""
-        p = self.partida
+        p = self.match
         if p.to_act is None:
             return None
         return p.to_act if self.seats[p.to_act].kind == "bot" or p.forced is not None else None
 
     def _bot_move(self, seat: int) -> bool:
         """A bot rolls or moves; one that fails is logged and makes its first move."""
-        p = self.partida
+        p = self.match
         if p.die is None:
             p.roll(seat)
         elif p.forced is not None:
@@ -151,7 +151,7 @@ class LudoSession(TableGame[LudoView]):
 
     def _commit(self, seat: int | None) -> None:
         super()._commit(seat)
-        # A partida has one deal, so what is kept is the last rounds instead of the last hands:
+        # A match has one deal, so what is kept is the last rounds instead of the last hands:
         # enough for a player who comes back to see everyone's turns since theirs.
         kept = TURN_STEPS * len(self.seats)
         self.deal_step = max(self._next_step - kept, 0)
@@ -165,7 +165,7 @@ class LudoSession(TableGame[LudoView]):
             # Arriving: the moves since the viewer's last one, from the table before them.
             mine = [i for i, s in enumerate(steps) if me is not None and s.seat == me]
             start = (mine[-1] if mine else 0) + 1
-            if me is None or not self.partida.dealt or start >= len(steps):
+            if me is None or not self.match.dealt or start >= len(steps):
                 return
             view.base = steps[start - 1].views[me]
         view.steps = [
@@ -174,7 +174,7 @@ class LudoSession(TableGame[LudoView]):
         ]
 
     def _build_view(self, me: int | None, look: int | None, now: int) -> LudoView:
-        p = self.partida
+        p = self.match
         moves = p.moves()
         view = LudoView(
             id=self.id,
@@ -202,9 +202,9 @@ class LudoSession(TableGame[LudoView]):
             deal_at=self.deal_at,
             events=events_of(self.events),
             me=me,
-            fichas=p.config.fichas,
-            barreras=p.config.barreras,
-            premio=p.config.premio,
+            pieces=p.config.pieces,
+            blockades=p.config.blockades,
+            bonus=p.config.bonus,
             turn=p.turn,
             die=p.die,
             sixes=p.sixes,
@@ -219,23 +219,23 @@ class LudoSession(TableGame[LudoView]):
             finished=self.finished,
         )
         if self.assisted and moves and me is not None and p.to_act == me and not self.finished:
-            view.hint = choose(p, LudoLevel.DIFICIL, self.rng)  # it draws nothing
+            view.hint = choose(p, LudoLevel.HARD, self.rng)  # it draws nothing
         return view
 
     # --- internals ------------------------------------------------------------------
 
     def _moved(self, seat: int) -> None:
-        p = self.partida
+        p = self.match
         self._log_events()
         self._commit(seat)
         if p.finished:
             log.info("game.finished", game_id=self.id, winner=p.winner, turns=p.turn)
 
     def _log_events(self) -> None:
-        """The partida's new events into the table's log (and the step being built)."""
-        for e in self.partida.events:
+        """The match's new events into the table's log (and the step being built)."""
+        for e in self.match.events:
             self._event(event_view(e), keep=MAX_EVENTS)
-        self.partida.events.clear()  # a long partida has hundreds, stored on every move
+        self.match.events.clear()  # a long match has hundreds, stored on every move
 
 
 def events_of(events: list[EventView]) -> list[LudoEventView]:
@@ -247,7 +247,7 @@ def event_view(e: Event) -> LudoEventView:
         kind=e.kind,
         seat=e.seat,
         die=e.die,
-        seed=e.seed if e.kind == "tirar" else None,
+        seed=e.seed if e.kind == "roll" else None,
         token=e.token,
         start=e.start,
         end=e.end,

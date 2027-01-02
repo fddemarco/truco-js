@@ -3,9 +3,9 @@
 // The cards themselves are raster art: see docs/art-prompts.md and `pnpm import-art`.
 //
 // static/suits/<suit>.svg            suit symbols for UI use
-// static/ui/fosforos.svg             truco's currency: three matches, one on fire
+// static/ui/matchsticks.svg             truco's currency: three matches, one on fire
 // static/ui/bot.svg                  robot badge for bot seats
-// static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
+// static/ui/stats/<key>.svg          medallions for the end-of-match facts (app/games/stats.py)
 // static/ui/teams/<animal>.svg       the animals of truco's teams (team-animals.mjs)
 // static/favicon.svg, static/ignitro.svg (the app's logo)
 // static/ui/arcade-back-*.svg        the decks' backs in the arcade look (src/lib/look)
@@ -36,15 +36,15 @@ const GOLD = "#e0b43a";
 const FONT = "Georgia, 'Times New Roman', serif";
 
 const SUITS = {
-  oro: { plural: "oros", color: "#c9961a", dark: "#7d5c0c", accent: "#b3261e" },
-  copa: { plural: "copas", color: "#b3261e", dark: "#6e140f", accent: GOLD },
-  espada: { plural: "espadas", color: "#1f4e8c", dark: "#11305a", accent: GOLD },
-  basto: { plural: "bastos", color: "#2e6b30", dark: "#1a421c", accent: GOLD },
+  coin: { plural: "coins", color: "#c9961a", dark: "#7d5c0c", accent: "#b3261e" },
+  cup: { plural: "cups", color: "#b3261e", dark: "#6e140f", accent: GOLD },
+  sword: { plural: "swords", color: "#1f4e8c", dark: "#11305a", accent: GOLD },
+  club: { plural: "clubs", color: "#2e6b30", dark: "#1a421c", accent: GOLD },
 };
 
 // --- suit symbols, centered at the origin, about 100 units tall ---------------------
 
-function oro(s) {
+function coin(s) {
   const rays = Array.from({ length: 8 }, (_, i) => {
     const a = (i * Math.PI) / 4;
     const [x1, y1, x2, y2] = [13, 13, 21, 21].map(
@@ -58,7 +58,7 @@ function oro(s) {
 ${rays}<circle r="9" fill="${s.accent}" stroke="${s.dark}" stroke-width="2"/>`;
 }
 
-function copa(s) {
+function cup(s) {
   return `<path d="M-24 44 Q0 30 24 44 L24 48 L-24 48 Z" fill="${s.color}" stroke="${s.dark}" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M-5 10 L5 10 L6 36 L-6 36 Z" fill="${s.color}" stroke="${s.dark}" stroke-width="2.5"/>
 <ellipse cy="22" rx="10" ry="4.5" fill="${GOLD}" stroke="${s.dark}" stroke-width="2"/>
@@ -68,7 +68,7 @@ function copa(s) {
 <ellipse cy="-38" rx="31" ry="6" fill="#d9534f" stroke="${s.dark}" stroke-width="2.5"/>`;
 }
 
-function espada(s) {
+function sword(s) {
   return `<path d="M0 -52 L7 -40 L7 18 L-7 18 L-7 -40 Z" fill="#d6dde6" stroke="${s.dark}" stroke-width="2.5" stroke-linejoin="round"/>
 <line x1="0" y1="-38" x2="0" y2="14" stroke="#98a6b8" stroke-width="2"/>
 <path d="M-26 22 C-26 14 -18 16 -14 18 L14 18 C18 16 26 14 26 22 C26 27 20 26 16 25 L-16 25 C-20 26 -26 27 -26 22 Z" fill="${s.color}" stroke="${s.dark}" stroke-width="2.5" stroke-linejoin="round"/>
@@ -77,7 +77,7 @@ function espada(s) {
 <circle cy="47" r="6" fill="${GOLD}" stroke="${s.dark}" stroke-width="2.5"/>`;
 }
 
-function basto(s) {
+function club(s) {
   return `<path d="M-8 49 C-11 22 -17 -8 -15 -34 C-14 -50 14 -52 15 -36 C17 -8 11 22 8 49 C4 52 -4 52 -8 49 Z" fill="#9a6a3a" stroke="#4e3115" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M-6 -40 C-8 -10 -4 20 -2 44" fill="none" stroke="#b98a55" stroke-width="3" stroke-linecap="round"/>
 <ellipse cx="-12" cy="-14" rx="4" ry="3" fill="#4e3115"/>
@@ -87,7 +87,7 @@ function basto(s) {
 <path d="M-13 6 C-24 0 -32 6 -33 10 C-26 14 -19 12 -13 6 Z" fill="${s.color}" stroke="${s.dark}" stroke-width="1.5"/>`;
 }
 
-const SYMBOL = { oro, copa, espada, basto };
+const SYMBOL = { coin, cup, sword, club };
 
 function symbol(suit, x, y, scale, rotate = 0) {
   const r = rotate ? ` rotate(${rotate})` : "";
@@ -116,7 +116,7 @@ function suitIcon(suit) {
  * Truco's currency: two matches and a lit one between them. It is read at 17 px beside a number, so
  * it is few, thick shapes, and its outline keeps it apart from gold and from paper.
  */
-function fosforos() {
+function matchsticks() {
   const outline = 'stroke="#4a1a08" stroke-width="2.6" stroke-linejoin="round"';
   // Each match has its foot at the origin, and its head up.
   const stick = (height) =>
@@ -186,14 +186,14 @@ ${safe ? litName(17, 57, 66) : litName(7, 58, 86)}</g>`,
   );
 }
 
-/** The app's name in lit matches, `wide` across from (x, y): its letters taller than the hub's,
+/** The app's name in lit matches, `wide` across from (x, y): its letters workshop than the hub's,
  * to be read small. */
 function litName(x, y, wide) {
-  const TALLER = 1.3;
+  const WORKSHOP = 1.3;
   const { matches, width } = spell(APP_NAME);
   const [left, top] = [0.2, 0.8]; // the room spell leaves around the letters
   const n = (v) => v.toFixed(2);
-  const down = (v) => n((v - top) * TALLER);
+  const down = (v) => n((v - top) * WORKSHOP);
   const sticks = matches
     .map((m) => `M${n(m.x1 - left)} ${down(m.y1)}L${n(m.x2 - left)} ${down(m.y2)}`)
     .join("");
@@ -306,7 +306,7 @@ function wood() {
   return pixels;
 }
 
-// --- end-of-partido medallions: a gold-rimmed disc of dark wood, one glyph each ----------
+// --- end-of-match medallions: a gold-rimmed disc of dark wood, one glyph each ----------
 
 const AMBER = "#fcd34d";
 const EMBER = "#f59e0b";
@@ -317,9 +317,9 @@ function card(x, y, w, h, rot, inner = "") {
 
 const STAT_GLYPHS = {
   // a deck: the general summary
-  manos: `${card(19, 18, 18, 26, 0, `<rect x="22" y="21" width="12" height="20" rx="1.5" fill="#7c2d12"/>`)}
+  hands: `${card(19, 18, 18, 26, 0, `<rect x="22" y="21" width="12" height="20" rx="1.5" fill="#7c2d12"/>`)}
 ${card(23, 20, 18, 26, 8, `<rect x="26" y="23" width="12" height="20" rx="1.5" fill="#7c2d12"/>`)}
-${card(27, 22, 18, 26, 16, symbol("oro", 36, 35, 0.11))}`,
+${card(27, 22, 18, 26, 16, symbol("coin", 36, 35, 0.11))}`,
   // a medal on its ribbon, with a star
   mvp: `<path d="M22 12 h8 l5 14 h-8 z" fill="#b3261e" stroke="#5f1410" stroke-width="1"/><path d="M42 12 h-8 l-5 14 h8 z" fill="#1f4e8c" stroke="#10294a" stroke-width="1"/>
 <circle cx="32" cy="37" r="13" fill="${AMBER}" stroke="#92400e" stroke-width="1.8"/><circle cx="32" cy="37" r="10" fill="${EMBER}"/>
@@ -336,15 +336,15 @@ ${card(27, 22, 18, 26, 16, symbol("oro", 36, 35, 0.11))}`,
 <g fill="#fff7d6" stroke="#92400e" stroke-width="1"><path d="M10.5 35 h15 a7.5 6 0 0 1 -15 0 z"/><path d="M38.5 35 h15 a7.5 6 0 0 1 -15 0 z"/></g>
 <circle cx="32" cy="16" r="3" fill="#fff7d6"/>`,
   // three cards fanned, under a crown
-  strongest_hand: `${card(18, 24, 14, 21, -18, symbol("espada", 25, 34, 0.1))}
-${card(25, 22, 14, 21, 0, symbol("basto", 32, 32, 0.1))}
-${card(32, 24, 14, 21, 18, symbol("espada", 39, 34, 0.1))}
+  strongest_hand: `${card(18, 24, 14, 21, -18, symbol("sword", 25, 34, 0.1))}
+${card(25, 22, 14, 21, 0, symbol("club", 32, 32, 0.1))}
+${card(32, 24, 14, 21, 18, symbol("sword", 39, 34, 0.1))}
 <path d="M24 19 l2 -7 4 4 2 -6 2 6 4 -4 2 7 z" fill="${AMBER}" stroke="#92400e" stroke-width="1"/>`,
-  // two cards of one suit: the tanto
-  best_tanto: `${card(19, 18, 16, 25, -10, symbol("copa", 27, 30, 0.12))}
-${card(29, 18, 16, 25, 10, symbol("copa", 37, 30, 0.12))}
+  // two cards of one suit: the tally
+  best_tally: `${card(19, 18, 16, 25, -10, symbol("cup", 27, 30, 0.12))}
+${card(29, 18, 16, 25, 10, symbol("cup", 37, 30, 0.12))}
 <text x="32" y="53" text-anchor="middle" font-family="${FONT}" font-size="10" font-weight="bold" fill="${AMBER}">33</text>`,
-  // a carnival mask: the faroles
+  // a carnival mask: the bluffs
   liar: `<path d="M14 26 q18 -8 36 0 q0 12 -10 13 q-5 0 -8 -5 q-3 5 -8 5 q-10 -1 -10 -13 z" fill="#a855f7" stroke="#3b0764" stroke-width="1.5"/>
 <ellipse cx="24.5" cy="29" rx="4" ry="2.6" fill="#1c1006"/><ellipse cx="39.5" cy="29" rx="4" ry="2.6" fill="#1c1006"/>
 <path d="M50 26 q6 -8 3 -14" fill="none" stroke="${AMBER}" stroke-width="2" stroke-linecap="round"/>`,
@@ -353,7 +353,7 @@ ${card(29, 18, 16, 25, 10, symbol("copa", 37, 30, 0.12))}
 <rect x="16" y="42" width="32" height="5" rx="1.5" fill="${EMBER}" stroke="#92400e" stroke-width="1.2"/>
 <circle cx="32" cy="34" r="2.6" fill="#b3261e"/><circle cx="23" cy="36" r="1.8" fill="#1f4e8c"/><circle cx="41" cy="36" r="1.8" fill="#2e6b30"/>`,
   // a trophy
-  rondas: `<path d="M22 15 h20 v9 a10 10 0 0 1 -20 0 z" fill="${AMBER}" stroke="#92400e" stroke-width="1.5"/>
+  rounds: `<path d="M22 15 h20 v9 a10 10 0 0 1 -20 0 z" fill="${AMBER}" stroke="#92400e" stroke-width="1.5"/>
 <path d="M22 18 h-5 a5 5 0 0 0 6 9 M42 18 h5 a5 5 0 0 1 -6 9" fill="none" stroke="${AMBER}" stroke-width="2.2"/>
 <rect x="29.5" y="33" width="5" height="7" fill="${EMBER}"/><rect x="23" y="40" width="18" height="6" rx="1.5" fill="${EMBER}" stroke="#92400e" stroke-width="1.2"/>`,
   // a megaphone and its noise
@@ -382,34 +382,34 @@ ${STAT_GLYPHS[key]}`,
 
 const MARK = "#fff7d6";
 const MARKER_GLYPHS = {
-  estrella: `<path d="M16 6.5 l2.6 5.6 6.1 .7 -4.5 4.2 1.2 6 -5.4 -3 -5.4 3 1.2 -6 -4.5 -4.2 6.1 -.7 z" fill="${MARK}"/>`,
-  luna: `<path d="M19.5 7.5 a9 9 0 1 0 5 14.5 a7.2 7.2 0 1 1 -5 -14.5 z" fill="${MARK}"/>`,
+  star: `<path d="M16 6.5 l2.6 5.6 6.1 .7 -4.5 4.2 1.2 6 -5.4 -3 -5.4 3 1.2 -6 -4.5 -4.2 6.1 -.7 z" fill="${MARK}"/>`,
+  moon: `<path d="M19.5 7.5 a9 9 0 1 0 5 14.5 a7.2 7.2 0 1 1 -5 -14.5 z" fill="${MARK}"/>`,
   sol: `<circle cx="16" cy="16" r="4.6" fill="${MARK}"/><g stroke="${MARK}" stroke-width="2" stroke-linecap="round"><line x1="16" y1="6" x2="16" y2="8.5"/><line x1="16" y1="23.5" x2="16" y2="26"/><line x1="6" y1="16" x2="8.5" y2="16"/><line x1="23.5" y1="16" x2="26" y2="16"/><line x1="8.9" y1="8.9" x2="10.7" y2="10.7"/><line x1="21.3" y1="21.3" x2="23.1" y2="23.1"/><line x1="8.9" y1="23.1" x2="10.7" y2="21.3"/><line x1="21.3" y1="10.7" x2="23.1" y2="8.9"/></g>`,
-  corazon: `<path d="M16 25 C9 19.5 6.5 16.5 6.5 12.8 a4.8 4.8 0 0 1 9.5 -1.4 a4.8 4.8 0 0 1 9.5 1.4 C25.5 16.5 23 19.5 16 25 z" fill="${MARK}"/>`,
-  diamante: `<path d="M16 6 l7.5 10 -7.5 10 -7.5 -10 z" fill="${MARK}"/>`,
-  pica: `<path d="M16 6.5 C11 11.5 7.5 14 7.5 17.3 a4 4 0 0 0 7 2.6 l-1.5 4.6 h6 l-1.5 -4.6 a4 4 0 0 0 7 -2.6 C24.5 14 21 11.5 16 6.5 z" fill="${MARK}"/>`,
-  trebol: `<g fill="${MARK}"><circle cx="16" cy="11" r="4"/><circle cx="11" cy="17" r="4"/><circle cx="21" cy="17" r="4"/><path d="M16 15 l2 10 h-4 z"/></g>`,
-  rayo: `<path d="M18.5 5.5 l-9 12 h5.5 l-2 9 9 -12 h-5.5 z" fill="${MARK}"/>`,
-  llama: `<path d="M16 5.5 c1 4.5 6.5 7 6.5 13 a6.5 6.5 0 0 1 -13 0 c0 -3 1.5 -5 3 -6.5 c0 2.5 1 4 2.5 4.5 c-1 -4 -.5 -7.5 1 -11 z" fill="${MARK}"/>`,
-  gota: `<path d="M16 6 c3.5 5 7 8.5 7 12.5 a7 7 0 0 1 -14 0 c0 -4 3.5 -7.5 7 -12.5 z" fill="${MARK}"/>`,
-  hoja: `<path d="M8 24 c0 -10 6 -16 17 -17 c-.5 11 -6.5 17 -17 17 z" fill="${MARK}"/><path d="M8 24 l10 -10" stroke="#00000055" stroke-width="1.4" stroke-linecap="round"/>`,
-  corona: `<path d="M7 21.5 l-1 -11 5.5 4.5 4.5 -7 4.5 7 5.5 -4.5 -1 11 z" fill="${MARK}"/><rect x="7" y="22.5" width="18" height="3" rx="1" fill="${MARK}"/>`,
-  ancla: `<g fill="none" stroke="${MARK}" stroke-width="2.2" stroke-linecap="round"><circle cx="16" cy="8.5" r="2.3"/><line x1="16" y1="10.8" x2="16" y2="25"/><line x1="11.5" y1="14" x2="20.5" y2="14"/><path d="M8.5 18.5 a7.5 7.5 0 0 0 15 0"/></g>`,
-  escudo: `<path d="M16 6 l8.5 3 v6 c0 5.5 -3.8 9 -8.5 11 c-4.7 -2 -8.5 -5.5 -8.5 -11 v-6 z" fill="${MARK}"/>`,
-  llave: `<g fill="none" stroke="${MARK}" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="4"/><line x1="14" y1="14" x2="24.5" y2="24.5"/><line x1="20" y1="20" x2="17.5" y2="22.5"/><line x1="23" y1="23" x2="20.5" y2="25.5"/></g>`,
+  heart: `<path d="M16 25 C9 19.5 6.5 16.5 6.5 12.8 a4.8 4.8 0 0 1 9.5 -1.4 a4.8 4.8 0 0 1 9.5 1.4 C25.5 16.5 23 19.5 16 25 z" fill="${MARK}"/>`,
+  diamond: `<path d="M16 6 l7.5 10 -7.5 10 -7.5 -10 z" fill="${MARK}"/>`,
+  spade: `<path d="M16 6.5 C11 11.5 7.5 14 7.5 17.3 a4 4 0 0 0 7 2.6 l-1.5 4.6 h6 l-1.5 -4.6 a4 4 0 0 0 7 -2.6 C24.5 14 21 11.5 16 6.5 z" fill="${MARK}"/>`,
+  clover: `<g fill="${MARK}"><circle cx="16" cy="11" r="4"/><circle cx="11" cy="17" r="4"/><circle cx="21" cy="17" r="4"/><path d="M16 15 l2 10 h-4 z"/></g>`,
+  bolt: `<path d="M18.5 5.5 l-9 12 h5.5 l-2 9 9 -12 h-5.5 z" fill="${MARK}"/>`,
+  flame: `<path d="M16 5.5 c1 4.5 6.5 7 6.5 13 a6.5 6.5 0 0 1 -13 0 c0 -3 1.5 -5 3 -6.5 c0 2.5 1 4 2.5 4.5 c-1 -4 -.5 -7.5 1 -11 z" fill="${MARK}"/>`,
+  drop: `<path d="M16 6 c3.5 5 7 8.5 7 12.5 a7 7 0 0 1 -14 0 c0 -4 3.5 -7.5 7 -12.5 z" fill="${MARK}"/>`,
+  leaf: `<path d="M8 24 c0 -10 6 -16 17 -17 c-.5 11 -6.5 17 -17 17 z" fill="${MARK}"/><path d="M8 24 l10 -10" stroke="#00000055" stroke-width="1.4" stroke-linecap="round"/>`,
+  crown: `<path d="M7 21.5 l-1 -11 5.5 4.5 4.5 -7 4.5 7 5.5 -4.5 -1 11 z" fill="${MARK}"/><rect x="7" y="22.5" width="18" height="3" rx="1" fill="${MARK}"/>`,
+  anchor: `<g fill="none" stroke="${MARK}" stroke-width="2.2" stroke-linecap="round"><circle cx="16" cy="8.5" r="2.3"/><line x1="16" y1="10.8" x2="16" y2="25"/><line x1="11.5" y1="14" x2="20.5" y2="14"/><path d="M8.5 18.5 a7.5 7.5 0 0 0 15 0"/></g>`,
+  shield: `<path d="M16 6 l8.5 3 v6 c0 5.5 -3.8 9 -8.5 11 c-4.7 -2 -8.5 -5.5 -8.5 -11 v-6 z" fill="${MARK}"/>`,
+  key: `<g fill="none" stroke="${MARK}" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="4"/><line x1="14" y1="14" x2="24.5" y2="24.5"/><line x1="20" y1="20" x2="17.5" y2="22.5"/><line x1="23" y1="23" x2="20.5" y2="25.5"/></g>`,
   ojo: `<path d="M5.5 16 c5.5 -8 15.5 -8 21 0 c-5.5 8 -15.5 8 -21 0 z" fill="${MARK}"/><circle cx="16" cy="16" r="3.6" fill="#1c1006"/>`,
-  campana: `<path d="M16 6.5 c-4.5 0 -7 3.5 -7 8 v4 l-2 3 h18 l-2 -3 v-4 c0 -4.5 -2.5 -8 -7 -8 z" fill="${MARK}"/><circle cx="16" cy="24.2" r="2.1" fill="${MARK}"/>`,
-  bandera: `<line x1="9" y1="6" x2="9" y2="26" stroke="${MARK}" stroke-width="2.2" stroke-linecap="round"/><path d="M10 7 h14 l-3.5 4.5 3.5 4.5 h-14 z" fill="${MARK}"/>`,
+  bell: `<path d="M16 6.5 c-4.5 0 -7 3.5 -7 8 v4 l-2 3 h18 l-2 -3 v-4 c0 -4.5 -2.5 -8 -7 -8 z" fill="${MARK}"/><circle cx="16" cy="24.2" r="2.1" fill="${MARK}"/>`,
+  flag: `<line x1="9" y1="6" x2="9" y2="26" stroke="${MARK}" stroke-width="2.2" stroke-linecap="round"/><path d="M10 7 h14 l-3.5 4.5 3.5 4.5 h-14 z" fill="${MARK}"/>`,
   diana: `<circle cx="16" cy="16" r="9.5" fill="none" stroke="${MARK}" stroke-width="2.2"/><circle cx="16" cy="16" r="5.3" fill="none" stroke="${MARK}" stroke-width="2.2"/><circle cx="16" cy="16" r="1.8" fill="${MARK}"/>`,
-  triangulo: `<path d="M16 6.5 l10 17.5 h-20 z" fill="${MARK}"/>`,
-  hexagono: `<path d="M16 6 l8.7 5 v10 l-8.7 5 -8.7 -5 v-10 z" fill="${MARK}"/>`,
-  cruz: `<path d="M13 6.5 h6 v6.5 h6.5 v6 h-6.5 v6.5 h-6 v-6.5 h-6.5 v-6 h6.5 z" fill="${MARK}"/>`,
-  ola: `<g fill="none" stroke="${MARK}" stroke-width="2.4" stroke-linecap="round"><path d="M6 12 q2.5 -3 5 0 t5 0 t5 0 t5 0"/><path d="M6 17 q2.5 -3 5 0 t5 0 t5 0 t5 0"/><path d="M6 22 q2.5 -3 5 0 t5 0 t5 0 t5 0"/></g>`,
-  montana: `<path d="M5.5 24.5 l7.5 -13 4 6.5 3 -4.5 6.5 11 z" fill="${MARK}"/>`,
-  arbol: `<path d="M16 5.5 l6 8 h-3 l5 7 h-16 l5 -7 h-3 z" fill="${MARK}"/><rect x="14.5" y="20.5" width="3" height="5" fill="${MARK}"/>`,
-  pez: `<path d="M6.5 16 c4 -6 11 -6.5 15 0 c-4 6.5 -11 6 -15 0 z M21 16 l5 -4.5 v9 z" fill="${MARK}"/><circle cx="11" cy="15" r="1.3" fill="#1c1006"/>`,
-  pajaro: `<path d="M5.5 13 c3.5 -2 7.5 -1 10.5 3 c3 -4 7 -5 10.5 -3 c-4 .5 -7.5 3.5 -10.5 9 c-3 -5.5 -6.5 -8.5 -10.5 -9 z" fill="${MARK}"/>`,
-  herradura: `<path d="M10 8 v8 a6 6 0 0 0 12 0 v-8" fill="none" stroke="${MARK}" stroke-width="4" stroke-linecap="round"/>`,
+  triangle: `<path d="M16 6.5 l10 17.5 h-20 z" fill="${MARK}"/>`,
+  hexagon: `<path d="M16 6 l8.7 5 v10 l-8.7 5 -8.7 -5 v-10 z" fill="${MARK}"/>`,
+  cross: `<path d="M13 6.5 h6 v6.5 h6.5 v6 h-6.5 v6.5 h-6 v-6.5 h-6.5 v-6 h6.5 z" fill="${MARK}"/>`,
+  wave: `<g fill="none" stroke="${MARK}" stroke-width="2.4" stroke-linecap="round"><path d="M6 12 q2.5 -3 5 0 t5 0 t5 0 t5 0"/><path d="M6 17 q2.5 -3 5 0 t5 0 t5 0 t5 0"/><path d="M6 22 q2.5 -3 5 0 t5 0 t5 0 t5 0"/></g>`,
+  mountain: `<path d="M5.5 24.5 l7.5 -13 4 6.5 3 -4.5 6.5 11 z" fill="${MARK}"/>`,
+  tree: `<path d="M16 5.5 l6 8 h-3 l5 7 h-16 l5 -7 h-3 z" fill="${MARK}"/><rect x="14.5" y="20.5" width="3" height="5" fill="${MARK}"/>`,
+  fish: `<path d="M6.5 16 c4 -6 11 -6.5 15 0 c-4 6.5 -11 6 -15 0 z M21 16 l5 -4.5 v9 z" fill="${MARK}"/><circle cx="11" cy="15" r="1.3" fill="#1c1006"/>`,
+  bird: `<path d="M5.5 13 c3.5 -2 7.5 -1 10.5 3 c3 -4 7 -5 10.5 -3 c-4 .5 -7.5 3.5 -10.5 9 c-3 -5.5 -6.5 -8.5 -10.5 -9 z" fill="${MARK}"/>`,
+  horseshoe: `<path d="M10 8 v8 a6 6 0 0 0 12 0 v-8" fill="none" stroke="${MARK}" stroke-width="4" stroke-linecap="round"/>`,
   nota: `<path d="M13 21 v-13.5 l11 -2.5 v13" fill="none" stroke="${MARK}" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="10.5" cy="21.5" rx="3.3" ry="2.6" fill="${MARK}"/><ellipse cx="21.5" cy="18.5" rx="3.3" ry="2.6" fill="${MARK}"/>`,
   flor: `<g fill="${MARK}"><circle cx="16" cy="10" r="3.8"/><circle cx="21.7" cy="14.2" r="3.8"/><circle cx="19.5" cy="21" r="3.8"/><circle cx="12.5" cy="21" r="3.8"/><circle cx="10.3" cy="14.2" r="3.8"/></g><circle cx="16" cy="16" r="2.8" fill="#fcd34d"/>`,
 };
@@ -467,7 +467,7 @@ function write(path, content) {
 }
 
 for (const suit of Object.keys(SUITS)) write(`suits/${suit}.svg`, suitIcon(suit));
-write("ui/fosforos.svg", fosforos());
+write("ui/matchsticks.svg", matchsticks());
 write("ui/bot.svg", bot());
 for (const { key, color } of MARKERS) write(`ui/markers/${key}.svg`, marker(key, color));
 for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medallion(key));
@@ -534,5 +534,5 @@ await sharp(wood(), { raw: { width: WOOD, height: WOOD, channels: 3 } })
   .webp({ quality: 75 })
   .toFile(join(STATIC, "ui/wood-grain.webp"));
 console.log(
-  "wrote suit icons, fósforos, bot, markers, stat medallions, favicon, logo, app icons and wood",
+  "wrote suit icons, matchsticks, bot, markers, stat medallions, favicon, logo, app icons and wood",
 );

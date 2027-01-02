@@ -9,14 +9,14 @@ A hunter trained against rl-psro (Nash-weighted sampling + magnet, note 0038) wi
 ## Command
 
 ```
-pnpm lab rl --partidos 1 --memory 1 --init rl-psro --self 0 --league 0 --pool rl-psro --eval-pool rl-psro --gate smart-tuned-1 --iterations 15 --workers 2 --slug hunter-psro --hypothesis 'A hunter trained against rl-psro (Nash-weighted sampling + magnet, note 0038) wins under 67% against it, the champion'\''s exploitability (note 0029)'
+pnpm lab rl --matches 1 --memory 1 --init rl-psro --self 0 --league 0 --pool rl-psro --eval-pool rl-psro --gate smart-tuned-1 --iterations 15 --workers 2 --slug hunter-psro --hypothesis 'A hunter trained against rl-psro (Nash-weighted sampling + magnet, note 0038) wins under 67% against it, the champion'\''s exploitability (note 0029)'
 ```
 
 ## Results
 
 Stopped after 8 of 15 iterations: the answer was already clear.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | -------------- |
 | 1         | 2,806,131     | 0.021       | 0.32    | 61.2%             | +29.2% +/- 1.6   | yes (league 1) |
 | 2         | 5,391,501     | 0.098       | 0.34    | 66.3%             | +34.3% +/- 1.7   | yes (league 2) |

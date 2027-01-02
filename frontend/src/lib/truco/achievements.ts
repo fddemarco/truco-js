@@ -1,5 +1,5 @@
 /**
- * Truco's achievements: what they are, and what a finished partido adds to each. The numbers come
+ * Truco's achievements: what they are, and what a finished match adds to each. The numbers come
  * from the view's `player_stats` (backend/app/games/stats.py), which logs what only these need.
  */
 import type { GameView } from "$lib/api/client";
@@ -8,17 +8,17 @@ import { championLevel } from "../bots/teamCatalog.ts";
 import { TITLES, type Title } from "../bots/titles.ts";
 import { GLYPHS } from "./medals.ts";
 
-/** The achievement of winning in each format; `todo_terreno` is winning in all of them. */
+/** The achievement of winning in each format; `all_rounder` is winning in all of them. */
 const OF_FORMAT: Record<GameView["format"], string> = {
-  pica_pica: "solista",
-  parejas: "dupla",
-  parejas_pica_pica: "dupla_picante",
-  redonda: "mesa_redonda",
-  reglamento: "de_reglamento",
+  pica_pica: "soloist",
+  pairs: "duo",
+  pairs_pica_pica: "spicy_duo",
+  full_table: "full_crew",
+  rulebook: "by_the_book",
 };
-const CHAMPIONS = ["barrial", "provincial", "nacional", "mundial"] as const satisfies Title[];
-const BEST: Material[] = ["bronce", "plata", "oro", "diamante"];
-const ALL: Material[] = ["madera", "piedra", ...BEST];
+const CHAMPIONS = ["neighborhood", "provincial", "national", "world"] as const satisfies Title[];
+const BEST: Material[] = ["bronze", "silver", "gold", "diamond"];
+const ALL: Material[] = ["wood", "stone", ...BEST];
 
 const levels = (materials: Material[], goals: number[]): Level[] =>
   goals.map((goal, i) => ({ material: materials[i], goal }));
@@ -44,84 +44,84 @@ const make =
     levels: its,
     ...(lowestOf && { lowestOf }),
   });
-const trayectoria = make("trayectoria");
-const rivales = make("rivales");
-const hazana = make("hazanas");
+const career = make("career");
+const opponents = make("opponents");
+const feat = make("feats");
 
 const LIST: Achievement[] = [
-  trayectoria("ganador", ["Ganador", "Winner"], ["Partidos ganados", "Partidos won"], WINS),
-  trayectoria(
-    "solista",
+  career("winner", ["Ganador", "Winner"], ["Partidos ganados", "Matches won"], WINS),
+  career(
+    "soloist",
     ["Solista", "Soloist"],
-    ["Partidos ganados uno contra uno", "Partidos won one against one"],
+    ["Partidos ganados uno contra uno", "Matches won one against one"],
     WINS,
   ),
-  trayectoria(
-    "dupla",
+  career(
+    "duo",
     ["Dupla", "Duo"],
-    ["Partidos ganados de a dos sin pica-pica", "Partidos won two against two without pica-pica"],
+    ["Partidos ganados de a dos sin pica-pica", "Matches won two against two without pica-pica"],
     WINS,
   ),
-  trayectoria(
-    "dupla_picante",
+  career(
+    "spicy_duo",
     ["Dupla picante", "Spicy duo"],
-    ["Partidos ganados de a dos con pica-pica", "Partidos won two against two with pica-pica"],
+    ["Partidos ganados de a dos con pica-pica", "Matches won two against two with pica-pica"],
     WINS,
   ),
-  trayectoria(
-    "mesa_redonda",
+  career(
+    "full_crew",
     ["Mesa redonda", "Round table"],
     [
       "Partidos ganados de a tres sin pica-pica",
-      "Partidos won three against three without pica-pica",
+      "Matches won three against three without pica-pica",
     ],
     WINS,
   ),
-  trayectoria(
-    "de_reglamento",
+  career(
+    "by_the_book",
     ["De reglamento", "By the book"],
-    ["Partidos ganados de a tres con pica-pica", "Partidos won three against three with pica-pica"],
+    ["Partidos ganados de a tres con pica-pica", "Matches won three against three with pica-pica"],
     WINS,
   ),
-  trayectoria(
-    "todo_terreno",
+  career(
+    "all_rounder",
     ["Todo terreno", "All-terrain"],
     [
       "Partidos ganados en cada uno de los cinco formatos",
-      "Partidos won in each of the five formats",
+      "Matches won in each of the five formats",
     ],
     WINS,
     Object.values(OF_FORMAT),
   ),
-  trayectoria(
-    "agresivo",
+  career(
+    "aggressive",
     ["Agresivo", "Aggressive"],
     [
       "Quieros en los partidos donde nadie dijo más que vos",
-      "Quieros in partidos where nobody said more than you",
+      "Quieros in matches where nobody said more than you",
     ],
     ANSWERS,
   ),
-  trayectoria(
-    "prudente",
+  career(
+    "prudent",
     ["Prudente", "Prudent"],
     [
       "No quieros en los partidos donde nadie dijo más que vos",
-      "No quieros in partidos where nobody said more than you",
+      "No quieros in matches where nobody said more than you",
     ],
     ANSWERS,
   ),
-  trayectoria(
-    "ruidoso",
+  career(
+    "loud",
     ["Ruidoso", "Loud"],
     [
       "Cantos en los partidos donde nadie cantó más que vos",
-      "Cantos in partidos where nobody sang more than you",
+      "Calls in matches where nobody sang more than you",
     ],
     levels(ALL, [2, 15, 40, 80, 160, 400]),
   ),
-  trayectoria(
-    "mentiroso",
+  career(
+    "bluffer",
     ["Mentiroso", "Liar"],
     [
       "Retrucos y vale cuatro que no te quisieron sin tener nada mejor que un tres",
@@ -129,30 +129,30 @@ const LIST: Achievement[] = [
     ],
     levels(ALL, [1, 5, 10, 25, 50, 125]),
   ),
-  trayectoria(
-    "cara_de_truco",
+  career(
+    "truco_face",
     ["Cara de truco", "Truco face"],
     [
       "Partidos ganados en equipo con una seña en cada mano en que te tocó jugar",
-      "Team partidos won with a seña in every mano where you got to play",
+      "Team matches won with a signal in every hand where you got to play",
     ],
     FACES,
   ),
-  trayectoria(
-    "cara_de_poker",
+  career(
+    "poker_face",
     ["Cara de póker", "Poker face"],
-    ["Partidos ganados en equipo sin hacer una seña", "Team partidos won without a single seña"],
+    ["Partidos ganados en equipo sin hacer una seña", "Team matches won without a single signal"],
     FACES,
   ),
 
-  rivales(
-    "mano_a_mano",
+  opponents(
+    "heads_up",
     ["Mano a mano", "Head to head"],
     ["Ganale uno contra uno al campeón", "Beat the champion one against one"],
     TITLED,
   ),
-  rivales(
-    "duelo_de_equipos",
+  opponents(
+    "team_duel",
     ["Duelo de equipos", "Team duel"],
     [
       "Ganale a un equipo de campeones sin ninguno en el tuyo",
@@ -160,8 +160,8 @@ const LIST: Achievement[] = [
     ],
     TITLED,
   ),
-  rivales(
-    "los_conozco_a_todos",
+  opponents(
+    "know_them_all",
     ["Los conozco a todos", "I know them all"],
     [
       "Bots distintos a los que les ganaste uno contra uno",
@@ -170,93 +170,93 @@ const LIST: Achievement[] = [
     levels(BEST, [3, 6, 10, 16]),
   ),
 
-  hazana(
-    "sin_achicarse",
+  feat(
+    "no_backing_down",
     ["Sin achicarse", "No backing down"],
-    ["Ganá sin un solo no quiero y sin irte al mazo", "Win without a no quiero or going al mazo"],
+    ["Ganá sin un solo no quiero y sin irte al mazo", "Win without a no quiero or folding"],
     ONCE,
   ),
-  hazana(
-    "mudo",
+  feat(
+    "silent",
     ["Mudo", "Silent"],
-    ["Ganá sin cantar nada en todo el partido", "Win without singing a single canto"],
+    ["Ganá sin cantar nada en todo el partido", "Win without singing a single call"],
     ONCE,
   ),
-  hazana(
-    "maestro_del_engano",
+  feat(
+    "master_of_deceit",
     ["Maestro del engaño", "Master of deceit"],
     [
       "Que no te quieran un retruco o un vale cuatro en la última ronda con solo un cuatro en la mano",
-      "Get a no quiero to a retruco or a vale cuatro in the last ronda with only a four in hand",
+      "Get a no quiero to a retruco or a vale cuatro in the last round with only a four in hand",
     ],
     ONCE,
   ),
-  hazana(
-    "envido_perfecto",
+  feat(
+    "perfect_envido",
     ["Envido perfecto", "Perfect envido"],
-    ["Ganá un envido querido con 33 siendo mano", "Win an accepted envido with 33 as the mano"],
+    ["Ganá un envido querido con 33 siendo mano", "Win an accepted envido with 33 as the opener"],
     ONCE,
   ),
-  hazana(
-    "ni_a_las_buenas",
-    ["Ni a las buenas", "Stuck in malas"],
-    ["Ganá con los rivales todavía en las malas", "Win with your rivals still in malas"],
+  feat(
+    "not_even_halfway",
+    ["Ni a las buenas", "Stuck in the lower half"],
+    ["Ganá con los rivales todavía en las malas", "Win with your rivals still in the lower half"],
     ONCE,
   ),
-  hazana(
-    "paliza",
+  feat(
+    "thrashing",
     ["Paliza", "Whitewash"],
     ["Ganá con los rivales en cero", "Win with your rivals at zero"],
     ONCE,
   ),
-  hazana(
-    "por_un_pelo",
+  feat(
+    "by_a_hair",
     ["Por un pelo", "By a hair"],
     ["Ganá cuando a los rivales les faltaba un punto", "Win with your rivals one point short"],
     ONCE,
   ),
-  hazana(
-    "de_entre_los_muertos",
+  feat(
+    "back_from_the_dead",
     ["De entre los muertos", "Back from the dead"],
     ["Ganá después de ir perdiendo por 15", "Win after trailing by 15"],
     ONCE,
   ),
-  hazana(
-    "duelo_de_anchos",
-    ["Duelo de anchos", "Duel of aces"],
+  feat(
+    "duel_of_anchos",
+    ["Duelo de anchos", "Duel of anchos"],
     [
       "Matá el ancho de basto de un rival con tu ancho de espadas",
-      "Beat a rival's ancho de basto with your ancho de espadas",
+      "Beat a rival's ancho of clubs with your ancho of swords",
     ],
     ONCE,
   ),
-  hazana(
-    "mano_sonada",
+  feat(
+    "famous_hand",
     ["La mano soñada", "The dream hand"],
     [
       "Recibí los dos anchos y el siete de espadas en la misma mano",
-      "Be dealt both anchos and the siete de espadas in one mano",
+      "Be dealt both anchos and the seven of swords in one hand",
     ],
     ONCE,
   ),
 ];
 
-/** The hazañas are of a whole partido, by the reglamento's cards. */
-const WHOLE_PARTIDO = 30;
+/** The feats are of a whole match, by the rulebook's cards. */
+const WHOLE_MATCH = 30;
 const TRAILING = 15;
-/** The hazañas that the engine itself notices, by the names it gives them. */
-const SEEN = ["maestro_del_engano", "envido_perfecto", "duelo_de_anchos", "mano_sonada"];
+/** The feats that the engine itself notices, by the names it gives them. */
+const SEEN = ["master_of_deceit", "perfect_envido", "duel_of_anchos", "famous_hand"];
 
 type Stats = GameView["player_stats"][number];
 
 export default {
   intro: {
     es: "Cuentan los partidos terminados, sin la ayuda del campeón.",
-    en: "Finished partidos count, without the champion's help.",
+    en: "Finished matches count, without the champion's help.",
   },
-  hazanas: {
+  feats: {
     es: "Una sola vez, en un partido a 30: casi nunca pasan sin buscarlas.",
-    en: "Just once, in a partido to 30: they hardly ever happen unless you try.",
+    en: "Just once, in a match to 30: they hardly ever happen unless you try.",
   },
   list: LIST,
 
@@ -268,7 +268,7 @@ export default {
     const add = (id: Glyph, n = 1) => n > 0 && deeds.push({ id, add: n });
 
     if (won) {
-      add("ganador");
+      add("winner");
       add(OF_FORMAT[view.format] as Glyph);
     }
 
@@ -277,22 +277,22 @@ export default {
       const most = Math.max(...view.player_stats.map(count));
       for (const p of mine) if (count(p) === most) add(id, most);
     };
-    ifTheMost("agresivo", (p) => p.quieros);
-    ifTheMost("prudente", (p) => p.no_quieros);
-    const cantos = (p: Stats) => p.truco_cantos + p.envido_cantos;
-    ifTheMost("ruidoso", cantos);
-    for (const p of mine) add("mentiroso", p.good_bluffs);
+    ifTheMost("aggressive", (p) => p.quieros);
+    ifTheMost("prudent", (p) => p.no_quieros);
+    const calls = (p: Stats) => p.truco_calls + p.envido_calls;
+    ifTheMost("loud", calls);
+    for (const p of mine) add("bluffer", p.good_bluffs);
 
-    // Who plays the whole team has nobody to make a seña to.
+    // Who plays the whole team has nobody to make a signal to.
     const [me] = mine;
-    if (won && mine.length === 1 && me.sena_turns) {
-      if (me.sena_manos === me.sena_turns) add("cara_de_truco");
-      if (!me.senas) add("cara_de_poker");
+    if (won && mine.length === 1 && me.signal_turns) {
+      if (me.signal_hands === me.signal_turns) add("truco_face");
+      if (!me.signals) add("poker_face");
     }
 
     if (won) deeds.push(...(await beaten(view, team, bots)));
 
-    if (view.target < WHOLE_PARTIDO) return deeds;
+    if (view.target < WHOLE_MATCH) return deeds;
     const once = (id: Glyph, done: boolean) => done && deeds.push({ id, reach: 1 });
     for (const id of SEEN)
       once(
@@ -302,17 +302,17 @@ export default {
     if (won && mine.length) {
       const theirs = view.score[1 - team];
       once(
-        "sin_achicarse",
-        mine.every((p) => !p.no_quieros && !p.mazos),
+        "no_backing_down",
+        mine.every((p) => !p.no_quieros && !p.decks),
       );
       once(
-        "mudo",
-        mine.every((p) => !cantos(p)),
+        "silent",
+        mine.every((p) => !calls(p)),
       );
-      once("ni_a_las_buenas", theirs <= view.malas_max);
-      once("paliza", theirs === 0);
-      once("por_un_pelo", theirs === view.target - 1);
-      once("de_entre_los_muertos", (mine[0].behind ?? 0) >= TRAILING);
+      once("not_even_halfway", theirs <= view.lower_half_max);
+      once("thrashing", theirs === 0);
+      once("by_a_hair", theirs === view.target - 1);
+      once("back_from_the_dead", (mine[0].behind ?? 0) >= TRAILING);
     }
     return deeds;
   },
@@ -331,13 +331,13 @@ async function beaten(
     // Only when there is one to look up: the roster brings the bots' weights.
     const bot = (await import("../bots/roster.ts")).ratedBot(rivals[0]);
     if (!bot) return [];
-    const met: Deed = { id: "los_conozco_a_todos", meet: bot.key };
+    const met: Deed = { id: "know_them_all", meet: bot.key };
     const champion = place(bot.title);
-    return champion ? [met, { id: "mano_a_mano", reach: champion }] : [met];
+    return champion ? [met, { id: "heads_up", reach: champion }] : [met];
   }
   const partners = view.seats.filter((s) => s.team === team).map((s) => bots[s.seat]);
   if (partners.some((name) => name && championLevel(name))) return [];
   // The whole team is worth what its weakest champion is.
   const weakest = Math.min(...rivals.map((name) => place(championLevel(name)?.title)));
-  return weakest ? [{ id: "duelo_de_equipos", reach: weakest }] : [];
+  return weakest ? [{ id: "team_duel", reach: weakest }] : [];
 }

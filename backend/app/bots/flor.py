@@ -13,7 +13,7 @@ from app.truco.hand import Action, ActionKind, Contest
 K = ActionKind
 
 # The chance of holding the best flor from which each move pays. No quiero gives 4 and losing a
-# contraflor 6, so it takes a poor flor not to play it; al resto may be the whole partido.
+# contraflor 6, so it takes a poor flor not to play it; al resto may be the whole match.
 CONTRAFLOR = 0.4
 ACCEPT_CONTRAFLOR = 0.3
 AL_RESTO = 0.92
@@ -22,11 +22,11 @@ ACCEPT_AL_RESTO = 0.65
 
 def flor_chance(contest: Contest, seat: int) -> float:
     """The chance that `seat`'s flor beats a rival's, any three cards of a suit it doesn't hold
-    being as likely. A tie goes to whoever is closer to mano."""
+    being as likely. A tie goes to whoever is closer to the opener."""
     mine = flor_value(contest.dealt[seat])
     assert mine is not None
     held = set(contest.dealt[seat])
-    wins_ties = seat == contest.mano
+    wins_ties = seat == contest.opener
     won = total = 0
     for suit in Suit:
         unseen = [c for c in new_deck() if c.suit == suit and c not in held]

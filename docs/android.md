@@ -6,17 +6,17 @@ The app is the website's code, built for a phone (`docs/adr/2026-12-24-phones-ge
 
 The website is the developer build. Open `/dev`:
 
-1. **Ver este navegador como: La app** shows what the app's players will see, shop included, with purchases that charge nobody.
-2. Switch features on and off, for the site and for the app, and choose each game: not there, coming soon, or playable. What the app can't have yet says why. **En desuso** turns something off for everyone, until its code is deleted. Only this browser sees the changes.
-3. Set how long each event of a game is shown, under **Tiempos en pantalla**. **Probar** opens the game with a panel at the table: a change is seen from the next event on, and **Ver** shows the last one of that kind again. The times are the same for the site and the app.
-4. **Publicar** gives you the new `published.json`: copy it, open it on GitHub from there, paste it over all of the file, and commit it to a new branch with a pull request. Its checks run on that combination, and the Android workflow builds its APK.
+1. **See this browser as: The app** shows what the app's players will see, shop included, with purchases that charge nobody.
+2. Switch features on and off, for the site and for the app, and choose each game: not there, coming soon, or playable. What the app can't have yet says why. **Deprecated** turns something off for everyone, until its code is deleted. Only this browser sees the changes.
+3. Set how long each event of a game is shown, under **Times on screen**. **Try it** opens the game with a panel at the table: a change is seen from the next event on, and **Ver** shows the last one of that kind again. The times are the same for the site and the app.
+4. **Publish** gives you the new `published.json`: copy it, open it on GitHub from there, paste it over all of the file, and commit it to a new branch with a pull request. Its checks run on that combination, and the Android workflow builds its APK.
 5. Merge it and release a version (`docs/deployment.md`, section 6): the site has it. For the app's players, make the Android release after that.
 
-**Medir la cámara**, under the voice and camera's flag, tests how many señas the camera reads right ([experiments.md](experiments.md)).
+**Medir la cámara**, under the voice and camera's flag, tests how many signals the camera reads right ([experiments.md](experiments.md)).
 
-**Ver y escuchar**, in `/dev`, opens a popup with the app's animations (the MVP's scenes and the words over the table), pictures and sounds, to see and hear them without playing. Tick there the voices that each avatar can say as the MVP: it is a change like the others, published in the same way.
+**Look and listen**, in `/dev`, opens a popup with the app's animations (the MVP's scenes and the words over the table), pictures and sounds, to see and hear them without playing. Tick there the voices that each avatar can say as the MVP: it is a change like the others, published in the same way.
 
-The first button in `/dev` adds 9999 fósforos, as many times as it is pressed, even with the shop off. Under **Tienda** it also empties the purse, and says how the next pretend purchase goes (bought, pending, cancelled or failed).
+The first button in `/dev` adds 9999 matchsticks, as many times as it is pressed, even with the shop off. Under **Shop** it also empties the purse, and says how the next pretend purchase goes (bought, pending, cancelled or failed).
 
 ## Install it on a phone
 
@@ -55,19 +55,19 @@ Done once, by the owner of the account:
 
    In GitHub, Settings > Secrets and variables > Actions: `ANDROID_KEYSTORE_BASE64` (what the second command printed), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`.
 
-4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today there is one, `ignitro_completo`: name it "Ignitro completo", at about US$4.99 ([what it brings](adr/2026-12-29-the-purchase-brings-the-whole-shop.md)). Until it is active the shop shows it with no price, and it can't be bought. `pet_carpincho` was one before the app was published: don't use that id again. The price that players see is the one set there.
+4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today there is one, `ignitro_full`: name it "Ignitro full", at about US$4.99 ([what it brings](adr/2026-12-29-the-purchase-brings-the-whole-shop.md)). Until it is active the shop shows it with no price, and it can't be bought. `pet_carpincho` was one before the app was published: don't use that id again. The price that players see is the one set there.
 5. **License testers.** Settings > License testing: the accounts listed there buy without being charged, in a version installed from Google Play's internal test.
 6. The store's page: its images (`make marketing`, then `data/marketing/google-play/`), privacy policy (`https://fddemarco.github.io/ignitro-web/privacidad/`), content rating, audience (13-15, 16-17 and 18 and over: [why](adr/2026-12-28-the-app-is-for-13-and-older.md)) and data safety. The app sends us nothing. Google handles the purchases, and the achievements of whoever signs in to Google Play Games.
 
 ### The accounts, if they are turned on one day
 
-The app starts without them ([why](adr/2026-12-29-one-purchase-and-no-server.md)), and their code isn't in it: turning them on in `published.json` puts it back. They need the players' server and Google's ids first: `docs/deployment.md`, section 8. Data safety then has to say that the app sends us a user id (Google's) and what the player has and does with their fósforos, encrypted on the way, and that it can be deleted in the app and at the server's `/api/account/deletion`. What else Google Play asks for because of them:
+The app starts without them ([why](adr/2026-12-29-one-purchase-and-no-server.md)), and their code isn't in it: turning them on in `published.json` puts it back. They need the players' server and Google's ids first: `docs/deployment.md`, section 8. Data safety then has to say that the app sends us a user id (Google's) and what the player has and does with their matchsticks, encrypted on the way, and that it can be deleted in the app and at the server's `/api/account/deletion`. What else Google Play asks for because of them:
 
 - **A way in for its reviewers** ([its rules](https://support.google.com/googleplay/android-developer/answer/15748846)). Make a Google account only for them, without two-step verification, and give its address, its password and how to sign in, in English, in Play Console's app access. It has to work at any time and from any country: without it the app can be rejected. The automatic tests before a release sign in to Google by themselves.
 - **Deleting the account, in the app and on the web** ([its rules](https://support.google.com/googleplay/android-developer/answer/13327111)). Both are built.
-- **A privacy policy, linked in Play Console and inside the app** ([its rules](https://support.google.com/googleplay/android-developer/answer/10144311)), at a public address that isn't a PDF. It is a page of the public site, `https://fddemarco.github.io/ignitro-web/privacidad/`, in the [ignitro-web](https://github.com/fddemarco/ignitro-web) repository ([why](adr/2026-12-29-the-privacy-policy-is-on-the-public-site.md)), and the app links to it in Ajustes, and where it asks to sign in. This one is needed without accounts too, and today it says that nothing is kept. Whatever more is kept about players has to be said there, in both languages and with a new date.
+- **A privacy policy, linked in Play Console and inside the app** ([its rules](https://support.google.com/googleplay/android-developer/answer/10144311)), at a public address that isn't a PDF. It is a page of the public site, `https://fddemarco.github.io/ignitro-web/privacidad/`, in the [ignitro-web](https://github.com/fddemarco/ignitro-web) repository ([why](adr/2026-12-29-the-privacy-policy-is-on-the-public-site.md)), and the app links to it in Settings, and where it asks to sign in. This one is needed without accounts too, and today it says that nothing is kept. Whatever more is kept about players has to be said there, in both languages and with a new date.
 
-When they are turned on, everyone starts again with 200 fósforos, so first decide what happens to those that players have by then, and the achievements that a phone had wait on their page to be collected.
+When they are turned on, everyone starts again with 200 matchsticks, so first decide what happens to those that players have by then, and the achievements that a phone had wait on their page to be collected.
 
 Signing in works only in an app that Google knows by its signing key: the version from Google Play's internal test, not the APKs of the Android workflow.
 
@@ -79,19 +79,19 @@ The app counts them by itself; this makes them show in the player's Google Play 
 2. **Make the file.** `cd frontend && pnpm play-achievements zip` writes `play-achievements.zip`: the 106 levels in Spanish and English, with their points and medals. It has only the games that are in the app: when another one is released, import its rows.
 3. **Import it.** In Achievements, on the same menu: Import achievements, upload the file and save as draft. Check a few before going on: once published, an achievement can't be deleted.
 4. **Bring the ids back.** In Achievements, Get resources shows an XML: save it as a file and run `pnpm play-achievements ids <file.xml>`. It writes `src/lib/achievements/play.json`, which goes in a pull request (the ids aren't secret). If it names some it couldn't find, add them there by hand.
-5. **Try it.** Add yourself under Testers, on the same menu; until the game is published there, only testers can sign in. Turn on **Logros, en los juegos que los tienen** for the app in `/dev`, publish it, and install the version from Google Play's internal test: it doesn't work in the APKs of the Android workflow, which have another key.
+5. **Try it.** Add yourself under Testers, on the same menu; until the game is published there, only testers can sign in. Turn on **Achievements, in the games that have them** for the app in `/dev`, publish it, and install the version from Google Play's internal test: it doesn't work in the APKs of the Android workflow, which have another key.
 6. **Publish** the Play Games Services project (Publishing, on the same menu) with the app's release.
 
 For a new achievement or a new level, add only that one in Play Console by hand, or import a file with just its rows, and bring the ids back again.
 
-The shop's button to share the game (**Fósforos por compartir el juego** in `/dev`) sends the app's page in Google Play, which doesn't exist until the first version is published to everyone: turn it on with that release. Play Console shows the visits it brings under the source `app`.
+The shop's button to share the game (**Matchsticks for sharing the game, in the shop** in `/dev`) sends the app's page in Google Play, which doesn't exist until the first version is published to everyone: turn it on with that release. Play Console shows the visits it brings under the source `app`.
 
 For each version: release the site first, then run the **Android release** workflow with its number (`1.0.0`). It builds what the site runs (the `production` branch), whichever branch you run it from. Then download the `.aab` and upload it in Play Console, first to the internal test. The workflow publishes nothing by itself.
 
 ## The stickers
 
-The app has two packs of stickers, free for everyone, at `/stickers`, behind the `stickers` flag: the avatars making señas, and Ignitro's words, which move.
-The first pack a player adds gives them 500 fósforos (`GIFT` in `lib/stickers/album.svelte.ts`), once ever.
+The app has two packs of stickers, free for everyone, at `/stickers`, behind the `stickers` flag: the avatars making signals, and Ignitro's words, which move.
+The first pack a player adds gives them 500 matchsticks (`GIFT` in `lib/stickers/album.svelte.ts`), once ever.
 Why they are like this: `docs/adr/2026-12-27-stickers-are-files-of-the-app.md`.
 
 - **WhatsApp** takes them from the app, so they work as soon as it is installed. They are tried on a real phone with WhatsApp: the emulator has none.

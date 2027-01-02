@@ -12,7 +12,7 @@ def bot(level="normal"):
     return {"kind": "bot", "level": level}
 
 
-def start(api: Api, seats, fmt="mano_a_mano", target=15, **options) -> tuple[str, list[str]]:
+def start(api: Api, seats, fmt="heads_up", target=15, **options) -> tuple[str, list[str]]:
     body = {"format": fmt, "target": target, "seats": seats, "speed": "instant", **options}
     res = api.post("/api/escoba", body)
     assert res.status_code == 201, res.json()
@@ -27,7 +27,7 @@ def start(api: Api, seats, fmt="mano_a_mano", target=15, **options) -> tuple[str
 
 
 def play_out(api: Api, game: str, tokens: list[str], hands: int = 1000) -> dict:
-    """Every human plays its first legal move until the partida is over,
+    """Every human plays its first legal move until the match is over,
     or until `hands` hands are.
 
     Requests say the last step they have (`since`), as the app's do: without it every
@@ -53,23 +53,23 @@ def play_out(api: Api, game: str, tokens: list[str], hands: int = 1000) -> dict:
         )
         assert res.status_code == 200, res.json()
         view = res.json()
-    pytest.fail("the partida didn't end")
+    pytest.fail("the match didn't end")
 
 
 @pytest.mark.parametrize(
     ("fmt", "seats"),
     [
-        ("mano_a_mano", [HUMAN, bot("dificil")]),
-        ("tres", [HUMAN, bot("facil"), bot()]),
-        ("parejas", [HUMAN, bot(), HUMAN, bot("dificil")]),
+        ("heads_up", [HUMAN, bot("hard")]),
+        ("three", [HUMAN, bot("easy"), bot()]),
+        ("pairs", [HUMAN, bot(), HUMAN, bot("hard")]),
     ],
 )
-def test_a_partida_against_bots_plays_to_the_end(api, fmt, seats):
+def test_a_match_against_bots_plays_to_the_end(api, fmt, seats):
     game, tokens = start(api, seats, fmt)
     view = play_out(api, game, tokens)
     assert view["game"] == "escoba" and view["format"] == fmt
     assert view["winner"] is not None and max(view["score"]) >= 15
-    assert [e["kind"] for e in view["events"]][-1] == "resultado"
+    assert [e["kind"] for e in view["events"]][-1] == "result"
     assert len(view["last_count"]) == view["teams"]
 
 
@@ -90,13 +90,17 @@ def test_bad_moves_are_400_and_other_games_404(api):
     truco = other.json()["id"]
     turn, idle = tokens[view["to_act"]], tokens[1 - view["to_act"]]
     idle_card = api.get(f"/api/games/{game}", idle).json()["my_cards"][0]
-    for token, card in ((idle, idle_card), (turn, idle_card), (turn, {"number": 8, "suit": "oro"})):
+    for token, card in (
+        (idle, idle_card),
+        (turn, idle_card),
+        (turn, {"number": 8, "suit": "coin"}),
+    ):
         res = api.post(f"/api/escoba/{game}/play", {"card": card, "take": []}, token)
         assert res.status_code == 400, res.json()
     token = turn
-    move = {"card": {"number": 1, "suit": "oro"}}
+    move = {"card": {"number": 1, "suit": "coin"}}
     assert api.post(f"/api/escoba/{truco}/play", move, token).status_code == 404
-    assert api.post(f"/api/games/{game}/act", {"action": {"kind": "jugar"}}, token).status_code in (
+    assert api.post(f"/api/games/{game}/act", {"action": {"kind": "play"}}, token).status_code in (
         403,
         404,
     )
@@ -104,15 +108,15 @@ def test_bad_moves_are_400_and_other_games_404(api):
 
 
 def test_a_setup_that_does_not_fit_the_format_is_422(api):
-    body = {"format": "parejas", "seats": [HUMAN, bot()]}
+    body = {"format": "pairs", "seats": [HUMAN, bot()]}
     assert api.post("/api/escoba", body).status_code == 422
-    body = {"format": "mano_a_mano", "target": 20, "seats": [HUMAN, bot()]}
+    body = {"format": "heads_up", "target": 20, "seats": [HUMAN, bot()]}
     assert api.post("/api/escoba", body).status_code == 422
-    body = {"format": "mano_a_mano", "seats": [bot(), bot()]}
+    body = {"format": "heads_up", "seats": [bot(), bot()]}
     assert api.post("/api/escoba", body).status_code == 422
 
 
-def test_an_assisted_partida_hints_the_move_on_your_turn(api):
+def test_an_assisted_match_hints_the_move_on_your_turn(api):
     game, tokens = start(api, [HUMAN, HUMAN], assisted=True)
     views = [api.get(f"/api/games/{game}", t).json() for t in tokens]
     turn = next(v for v in views if v["to_act"] == v["me"])
@@ -137,7 +141,7 @@ def test_a_client_bot_seat_is_played_by_the_host_with_its_token(api):
     """The host's browser plays a client-side bot through its seat's token (from the create
     answer), with the same view and play route as a person."""
     seats = [HUMAN, {"kind": "client_bot", "client_bot": "heur"}]
-    body = {"format": "mano_a_mano", "target": 15, "seats": seats, "speed": "instant"}
+    body = {"format": "heads_up", "target": 15, "seats": seats, "speed": "instant"}
     res = api.post("/api/escoba", body)
     assert res.status_code == 201
     created = res.json()
@@ -166,7 +170,7 @@ def test_the_lifted_cards_are_public(api):
 
 
 def test_a_client_bot_seat_needs_its_name(api):
-    body = {"format": "mano_a_mano", "seats": [HUMAN, {"kind": "client_bot"}]}
+    body = {"format": "heads_up", "seats": [HUMAN, {"kind": "client_bot"}]}
     assert api.post("/api/escoba", body).status_code == 422
     bots = [{"kind": "client_bot", "client_bot": "heur"}] * 2
-    assert api.post("/api/escoba", {"format": "mano_a_mano", "seats": bots}).status_code == 422
+    assert api.post("/api/escoba", {"format": "heads_up", "seats": bots}).status_code == 422

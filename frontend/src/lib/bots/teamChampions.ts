@@ -13,10 +13,10 @@ import data from "./teamChampions.json" with { type: "json" };
 import offered from "./teamNets.json" with { type: "json" };
 
 /** By table size, and by kind: the ones that see their whole team's cards end in `-shared`. */
-type Format = "parejas" | "redonda" | "parejas-shared" | "redonda-shared";
+type Format = "pairs" | "full_table" | "pairs-shared" | "full_table-shared";
 const NETS = data as Record<Format, { bot: string; spec: TeamSpec }>;
 
-const OFFERED = offered as Record<string, Record<"parejas" | "redonda", { spec: TeamSpec }>>;
+const OFFERED = offered as Record<string, Record<"pairs" | "full_table", { spec: TeamSpec }>>;
 
 /** `spec` as `key` calls it: at a level of `levels.ts` if it names one. */
 function atLevel(spec: TeamSpec, key: string, level?: string): TeamSpec | null {
@@ -29,7 +29,7 @@ function atLevel(spec: TeamSpec, key: string, level?: string): TeamSpec | null {
  * isn't one. */
 export function championSpec(key: string, players: number): TeamSpec | null {
   if (!championLevel(key)) return null;
-  const format = players === 4 ? "parejas" : "redonda";
+  const format = players === 4 ? "pairs" : "full_table";
   const { spec } = NETS[isShared(key) ? (`${format}-shared` as const) : format];
   return atLevel(spec, key, key.split("~")[1]);
 }
@@ -38,7 +38,7 @@ export function championSpec(key: string, players: number): TeamSpec | null {
 export function netSpec(key: string, players: number): TeamSpec | null {
   const named = teamNet(key);
   if (!named) return championSpec(key, players);
-  const { spec } = OFFERED[named.net.key][players === 4 ? "parejas" : "redonda"];
+  const { spec } = OFFERED[named.net.key][players === 4 ? "pairs" : "full_table"];
   return atLevel(spec, key, named.level);
 }
 

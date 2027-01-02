@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nameOfGame } from "$lib/games";
   import { i18n, t } from "$lib/i18n.svelte";
   import type { LearnPath as Path } from "./course";
   import LearnHeader from "./LearnHeader.svelte";
@@ -20,7 +21,7 @@
 </script>
 
 <section class="mx-auto max-w-3xl space-y-4">
-  <LearnHeader title={t("learn.title")} back={course.base} backLabel={course.name} />
+  <LearnHeader title={t("learn.title")} back={course.base} backLabel={nameOfGame(course.game)} />
   <p class="text-slate-700">{course.intro[i18n.locale]}</p>
   <LearnPath
     groups={[{ id: course.game, levels }]}

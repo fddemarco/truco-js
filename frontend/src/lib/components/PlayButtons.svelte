@@ -26,7 +26,7 @@
     choice?: typeof BigChoice;
     /** What the game has to play before these, in their place as the main one. */
     first?: { title: string; hint: string; href: string };
-    /** What opens Partida local, while it can't be played yet. */
+    /** What opens Match local, while it can't be played yet. */
     shut?: string | null;
   } = $props();
 

@@ -23,7 +23,7 @@
   } from "./types";
 
   // Dominó's table, inside the table kit's shell: the other players across the top, the line on
-  // the felt, this seat's tiles at the bottom with the pozo beside the prompt. A tile that goes
+  // the felt, this seat's tiles at the bottom with the boneyard beside the prompt. A tile that goes
   // at one end only is played with one tap; one that goes at both asks which, on the felt.
   let {
     view,
@@ -53,13 +53,13 @@
       ? view.seats
       : Array.from({ length: n - 1 }, (_, i) => view.seats[(me + 1 + i) % n]),
   );
-  const pairs = $derived(view.format === "parejas");
+  const pairs = $derived(view.format === "pairs");
   const teamOfMe = $derived(me !== null ? view.seats[me].team : null);
   const teams = $derived(Array.from({ length: view.teams }, (_, i) => i));
 
   let sending = $state(false); // a move is on its way: a second tap must not send another
   const myTurn = $derived(me !== null && view.to_act === me && !busy && !sending);
-  const mustDraw = $derived(myTurn && view.moves.some((m) => m.kind === "robar"));
+  const mustDraw = $derived(myTurn && view.moves.some((m) => m.kind === "draw"));
 
   const ends = $derived(
     view.line.length ? [view.line[0].a, view.line[view.line.length - 1].b] : [],
@@ -99,13 +99,13 @@
     if (tile) void send(() => onPlay(tile, side));
   }
 
-  // Assisted mode: the server's hint for this turn, on its tile, its end or the pozo.
+  // Assisted mode: the server's hint for this turn, on its tile, its end or the boneyard.
   const hint = $derived(myTurn ? (view.hint ?? null) : null);
   const hintText = (m: DominoMove) => {
     if (!m.tile) return t("domino.hint.draw");
     const tile = tileText(m.tile);
     if (placesOf(m.tile).length < 2) return t("domino.hint.play", { tile });
-    return t(m.side === "izquierda" ? "domino.hint.left" : "domino.hint.right", { tile });
+    return t(m.side === "left" ? "domino.hint.left" : "domino.hint.right", { tile });
   };
 
   const prompt = $derived.by(() => {
@@ -116,7 +116,7 @@
     if (mustDraw) return t("domino.mustDraw", { numbers: numbersText(ends) });
     if (selected) return t("domino.pickEnd", { tile: tileText(selected) });
     if (view.line.length) return t("domino.yourTurn");
-    return view.salida ? t("domino.opens", { tile: tileText(view.salida) }) : t("domino.opensAny");
+    return view.start ? t("domino.opens", { tile: tileText(view.start) }) : t("domino.opensAny");
   });
 
   const line = $derived.by(() => {
@@ -125,12 +125,12 @@
     return texts.at(-1) ?? "";
   });
 
-  const fresh = $derived(thinking ? null : (events.find((e) => e.kind === "jugar")?.tile ?? null));
+  const fresh = $derived(thinking ? null : (events.find((e) => e.kind === "play")?.tile ?? null));
   /** What a player says out loud. */
   const said = (seat: number) => {
     if (thinking) return null;
     if (events.some((e) => e.kind === "domino" && e.seat === seat)) return t("domino.domino");
-    if (events.some((e) => e.kind === "pasar" && e.seat === seat)) return t("domino.pass");
+    if (events.some((e) => e.kind === "pass" && e.seat === seat)) return t("domino.pass");
     return null;
   };
 
@@ -241,7 +241,7 @@
     />
   </section>
 
-  <!-- what is going on, and the pozo: always in the same place -->
+  <!-- what is going on, and the boneyard: always in the same place -->
   <section class="flex items-center gap-2">
     <div class="min-h-12 min-w-0 flex-1 text-center text-sm">
       <p class="font-semibold" aria-live="polite">{line}</p>
@@ -262,13 +262,14 @@
           : 'bg-black/30 text-amber-50/70'}"
         disabled={!mustDraw}
         aria-label={t("domino.draw")}
-        title={t("domino.pozoLeft", { n: view.pozo, drawable: view.drawable })}
-        data-testid="pozo"
+        title={t("domino.boneyardLeft", { n: view.boneyard, drawable: view.drawable })}
+        data-testid="boneyard"
         onclick={() => void send(onDraw)}
       >
         <DominoTile back class="w-4" />
         <span class="text-left text-xs leading-tight"
-          >{t("domino.pozo")}<br /><span class="text-base tabular-nums">{view.pozo}</span></span
+          >{t("domino.boneyard")}<br /><span class="text-base tabular-nums">{view.boneyard}</span
+          ></span
         >
       </button>
     {/if}

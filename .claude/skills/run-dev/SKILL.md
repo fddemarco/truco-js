@@ -15,7 +15,7 @@ description: Start the app locally, verify it works end-to-end, and debug common
 curl -s localhost:8000/api/health
 curl -s localhost:5173/api/health   # through the Vite proxy
 ```
-Then open http://localhost:5173, start a partida local of any game, and check that the bots play.
+Then open http://localhost:5173, start a match local of any game, and check that the bots play.
 
 ## Troubleshooting
 | Symptom | Fix |

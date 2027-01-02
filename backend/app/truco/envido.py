@@ -1,11 +1,11 @@
-"""Envido: tanto calculation, valid call sequences and points (cap. 11, Anexo B)."""
+"""Envido: tally calculation, valid call sequences and points (cap. 11, Annex B)."""
 
 from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from itertools import combinations
 
 from app.truco.cards import Card
-from app.truco.score import MALAS_MAX, TARGET
+from app.truco.score import LOWER_HALF_MAX, TARGET
 from app.truco.table import team_of
 
 PICA_PICA_FALTA_ENVIDO = 6
@@ -18,7 +18,7 @@ class EnvidoCall(StrEnum):
 
 
 _E, _R, _F = EnvidoCall
-# Anexo B.2: the only sequences allowed.
+# Annex B.2: the only sequences allowed.
 VALID_SEQUENCES = frozenset(
     {
         (_E,),
@@ -37,7 +37,7 @@ VALID_SEQUENCES = frozenset(
 _VALUE = {_E: 2, _R: 3}
 
 
-def tanto(cards: Sequence[Card]) -> int:
+def tally(cards: Sequence[Card]) -> int:
     """Envido points of a hand. No flor: with three of a suit the best two count (1.6, 11.1)."""
     best = max(c.envido_value for c in cards)
     for a, b in combinations(cards, 2):
@@ -46,7 +46,7 @@ def tanto(cards: Sequence[Card]) -> int:
     return best
 
 
-def provable_tantos(cards: Sequence[Card]) -> set[int]:
+def provable_tallies(cards: Sequence[Card]) -> set[int]:
     """Numbers these cards can show exactly (11.7): any single card, or 20 + a same-suit pair."""
     numbers = {c.envido_value for c in cards}
     numbers |= {
@@ -59,26 +59,26 @@ VALID_DECLARATIONS = tuple(range(0, 8)) + tuple(range(20, 34))
 
 
 def said_in_order(
-    order: Sequence[int], tantos: Mapping[int, int]
+    order: Sequence[int], tallies: Mapping[int, int]
 ) -> tuple[dict[int, int | None], int]:
-    """What each player would say at the table, in turn from mano, and who wins (11.4–11.6).
+    """What each player would say at the table, from the opener, and who wins (11.4–11.6).
 
     The first declares. A player whose team leads stays silent; otherwise they declare if they
-    beat the best number so far (a tie goes to whoever is closer to mano, 11.6), else say "son
+    beat the best number so far (a tie goes to whoever is closer to the opener, 11.6), else say "son
     buenas" (None). A player who stayed silent speaks when the turn comes round again with their
-    team behind, so the winner is the real best tanto. Strict mode resolves the envido from the
-    real tantos, and this is what the table hears of it: a tanto kept quiet is never revealed.
+    team behind, so the winner is the real best tally. Strict mode resolves the envido from the
+    real tallies, and this is what the table hears of it: a tally kept quiet is never revealed.
     """
     position = {seat: i for i, seat in enumerate(order)}
 
     def beats(seat: int, best: int) -> bool:
-        if tantos[seat] != tantos[best]:
-            return tantos[seat] > tantos[best]
+        if tallies[seat] != tallies[best]:
+            return tallies[seat] > tallies[best]
         return position[seat] < position[best]
 
     said: dict[int, int | None] = {}
     best = order[0]
-    said[best] = tantos[best]
+    said[best] = tallies[best]
     spoke = True
     while spoke:
         spoke = False
@@ -87,15 +87,15 @@ def said_in_order(
                 continue
             spoke = True
             if beats(seat, best):
-                said[seat] = tantos[seat]
+                said[seat] = tallies[seat]
                 best = seat
             else:
                 said[seat] = None
     return said, best
 
 
-def reglamento_envido_points(calls: Sequence[EnvidoCall]) -> int:
-    """Envido and real envido querido, summed along the chain (Anexo B.2)."""
+def rulebook_envido_points(calls: Sequence[EnvidoCall]) -> int:
+    """Envido and real envido accepted, summed along the chain (Annex B.2)."""
     return sum(_VALUE[c] for c in calls)
 
 
@@ -111,9 +111,9 @@ def envido_points(
     scores: tuple[int, int],
     winner: int,
 ) -> int:
-    """Points the `winner` team gets for an envido sequence (Anexo B.2/B.3, 11.9).
+    """Points the `winner` team gets for an envido sequence (Annex B.2/B.3, 11.9).
 
-    No querido = the sum of what was already on the table before the last call (minimum 1).
+    No accepted = the sum of what was already on the table before the last call (minimum 1).
     """
     if not calls:
         raise ValueError("no envido calls")
@@ -124,7 +124,7 @@ def envido_points(
     if calls[-1] == EnvidoCall.FALTA_ENVIDO:
         if pica_pica:
             return PICA_PICA_FALTA_ENVIDO
-        if max(scores) <= MALAS_MAX:
-            return TARGET - scores[winner]  # both in malas: it decides the partido
+        if max(scores) <= LOWER_HALF_MAX:
+            return TARGET - scores[winner]  # both in the lower half: it decides the match
         return TARGET - max(scores)
     return sum(_VALUE[c] for c in calls)

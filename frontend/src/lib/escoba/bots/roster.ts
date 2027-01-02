@@ -11,4 +11,4 @@ export const ROSTER = data as Roster;
 export const OFFERED = ["pimc", "heur-tuned-1"] as const;
 
 export const choiceGroups = (label: (name: string) => string): BotChoiceGroup[] =>
-  rosterGroups(ROSTER, ["facil", "normal", "dificil"], OFFERED, label);
+  rosterGroups(ROSTER, ["easy", "normal", "hard"], OFFERED, label);

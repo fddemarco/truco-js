@@ -4,21 +4,21 @@
 
 ## Hypothesis
 
-The champion's edge over mentiroso comes from presets that fold: against bots that call bluffs (caller, sheriff) it drops under 50%.
+The champion's edge over bluffer comes from presets that fold: against bots that call bluffs (caller, sheriff) it drops under 50%.
 
 ## Command
 
 ```
-pnpm lab eval champion --vs mentiroso --pool caller,sheriff --hypothesis 'The champion'\''s edge over mentiroso comes from presets that fold: against bots that call bluffs (caller, sheriff) it drops under 50%.' --slug bluff-callers
+pnpm lab eval champion --vs bluffer --pool caller,sheriff --hypothesis 'The champion'\''s edge over bluffer comes from presets that fold: against bots that call bluffs (caller, sheriff) it drops under 50%.' --slug bluff-callers
 ```
 
 ## Results
 
-**champion vs mentiroso: +16.9% +/- 1.2 (better)**, partidos won, paired over the pool
+**champion vs bluffer: +16.9% +/- 1.2 (better)**, matches won, paired over the pool
 
-2,000 duplicate partido pairs per opponent, seed 1, target 30, 0.4 s. ms per decision: champion mean 0.0003, p50 0.0001, p95 0.0003; mentiroso mean 0.0002, p50 0.0001, p95 0.0002.
+2,000 duplicate match pairs per opponent, seed 1, target 30, 0.4 s. ms per decision: champion mean 0.0003, p50 0.0001, p95 0.0003; bluffer mean 0.0002, p50 0.0001, p95 0.0002.
 
-| Opponent | champion      | mentiroso     | Difference     |
+| Opponent | champion      | bluffer       | Difference     |
 | -------- | ------------- | ------------- | -------------- |
 | caller   | 54.6% +/- 0.9 | 47.5% +/- 1.1 | +7.1% +/- 1.4  |
 | sheriff  | 58.8% +/- 1.1 | 32.1% +/- 1.2 | +26.7% +/- 1.6 |
@@ -28,4 +28,4 @@ pnpm lab eval champion --vs mentiroso --pool caller,sheriff --hypothesis 'The ch
 
 Verdict: drop
 
-Hypothesis refuted: against caller and sheriff, which accept truco with a 1-4 and envido with 20-24, the champion still wins 54.6% and 58.8% (+16.8% +/- 1.0 over mentiroso). caller and sheriff join the baseline pool from now on.
+Hypothesis refuted: against caller and sheriff, which accept truco with a 1-4 and envido with 20-24, the champion still wins 54.6% and 58.8% (+16.8% +/- 1.0 over bluffer). caller and sheriff join the baseline pool from now on.

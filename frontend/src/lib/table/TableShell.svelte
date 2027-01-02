@@ -47,7 +47,7 @@
     back?: TableBack | null;
   } = $props();
 
-  // /dev's "Probar" puts a panel at the tables to set how long each event is shown.
+  // /dev's "Try" puts a panel at the tables to set how long each event is shown.
   let tuning = $state(DEVELOPER && readChosen().tuning === true);
 
   // A bug report (the table's menu, `window.__trucoReport()`) has the last view drawn.

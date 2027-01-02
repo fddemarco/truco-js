@@ -1,16 +1,16 @@
 /**
  * The team nets' commands: `pnpm lab team deep` trains one (`teamDeep.ts`), `pnpm lab team
  * compare a,b` puts team bots side by side on fresh deals, over the training pool, over teams
- * held out of it, and at a table without señas; `pnpm lab team promote` seats one as the
+ * held out of it, and at a table without signals; `pnpm lab team promote` seats one as the
  * table's champion, and `pnpm lab team roster` rates every bot the table offers.
  */
 
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { fit, tierOf } from "@juegos/lab/elo";
-import { evaluate } from "@juegos/lab/eval";
-import type { Spec } from "@juegos/lab/game";
-import { Pool } from "@juegos/lab/pool";
-import { roundRobin } from "@juegos/lab/ratings";
+import { fit, tierOf } from "@games/lab/elo";
+import { evaluate } from "@games/lab/eval";
+import type { Spec } from "@games/lab/game";
+import { Pool } from "@games/lab/pool";
+import { roundRobin } from "@games/lab/ratings";
 import { DeepNet } from "../bots/deep.ts";
 import { teamShape } from "../bots/teamdeep.ts";
 import { Rng } from "../sim/rng.ts";
@@ -27,59 +27,59 @@ import {
 import { championSpec, netSpec } from "../teamChampions.ts";
 import { SAVED } from "./catalog.ts";
 import { DEFAULTS, widen } from "./deep.ts";
-import { lineup, lineupOf, mesa, metricOf } from "./mesaGame.ts";
+import { lineup, lineupOf, teamTable, metricOf } from "./teamTableGame.ts";
 import { resolveTeam } from "./team.ts";
 import { TeamDeepTrainer } from "./teamDeep.ts";
 
 /** The teams a net trains against: styles that bet unlike one another, and the format's current
  * champion (`teamDeep`). All count their card on the table when they answer a truco (`-table`):
- * against rivals that fold a mano they are winning, a net learns to sing trucos it has already
+ * against rivals that fold a hand they are winning, a net learns to sing trucos it has already
  * lost (note 0123). */
 export const TEAM_POOL = [
   "local-sheriff-table@liar",
   "local-sheriff-table@live",
   "local-sheriff-table@alone",
-  "local-ahorrativo-table@liar",
-  "local-ahorrativo-table@socio",
+  "local-thrifty-table@liar",
+  "local-thrifty-table@partner",
   "local-caller-table@live",
-  "local-mentiroso-table@live",
-  "local-envidioso-table@socio",
-  "local-prolijo-table@live",
+  "local-bluffer-table@live",
+  "local-envido-lover-table@partner",
+  "local-tidy-table@live",
   "local-maniac-table@live",
-  "local-faltero-table@liar",
-  "local-shover-table@socio",
-  "local-callado-table@live",
-  "local-sheriff-table@live+local-prolijo-table@live",
+  "local-falta-lover-table@liar",
+  "local-shover-table@partner",
+  "local-quiet-table@live",
+  "local-sheriff-table@live+local-tidy-table@live",
 ];
 
 /** Teams no net trains against. `planner-solo` searches (each seat alone, on what it may
  * know): the strongest fair rival, and unlike the rest. */
 export const TEAM_HELD_OUT = [
-  "local-sheriff-table@socio",
-  "local-ahorrativo-table@live",
+  "local-sheriff-table@partner",
+  "local-thrifty-table@live",
   "local-caller-table@liar",
-  "local-mentiroso-table@liar",
-  "local-envidioso-table@live",
-  "local-farolero-table@live",
-  "local-tuned-table@socio",
-  "local-callado-table@liar+local-faltero-table@live",
+  "local-bluffer-table@liar",
+  "local-envido-lover-table@live",
+  "local-bluff-caller-table@live",
+  "local-tuned-table@partner",
+  "local-quiet-table@liar+local-falta-lover-table@live",
   "planner:samples=16,share=0",
 ];
 
 /** The same for a net that sees its whole team's cards (`share`): its rivals see theirs too, as
- * a person who plays the whole team does, but for a few that make señas. */
+ * a person who plays the whole team does, but for a few that make signals. */
 export const SHARED_POOL = [
-  ...["sheriff", "ahorrativo", "caller", "mentiroso", "envidioso", "prolijo", "maniac"],
-  ...["faltero", "shover", "callado"],
+  ...["sheriff", "thrifty", "caller", "bluffer", "envido-lover", "tidy", "maniac"],
+  ...["falta-lover", "shover", "quiet"],
 ]
   .map((core) => `local-${core}-table@oracle`)
-  .concat("local-sheriff-table@live", "local-mentiroso-table@live", "local-shover-table@socio");
+  .concat("local-sheriff-table@live", "local-bluffer-table@live", "local-shover-table@partner");
 
 /** `planner` searches over all of its team's cards. */
 export const SHARED_HELD_OUT = [
   "local-tuned-table@oracle",
-  "local-farolero-table@oracle",
-  "local-callado-table@oracle+local-farolero-table@oracle",
+  "local-bluff-caller-table@oracle",
+  "local-quiet-table@oracle+local-bluff-caller-table@oracle",
   "local-tuned-table@oracle+local-sheriff-table@oracle",
   "local-tuned-table@live",
   "planner:samples=16,share=1",
@@ -138,28 +138,28 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
       proximal: num("proximal", DEFAULTS.proximal),
       replayShare: num("replay-share", 0.5),
       selfShare: num("self", 0.2),
-      // Evenly: drawn by how hard they are, the strong ones take most of the partidos, and the net
+      // Evenly: drawn by how hard they are, the strong ones take most of the matches, and the net
       // forgets the others (notes 0163 to 0167).
       pfsp: num("pfsp", 0),
       randomStart: num("random-start", DEFAULTS.randomStart),
-      // Not the same partidos again.
-      seed: num("seed", DEFAULTS.seed) + (saved ? saved.trainer.partidos : 0),
+      // Not the same matches again.
+      seed: num("seed", DEFAULTS.seed) + (saved ? saved.trainer.matches : 0),
     },
     start ?? undefined,
   );
   await trainer.ready();
   const units = num("check-units", 400);
   const lines = [
-    `Gate: ${gate}; checks: ${units} duplicate partido pairs per opponent, seed 7, over the training pool.`,
+    `Gate: ${gate}; checks: ${units} duplicate match pairs per opponent, seed 7, over the training pool.`,
     "",
-    "| Minutes | Partidos trained | Won in training | Entropy | Won over the pool | vs gate (paired) |",
+    "| Minutes | Matches trained | Won in training | Entropy | Won over the pool | vs gate (paired) |",
     "| --- | --- | --- | --- | --- | --- |",
   ];
   if (saved) {
     trainer.restore(saved.trainer);
     lines.splice(0, lines.length, ...saved.lines);
   }
-  const workers = new Pool(mesa);
+  const workers = new Pool(teamTable);
   const save = (name = slug) =>
     writeFileSync(
       `${SAVED}${name}.json`,
@@ -185,7 +185,7 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
       },
       workers,
     );
-    const row = `| ${label} | ${trainer.partidos.toLocaleString("en")} | ${(won * 100).toFixed(1)}% | ${entropy.toFixed(2)} | ${pct(r.overall.cand.mean)} | ${gain(r.overall.diff!)} |`;
+    const row = `| ${label} | ${trainer.matches.toLocaleString("en")} | ${(won * 100).toFixed(1)}% | ${entropy.toFixed(2)} | ${pct(r.overall.cand.mean)} | ${gain(r.overall.diff!)} |`;
     lines.push(row);
     print(row);
   };
@@ -193,15 +193,15 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
     if (init && !saved) await check("0", 0, 0);
     if ((!init || f.teach) && !saved) {
       const teacher = f.teacher ?? like;
-      const partidos = num("teach", 16_000);
+      const matches = num("teach", 16_000);
       const per = 320;
       let loss = 0;
-      for (let k = 0; k < partidos; k += per) {
-        const lr = num("teach-lr", 0.002) * (1 - (0.9 * k) / partidos);
+      for (let k = 0; k < matches; k += per) {
+        const lr = num("teach-lr", 0.002) * (1 - (0.9 * k) / matches);
         loss = (await trainer.imitate(lineup(teacher), per, 0.1, lr)).loss;
       }
       lines.unshift(
-        `Started by imitating ${teacher} over ${partidos.toLocaleString("en")} partidos (cross-entropy ${loss.toFixed(3)}).`,
+        `Started by imitating ${teacher} over ${matches.toLocaleString("en")} matches (cross-entropy ${loss.toFixed(3)}).`,
         "",
       );
       print(lines[0]);
@@ -212,15 +212,15 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
     const checks = num("checks", 3);
     const lr = num("lr", 0.0005);
     let spent: number = saved?.spent ?? 0;
-    // `--partidos`: train for so many instead of so long.
-    const goal = num("partidos", 0);
-    const done = () => (goal ? trainer.partidos / goal : spent / minutes);
+    // `--matches`: train for so many instead of so long.
+    const goal = num("matches", 0);
+    const done = () => (goal ? trainer.matches / goal : spent / minutes);
     let stored = spent;
     // `--keep 1,2,5`: the net as it was at those minutes stays, as `<slug>-m<minutes>`.
     const keep = (f.keep?.split(",") ?? []).map(Number);
     if (keep[0] === 0) save(`${slug}-m${keep.shift()}`);
     // The chances against each rival are measured again as the bot learns to beat it: priced
-    // by those of a weaker self, gambling the partido on one falta looks right.
+    // by those of a weaker self, gambling the match on one falta looks right.
     const every = num("price-every", 2);
     let priced = Math.ceil(spent / every);
     if (saved) await trainer.price(num("price", 8000), num("seed", 1) + 99 + priced);
@@ -247,7 +247,7 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
         kl += s.kl;
         if (updates % 50 === 0)
           print(
-            `${spent.toFixed(1)} min, ${trainer.partidos} partidos: won ${((won / updates) * 100).toFixed(1)}%, kl ${(kl / updates).toFixed(4)}, scale ${s.scale.toFixed(4)}`,
+            `${spent.toFixed(1)} min, ${trainer.matches} matches: won ${((won / updates) * 100).toFixed(1)}%, kl ${(kl / updates).toFixed(4)}, scale ${s.scale.toFixed(4)}`,
           );
       }
       save();
@@ -277,22 +277,22 @@ export async function teamCompare(
     lineup,
   );
   const lines = [
-    `${players === 4 ? "2 v 2" : "3 v 3"}, ${units.toLocaleString("en")} duplicate partido pairs per opponent, seed ${seed}. Pool: ${trained.length} teams; held out: ${heldOut.map((b) => b.name).join(", ")}.`,
+    `${players === 4 ? "2 v 2" : "3 v 3"}, ${units.toLocaleString("en")} duplicate match pairs per opponent, seed ${seed}. Pool: ${trained.length} teams; held out: ${heldOut.map((b) => b.name).join(", ")}.`,
     "",
-    `| Bot | Pool | vs ${base.name} | Held out | vs ${base.name} | Worst held out | Without señas | vs ${base.name} | Against ${base.name} | p95 ms |`,
+    `| Bot | Pool | vs ${base.name} | Held out | vs ${base.name} | Worst held out | Without signals | vs ${base.name} | Against ${base.name} | p95 ms |`,
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
-  const workers = new Pool(mesa);
+  const workers = new Pool(teamTable);
   try {
     for (const name of names) {
       const cand = lineup(name);
-      const run = (pool: Spec[], senas: boolean, paired: boolean) =>
+      const run = (pool: Spec[], signals: boolean, paired: boolean) =>
         evaluate(
           {
             cand,
             base: paired ? base : undefined,
             pool,
-            metric: metricOf(players, senas),
+            metric: metricOf(players, signals),
             seed,
             target: 30,
             ladder: [units],
@@ -363,7 +363,7 @@ export async function teamRoster(
       TEAM_LAYERS.map((l) => lineupOf(teamKey(c.key, l.key), [resolveTeam(labName(c.key, l.key))])),
     ),
   ];
-  const workers = new Pool(mesa);
+  const workers = new Pool(teamTable);
   try {
     const o = { metric: metricOf(players), units, seed, target: 30 };
     const r = await roundRobin(bots, o, workers);

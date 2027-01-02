@@ -5,8 +5,8 @@
   import { cardKey, type ChinchonView } from "./types";
   import { variantOf } from "./variants";
 
-  // How the last hand ended: how everyone laid down (their juegos, what they added to others'
-  // juegos and what was left loose), the points of the hand and the score.
+  // How the last hand ended: how everyone laid down (their melds, what they added to others'
+  // melds and what was left loose), the points of the hand and the score.
   let { view }: { view: ChinchonView } = $props();
 
   const result = $derived(view.last_hand);
@@ -42,7 +42,7 @@
             >{s.points > 0 ? `+${s.points}` : s.points}</span
           >
           {#if s.points < 0}<span class="text-xs text-emerald-200"
-              >{t("chinchon.hand.menosDiez")}</span
+              >{t("chinchon.hand.minusTen")}</span
             >{/if}
           <span class="w-16 text-right text-xs text-amber-100/70 tabular-nums"
             >{seat.score} / {view.limit}</span
@@ -83,7 +83,7 @@
         </div>
         {#if seat.out}
           <p class="mt-1 text-xs text-rose-200">
-            {t("chinchon.ev.eliminado", { name: seat.name })}
+            {t("chinchon.ev.eliminated", { name: seat.name })}
           </p>
         {/if}
       </li>

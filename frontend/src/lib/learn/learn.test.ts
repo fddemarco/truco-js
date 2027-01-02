@@ -12,17 +12,16 @@ vi.mock("$app/navigation", () => ({ goto }));
 vi.mock("$lib/table/create", () => ({ createTable }));
 
 const course: Course = {
-  game: "prueba",
-  base: "/prueba",
-  name: "Prueba",
+  game: "test",
+  base: "/test",
   intro: l("Un curso.", "A course."),
   levels: [
     {
-      id: "uno",
+      id: "one",
       title: l("Primero", "First"),
       summary: l("Lo básico.", "The basics."),
       practice: {
-        path: "/api/prueba",
+        path: "/api/test",
         body: ({ name }) => ({ seats: [{ kind: "human", name }, { kind: "bot" }] }),
       },
       steps: [
@@ -48,22 +47,22 @@ const course: Course = {
       ],
     },
     {
-      id: "dos",
+      id: "two",
       title: l("Segundo", "Second"),
       summary: l("Más.", "More."),
-      practice: { path: "/api/prueba", body: () => ({ seats: [{ kind: "human" }] }) },
+      practice: { path: "/api/test", body: () => ({ seats: [{ kind: "human" }] }) },
       steps: [{ kind: "info", title: l("Fin", "End"), body: l("Listo.", "Done.") }],
     },
   ],
 };
 
 describe("course helpers", () => {
-  it("reads card codes, comodines included", () => {
+  it("reads card codes, jokers included", () => {
     expect(cards("7o 12e  1b J2")).toEqual([
-      { number: 7, suit: "oro" },
-      { number: 12, suit: "espada" },
-      { number: 1, suit: "basto" },
-      { number: 2, suit: "comodin" },
+      { number: 7, suit: "coin" },
+      { number: 12, suit: "sword" },
+      { number: 1, suit: "club" },
+      { number: 2, suit: "joker" },
     ]);
     expect(() => cards("13o")).toThrow();
     expect(cardLabel(cards("J1")[0])).toBe("comodín");
@@ -76,7 +75,7 @@ describe("course helpers", () => {
     expect(() => answer([1, 2, 3], (n) => n > 5)).toThrow();
     expect(lowest([3, 1, 2], (n) => n)).toBe(1);
     expect(() => lowest([1, 1], (n) => n)).toThrow();
-    expect(levelOf(course, "dos")?.id).toBe("dos");
+    expect(levelOf(course, "two")?.id).toBe("two");
   });
 
   it("finds a broken course", () => {
@@ -94,24 +93,24 @@ describe("course helpers", () => {
               options: [{}],
               answer: 3,
               explain: l("x", "x"),
-              rows: [{ cards: [{ number: 13, suit: "oro" }] }],
+              rows: [{ cards: [{ number: 13, suit: "coin" }] }],
             },
             { kind: "number", prompt: l("x", "x"), answer: 1.5, explain: l("x", "x") },
           ],
         },
-        { ...course.levels[1], id: "uno", steps: [] },
+        { ...course.levels[1], id: "one", steps: [] },
       ],
     };
     expect(courseProblems(broken)).toEqual([
-      "uno: practice needs one human",
-      "uno step 1: missing text",
-      "uno step 1: bad card",
-      "uno step 1: fewer than two options",
-      "uno step 1: answer out of range",
-      "uno step 1: empty option",
-      "uno step 2: answer not a whole number",
-      "uno: repeated id",
-      "uno: no steps",
+      "one: practice needs one human",
+      "one step 1: missing text",
+      "one step 1: bad card",
+      "one step 1: fewer than two options",
+      "one step 1: answer out of range",
+      "one step 1: empty option",
+      "one step 2: answer not a whole number",
+      "one: repeated id",
+      "one: no steps",
     ]);
   });
 });
@@ -119,19 +118,19 @@ describe("course helpers", () => {
 describe("progress", () => {
   beforeEach(() => {
     localStorage.clear();
-    resetProgress("prueba");
+    resetProgress("test");
   });
 
   it("keeps each game's best score and suggests the next level", () => {
-    expect(nextLevel(course)?.id).toBe("uno");
-    completeLevel("prueba", "uno", 1, 2);
-    completeLevel("prueba", "uno", 0, 2); // a worse replay keeps the best
-    expect(progressOf("prueba").uno).toEqual({ correct: 1, total: 2 });
-    expect(JSON.parse(localStorage.getItem("learn:prueba")!)).toEqual({
-      uno: { correct: 1, total: 2 },
+    expect(nextLevel(course)?.id).toBe("one");
+    completeLevel("test", "one", 1, 2);
+    completeLevel("test", "one", 0, 2); // a worse replay keeps the best
+    expect(progressOf("test").one).toEqual({ correct: 1, total: 2 });
+    expect(JSON.parse(localStorage.getItem("learn:test")!)).toEqual({
+      one: { correct: 1, total: 2 },
     });
-    expect(nextLevel(course)?.id).toBe("dos");
-    completeLevel("prueba", "dos", 0, 0);
+    expect(nextLevel(course)?.id).toBe("two");
+    completeLevel("test", "two", 0, 0);
     expect(nextLevel(course)).toBeUndefined();
     expect(progressOf("otro")).toEqual({});
   });
@@ -155,13 +154,13 @@ describe("progress", () => {
 describe("LessonPlayer", () => {
   beforeEach(() => {
     localStorage.clear();
-    resetProgress("prueba");
+    resetProgress("test");
     goto.mockReset();
     createTable.mockReset();
   });
 
   it("plays a level: reading, a wrong pick, a right number, then practice", async () => {
-    render(LessonPage, { course, id: "uno" });
+    render(LessonPage, { course, id: "one" });
     expect(screen.getByText("Hola")).toBeTruthy();
     expect(screen.getAllByTestId("lesson-cards")).toHaveLength(1);
     await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
@@ -182,9 +181,9 @@ describe("LessonPlayer", () => {
     await fireEvent.keyDown(window, { key: "Enter" });
 
     expect(screen.getByTestId("lesson-done").textContent).toContain("1 de 2");
-    expect(progressOf("prueba").uno).toEqual({ correct: 1, total: 2 });
+    expect(progressOf("test").one).toEqual({ correct: 1, total: 2 });
     expect(screen.getByRole("link", { name: "Siguiente nivel" }).getAttribute("href")).toBe(
-      "/prueba/learn/dos",
+      "/test/learn/two",
     );
 
     createTable.mockResolvedValueOnce({ error: "sin red" });
@@ -192,7 +191,7 @@ describe("LessonPlayer", () => {
     await vi.waitFor(() => expect(screen.getByText("sin red")).toBeTruthy());
     expect(createTable).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: "/api/prueba",
+        path: "/api/test",
         people: [expect.any(String), null],
       }),
     );
@@ -205,15 +204,12 @@ describe("LessonPlayer", () => {
   });
 
   it("goes back to the course after the last level", async () => {
-    completeLevel("prueba", "uno", 2, 2);
-    render(LessonPage, { course, id: "dos" });
+    completeLevel("test", "one", 2, 2);
+    render(LessonPage, { course, id: "two" });
     await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
     // The cross on top, and the button once there is no next level.
     const back = screen.getAllByRole("link", { name: "Volver al camino" });
-    expect(back.map((link) => link.getAttribute("href"))).toEqual([
-      "/prueba/learn",
-      "/prueba/learn",
-    ]);
+    expect(back.map((link) => link.getAttribute("href"))).toEqual(["/test/learn", "/test/learn"]);
   });
 
   it("says so when the level doesn't exist", () => {
@@ -225,28 +221,28 @@ describe("LessonPlayer", () => {
 describe("CourseMap", () => {
   beforeEach(() => {
     localStorage.clear();
-    resetProgress("prueba");
+    resetProgress("test");
   });
 
   it("reads a game's stored progress the first time it draws", () => {
-    localStorage.setItem("learn:fresh", JSON.stringify({ uno: { correct: 2, total: 2 } }));
+    localStorage.setItem("learn:fresh", JSON.stringify({ one: { correct: 2, total: 2 } }));
     render(CourseMap, { course: { ...course, game: "fresh" } });
     expect(screen.getByLabelText("3/3")).toBeTruthy();
-    expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/prueba/learn/dos");
+    expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/test/learn/two");
   });
 
   it("lists the levels, the next one first, and resets", async () => {
     render(CourseMap, { course });
-    expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/prueba/learn/uno");
+    expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/test/learn/one");
     expect(screen.getByTestId("up-next").textContent).toContain("Empezar");
     expect(screen.queryByText("Reiniciar progreso")).toBeNull();
-    completeLevel("prueba", "uno", 2, 2);
+    completeLevel("test", "one", 2, 2);
     await vi.waitFor(() => expect(screen.getByTestId("up-next").textContent).toContain("Segundo"));
     expect(screen.getByLabelText("3/3")).toBeTruthy();
-    completeLevel("prueba", "dos", 0, 0);
+    completeLevel("test", "two", 0, 0);
     await vi.waitFor(() => expect(screen.getByText(/No queda nada por enseñarte/)).toBeTruthy());
     await fireEvent.click(screen.getByText("Reiniciar progreso"));
-    expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/prueba/learn/uno");
+    expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/test/learn/one");
   });
 });
 
@@ -257,7 +253,7 @@ describe("a one-player game's course", () => {
     levels: [
       {
         ...course.levels[1],
-        practice: { href: "/prueba/play" },
+        practice: { href: "/test/play" },
         steps: [
           {
             kind: "info",
@@ -272,16 +268,16 @@ describe("a one-player game's course", () => {
 
   it("draws the game's own figures, and practises on its page", async () => {
     goto.mockClear();
-    const { container } = render(LessonPage, { course: solo, id: "dos" });
+    const { container } = render(LessonPage, { course: solo, id: "two" });
     expect(container.querySelector(".the-figure")).toBeTruthy();
     await fireEvent.click(screen.getByRole("button", { name: /Seguir|Continuar/ }));
     await fireEvent.click(screen.getByRole("button", { name: "Jugar una partida" }));
-    expect(goto).toHaveBeenCalledWith("/prueba/play");
+    expect(goto).toHaveBeenCalledWith("/test/play");
   });
 
   it("is checked like any other", () => {
     expect(courseProblems(solo)).toEqual([]);
-    const bad = { ...solo, levels: [{ ...solo.levels[0], practice: { href: "prueba" } }] };
-    expect(courseProblems(bad)).toEqual(["dos: practice needs a page"]);
+    const bad = { ...solo, levels: [{ ...solo.levels[0], practice: { href: "test" } }] };
+    expect(courseProblems(bad)).toEqual(["two: practice needs a page"]);
   });
 });

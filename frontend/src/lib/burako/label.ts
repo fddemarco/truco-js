@@ -14,7 +14,7 @@ import {
   YELLOW,
 } from "$lib/hub/press";
 
-/** Burako: a run on its rack, and the comodín that fills the gap. */
+/** Burako: a run on its rack, and the joker that fills the gap. */
 export default function burako(name: string): string {
   const tile = (x: number, y: number, turn: number, face: string) =>
     at(`translate(${x} ${y}) rotate(${turn})`, rect(-21, -30, 42, 60, 6, PAPER), face);

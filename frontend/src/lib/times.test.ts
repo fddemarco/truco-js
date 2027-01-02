@@ -12,11 +12,11 @@ afterEach(() => {
   forgetTimes();
 });
 
-const said = (kind: string, cantoMs = DEFAULT_TIMING.cantoMs) =>
+const said = (kind: string, callMs = DEFAULT_TIMING.callMs) =>
   stepBeats(
     [{ index: 0, seat: 0, events: [{ kind, seat: 0 }], view: {} } as unknown as StepView],
     new Set(),
-    { ...DEFAULT_TIMING, cantoMs },
+    { ...DEFAULT_TIMING, callMs },
   )[0].ms;
 
 describe("the times of a game", () => {
@@ -25,7 +25,7 @@ describe("the times of a game", () => {
     expect(said("envido")).toBe(1100);
     expect(said("truco")).toBe(TRUCO.truco.ms);
     // The player's own setting is how many times that.
-    expect(said("envido", DEFAULT_TIMING.cantoMs * 2)).toBe(2200);
+    expect(said("envido", DEFAULT_TIMING.callMs * 2)).toBe(2200);
   });
 
   it("are kept in the draft, until they are the game's own again", () => {

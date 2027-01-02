@@ -4,19 +4,19 @@
 
 ## Hypothesis
 
-rl-a2c-ft beats odds2-pool-1 head to head (66.0%) but loses to the simple bots (prolijo -9.8%, ahorrativo -10.3%): training 70% of manos against the pool instead of 40% (less self-play and league) closes the gap over the pool, to within 1% of odds2-pool-1 on a fresh seed.
+rl-a2c-ft beats odds2-pool-1 head to head (66.0%) but loses to the simple bots (tidy -9.8%, thrifty -10.3%): training 70% of hands against the pool instead of 40% (less self-play and league) closes the gap over the pool, to within 1% of odds2-pool-1 on a fresh seed.
 
 ## Command
 
 ```
-pnpm lab rl --iterations 15 --updates 50 --batch 4000 --lr 0.001 --ema 0.98 --self 0.15 --league 0.15 --init /tmp/scratch/rl-ft-best2.json --seed 6 --workers 2 --slug rl-a2c-pool --hypothesis 'rl-a2c-ft beats odds2-pool-1 head to head (66.0%) but loses to the simple bots (prolijo -9.8%, ahorrativo -10.3%): training 70% of manos against the pool instead of 40% (less self-play and league) closes the gap over the pool, to within 1% of odds2-pool-1 on a fresh seed.'
+pnpm lab rl --iterations 15 --updates 50 --batch 4000 --lr 0.001 --ema 0.98 --self 0.15 --league 0.15 --init /tmp/scratch/rl-ft-best2.json --seed 6 --workers 2 --slug rl-a2c-pool --hypothesis 'rl-a2c-ft beats odds2-pool-1 head to head (66.0%) but loses to the simple bots (tidy -9.8%, thrifty -10.3%): training 70% of hands against the pool instead of 40% (less self-play and league) closes the gap over the pool, to within 1% of odds2-pool-1 on a fresh seed.'
 ```
 
 ## Results
 
-Gate: odds2-pool-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, mentiroso, envidioso, prolijo.
+Gate: odds2-pool-1; eval: 2,000 duplicate match pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, bluffer, envido lover, tidy.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | -------------- |
 | 1         | 200,000       | 0.192       | 0.21    | 75.4%             | -3.9% +/- 0.7    | yes (league 1) |
 | 2         | 400,000       | 0.171       | 0.20    | 73.8%             | -5.5% +/- 0.8    | no             |
@@ -36,22 +36,22 @@ Gate: odds2-pool-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, ov
 
 ### Fresh-seed check (seed 1001)
 
-**rl-a2c-pool vs odds2-pool-1: -4.2% +/- 0.7 (worse)**, partidos won, paired over the pool
+**rl-a2c-pool vs odds2-pool-1: -4.2% +/- 0.7 (worse)**, matches won, paired over the pool
 
-2,000 duplicate partido pairs per opponent, seed 1001, target 30, 3.0 s. ms per decision: rl-a2c-pool mean 0.0047, p50 0.0038, p95 0.0059; odds2-pool-1 mean 0.0011, p50 0.0008, p95 0.0016.
+2,000 duplicate match pairs per opponent, seed 1001, target 30, 3.0 s. ms per decision: rl-a2c-pool mean 0.0047, p50 0.0038, p95 0.0059; odds2-pool-1 mean 0.0011, p50 0.0008, p95 0.0016.
 
 | Opponent      | rl-a2c-pool    | odds2-pool-1   | Difference     |
 | ------------- | -------------- | -------------- | -------------- |
 | odds-tuned-1  | 62.2% +/- 1.1  | 65.4% +/- 1.1  | -3.2% +/- 1.4  |
 | sheriff       | 76.7% +/- 1.1  | 86.2% +/- 1.0  | -9.5% +/- 1.3  |
-| ahorrativo    | 77.2% +/- 1.1  | 89.0% +/- 0.9  | -11.8% +/- 1.3 |
+| thrifty       | 77.2% +/- 1.1  | 89.0% +/- 0.9  | -11.8% +/- 1.3 |
 | smart-tuned-1 | 79.9% +/- 1.1  | 72.0% +/- 1.1  | +7.8% +/- 1.4  |
 | caller        | 80.0% +/- 1.1  | 90.5% +/- 0.9  | -10.4% +/- 1.2 |
-| prolijo       | 82.3% +/- 1.1  | 94.7% +/- 0.7  | -12.4% +/- 1.2 |
-| mentiroso     | 83.6% +/- 1.0  | 85.9% +/- 1.0  | -2.3% +/- 1.3  |
-| envidioso     | 90.6% +/- 0.9  | 90.3% +/- 0.9  | +0.3% +/- 1.2  |
+| tidy          | 82.3% +/- 1.1  | 94.7% +/- 0.7  | -12.4% +/- 1.2 |
+| bluffer       | 83.6% +/- 1.0  | 85.9% +/- 1.0  | -2.3% +/- 1.3  |
+| envido lover  | 90.6% +/- 0.9  | 90.3% +/- 0.9  | +0.3% +/- 1.2  |
 | random        | 92.8% +/- 0.8  | 93.2% +/- 0.8  | -0.4% +/- 1.0  |
-| cauteloso     | 100.0% +/- 0.0 | 100.0% +/- 0.0 | 0.0% +/- 0.0   |
+| cautious      | 100.0% +/- 0.0 | 100.0% +/- 0.0 | 0.0% +/- 0.0   |
 | pool          | 82.5% +/- 0.6  | 86.7% +/- 0.5  | -4.2% +/- 0.7  |
 
 Head to head (seed 1001, 2,000 pairs): rl-a2c-pool wins 57.0% +/- 1.1 against odds2-pool-1 (rl-a2c-ft: 66.0%).
@@ -60,4 +60,4 @@ Head to head (seed 1001, 2,000 pairs): rl-a2c-pool wins 57.0% +/- 1.1 against od
 
 Verdict: drop
 
-Refuted: 70% of manos against the pool made it worse, -4.2% +/- 0.7 behind odds2-pool-1 over the pool on a fresh seed (rl-a2c-ft: -3.8%), still -9.5% to -12.4% against sheriff, ahorrativo and prolijo, and only 57.0% head to head against odds2-pool-1 (from 66.0%). Next: memory of the rival across the partido (ideas.md).
+Refuted: 70% of hands against the pool made it worse, -4.2% +/- 0.7 behind odds2-pool-1 over the pool on a fresh seed (rl-a2c-ft: -3.8%), still -9.5% to -12.4% against sheriff, thrifty and tidy, and only 57.0% head to head against odds2-pool-1 (from 66.0%). Next: memory of the rival across the match (ideas.md).

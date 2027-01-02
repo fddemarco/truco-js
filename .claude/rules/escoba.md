@@ -8,14 +8,14 @@ paths:
   - "docs/api/escoba.md"
   - "frontend/src/lib/escoba/**"
   - "frontend/src/routes/escoba/**"
-  - "docs/reglamento-escoba-15.md"
+  - "docs/rulebook-escoba-15.md"
 ---
 
 # Escoba de 15
 
-Rules: `docs/reglamento-escoba-15.md` (E1-E9), from the Juegos Bonaerenses' reglamento, cited by its articles.
+Rules: `docs/rulebook-escoba-15.md` (E1-E9), from the Juegos Bonaerenses' rulebook, cited by its articles.
 
-- Formats parejas, mano a mano, tres and cuatro; target 15, 21 or 30; `assisted`. Offline too.
+- Formats `heads_up`, `pairs`, `three` and `four`; target 15, 21 or 30; `assisted`. Offline too.
 - It has browser bots and a lab (`card-game-bots.md`).
 
 ## Backend

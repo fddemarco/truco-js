@@ -4,11 +4,11 @@ from app.bots.settings import BotSettings
 def test_presets(client):
     presets = client.get("/api/bots/presets").json()
     assert [p["key"] for p in presets] == [
-        "prolijo",
-        "envidioso",
-        "cauteloso",
-        "mentiroso",
-        "ahorrativo",
+        "tidy",
+        "envido-lover",
+        "cautious",
+        "bluffer",
+        "thrifty",
     ]
     assert BotSettings.model_validate(presets[0]["settings"]) == BotSettings()
 

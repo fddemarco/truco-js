@@ -24,7 +24,7 @@ export interface BurakoBeat extends Beat<BurakoView> {
 }
 
 /** What a step is, when it is more than one thing: the first of these it has. */
-const KINDS = ["muerto", "levantar", "canasta", "bajar", "tirar", "cambiar", "robar"] as const;
+const KINDS = ["pot", "take", "canasta", "lay", "discard", "swap", "draw"] as const;
 
 let nextId = 1;
 
@@ -32,12 +32,12 @@ let nextId = 1;
 export function stepBeat(step: BurakoStepView, me: number | null): BurakoBeat {
   const kinds = new Set(step.events.map((e) => e.kind));
   const at = timesOf("burako", TIMES);
-  const kind = KINDS.find((k) => kinds.has(k)) ?? "reparto";
-  const shown = kind === "reparto" ? at.deal : at[kind];
-  const takes = kind === "robar" || kind === "levantar";
+  const kind = KINDS.find((k) => kinds.has(k)) ?? "deal";
+  const shown = kind === "deal" ? at.deal : at[kind];
+  const takes = kind === "draw" || kind === "take";
   const think = takes && step.seat !== me ? at.think : 0;
   let ms = takes && !think ? Math.max(0, shown - at.think) : Math.max(shown, think);
-  if (kinds.has("fin_mano")) ms = at.end;
+  if (kinds.has("hand_end")) ms = at.end;
   return {
     id: nextId++,
     seat: step.seat ?? null,
@@ -64,22 +64,22 @@ export class BurakoSession extends TableSession<BurakoView, BurakoBeat> {
 
   protected override land(b: BurakoBeat): void {
     super.land(b);
-    sound(b.kind === "reparto" ? "shuffle" : "card");
+    sound(b.kind === "deal" ? "shuffle" : "card");
   }
 
-  /** Draw from the mazo. */
-  draw = () => this.move({ kind: "robar" });
-  /** Take the whole pozo. */
-  take = () => this.move({ kind: "levantar" });
-  /** The hand's first tile goes to the pozo for another. */
-  swap = () => this.move({ kind: "cambiar" });
+  /** Draw from the stock. */
+  draw = () => this.move({ kind: "draw" });
+  /** Take the whole pile. */
+  take = () => this.move({ kind: "take" });
+  /** The hand's first tile goes to the pile for another. */
+  swap = () => this.move({ kind: "swap" });
   layDown = (lays: Lay[]) =>
     this.move({
-      kind: "bajar",
+      kind: "lay",
       lays: lays.map((x) => ({ tiles: x.tiles.map(body), meld: x.meld })),
     });
   /** Throw a tile, which ends the turn. */
-  throwTile = (tile: Tile) => this.move({ kind: "tirar", tile: body(tile) });
+  throwTile = (tile: Tile) => this.move({ kind: "discard", tile: body(tile) });
 
   private async move(move: Partial<BurakoPlay> & Pick<BurakoPlay, "kind">): Promise<void> {
     const token = this.token;

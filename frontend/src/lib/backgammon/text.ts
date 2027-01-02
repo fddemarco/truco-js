@@ -21,20 +21,20 @@ export function eventText(
   const [x = 0, y = 0] = e.dice ?? [];
   const n = e.value ?? 0;
   switch (e.kind) {
-    case "reparto":
-      return t("backgammon.ev.reparto", { a, b, x, y, name });
-    case "tirar":
-      return t("backgammon.ev.tirar", { name, dice: t("backgammon.and", { a: x, b: y }) });
-    case "mover":
+    case "deal":
+      return t("backgammon.ev.deal", { a, b, x, y, name });
+    case "roll":
+      return t("backgammon.ev.roll", { name, dice: t("backgammon.and", { a: x, b: y }) });
+    case "move":
       return e.moves?.some((m) => m.hit) ? t("backgammon.ev.hit", { name }) : null;
-    case "pasar":
-      return e.seat === me ? t("backgammon.ev.youPass") : t("backgammon.ev.pasar", { name });
-    case "doblar":
-      return t("backgammon.ev.doblar", { name, n });
-    case "aceptar":
-      return t("backgammon.ev.aceptar", { name, n });
-    case "rechazar":
-      return t("backgammon.ev.rechazar", { name });
+    case "pass":
+      return e.seat === me ? t("backgammon.ev.youPass") : t("backgammon.ev.pass", { name });
+    case "double":
+      return t("backgammon.ev.double", { name, n });
+    case "accept":
+      return t("backgammon.ev.accept", { name, n });
+    case "reject":
+      return t("backgammon.ev.reject", { name });
     default:
       return null;
   }

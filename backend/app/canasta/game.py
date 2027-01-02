@@ -1,7 +1,7 @@
-"""Canasta: a hand (deal, turns, the cut or the end of the mazo) and a partida (hands to the
+"""Canasta: a hand (deal, turns, the cut or the end of the stock) and a match (hands to the
 target).
 
-Rules cited as (T5.2) are in `docs/reglamento-canasta.md`.
+Rules cited as (T5.2) are in `docs/rulebook-canasta.md`.
 """
 
 from __future__ import annotations
@@ -35,12 +35,12 @@ ALL_RED_THREES_POINTS = 800
 class CanastaFormat(StrEnum):
     """Who plays (T2.1)."""
 
-    PAREJAS = "parejas"  # 2 v 2, partners across
-    MANO_A_MANO = "mano_a_mano"  # 1 v 1
-    TRES = "tres"  # three alone
+    PAIRS = "pairs"  # 2 v 2, partners across
+    HEADS_UP = "heads_up"  # 1 v 1
+    THREE = "three"  # three alone
 
 
-PLAYERS = {CanastaFormat.PAREJAS: 4, CanastaFormat.MANO_A_MANO: 2, CanastaFormat.TRES: 3}
+PLAYERS = {CanastaFormat.PAIRS: 4, CanastaFormat.HEADS_UP: 2, CanastaFormat.THREE: 3}
 
 
 def minimum(score: int) -> int:
@@ -54,7 +54,7 @@ def minimum(score: int) -> int:
 
 @dataclass(frozen=True)
 class Config:
-    format: CanastaFormat = CanastaFormat.PAREJAS
+    format: CanastaFormat = CanastaFormat.PAIRS
     target: int = 5000  # (T11.1)
 
     def __post_init__(self) -> None:
@@ -67,7 +67,7 @@ class Config:
 
     @property
     def pairs(self) -> bool:
-        return self.format == CanastaFormat.PAREJAS
+        return self.format == CanastaFormat.PAIRS
 
     @property
     def teams(self) -> int:
@@ -87,7 +87,7 @@ class Config:
 
     @property
     def draws(self) -> int:
-        """Cards taken from the mazo each turn (T5.1)."""
+        """Cards taken from the stock each turn (T5.1)."""
         return 1 if self.pairs else 2
 
     @property
@@ -101,27 +101,25 @@ class CanastaError(Exception):
 
 
 class Phase(StrEnum):
-    ROBAR = "robar"  # `to_act` takes from the mazo or the pozo
-    JUGAR = "jugar"  # and then puts cards down, throws one or cuts
-    RESPONDER = "responder"  # the partner says whether they may cut (T8.3)
-    TERMINADA = "terminada"
+    DRAW = "draw"  # `to_act` takes from the stock or the pile
+    PLAY = "play"  # and then puts cards down, throws one or cuts
+    ANSWER = "answer"  # the partner says whether they may cut (T8.3)
+    OVER = "over"
 
 
-Kind = Literal[
-    "robar", "levantar", "terminar", "bajar", "tirar", "cortar", "preguntar", "responder"
-]
+Kind = Literal["draw", "take", "finish", "lay", "discard", "cut", "ask", "answer"]
 
 
 @dataclass(frozen=True)
 class Move:
-    """- robar: from the mazo
-    - levantar: the pozo; `lays` are the cards of the hand that go down with it, the first the
-      ones that join its top card (none: it joins a juego of the side by itself)
-    - terminar: with no mazo, leave the pozo and end the hand (T9.1)
-    - bajar: `lays`
-    - tirar: `card`
-    - cortar: the whole hand goes down, as `way_out` finds
-    - preguntar: may I cut? / responder: `yes` or not (T8.3)
+    """- draw: from the stock
+    - take: the pile; `lays` are the cards of the hand that go down with it, the first the
+      ones that join its top card (none: it joins a meld of the side by itself)
+    - finish: with no stock, leave the pile and end the hand (T9.1)
+    - lay: `lays`
+    - discard: `card`
+    - cut: the whole hand goes down, as `way_out` finds
+    - ask: may I cut? / answer: `yes` or not (T8.3)
     """
 
     kind: Kind
@@ -134,17 +132,17 @@ class Move:
 class Event:
     """What happened, for the views and the log.
 
-    - reparto: a deal (`seat` starts)
-    - tres_rojo: `seat` put `cards` on the table
-    - robar: `seat` drew `number` from the mazo (which are private)
-    - levantar: `seat` took the pozo, `number` cards with `cards[0]` on top
-    - bajar: `seat` put `cards` in the juego of `number`
-    - canasta: the juego of `number` became one, `clean` or not
-    - tirar: `seat` threw `cards[0]`
-    - preguntar, responder (`yes`)
-    - cortar: `seat` went out (`hidden`: en oculta)
-    - sin_mazo: the hand ended without a cut
-    - fin_mano: `points` each team scored
+    - deal: a deal (`seat` starts)
+    - red_three: `seat` put `cards` on the table
+    - draw: `seat` drew `number` from the stock (which are private)
+    - take: `seat` took the pile, `number` cards with `cards[0]` on top
+    - lay: `seat` put `cards` in the meld of `number`
+    - canasta: the meld of `number` became one, `clean` or not
+    - discard: `seat` threw `cards[0]`
+    - ask, answer (`yes`)
+    - cut: `seat` went out (`hidden`: en concealed)
+    - no_deck: the hand ended without a cut
+    - hand_end: `points` each team scored
     """
 
     kind: str
@@ -174,7 +172,7 @@ class Count:
 
 @dataclass(frozen=True)
 class Result:
-    cutter: int | None  # who went out; None: the mazo ran out
+    cutter: int | None  # who went out; None: the stock ran out
     hidden: bool  # en oculta
     counts: tuple[Count, ...]  # by team
     left: tuple[tuple[Card, ...], ...]  # the cards each seat was left with
@@ -182,31 +180,31 @@ class Result:
 
 @dataclass
 class Hand:
-    """One hand: from the deal to the cut or the end of the mazo (T3 to T10). `starter` plays
+    """One hand: from the deal to the cut or the end of the stock (T3 to T10). `starter` plays
     first; `score` is each team's when it begins (T6.5)."""
 
     config: Config
     rng: random.Random
     starter: int = 0
     score: Sequence[int] = ()
-    mazo: list[Card] = field(default_factory=list)
-    pozo: list[Card] = field(default_factory=list)  # the last is on top
+    stock: list[Card] = field(default_factory=list)
+    pile: list[Card] = field(default_factory=list)  # the last is on top
     hands: list[list[Card]] = field(default_factory=list)
     melds: list[dict[int, Meld]] = field(default_factory=list)  # by team, then number
     red_threes: list[list[Card]] = field(default_factory=list)  # by team
     minimums: list[int] = field(default_factory=list)  # by team
     to_act: int | None = None
-    phase: Phase = Phase.ROBAR
-    # Cards everyone saw each seat take with the pozo and not play since.
+    phase: Phase = Phase.DRAW
+    # Cards everyone saw each seat take with the pile and not play since.
     known: list[list[Card]] = field(default_factory=list)
     events: list[Event] = field(default_factory=list)
     result: Result | None = None
     drawn: list[Card] = field(default_factory=list)  # what `to_act` just took
     answer: bool | None = None  # what the partner said this turn (T8.3)
     has_laid: list[bool] = field(default_factory=list)  # each seat, in the turns before
-    _new: set[int] = field(default_factory=set)  # juegos the turn's player started in it
-    _added: bool = False  # it added to an older juego this turn
-    _laid: bool = False  # it put cards down, beyond taking the pozo
+    _new: set[int] = field(default_factory=set)  # melds the turn's player started in it
+    _added: bool = False  # it added to an older meld this turn
+    _laid: bool = False  # it put cards down, beyond taking the pile
 
     def __post_init__(self) -> None:
         n, teams = self.config.players, self.config.teams
@@ -216,14 +214,14 @@ class Hand:
         self.red_threes = [[] for _ in range(teams)]
         self.known = [[] for _ in range(n)]
         self.has_laid = [False] * n
-        self.mazo = shuffled(self.rng)
-        self.hands = [[self.mazo.pop() for _ in range(self.config.hand_size)] for _ in range(n)]
-        self.events.append(Event("reparto", self.starter))
+        self.stock = shuffled(self.rng)
+        self.hands = [[self.stock.pop() for _ in range(self.config.hand_size)] for _ in range(n)]
+        self.events.append(Event("deal", self.starter))
         for i in range(n):
             self._put_red_threes((self.starter + i) % n)
-        self.pozo = [self.mazo.pop()]
-        while is_wild(self.pozo[-1]) or is_red_three(self.pozo[-1]):
-            self.pozo.append(self.mazo.pop())  # (T3.3)
+        self.pile = [self.stock.pop()]
+        while is_wild(self.pile[-1]) or is_red_three(self.pile[-1]):
+            self.pile.append(self.stock.pop())  # (T3.3)
         self.to_act = self.starter
 
     # --- reading ------------------------------------------------------------------------
@@ -234,8 +232,8 @@ class Hand:
 
     @property
     def frozen(self) -> bool:
-        """The pozo is frozen for everyone (T7.3)."""
-        return any(is_wild(c) or is_red_three(c) for c in self.pozo)
+        """The pile is frozen for everyone (T7.3)."""
+        return any(is_wild(c) or is_red_three(c) for c in self.pile)
 
     def opened(self, team: int) -> bool:
         return bool(self.melds[team])
@@ -244,18 +242,18 @@ class Hand:
         return self.frozen or not self.opened(team)
 
     def to_open(self, team: int) -> int:
-        """The points the team's first juegos still need; 0 once it opened (T6.5)."""
+        """The points the team's first melds still need; 0 once it opened (T6.5)."""
         return 0 if self.opened(team) else self.minimums[team]
 
     def canastas(self, team: int) -> int:
         return sum(m.canasta for m in self.melds[team].values())
 
     def takes(self, seat: int) -> list[tuple[Lay, ...]]:
-        """The ways `seat` could take the pozo now, the cheapest first (T7): what goes down
+        """The ways `seat` could take the pile now, the cheapest first (T7): what goes down
         from the hand with its top card."""
-        if self.phase != Phase.ROBAR or seat != self.to_act or not self.pozo:
+        if self.phase != Phase.DRAW or seat != self.to_act or not self.pile:
             return []
-        team, top, cards = self.config.team_of(seat), self.pozo[-1], self.hands[seat]
+        team, top, cards = self.config.team_of(seat), self.pile[-1], self.hands[seat]
         same = [c for c in cards if c.number == top.number and not is_wild(c)]
         ways: list[tuple[Lay, ...]] = []
         if not self.opened(team):
@@ -275,7 +273,7 @@ class Hand:
 
     def way_out(self, seat: int) -> WayOut | None:
         """How `seat` could cut right now (T8), if it can and may."""
-        if self.phase != Phase.JUGAR or seat != self.to_act or self.answer is False:
+        if self.phase != Phase.PLAY or seat != self.to_act or self.answer is False:
             return None
         team = self.config.team_of(seat)
         return way_out(self.hands[seat], self.melds[team], self.config.canastas, self.to_open(team))
@@ -294,7 +292,7 @@ class Hand:
         """The same hand to try moves on, without its past events."""
         out = object.__new__(Hand)
         out.__dict__.update(self.__dict__)
-        for name in ("mazo", "pozo", "has_laid", "drawn"):
+        for name in ("stock", "pile", "has_laid", "drawn"):
             setattr(out, name, list(getattr(self, name)))
         for name in ("hands", "known", "red_threes"):
             setattr(out, name, [list(cards) for cards in getattr(self, name)])
@@ -310,42 +308,42 @@ class Hand:
         if seat != self.to_act:
             raise CanastaError("not your turn")
         phases = {
-            Phase.ROBAR: ("robar", "levantar", "terminar"),
-            Phase.JUGAR: ("bajar", "tirar", "cortar", "preguntar"),
-            Phase.RESPONDER: ("responder",),
+            Phase.DRAW: ("draw", "take", "finish"),
+            Phase.PLAY: ("lay", "discard", "cut", "ask"),
+            Phase.ANSWER: ("answer",),
         }
         if move.kind not in phases[self.phase]:
             raise CanastaError(f"you can't {move.kind} now")
         match move.kind:
-            case "robar":
+            case "draw":
                 self._draw(seat)
-            case "levantar":
+            case "take":
                 self._take(seat, move.lays)
-            case "terminar":
-                if self.mazo:
-                    raise CanastaError("there are cards in the mazo")
+            case "finish":
+                if self.stock:
+                    raise CanastaError("there are cards in the stock")
                 self.end(None)
-            case "bajar":
+            case "lay":
                 self._lay_down(seat, move.lays)
-            case "tirar":
+            case "discard":
                 self._throw(seat, move.card)
-            case "cortar":
+            case "cut":
                 self._cut(seat)
-            case "preguntar":
+            case "ask":
                 self._ask(seat)
-            case "responder":
+            case "answer":
                 self._answer(seat, move.yes)
 
     def _draw(self, seat: int) -> None:
         """(T5.1), with the red threes among them (T4.1, T9.2)."""
-        if not self.mazo:
-            raise CanastaError("the mazo is empty")
+        if not self.stock:
+            raise CanastaError("the stock is empty")
         got: list[Card] = []
-        while len(got) < self.config.draws and self.mazo:
-            c = self.mazo.pop()
+        while len(got) < self.config.draws and self.stock:
+            c = self.stock.pop()
             if is_red_three(c):
                 self._show_red_threes(seat, [c])
-                if not self.mazo:
+                if not self.stock:
                     self.hands[seat] += got
                     self.end(None)  # (T9.2)
                     return
@@ -353,26 +351,26 @@ class Hand:
                 got.append(c)
         self.hands[seat] += got
         self.drawn = got
-        self.events.append(Event("robar", seat, number=len(got)))
-        self.phase = Phase.JUGAR
+        self.events.append(Event("draw", seat, number=len(got)))
+        self.phase = Phase.PLAY
 
     def _take_refusal(self, seat: int, lays: Sequence[Lay]) -> str | None:
-        """Why `seat` can't take the pozo putting `lays` down, or None if it can (T7)."""
+        """Why `seat` can't take the pile putting `lays` down, or None if it can (T7)."""
         team, cards = self.config.team_of(seat), self.hands[seat]
-        if not self.pozo:
-            return "the pozo is empty"
-        top = self.pozo[-1]
+        if not self.pile:
+            return "the pile is empty"
+        top = self.pile[-1]
         if is_wild(top) or top.number == THREE:
             return "that card can't be taken"  # (T7.4)
-        if len(cards) == 1 and len(self.pozo) == 1:
-            return "one card can't take a pozo of one card"  # (T7.6)
+        if len(cards) == 1 and len(self.pile) == 1:
+            return "one card can't take a pile of one card"  # (T7.6)
         if not lays or lays[0].number != top.number:
-            return "the pozo's top card has to go down"  # (T7.1)
+            return "the pile's top card has to go down"  # (T7.1)
         twins = sum(1 for c in lays[0].cards if not is_wild(c))
         if self.frozen_for(team) and twins < 2:
-            return "the pozo is frozen: it takes two natural cards"  # (T7.3)
+            return "the pile is frozen: it takes two natural cards"  # (T7.3)
         whole = [Lay(top.number, (*lays[0].cards, top)), *lays[1:]]
-        left = len(cards) - sum(len(x.cards) for x in lays) + len(self.pozo) - 1
+        left = len(cards) - sum(len(x.cards) for x in lays) + len(self.pile) - 1
         return self._lay_refusal(seat, whole, [*cards, top], left)
 
     def _lay_refusal(
@@ -383,7 +381,7 @@ class Hand:
         if not lays:
             return "nothing to put down"
         if len({lay.number for lay in lays}) < len(lays):
-            return "a side has one juego of each number"  # (T6.3)
+            return "a side has one meld of each number"  # (T6.3)
         down = [c for lay in lays for c in lay.cards]
         if Counter(down) - Counter(cards):
             return "you don't have those cards"
@@ -410,10 +408,10 @@ class Hand:
         why = self._take_refusal(seat, lays)
         if why is not None:
             raise CanastaError(why)
-        team, top = self.config.team_of(seat), self.pozo[-1]
-        rest = self.pozo[:-1]
-        self.events.append(Event("levantar", seat, (top,), len(self.pozo)))
-        self.pozo = []
+        team, top = self.config.team_of(seat), self.pile[-1]
+        rest = self.pile[:-1]
+        self.events.append(Event("take", seat, (top,), len(self.pile)))
+        self.pile = []
         self._put(seat, lays, top)
         reds = [c for c in rest if is_red_three(c)]
         if reds:
@@ -422,7 +420,7 @@ class Hand:
         self.hands[seat] += kept
         self.known[seat] += kept
         self.drawn = kept
-        self.phase = Phase.JUGAR
+        self.phase = Phase.PLAY
         if not self.hands[seat]:
             assert self.canastas(team) >= self.config.canastas
             self.end(seat)
@@ -440,7 +438,7 @@ class Hand:
             self.end(seat)
 
     def _put(self, seat: int, lays: Sequence[Lay], top: Card | None = None) -> None:
-        """Move checked `lays` to the side's juegos; `top` joins the first one."""
+        """Move checked `lays` to the side's melds; `top` joins the first one."""
         melds = self.melds[self.config.team_of(seat)]
         for i, lay in enumerate(lays):
             for c in lay.cards:
@@ -454,7 +452,7 @@ class Hand:
             meld = melds[lay.number]
             was = meld.canasta
             meld.cards += cards
-            self.events.append(Event("bajar", seat, cards, lay.number))
+            self.events.append(Event("lay", seat, cards, lay.number))
             if meld.canasta and not was:
                 self.events.append(Event("canasta", seat, number=lay.number, clean=meld.clean))
 
@@ -471,8 +469,8 @@ class Hand:
         if len(cards) == 1 and (self.answer is False or self.canastas(team) < self.config.canastas):
             raise CanastaError("you can't cut")  # (T8.2, T8.3)
         self._drop(seat, c)
-        self.pozo.append(c)
-        self.events.append(Event("tirar", seat, (c,)))
+        self.pile.append(c)
+        self.events.append(Event("discard", seat, (c,)))
         if not cards:
             self.end(seat)
         else:
@@ -486,21 +484,21 @@ class Hand:
             self._put(seat, way.lays)
         if way.discard is not None:
             self._drop(seat, way.discard)
-            self.pozo.append(way.discard)
-            self.events.append(Event("tirar", seat, (way.discard,)))
+            self.pile.append(way.discard)
+            self.events.append(Event("discard", seat, (way.discard,)))
         self.end(seat)
 
     def _ask(self, seat: int) -> None:
         if not self.can_ask(seat):
             raise CanastaError("you can't ask now")
-        self.events.append(Event("preguntar", seat))
-        self.phase, self.to_act = Phase.RESPONDER, self.config.partner(seat)
+        self.events.append(Event("ask", seat))
+        self.phase, self.to_act = Phase.ANSWER, self.config.partner(seat)
 
     def _answer(self, seat: int, yes: bool) -> None:
         asker = self.config.partner(seat)
         assert asker is not None
-        self.events.append(Event("responder", seat, yes=yes))
-        self.phase, self.to_act, self.answer = Phase.JUGAR, asker, yes
+        self.events.append(Event("answer", seat, yes=yes))
+        self.phase, self.to_act, self.answer = Phase.PLAY, asker, yes
         if yes:
             self._cut(asker)  # it binds (T8.3), and there is nothing else to decide
 
@@ -508,25 +506,25 @@ class Hand:
         self.has_laid[seat] = self.has_laid[seat] or bool(self._new) or self._added
         self._new, self._added, self._laid = set(), False, False
         self.drawn, self.answer = [], None
-        self.to_act, self.phase = (seat + 1) % self.config.players, Phase.ROBAR
-        if not self.mazo and not self.takes(self.to_act):
+        self.to_act, self.phase = (seat + 1) % self.config.players, Phase.DRAW
+        if not self.stock and not self.takes(self.to_act):
             self.end(None)  # (T9.1)
 
     def _put_red_threes(self, seat: int) -> None:
-        """The deal's red threes, each changed for a card of the mazo (T4.1)."""
+        """The deal's red threes, each changed for a card of the stock (T4.1)."""
         reds: list[Card] = []
         cards = self.hands[seat]
         while found := [c for c in cards if is_red_three(c)]:
             for c in found:
                 cards.remove(c)
-                cards.append(self.mazo.pop())
+                cards.append(self.stock.pop())
             reds += found
         if reds:
             self._show_red_threes(seat, reds)
 
     def _show_red_threes(self, seat: int, reds: list[Card]) -> None:
         self.red_threes[self.config.team_of(seat)] += reds
-        self.events.append(Event("tres_rojo", seat, tuple(reds)))
+        self.events.append(Event("red_three", seat, tuple(reds)))
 
     # --- the end ------------------------------------------------------------------------
 
@@ -537,17 +535,17 @@ class Hand:
         return mine and not self._added and not self.has_laid[seat]
 
     def end(self, cutter: int | None) -> None:
-        """Close the hand and count it: `cutter` went out, or the mazo ran out."""
+        """Close the hand and count it: `cutter` went out, or the stock ran out."""
         hidden = cutter is not None and self._hidden(cutter)
         if cutter is not None:
-            self.events.append(Event("cortar", cutter, hidden=hidden))
+            self.events.append(Event("cut", cutter, hidden=hidden))
         else:
-            self.events.append(Event("sin_mazo"))
+            self.events.append(Event("no_deck"))
         counts = tuple(self._count(t, cutter, hidden) for t in range(self.config.teams))
-        self.to_act, self.phase, self.drawn = None, Phase.TERMINADA, []
+        self.to_act, self.phase, self.drawn = None, Phase.OVER, []
         left = tuple(tuple(sorted(h, key=order)) for h in self.hands)
         self.result = Result(cutter, hidden, counts, left)
-        self.events.append(Event("fin_mano", cutter, points=tuple(c.points for c in counts)))
+        self.events.append(Event("hand_end", cutter, points=tuple(c.points for c in counts)))
 
     def _count(self, team: int, cutter: int | None, hidden: bool) -> Count:
         """(T10)"""
@@ -566,7 +564,7 @@ class Hand:
 
 
 @dataclass
-class Partida:
+class Match:
     """Hands to the target (T11)."""
 
     config: Config
@@ -586,7 +584,7 @@ class Partida:
     def deal(self) -> Hand:
         """The next hand; whoever follows the last starter starts (T2.2)."""
         if self.finished:
-            raise CanastaError("the partida is over")
+            raise CanastaError("the match is over")
         if self.hand is None:
             starter = self.rng.randrange(self.config.players)
         elif not self.hand.finished:

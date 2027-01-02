@@ -23,7 +23,7 @@ if adb root | grep -qE "restarting adbd as root|already running as root"; then
   adb wait-for-device
   provider=content://app.ignitro.stickers
   adb shell content query --uri "$provider/metadata" | tee "$shots/stickers.txt"
-  grep -q "sticker_pack_identifier=senas" "$shots/stickers.txt"
-  adb shell content query --uri "$provider/stickers/fuego" | grep -q "sticker_file_name=fire.webp"
+  grep -q "sticker_pack_identifier=signals" "$shots/stickers.txt"
+  adb shell content query --uri "$provider/stickers/fire" | grep -q "sticker_file_name=fire.webp"
   echo "the stickers are listed for WhatsApp"
 fi

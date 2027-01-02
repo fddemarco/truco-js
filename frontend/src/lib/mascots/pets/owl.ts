@@ -57,7 +57,7 @@ const drawing = `
 
 export default {
   id: "owl",
-  name: "Desvelo",
+  name: { es: "Desvelo", en: "Desvelo" },
   draw: () => drawing,
   head: { x: 150, half: 82, eyes: 94 },
   paw: paw("#f0a52a"),

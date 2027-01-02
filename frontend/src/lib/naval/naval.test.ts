@@ -10,7 +10,7 @@ import type { NavalEvent, NavalSeatView, NavalStepView, NavalView, Ship, Shot } 
 // jsdom has no WebGL, so the table draws its flat seas: the same promises as the 3D one.
 
 const at = (names: string) => names.split(" ").filter(Boolean).map(cellNamed);
-const shot = (name: string, result: Shot["result"] = "agua", ship: Ship | null = null): Shot => ({
+const shot = (name: string, result: Shot["result"] = "miss", ship: Ship | null = null): Shot => ({
   cell: cellNamed(name),
   result,
   ship,
@@ -19,18 +19,18 @@ const ev = (kind: string, seat: number | null = null, shots: Shot[] = []) =>
   ({ kind, seat, shots }) as NavalEvent;
 
 const MINE: Ship[] = [
-  { kind: "portaaviones", cell: cellNamed("A1"), down: false },
-  { kind: "acorazado", cell: cellNamed("C1"), down: false },
-  { kind: "crucero", cell: cellNamed("E1"), down: false },
-  { kind: "submarino", cell: cellNamed("G1"), down: false },
-  { kind: "destructor", cell: cellNamed("I1"), down: false },
+  { kind: "carrier", cell: cellNamed("A1"), down: false },
+  { kind: "battleship", cell: cellNamed("C1"), down: false },
+  { kind: "cruiser", cell: cellNamed("E1"), down: false },
+  { kind: "submarine", cell: cellNamed("G1"), down: false },
+  { kind: "destroyer", cell: cellNamed("I1"), down: false },
 ];
-const CRUISER: Ship = { kind: "crucero", cell: cellNamed("E4"), down: false };
+const CRUISER: Ship = { kind: "cruiser", cell: cellNamed("E4"), down: false };
 
 const seat = (i: number, extra: Partial<NavalSeatView> = {}) => ({
   seat: i,
   name: ["Ana", "Beto"][i],
-  character: "roca" as const,
+  character: "rock" as const,
   marker: null,
   kind: i === 0 ? ("human" as const) : ("bot" as const),
   joined: true,
@@ -61,9 +61,9 @@ function makeView(extra: Partial<NavalView> = {}): NavalView {
     events: [],
     me: 0,
     step: 1,
-    tiros: "repite",
-    fleet: "clasica",
-    fleet_ships: FLEETS.clasica,
+    firing: "hit_again",
+    fleet: "classic",
+    fleet_ships: FLEETS.classic,
     touching: false,
     placing: false,
     turn: 1,
@@ -104,7 +104,7 @@ const cell = (name: string) => within(rival()).getByRole("button", { name });
 const marks = (sea: HTMLElement, what: "hit" | "water" | "aimed") =>
   [...sea.querySelectorAll(`[data-${what}]`)].map((e) => e.getAttribute(`data-${what}`));
 const key = (name: string) => fireEvent.keyDown(window, { key: name });
-/** The ships as the buttons over them say: "Crucero E4". */
+/** The ships as the buttons over them say: "Cruiser E4". */
 const berths = () =>
   within(own())
     .getAllByRole("button")
@@ -129,7 +129,7 @@ describe("placing the fleet", () => {
     expect(line()).toBe("Arrastrá tus barcos. Un toque los gira.");
     await fireEvent.click(button(/Listo/));
     const [ships] = onPlace.mock.calls[0];
-    expect(ships.map((s) => s.kind)).toEqual(FLEETS.clasica);
+    expect(ships.map((s) => s.kind)).toEqual(FLEETS.classic);
     ships.forEach((s, i) => expect(fits(s, ships.slice(i + 1), false)).toBe(true));
   });
 
@@ -164,7 +164,7 @@ describe("placing the fleet", () => {
       width: 100,
       height: 100,
     } as DOMRect);
-    const { onPlace } = table(placing({ fleet_ships: ["crucero"] }));
+    const { onPlace } = table(placing({ fleet_ships: ["cruiser"] }));
     const ship = () => within(own()).getByRole("button", { name: /Crucero/ });
     const point = (kind: "Down" | "Move" | "Up", x: number, y: number) =>
       // jsdom has no PointerEvent with a place.
@@ -227,8 +227,8 @@ describe("shooting", () => {
     expect(line()).toBe("Apuntás a C3");
   });
 
-  it("takes as many cells as ships afloat in a salva (N4.3)", async () => {
-    const { onFire } = table(makeView({ tiros: "salva", volley: 3 }));
+  it("takes as many cells as ships afloat in a salvo (N4.3)", async () => {
+    const { onFire } = table(makeView({ firing: "salvo", volley: 3 }));
     await fireEvent.click(cell("A1"));
     expect(line()).toBe("Elegí 2 más");
     await fireEvent.click(cell("A2"));
@@ -263,7 +263,7 @@ describe("shooting", () => {
   });
 
   it("says a hit shoots again (N4.2)", () => {
-    const events = [ev("tirar", 0, [shot("E4", "tocado")])];
+    const events = [ev("fire", 0, [shot("E4", "hit")])];
     table(makeView({ events, seats: [seat(0), seat(1, { hits: at("E4") })] as never }));
     expect(line()).toBe("E4: ¡tocado! · Tirás de nuevo");
   });
@@ -291,8 +291,8 @@ describe("a volley in the air", () => {
   const before = makeView({ seats: [seat(0), seat(1, { hits: at("E4 E5") })] as never });
   const sunk = seat(1, { hits: at("E4 E5 E6"), sunk: [CRUISER], clear: at("D4") });
   const after = makeView({ seats: [seat(0), sunk] as never });
-  const shots = [shot("E6", "hundido", CRUISER)];
-  const beat = { events: [ev("tirar", 0, shots)], busy: true, beatSeat: 0 };
+  const shots = [shot("E6", "sunk", CRUISER)];
+  const beat = { events: [ev("fire", 0, shots)], busy: true, beatSeat: 0 };
 
   it("tells what it did only once it lands", async () => {
     const { rerender } = table(before);
@@ -340,18 +340,18 @@ describe("the words for what happened", () => {
   const text = (e: NavalEvent) => eventText(e, makeView());
 
   it("has a line for each event", () => {
-    expect(text(ev("empieza", 0))).toBe("Empezás vos");
-    expect(text(ev("empieza", 1))).toBe("Empieza Beto");
-    expect(text(ev("tirar", 0, [shot("B7")]))).toBe("B7: agua");
-    expect(text(ev("tirar", 0, [shot("B7", "tocado")]))).toBe("B7: ¡tocado!");
-    expect(text(ev("resultado"))).toBeNull();
+    expect(text(ev("starts", 0))).toBe("Empezás vos");
+    expect(text(ev("starts", 1))).toBe("Empieza Beto");
+    expect(text(ev("fire", 0, [shot("B7")]))).toBe("B7: agua");
+    expect(text(ev("fire", 0, [shot("B7", "hit")]))).toBe("B7: ¡tocado!");
+    expect(text(ev("result"))).toBeNull();
   });
 
-  it("counts a salva's shots together (N4.3)", () => {
-    const salva = (...shots: Shot[]) => text(ev("tirar", 0, shots));
-    expect(salva(shot("A1"), shot("A2"))).toBe("2 tiros, todos al agua");
-    expect(salva(shot("A1"), shot("E4", "tocado"))).toBe("1 de 2 pegaron");
-    expect(salva(shot("A1"), shot("E6", "hundido", CRUISER))).toBe(
+  it("counts a salvo's shots together (N4.3)", () => {
+    const salvo = (...shots: Shot[]) => text(ev("fire", 0, shots));
+    expect(salvo(shot("A1"), shot("A2"))).toBe("2 tiros, todos al agua");
+    expect(salvo(shot("A1"), shot("E4", "hit"))).toBe("1 de 2 pegaron");
+    expect(salvo(shot("A1"), shot("E6", "sunk", CRUISER))).toBe(
       "1 de 2 pegaron. Hundido: el crucero",
     );
   });
@@ -363,24 +363,24 @@ describe("the session", () => {
 
   it("waits as long as the shots take to land", () => {
     const shots = [shot("A1"), shot("A2")];
-    const mine = stepBeat(step([ev("tirar", 0, shots)], 0), 0);
+    const mine = stepBeat(step([ev("fire", 0, shots)], 0), 0);
     expect(mine.think).toBe(0);
     expect(mine.ms).toBeGreaterThanOrEqual(1000 * volleyS(shots) * 0.35);
-    const theirs = stepBeat(step([ev("tirar", 1, shots)], 1), 0);
+    const theirs = stepBeat(step([ev("fire", 1, shots)], 1), 0);
     expect(theirs.ms).toBeGreaterThan(mine.ms + theirs.think);
-    const last = stepBeat(step([ev("tirar", 0, shots), ev("resultado")], 0), 0);
+    const last = stepBeat(step([ev("fire", 0, shots), ev("result")], 0), 0);
     expect(last.ms).toBeGreaterThan(mine.ms);
   });
 
   it("shows placed ships at once, and gives time to read who starts", () => {
-    expect(stepBeat(step([ev("colocar", 1)], 1), 0).ms).toBe(0);
-    expect(stepBeat(step([ev("empieza", 1)], 1), 0).ms).toBeGreaterThan(500);
+    expect(stepBeat(step([ev("place", 1)], 1), 0).ms).toBe(0);
+    expect(stepBeat(step([ev("starts", 1)], 1), 0).ms).toBeGreaterThan(500);
   });
 
   it("holds a shared device a little longer before it changes hands", () => {
     const next = makeView({ to_act: 1 });
     const wait = (shared: boolean) =>
-      stepBeat(step([ev("tirar", 0, [shot("A1")])], 0, next), 0, shared).ms;
+      stepBeat(step([ev("fire", 0, [shot("A1")])], 0, next), 0, shared).ms;
     expect(wait(true)).toBeGreaterThan(wait(false));
   });
 

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ITEMS, itemOf, itemOfPet, itemOfSkin, placeOf, SHELVES, type Item } from "./items";
 import { DEFAULT_PROFILE, profile, updateProfile } from "$lib/profile.svelte";
 import {
-  addFosforos,
+  addMatchsticks,
   buy,
   emptyPurse,
   gift,
@@ -19,9 +19,9 @@ import {
 } from "./purse.svelte";
 import { sealed, unsealed } from "./seal";
 
-const back = itemOf("back-ojos") as Item & { price: number };
+const back = itemOf("back-eyes") as Item & { price: number };
 const usual = itemOf("back-classic")!;
-// As if this pet were sold for fósforos and for money.
+// As if this pet were sold for matchsticks and for money.
 const pet = Object.assign(itemOf("pet-chick")!, { product: "pet_test" });
 
 beforeEach(emptyPurse);
@@ -46,19 +46,19 @@ describe("the shelves", () => {
   });
 });
 
-describe("buying with fósforos", () => {
+describe("buying with matchsticks", () => {
   it("takes the price once and puts the thing in use", async () => {
     expect(isUsed(usual)).toBe(true);
     expect(await buy(back)).toBe(true);
-    expect(purse.fosforos).toBe(WELCOME - back.price);
+    expect(purse.matchsticks).toBe(WELCOME - back.price);
     expect([isUsed(back), isUsed(usual)]).toEqual([true, false]);
     expect(await buy(back)).toBe(true);
-    expect(purse.fosforos).toBe(WELCOME - back.price);
+    expect(purse.matchsticks).toBe(WELCOME - back.price);
   });
 
   it("changes nothing without enough", async () => {
     expect(await buy(pet)).toBe(false);
-    expect([has(pet), purse.fosforos]).toEqual([false, WELCOME]);
+    expect([has(pet), purse.matchsticks]).toEqual([false, WELCOME]);
   });
 
   it("lets the player go back to the usual one, and keeps what was bought", async () => {
@@ -75,10 +75,10 @@ describe("buying with fósforos", () => {
 
 describe("a pet and its coats", () => {
   const dog = itemOfPet("dog");
-  const boina = itemOf("coat-dog-boina")!;
-  const galera = itemOf("coat-cat-galera")!;
+  const beret = itemOf("coat-dog-beret")!;
+  const topHat = itemOf("coat-cat-top-hat")!;
 
-  it("start with Nocturna, and Pochoclo and his coats are in the shop", () => {
+  it("start with Nocturna, and Popcorn and his coats are in the shop", () => {
     expect([isUsed(itemOfPet("cat")), has(dog), dog.price]).toEqual([true, false, 1000]);
     expect(isUsed(itemOf("coat-dog-own")!)).toBe(false);
     for (const item of ITEMS)
@@ -86,50 +86,50 @@ describe("a pet and its coats", () => {
   });
 
   it("sell no coat for a pet the player hasn't got", async () => {
-    addFosforos(dog.price! + boina.price!);
-    expect([lacksPet(boina), await buy(boina)]).toEqual([true, false]);
-    expect(purse.fosforos).toBe(WELCOME + dog.price! + boina.price!);
-    expect([await buy(dog), await buy(boina), purse.fosforos]).toEqual([true, true, WELCOME]);
-    expect(isUsed(boina)).toBe(true);
+    addMatchsticks(dog.price! + beret.price!);
+    expect([lacksPet(beret), await buy(beret)]).toEqual([true, false]);
+    expect(purse.matchsticks).toBe(WELCOME + dog.price! + beret.price!);
+    expect([await buy(dog), await buy(beret), purse.matchsticks]).toEqual([true, true, WELCOME]);
+    expect(isUsed(beret)).toBe(true);
   });
 
   it("live at home one by day and one by night, and a coat brings its own", async () => {
     const other = itemOfPet("turtle");
-    addFosforos(dog.price! + boina.price! + other.price! + galera.price!);
+    addMatchsticks(dog.price! + beret.price! + other.price! + topHat.price!);
     await buy(dog);
-    await buy(boina);
+    await buy(beret);
     await buy(other);
     expect([isUsed(other), isUsed(dog), isUsed(itemOfPet("cat"))]).toEqual([true, false, true]);
-    use(boina);
+    use(beret);
     expect([isUsed(other), isUsed(dog)]).toEqual([false, true]);
-    await buy(galera);
-    expect([isUsed(dog), isUsed(itemOfPet("cat")), isUsed(galera)]).toEqual([true, true, true]);
+    await buy(topHat);
+    expect([isUsed(dog), isUsed(itemOfPet("cat")), isUsed(topHat)]).toEqual([true, true, true]);
   });
 
   it("leave Nocturna at home for a purse from when both came for free", () => {
-    Object.assign(purse, parsePurse('{"fosforos":40,"using":{"pet":"pet-home"}}'));
+    Object.assign(purse, parsePurse('{"matchsticks":40,"using":{"pet":"pet-home"}}'));
     expect([isUsed(itemOfPet("cat")), has(dog)]).toEqual([true, false]);
   });
 });
 
 describe("an avatar's skin", () => {
-  const noel = itemOfSkin("roca_noel");
+  const santa = itemOfSkin("rock_santa");
   afterEach(() => updateProfile({ ...DEFAULT_PROFILE }));
 
   it("costs 500 and is worn once bought, over whoever the player was", async () => {
-    updateProfile({ character: "cazadora" });
-    addFosforos(1000);
-    expect([noel.price, has(noel), await buy(noel)]).toEqual([500, false, true]);
-    expect([purse.fosforos, profile.character]).toEqual([WELCOME + 500, "roca_noel"]);
-    updateProfile({ character: "roca" });
-    expect([has(noel), isUsed(noel)]).toEqual([true, false]);
-    use(noel);
-    expect([isUsed(noel), purse.fosforos]).toEqual([true, WELCOME + 500]);
+    updateProfile({ character: "huntress" });
+    addMatchsticks(1000);
+    expect([santa.price, has(santa), await buy(santa)]).toEqual([500, false, true]);
+    expect([purse.matchsticks, profile.character]).toEqual([WELCOME + 500, "rock_santa"]);
+    updateProfile({ character: "rock" });
+    expect([has(santa), isUsed(santa)]).toEqual([true, false]);
+    use(santa);
+    expect([isUsed(santa), purse.matchsticks]).toEqual([true, WELCOME + 500]);
   });
 
   it("isn't put on without enough", async () => {
-    updateProfile({ character: "roca" });
-    expect([await buy(noel), profile.character]).toEqual([false, "roca"]);
+    updateProfile({ character: "rock" });
+    expect([await buy(santa), profile.character]).toEqual([false, "rock"]);
   });
 });
 
@@ -142,8 +142,8 @@ describe("what was paid with money", () => {
     expect([has(pet), isUsed(pet), isUsed(itemOfPet("cat"))]).toEqual([false, false, true]);
   });
 
-  it("doesn't take back what was bought with fósforos", async () => {
-    addFosforos(pet.price!);
+  it("doesn't take back what was bought with matchsticks", async () => {
+    addMatchsticks(pet.price!);
     await buy(pet);
     setPaid([]);
     expect(has(pet)).toBe(true);
@@ -157,7 +157,7 @@ describe("a gift", () => {
       ["a", 30],
       ["b", 5],
     ]);
-    expect([purse.fosforos, purse.gifts]).toEqual([WELCOME + 35, ["a", "b"]]);
+    expect([purse.matchsticks, purse.gifts]).toEqual([WELCOME + 35, ["a", "b"]]);
   });
 });
 
@@ -169,15 +169,16 @@ describe("the stored purse", () => {
   });
 
   it("starts with the welcome when there is none or it can't be read", () => {
-    for (const raw of [null, "", "{", "7", '"x"']) expect(parsePurse(raw).fosforos).toBe(WELCOME);
+    for (const raw of [null, "", "{", "7", '"x"'])
+      expect(parsePurse(raw).matchsticks).toBe(WELCOME);
   });
 
   it("keeps what can be read, a newer version's things among it", () => {
     const kept = parsePurse(
-      JSON.stringify({ fosforos: 40, bought: ["back-of-tomorrow", 3], gifts: ["a", 1] }),
+      JSON.stringify({ matchsticks: 40, bought: ["back-of-tomorrow", 3], gifts: ["a", 1] }),
     );
-    expect(kept).toMatchObject({ fosforos: 40, bought: ["back-of-tomorrow"], gifts: ["a"] });
-    expect(parsePurse('{"fosforos":-5}').fosforos).toBe(WELCOME);
+    expect(kept).toMatchObject({ matchsticks: 40, bought: ["back-of-tomorrow"], gifts: ["a"] });
+    expect(parsePurse('{"matchsticks":-5}').matchsticks).toBe(WELCOME);
   });
 });
 
@@ -185,19 +186,19 @@ describe("the purse's seal", () => {
   const kept = () => localStorage.getItem("purse")!;
 
   it("breaks when the balance is edited by hand, and the purse starts again", () => {
-    addFosforos(30);
-    const edited = kept().replace(`"fosforos":${WELCOME + 30}`, '"fosforos":99999');
+    addMatchsticks(30);
+    const edited = kept().replace(`"matchsticks":${WELCOME + 30}`, '"matchsticks":99999');
     expect(edited).not.toBe(kept());
     for (const developer of [true, false]) {
-      expect(openPurse(kept(), developer).fosforos).toBe(WELCOME + 30);
-      expect(openPurse(edited, developer).fosforos).toBe(WELCOME);
+      expect(openPurse(kept(), developer).matchsticks).toBe(WELCOME + 30);
+      expect(openPurse(edited, developer).matchsticks).toBe(WELCOME);
     }
   });
 
   it("is only missed in the developer build, which has purses from before it", () => {
-    const old = '{"fosforos":40,"bought":["back-ojos"]}';
-    expect(openPurse(old, true)).toMatchObject({ fosforos: 40, bought: ["back-ojos"] });
-    expect(openPurse(old, false)).toMatchObject({ fosforos: WELCOME, bought: [] });
+    const old = '{"matchsticks":40,"bought":["back-eyes"]}';
+    expect(openPurse(old, true)).toMatchObject({ matchsticks: 40, bought: ["back-eyes"] });
+    expect(openPurse(old, false)).toMatchObject({ matchsticks: WELCOME, bought: [] });
   });
 
   it("is the same in every version, or the players' purses would be lost", () => {

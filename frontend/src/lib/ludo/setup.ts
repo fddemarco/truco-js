@@ -7,7 +7,6 @@ import { MAX_PLAYERS, MIN_PLAYERS } from "./types";
 
 export const LUDO = cardGame<Schemas["LudoRoomOptions"]>({
   id: "ludo",
-  name: "Ludo",
   path: "/api/ludo",
   size: {
     key: "players",
@@ -18,38 +17,38 @@ export const LUDO = cardGame<Schemas["LudoRoomOptions"]>({
   title: ({ players }) => t("setup.playersCount", { n: players ?? 2 }),
   options: [
     {
-      key: "fichas",
+      key: "pieces",
       values: [4, 2],
       start: 4,
-      label: "ludo.fichas",
-      hint: () => t("ludo.fichasHint"),
-      name: (n) => t("ludo.fichasCount", { n: Number(n) }),
-      fact: (n) => (n === 4 ? null : t("ludo.fichasCount", { n: Number(n) })),
+      label: "ludo.pieces",
+      hint: () => t("ludo.piecesHint"),
+      name: (n) => t("ludo.piecesCount", { n: Number(n) }),
+      fact: (n) => (n === 4 ? null : t("ludo.piecesCount", { n: Number(n) })),
     },
     {
-      key: "barreras",
+      key: "blockades",
       values: [false, true],
       start: true,
-      label: "ludo.barreras",
-      hint: () => t("ludo.barrerasHint"),
-      fact: (on) => (on ? null : t("ludo.noBarreras")),
+      label: "ludo.blockades",
+      hint: () => t("ludo.blockadesHint"),
+      fact: (on) => (on ? null : t("ludo.noBlockades")),
     },
     {
-      key: "premio",
+      key: "bonus",
       values: [false, true],
       start: true,
-      label: "ludo.premio",
-      hint: () => t("ludo.premioHint"),
-      fact: (on) => (on ? null : t("ludo.noPremio")),
+      label: "ludo.bonus",
+      hint: () => t("ludo.bonusHint"),
+      fact: (on) => (on ? null : t("ludo.noBonus")),
     },
     HINTS,
   ],
   bots: (label) =>
     (
       [
-        ["high", "dificil"],
+        ["high", "hard"],
         ["medium", "normal"],
-        ["low", "facil"],
+        ["low", "easy"],
       ] as const
     ).map(([tier, level]) => ({
       tier,

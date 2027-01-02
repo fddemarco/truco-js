@@ -1,6 +1,6 @@
-# Money buys only permanent things, and never fósforos
+# Money buys only permanent things, and never matchsticks
 
-- **Status:** Accepted. That money buys only permanent things, that fósforos are never sold, and that playing pays them, is superseded by [Fósforos are sold in packs](2026-12-28-fosforos-are-sold-in-packs.md). That fósforos are only earned by playing is superseded by [Sharing the app pays fósforos](2026-12-27-sharing-pays-not-installing.md) and [The chat stickers are files of the app](2026-12-27-stickers-are-files-of-the-app.md). That nothing free before the shop is sold is superseded, for one pet, by [Pochoclo is sold for fósforos](2026-12-28-pochoclo-is-sold-for-fosforos.md). Nothing is sold for money since 2026-12-28, when its one thing, a pet, [was taken out](../ui-decisions/2026-12-28-nocturna-pharaoh-and-no-tiburcio.md): the rule holds for the next one. That everything sold for money can also be had by playing is superseded by [The app starts with no server, no login and one purchase](2026-12-29-one-purchase-and-no-server.md)
+- **Status:** Accepted. That money buys only permanent things, that matchsticks are never sold, and that playing pays them, is superseded by [Matchsticks are sold in packs](2026-12-28-matchsticks-are-sold-in-packs.md). That matchsticks are only earned by playing is superseded by [Sharing the app pays matchsticks](2026-12-27-sharing-pays-not-installing.md) and [The chat stickers are files of the app](2026-12-27-stickers-are-files-of-the-app.md). That nothing free before the shop is sold is superseded, for one pet, by [Popcorn is sold for matchsticks](2026-12-28-popcorn-is-sold-for-matchsticks.md). Nothing is sold for money since 2026-12-28, when its one thing, a pet, [was taken out](../ui-decisions/2026-12-28-nocturna-pharaoh-and-no-tiburcio.md): the rule holds for the next one. That everything sold for money can also be had by playing is superseded by [The app starts with no server, no login and one purchase](2026-12-29-one-purchase-and-no-server.md)
 - **Date:** 2026-12-24
 
 ## Context
@@ -11,7 +11,7 @@ Google Play allows digital goods only through its own billing, keeps 15% of the 
 ## Decision
 
 - Money buys things that stay forever (one-time products): first, a new pet. Everything sold for money can also be had by playing.
-- Fósforos, the currency of the shop, are only earned by playing. They are never sold.
+- Matchsticks, the currency of the shop, are only earned by playing. They are never sold.
 - Nothing that was free before the shop is sold, and nothing sold helps to win.
 - There is no server: the phone asks Google Play what it owns, and acknowledges purchases itself.
 
@@ -19,7 +19,7 @@ Each thing is a file in `frontend/src/lib/shop/items/`. Its `id` and its `produc
 
 ## Options considered
 
-- **Selling fósforos.** It usually earns more, but it needs a trusted balance (a server), and it turns each price into a sum to work out.
+- **Selling matchsticks.** It usually earns more, but it needs a trusted balance (a server), and it turns each price into a sum to work out.
 - **Ads.** Simple, but they need a connection, consent and trackers, and pay little for few players.
 - **Selling the app.** Few would try it.
 - **Checking each purchase on a server.** It stops forged purchases, which here would only get a pet on the forger's phone.

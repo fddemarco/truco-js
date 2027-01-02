@@ -4,7 +4,7 @@
  * `turns.json` keeps the two equal (`rules.test.ts`, `tests/backgammon/test_shared.py`).
  *
  * As there, a player's checkers are counted by their own numbers: 1 to 24 on the points, 0 borne
- * off and 25 on the bar. Rules cited as (B3.5) are in docs/reglamento-backgammon.md.
+ * off and 25 on the bar. Rules cited as (B3.5) are in docs/rulebook-backgammon.md.
  */
 export type Checkers = readonly number[];
 export interface Position {
@@ -128,7 +128,7 @@ export function reach(at: Position, dice: readonly number[], start: number): Map
   return found;
 }
 
-/** What a partida won by bearing everything off is worth, by where the loser is (B6). */
+/** What a game won by bearing everything off is worth, by where the loser is (B6). */
 export function worthOf(loser: Checkers): 1 | 2 | 3 {
   if (loser[OFF]) return 1;
   return loser.some((n, point) => n && point >= BAR - HOME) ? 3 : 2;

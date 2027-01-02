@@ -1,14 +1,14 @@
-"""The skins of Tiburón, Roca and Calculadora that the shop sells: the same face, dressed as another."""
+"""The skins of Shark, Rock and Calculator that the shop sells: the same face, dressed as another."""
 
 # ruff: noqa: E501
 from dataclasses import replace
 
-import tiburon as t
-from cast import calculadora, roca
+import null as t
+from cast import calculator, rock
 from cast import wardrobe as w
 from cast.kit import Avatar, C
 
-INK, SKIN, SHADE = roca.LOOK.ink, roca.LOOK.skin, roca.LOOK.shade
+INK, SKIN, SHADE = rock.LOOK.ink, rock.LOOK.skin, rock.LOOK.shade
 BOX = (40.0, 420.0, 500.0, 700.0)
 
 
@@ -25,13 +25,13 @@ def button(x: float, y: float, colour: str, r: float = 6) -> str:
     return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{colour}" stroke="{INK}" stroke-width="3.4"/>'
 
 
-# --- Tiburón -----------------------------------------------------------------------------------
+# --- Shark -----------------------------------------------------------------------------------
 
 
 def shark(name: str, clothes: str, *on_top: str, behind: str = "") -> Avatar:
-    """Tiburón over other clothes. `on_top` goes over his hair."""
+    """Shark over other clothes. `on_top` goes over his hair."""
     return Avatar(
-        f"tiburon_{name}",
+        f"shark_{name}",
         f"Tiburón ({name})",
         (0, 0, 512),
         rest={
@@ -41,7 +41,7 @@ def shark(name: str, clothes: str, *on_top: str, behind: str = "") -> Avatar:
             "on-top": "\n".join(on_top),
             "strand": t.strand(),
         },
-        senas=t.SENAS,
+        signals=t.SIGNALS,
         over={"hair", "on-top", "strand"},
         body=w.body(
             "-78 10 700 700",
@@ -100,8 +100,8 @@ CAMP_COLLAR = [
     *[w.piece(f"camp-{i}", p, "#1e8a90", INK, 6, w.flat([(200, 480), (240, 480), (240, 520), (200, 520)], "#0f5f68")) for i, p in enumerate(w.twice([(232, 418, C), (204, 432, C), (190, 474, C), (220, 480, C), (216, 494, C), (250, 512, C), (240, 466)]))],
 ]  # fmt: skip
 
-VACACIONES = shark(
-    "vacaciones",
+VACATION = shark(
+    "vacation",
     w.stick_tee(("#1e8a90", "#14666d", "#6cc6c4"), "#1e8a90", SKIN, INK, *ISLAND)
     + "\n" + "\n".join(CAMP_COLLAR) + "\n" + w.stick_hands(INK, SKIN, arms=False),
     sunglasses("#f0b13c", ("#f0842f", "#ffd9a0")),
@@ -112,8 +112,8 @@ YELLOW = ("#f6c12f", "#c8871f", "#ffe27a")
 MASK = [(150, 74), (196, 56), (262, 50), (328, 56), (374, 74), (384, 104), (362, 134), (310, 142), (280, 130), (262, 118), (244, 130), (214, 142), (162, 134), (140, 104)]  # fmt: skip
 GLASS = [(164, 84), (204, 70), (262, 65), (320, 70), (360, 84), (366, 104), (348, 122), (310, 127), (286, 116), (262, 104), (238, 116), (214, 127), (176, 122), (158, 104)]  # fmt: skip
 
-BUZO = shark(
-    "buzo",
+DIVER = shark(
+    "diver",
     w.stick_top(
         RUBBER, YELLOW[0], SKIN, INK,
         w.flat("M196 420L214 520L206 700H120V420ZM330 420L312 520L320 700H406V420Z", YELLOW[0]),
@@ -132,17 +132,17 @@ BUZO = shark(
     w.piece("glass", GLASS, "#7fd3e6", INK, 6, w.flat([(150, 108), (214, 116), (262, 98), (310, 116), (372, 108), (372, 140), (150, 140)], "#4ba6c4"), w.flat("M196 66L216 64L190 126L172 122Z", "#e4fbff"), w.flat("M226 62L234 62L210 126L202 126Z", "#e4fbff")),
 )  # fmt: skip
 
-SHARKS = [SMOKING, VACACIONES, BUZO]
+SHARKS = [SMOKING, VACATION, DIVER]
 
-# --- Roca --------------------------------------------------------------------------------------
+# --- Rock --------------------------------------------------------------------------------------
 
 
 def old_man(name: str, *layers: str, behind: str = "") -> Avatar:
-    """Roca without his beret: the first layer is what he wears, and the others go on his head."""
+    """Rock without his beret: the first layer is what he wears, and the others go on his head."""
     clothes, *hat = layers
     return replace(
-        roca.AVATAR,
-        id=f"roca_{name}",
+        rock.AVATAR,
+        id=f"rock_{name}",
         name=f"Roca ({name})",
         body=w.body(
             w.STICK_BOX, w.oval(261, 236, 170, 153),
@@ -175,8 +175,8 @@ def pocket(name: str, x: float, y: float, wide: float, high: float, cloth: tuple
 
 VEST_SIDE = [(222, 424, C), (184, 436), (158, 450, C), (166, 540), (176, 612), (164, 674, C), (244, 684, C), (240, 560), (224, 480)]  # fmt: skip
 
-PESCADOR = old_man(
-    "pescador",
+FISHERMAN = old_man(
+    "fisherman",
     w.stick_top(
         ("#c9473f", "#94302f", "#e87a68"), "#c9473f", SKIN, INK,
         w.checks(BOX, 26, 11, "#5e1f28", 0.45), w.checks(BOX, 26, 3, "#ffe9c9", 0.7),
@@ -200,8 +200,8 @@ FEDORA = [(110, 146, C), (112, 90), (130, 30), (176, 2), (224, 4), (261, 20), (3
 WING = [(20, 178), (64, 138), (150, 124), (261, 118), (372, 124), (458, 138), (502, 160), (470, 186), (412, 190), (344, 166), (261, 156), (178, 166), (108, 194), (52, 202)]  # fmt: skip
 SILK = ("#f7f3ea", "#c9c1c0")
 
-TANGUERO = old_man(
-    "tanguero",
+TANGO = old_man(
+    "tango",
     w.stick_suit(
         CHALK, ("#26262d", "#17171c"), None, SKIN, INK,
         *[f'<path stroke="#c9c9d2" stroke-width="2.200" stroke-opacity="0.75" d="M{x} 520V668"/>' for x in (186, 204, 222, 304, 322, 340)],
@@ -227,8 +227,8 @@ def fur(name: str, points: list[tuple[float, float]], r: float) -> str:
     return w.curls(name, [(x, y, r) for x, y in points], FUR, INK, 7)
 
 
-NOEL = old_man(
-    "noel",
+SANTA = old_man(
+    "santa",
     w.stick_top(
         RED, FUR[0], SKIN, INK,
         over=(
@@ -244,9 +244,9 @@ NOEL = old_man(
     fur("fur-hat", [(92, 160), (116, 142), (144, 128), (174, 118), (206, 112), (240, 109), (274, 109), (308, 112), (340, 118), (372, 128), (402, 142), (428, 160)], 23),
 )  # fmt: skip
 
-OLD_MEN = [PESCADOR, TANGUERO, NOEL]
+OLD_MEN = [FISHERMAN, TANGO, SANTA]
 
-# --- Calculadora -------------------------------------------------------------------------------
+# --- Calculator -------------------------------------------------------------------------------
 
 # Her head and her hair, without the headphones round her neck.
 HER_HEAD = "M-100 -17H612V380H-100Z" + w.oval(261, 240, 166, 160)
@@ -255,13 +255,13 @@ VIOLET = ("#8a5bb5", "#5f3b85", "#b58fd8")
 
 def girl(name: str, clothes: str, *on_top: str, hair: dict[str, str] | None = None) -> Avatar:
     return replace(
-        calculadora.AVATAR,
-        id=f"calculadora_{name}",
+        calculator.AVATAR,
+        id=f"calculator_{name}",
         name=f"Calculadora ({name})",
         body=w.body(
-            "-100 -17 712 712", face_area("calculadora"),
+            "-100 -17 712 712", face_area("calculator"),
             clothes,
-            w.clothes("calculadora", HER_HEAD, hair, without=("hoodie", "hoodie-dark", "phones", "phones-dark", "violet"), name="head"),
+            w.clothes("calculator", HER_HEAD, hair, without=("hoodie", "hoodie-dark", "phones", "phones-dark", "violet"), name="head"),
             *on_top,
         ),
     )  # fmt: skip
@@ -274,8 +274,8 @@ def face_area(base: str) -> str:
 COAT = ("#fbfbfd", "#c9cbd8", "#ffffff")
 GOGGLES = [(158, 96), (166, 62), (210, 50), (262, 58), (314, 50), (358, 62), (366, 96), (350, 122), (306, 126), (262, 104), (218, 126), (174, 122)]  # fmt: skip
 
-LABORATORIO = girl(
-    "laboratorio",
+LAB = girl(
+    "lab",
     '<g transform="translate(-1 6)">' +
     w.stick_suit(
         COAT, (VIOLET[0], VIOLET[1]), None, SKIN, INK,
@@ -318,8 +318,8 @@ DETECTIVE = girl(
 
 BOARD = "".join(f"M{x} {y}h20v20h-20Z" for i, x in enumerate(range(142, 400, 20)) for j, y in enumerate(range(430, 700, 20)) if (i + j) % 2)  # fmt: skip
 
-AJEDREZ = girl(
-    "ajedrez",
+CHESS = girl(
+    "chess",
     "\n".join([
         '<g transform="translate(-1 6)">',
         w.stick_top(COAT, COAT[0], SKIN, INK, over=(
@@ -343,6 +343,6 @@ AJEDREZ = girl(
     hair={"hair": "#e9e7f0", "hair-dark": "#a9a5bd", "hair-light": "#ffffff", "pencil": "#c9323f", "pencil-dark": "#96203a"},
 )  # fmt: skip
 
-GIRLS = [LABORATORIO, DETECTIVE, AJEDREZ]
+GIRLS = [LAB, DETECTIVE, CHESS]
 
 AVATARS = [*SHARKS, *OLD_MEN, *GIRLS]

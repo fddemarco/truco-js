@@ -1,10 +1,10 @@
 /**
  * Escoba de 15's rules in a few lines, for the lessons to work their answers out
- * (docs/reglamento-escoba-15.md; the engine, `backend/app/escoba/`, is the referee).
+ * (docs/rulebook-escoba-15.md; the engine, `backend/app/escoba/`, is the referee).
  */
 import type { Card } from "$lib/learn/course";
 
-/** What a card is worth toward 15: its number, sota 8, caballo 9, rey 10 (E1.2). */
+/** What a card is worth toward 15: its number, jack 8, knight 9, king 10 (E1.2). */
 export const value = (c: Card) => (c.number <= 7 ? c.number : c.number - 2);
 
 export const sum = (cards: Card[]) => cards.reduce((n, c) => n + value(c), 0);
@@ -32,15 +32,15 @@ export const sweeps = (card: Card, table: Card[]) =>
 /** Whether a single card can sweep a table summing `total`: a card is worth 1 to 10. */
 export const sweepable = (total: number) => total >= 5 && total <= 14;
 
-const SETENTA: Record<number, number> = { 7: 21, 6: 18, 1: 16, 5: 15, 4: 14, 3: 13, 2: 12 };
+const SEVENTY: Record<number, number> = { 7: 21, 6: 18, 1: 16, 5: 15, 4: 14, 3: 13, 2: 12 };
 
-/** The setenta of some cards: the best card of each suit, summed; null without all four (E8.4). */
-export function setenta(cards: Card[]): number | null {
+/** The seventy of some cards: the best card of each suit, summed; null without all four (E8.4). */
+export function seventy(cards: Card[]): number | null {
   let total = 0;
-  for (const suit of ["oro", "copa", "espada", "basto"]) {
+  for (const suit of ["coin", "cup", "sword", "club"]) {
     const best = Math.max(
       0,
-      ...cards.filter((c) => c.suit === suit).map((c) => SETENTA[c.number] ?? 10),
+      ...cards.filter((c) => c.suit === suit).map((c) => SEVENTY[c.number] ?? 10),
     );
     if (!best) return null;
     total += best;

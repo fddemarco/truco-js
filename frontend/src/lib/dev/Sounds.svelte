@@ -21,7 +21,7 @@
   bind:this={player}
   src={playing ? urlOf(playing) : undefined}
 ></audio>
-<select class="input" aria-label="Carpeta" bind:value={folder}>
+<select class="input" aria-label="Folder" bind:value={folder}>
   {#each Object.entries(folders) as [name, inside] (name)}
     <option value={name}>{name} ({inside.length})</option>
   {/each}

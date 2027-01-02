@@ -1,5 +1,5 @@
 """Work out what every generala sheet is still going to score, played as well as it can be, and
-write it to `backend/app/generala/averages.py` for the `dificil` bot (some seconds).
+write it to `backend/app/generala/averages.py` for the `hard` bot (some seconds).
 
     cd backend && uv run python ../tools/generala/averages.py [--check]
 
@@ -38,10 +38,10 @@ def averages() -> list[float]:
         sheet, free = open_boxes(number)
         if not free:
             continue
-        doble = number >> 9 < 3
+        double = number >> 9 < 3
 
-        def later(box, scored, sheet=sheet, doble=doble):
-            return known[state({**sheet, box: scored}, doble)]
+        def later(box, scored, sheet=sheet, double=double):
+            return known[state({**sheet, box: scored}, double)]
 
         kept = before_last(writer(sheet, free, later), ROLLS - 1)
         served = writer(sheet, free, later, served=True)

@@ -12,7 +12,7 @@ from app.games.generala.session import GeneralaSession, config, seats
 
 ENTRY = GameEntry(
     id="generala",
-    about=("Generala: create a partida and move (roll the dice or write a box)."),
+    about=("Generala: create a match and move (roll the dice or write a box)."),
     options=GeneralaRoomOptions,
     create=GeneralaCreate,
     seat=GeneralaSeatSetup,

@@ -10,7 +10,7 @@ import { isLocalRequest } from "$lib/local/server";
 const seat = (i: number, name: string) => ({
   seat: i,
   name,
-  character: "roca",
+  character: "rock",
   marker: null,
   kind: i === 0 ? "human" : "bot",
   joined: true,
@@ -24,7 +24,7 @@ const seat = (i: number, name: string) => ({
 const move = (kind: string, card: Card, extra = {}) =>
   ({ kind, card, source: null, points: null, chinchon: false, ...extra }) as ChinchonMove;
 
-/** The mano, about to open the hand with eight cards. */
+/** The hand, about to open the hand with eight cards. */
 function opening(extra: Partial<ChinchonView> = {}): ChinchonView {
   const hand = cards("1o 2c 3c 4c 5c 6c 7c 12e");
   return {
@@ -39,16 +39,16 @@ function opening(extra: Partial<ChinchonView> = {}): ChinchonView {
     step: 0,
     deck: 40,
     limit: 100,
-    menos_diez: true,
+    minus_ten: true,
     hand_number: 1,
     dealer: 1,
-    phase: "tirar",
+    phase: "discard",
     stock: 25,
-    pozo: null,
+    pile: null,
     my_cards: hand,
     arrangement: { melds: [hand.slice(0, 7)], loose: [hand[7]], points: 12 },
     drawn: null,
-    moves: hand.slice(1).map((c) => move("tirar", c)),
+    moves: hand.slice(1).map((c) => move("discard", c)),
     cut_blocked: null,
     last_hand: null,
     winner: null,
@@ -67,16 +67,16 @@ function table(view: ChinchonView) {
 }
 
 describe("conga at chinchón's table", () => {
-  it("tells the mano to open the pozo (K3.2)", async () => {
+  it("tells the hand to open the pile (K3.2)", async () => {
     const { onThrow } = table(opening());
     expect(screen.getByText(/Sos mano: tirá una carta para abrir/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pozo vacío" })).toBeTruthy();
     await fireEvent.click(screen.getByRole("button", { name: "12 de espadas" }));
     await fireEvent.click(screen.getByRole("button", { name: "Tirar" }));
-    expect(onThrow).toHaveBeenCalledWith({ number: 12, suit: "espada" });
+    expect(onThrow).toHaveBeenCalledWith({ number: 12, suit: "sword" });
   });
 
-  it("stars the as de oros, which can't be thrown (K1.1, K4.3)", async () => {
+  it("stars the ace of coins, which can't be thrown (K1.1, K4.3)", async () => {
     table(opening());
     expect(screen.getAllByTestId("wild")).toHaveLength(1);
     await fireEvent.click(screen.getByRole("button", { name: "1 de oros, comodín" }));
@@ -85,29 +85,29 @@ describe("conga at chinchón's table", () => {
     );
   });
 
-  it("plays the as de oros as any card in the deck with painted comodines", () => {
+  it("plays the ace of coins as any card in the deck with painted jokers", () => {
     table(opening({ deck: 50 }));
     expect(screen.queryByTestId("wild")).toBeNull();
   });
 
   it.each([
-    ["vuelta", /en la primera vuelta no se corta/],
-    ["comodines", /con los dos comodines no se corta/],
-    ["limite", /pasás el límite/],
+    ["first_round", /en la primera vuelta no se corta/],
+    ["jokers", /con los dos comodines no se corta/],
+    ["limit", /pasás el límite/],
   ] as const)("says why a cut isn't allowed: %s (K6)", (cut_blocked, words) => {
     table(opening({ cut_blocked }));
     expect(screen.getByText(words)).toBeTruthy();
   });
 
   it("cuts with a conga, and tells it", async () => {
-    const rey = { number: 12, suit: "espada" };
-    const cut = move("cortar", rey, { points: 0, chinchon: true });
-    const { onCut } = table(opening({ pozo: opening().my_cards[1], moves: [cut] }));
+    const king = { number: 12, suit: "sword" };
+    const cut = move("cut", king, { points: 0, chinchon: true });
+    const { onCut } = table(opening({ pile: opening().my_cards[1], moves: [cut] }));
     await fireEvent.click(screen.getByRole("button", { name: "12 de espadas" }));
     const button = screen.getByRole("button", { name: /Cortar ¡Conga!/ });
     await fireEvent.click(button);
     await fireEvent.click(button);
-    expect(onCut).toHaveBeenCalledWith(rey);
+    expect(onCut).toHaveBeenCalledWith(king);
     const event = { kind: "chinchon", seat: 1 } as ChinchonView["events"][number];
     expect(eventText(event, opening())).toBe("¡Conga de Beto!");
   });

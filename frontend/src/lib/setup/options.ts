@@ -6,7 +6,7 @@ import { formatOf, loadSetup, type Size, type TableSetup } from "./setup";
 
 export type RoomSetup = Omit<TableSetup, "bots">;
 
-const SIZE: Record<string, Size> = { pica_pica: 2, parejas: 4, parejas_pica_pica: 4 };
+const SIZE: Record<string, Size> = { pica_pica: 2, pairs: 4, pairs_pica_pica: 4 };
 
 export function toOptions(
   setup: RoomSetup,
@@ -22,17 +22,17 @@ export function toOptions(
   };
 }
 
-/** What a room is set to. One against one says nothing about redondas: `soloRedondas` is kept. */
+/** What a room is set to. One against one says nothing about full tables: `soloFullTables` is kept. */
 export function fromOptions(
   options: GameOptions,
-  soloRedondas: boolean,
+  soloFullTables: boolean,
 ): { setup: RoomSetup; scoring: ScoringPrefs } {
   const size = SIZE[options.format ?? ""] ?? 6;
   return {
     setup: {
       size,
-      soloRedondas:
-        size === 2 ? soloRedondas : options.format === "parejas" || options.format === "redonda",
+      soloFullTables:
+        size === 2 ? soloFullTables : options.format === "pairs" || options.format === "full_table",
       mode: options.mode ?? "strict",
     },
     scoring: options.scoring
@@ -41,19 +41,19 @@ export function fromOptions(
           chains: options.scoring.chains ?? [],
           falta: options.scoring.falta ?? DEFAULT_SCORING.falta,
           flor: options.scoring.flor ?? DEFAULT_SCORING.flor,
-          early_mazo: options.scoring.early_mazo ?? DEFAULT_SCORING.early_mazo,
+          early_fold: options.scoring.early_fold ?? DEFAULT_SCORING.early_fold,
           pica_pica: options.scoring.pica_pica ?? DEFAULT_SCORING.pica_pica,
         }
       : DEFAULT_SCORING,
   };
 }
 
-export const read = (options: GameOptions) => fromOptions(options, loadSetup().soloRedondas);
+export const read = (options: GameOptions) => fromOptions(options, loadSetup().soloFullTables);
 
-/** The table alternates redondas with pica-pica, so how a pica-pica mano is scored matters.
- * One against one there is a single duelo and nothing to compare. */
-export const playsPicaPica = ({ size, soloRedondas }: RoomSetup): boolean =>
-  size > 2 && !soloRedondas;
+/** The table alternates full tables with pica-pica, so how a pica-pica hand is scored matters.
+ * One against one there is a single duel and nothing to compare. */
+export const playsPicaPica = ({ size, soloFullTables }: RoomSetup): boolean =>
+  size > 2 && !soloFullTables;
 
 /** The scoring this table plays by: a variant kept from another size may not apply to it. */
 export function scoringInPlay(options: GameOptions): ScoringPrefs {

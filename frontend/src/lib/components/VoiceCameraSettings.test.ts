@@ -20,13 +20,13 @@ describe("VoiceCameraSettings", () => {
     expect(profile.voice).toBe(true);
   });
 
-  it("binds an easier face to a hard seña, and back to the official one", async () => {
+  it("binds an easier face to a hard signal, and back to the official one", async () => {
     updateProfile({ camera: true });
     render(VoiceCameraSettings);
     const [first] = screen.getAllByRole("combobox") as HTMLSelectElement[];
-    await fireEvent.change(first, { target: { value: "labios_apretados" } });
-    expect(profile.cameraGestures).toEqual({ sena_05: "labios_apretados" });
-    await fireEvent.change(first, { target: { value: "sena_05" } });
+    await fireEvent.change(first, { target: { value: "pressed_lips" } });
+    expect(profile.cameraGestures).toEqual({ signal_05: "pressed_lips" });
+    await fireEvent.change(first, { target: { value: "signal_05" } });
     expect(profile.cameraGestures).toEqual({});
   });
 });

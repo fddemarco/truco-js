@@ -14,7 +14,7 @@
 
 ## Decision
 
-- **One gate:** a candidate is promoted if it beats the champion over the pool (24 rivals today, `faltero` and past champions included) on deals neither has seen, clear of the error margin.
+- **One gate:** a candidate is promoted if it beats the champion over the pool (24 rivals today, `falta-lover` and past champions included) on deals neither has seen, clear of the error margin.
 - **No exploiter step,** in the loop or in a promotion by hand: no hunters are trained, and the saved ones aren't a requirement.
 - **Training runs on 4 threads** (`lab/crew.ts`). The number is fixed, so the same command gives the same bot on any machine.
 
@@ -30,5 +30,5 @@ The rest of 0006 stands: decisions are rewarded by what they are worth, and the 
 
 - A cycle takes about 3.5 minutes on 4 cores, 3 min 29 s with the fixed test of saved hunters (note 0097).
 - A new champion can be easier to exploit than the old one, and nothing reports it. `rl-improve-0097` gains 1.3% ±0.2 over the pool, which passes this gate, and a hunter trained against it wins 85.3%, against 78.5% for the best one against the champion.
-- One large hole barely moves an average over 24 rivals. If players find one, a rule bot that plays it joins the pool, as `faltero` did.
+- One large hole barely moves an average over 24 rivals. If players find one, a rule bot that plays it joins the pool, as `falta-lover` did.
 - A person's review of the pull request is the last check before players meet a new champion.

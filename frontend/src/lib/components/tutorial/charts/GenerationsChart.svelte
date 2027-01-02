@@ -8,7 +8,7 @@
 
   /** Each generation against rivals it never met. One setting at a time: each has its own rivals,
    * so the two lines can't be compared. */
-  const SETTINGS = [GENERATIONS.senas, GENERATIONS.shared];
+  const SETTINGS = [GENERATIONS.signals, GENERATIONS.shared];
   let setting = $state(0);
   let picked = $state(2);
 
@@ -19,7 +19,7 @@
 <div class="chart space-y-2" data-testid="chart-generations">
   <Pick
     label={t("learn.seminar.generations.setting")}
-    options={[t("learn.seminar.generations.senas"), t("learn.seminar.generations.shared")]}
+    options={[t("learn.seminar.generations.signals"), t("learn.seminar.generations.shared")]}
     bind:value={setting}
   />
   <Plot
@@ -33,12 +33,12 @@
     lines={[
       {
         name: t("learn.seminar.generations.y"),
-        color: INK.canto,
+        color: INK.call,
         points: wins.map((v, i): Point => [i + 1, v / 100]),
       },
     ]}
     marker={{ x: generation }}
-    dots={[{ x: generation, y: wins[generation - 1] / 100, color: INK.canto }]}
+    dots={[{ x: generation, y: wins[generation - 1] / 100, color: INK.call }]}
     points={[
       {
         x: 2,

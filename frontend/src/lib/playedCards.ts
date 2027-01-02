@@ -6,9 +6,9 @@
  * Each column of the felt holds two stacks, the player across on top and the one on the
  * viewer's side below. When two stacks of the chosen size don't fit one above the other, they
  * move apart sideways (the far one to the left, the near one to the right) so they can share
- * the height, and a mazo on the felt (a computer) moves into the corner they leave free on the
+ * the height, and a deck on the felt (a computer) moves into the corner they leave free on the
  * dealer's side (top right for a dealer across, bottom left for one on the viewer's side). A
- * stack never covers another or the mazo.
+ * stack never covers another or the deck.
  */
 
 /** The presets: the biggest the table takes (the default), and two smaller ones. */
@@ -44,7 +44,7 @@ export const STACK_DY = 0.09;
 // them one above the other, with the winner's lift.
 const STACKED_HEIGHT = 3.45;
 const STACKED_WIDTH = 1.4;
-// Side by side: one stack's height with the winner's lift (plus the mazo's), and both widths
+// Side by side: one stack's height with the winner's lift (plus the deck's), and both widths
 // with a gap between them.
 const APART_HEIGHT = 1.78;
 const APART_WIDTH = 2.85;
@@ -64,8 +64,8 @@ export interface FeltRoom {
   fill: number;
   /** One rem in px. */
   rem: number;
-  /** The mazo's height in px, for the corner it takes among the stacks (0: it isn't there). */
-  mazo: number;
+  /** The deck's height in px, for the corner it takes among the stacks (0: it isn't there). */
+  deck: number;
 }
 
 /**
@@ -82,7 +82,7 @@ export function playedCardSize(
   const height = room.height - room.rem;
   const column = room.width / Math.max(1, room.cols);
   const stacked = Math.min(height / STACKED_HEIGHT, column / STACKED_WIDTH);
-  const corner = room.mazo > 0 ? room.mazo + 0.5 * room.rem : 0;
+  const corner = room.deck > 0 ? room.deck + 0.5 * room.rem : 0;
   const apart = Math.min((height - corner) / APART_HEIGHT, column / APART_WIDTH);
   const full = Math.min(room.max, room.fill * Math.max(stacked, apart));
   const card = Math.max(room.min, full * scale);

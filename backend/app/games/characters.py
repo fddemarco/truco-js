@@ -6,77 +6,77 @@ from enum import StrEnum
 
 
 class Character(StrEnum):
-    TIBURON = "tiburon"
-    MANIACA = "maniaca"
-    ROCA = "roca"
-    NOVATO = "novato"
-    CALCULADORA = "calculadora"
-    FANFARRON = "fanfarron"
-    CABULERA = "cabulera"
-    SOMBRA = "sombra"
-    CAZADORA = "cazadora"
-    VOLTIO = "voltio"
+    SHARK = "shark"
+    MANIAC = "maniac"
+    ROCK = "rock"
+    ROOKIE = "rookie"
+    CALCULATOR = "calculator"
+    BRAGGART = "braggart"
+    MYSTIC = "mystic"
+    SHADOW = "shadow"
+    HUNTRESS = "huntress"
+    VOLT = "volt"
     # Won in truco's story mode: its rivals, and what an avatar wears (`<avatar>_<league>`).
-    NOVATA = "novata"
-    CHISPITA = "chispita"
-    CANTERA = "cantera"
-    PAYADOR = "payador"
-    BAQUEANO = "baqueano"
-    PROMESERA = "promesera"
-    ESCRIBANA = "escribana"
-    CHISPA = "chispa"
+    NOVICE = "novice"
+    SPARKLE = "sparkle"
+    QUARRY = "quarry"
+    MINSTREL = "minstrel"
+    SCOUT = "scout"
+    PILGRIM = "pilgrim"
+    NOTARY = "notary"
+    SPARK = "spark"
     PENUMBRA = "penumbra"
-    TIMBERA = "timbera"
-    COMETA = "cometa"
+    GAMBLER = "gambler"
+    COMET = "comet"
     BARRACUDA = "barracuda"
-    NOVATO_BARRIAL = "novato_barrial"
-    NOVATO_PROVINCIAL = "novato_provincial"
-    NOVATO_NACIONAL = "novato_nacional"
-    NOVATO_MUNDIAL = "novato_mundial"
-    NOVATA_BARRIAL = "novata_barrial"
-    NOVATA_PROVINCIAL = "novata_provincial"
-    NOVATA_NACIONAL = "novata_nacional"
-    NOVATA_MUNDIAL = "novata_mundial"
-    TIBURON_MUNDIAL = "tiburon_mundial"
-    MANIACA_MUNDIAL = "maniaca_mundial"
-    CALCULADORA_MUNDIAL = "calculadora_mundial"
-    FANFARRON_MUNDIAL = "fanfarron_mundial"
-    CABULERA_MUNDIAL = "cabulera_mundial"
-    SOMBRA_MUNDIAL = "sombra_mundial"
-    CAZADORA_MUNDIAL = "cazadora_mundial"
-    VOLTIO_MUNDIAL = "voltio_mundial"
-    ROCA_CAMPEON = "roca_campeon"
+    ROOKIE_NEIGHBORHOOD = "rookie_neighborhood"
+    ROOKIE_PROVINCIAL = "rookie_provincial"
+    ROOKIE_NATIONAL = "rookie_national"
+    ROOKIE_WORLD = "rookie_world"
+    NOVICE_NEIGHBORHOOD = "novice_neighborhood"
+    NOVICE_PROVINCIAL = "novice_provincial"
+    NOVICE_NATIONAL = "novice_national"
+    NOVICE_WORLD = "novice_world"
+    SHARK_WORLD = "shark_world"
+    MANIAC_WORLD = "maniac_world"
+    CALCULATOR_WORLD = "calculator_world"
+    BRAGGART_WORLD = "braggart_world"
+    MYSTIC_WORLD = "mystic_world"
+    SHADOW_WORLD = "shadow_world"
+    HUNTRESS_WORLD = "huntress_world"
+    VOLT_WORLD = "volt_world"
+    ROCK_CHAMPION = "rock_champion"
     # Bought in the shop, to dress an avatar (`<avatar>_<skin>`).
-    TIBURON_SMOKING = "tiburon_smoking"
-    TIBURON_VACACIONES = "tiburon_vacaciones"
-    TIBURON_BUZO = "tiburon_buzo"
-    MANIACA_PIJAMA = "maniaca_pijama"
-    MANIACA_ROCKERA = "maniaca_rockera"
-    MANIACA_HEROINA = "maniaca_heroina"
-    ROCA_PESCADOR = "roca_pescador"
-    ROCA_TANGUERO = "roca_tanguero"
-    ROCA_NOEL = "roca_noel"
-    NOVATO_KARATECA = "novato_karateca"
-    NOVATO_DINOSAURIO = "novato_dinosaurio"
-    NOVATO_COCINERO = "novato_cocinero"
-    CALCULADORA_LABORATORIO = "calculadora_laboratorio"
-    CALCULADORA_DETECTIVE = "calculadora_detective"
-    CALCULADORA_AJEDREZ = "calculadora_ajedrez"
-    FANFARRON_REY = "fanfarron_rey"
-    FANFARRON_PIRATA = "fanfarron_pirata"
-    FANFARRON_IDOLO = "fanfarron_idolo"
-    CABULERA_DUENDE = "cabulera_duende"
-    CABULERA_GATO = "cabulera_gato"
-    CABULERA_ADIVINA = "cabulera_adivina"
-    SOMBRA_NINJA = "sombra_ninja"
-    SOMBRA_VAMPIRO = "sombra_vampiro"
-    SOMBRA_MAGO = "sombra_mago"
-    CAZADORA_ASTRONAUTA = "cazadora_astronauta"
-    CAZADORA_ARQUERA = "cazadora_arquera"
-    CAZADORA_JAZZ = "cazadora_jazz"
-    VOLTIO_ELECTRICISTA = "voltio_electricista"
-    VOLTIO_PILOTO = "voltio_piloto"
-    VOLTIO_DJ = "voltio_dj"
+    SHARK_SMOKING = "shark_smoking"
+    SHARK_VACATION = "shark_vacation"
+    SHARK_DIVER = "shark_diver"
+    MANIAC_PAJAMAS = "maniac_pajamas"
+    MANIAC_ROCKER = "maniac_rocker"
+    MANIAC_SUPERHEROINE = "maniac_superheroine"
+    ROCK_FISHERMAN = "rock_fisherman"
+    ROCK_TANGO = "rock_tango"
+    ROCK_SANTA = "rock_santa"
+    ROOKIE_KARATE = "rookie_karate"
+    ROOKIE_DINOSAUR = "rookie_dinosaur"
+    ROOKIE_COOK = "rookie_cook"
+    CALCULATOR_LAB = "calculator_lab"
+    CALCULATOR_DETECTIVE = "calculator_detective"
+    CALCULATOR_CHESS = "calculator_chess"
+    BRAGGART_KING = "braggart_king"
+    BRAGGART_PIRATE = "braggart_pirate"
+    BRAGGART_IDOL = "braggart_idol"
+    MYSTIC_ELF = "mystic_elf"
+    MYSTIC_CAT = "mystic_cat"
+    MYSTIC_FORTUNE_TELLER = "mystic_fortune_teller"
+    SHADOW_NINJA = "shadow_ninja"
+    SHADOW_VAMPIRE = "shadow_vampire"
+    SHADOW_WIZARD = "shadow_wizard"
+    HUNTRESS_ASTRONAUT = "huntress_astronaut"
+    HUNTRESS_ARCHER = "huntress_archer"
+    HUNTRESS_JAZZ = "huntress_jazz"
+    VOLT_ELECTRICIAN = "volt_electrician"
+    VOLT_PILOT = "volt_pilot"
+    VOLT_DJ = "volt_dj"
 
     @classmethod
     def _missing_(cls, value: object) -> "Character | None":
@@ -86,100 +86,100 @@ class Character(StrEnum):
 
 # The ids that are gone, and who took their place. The frontend has the same (`avatar.ts`).
 # Why they are still read: docs/adr/2026-12-27-retired-avatar-ids-are-still-read.md.
-RETIRED = {"novato_inicio": "novato", "novata_inicio": "novata"}
+RETIRED = {"rookie_inicio": "rookie", "novice_inicio": "novice"}
 
 
 class Marker(StrEnum):
     """Badges worn over a bot's picture to tell bots apart (the frontend draws them:
     `frontend/src/lib/markers.json`, `static/ui/markers/`)."""
 
-    ESTRELLA = "estrella"
-    LUNA = "luna"
-    SOL = "sol"
-    CORAZON = "corazon"
-    DIAMANTE = "diamante"
-    PICA = "pica"
-    TREBOL = "trebol"
-    RAYO = "rayo"
-    LLAMA = "llama"
-    GOTA = "gota"
-    HOJA = "hoja"
-    CORONA = "corona"
-    ANCLA = "ancla"
-    ESCUDO = "escudo"
-    LLAVE = "llave"
-    OJO = "ojo"
-    CAMPANA = "campana"
-    BANDERA = "bandera"
+    STAR = "star"
+    MOON = "moon"
+    SUN = "sun"
+    HEART = "heart"
+    DIAMOND = "diamond"
+    SPADE = "spade"
+    CLOVER = "clover"
+    BOLT = "bolt"
+    FLAME = "flame"
+    DROP = "drop"
+    LEAF = "leaf"
+    CROWN = "crown"
+    ANCHOR = "anchor"
+    SHIELD = "shield"
+    KEY = "key"
+    EYE = "eye"
+    BELL = "bell"
+    FLAG = "flag"
     DIANA = "diana"
-    TRIANGULO = "triangulo"
-    HEXAGONO = "hexagono"
-    CRUZ = "cruz"
-    OLA = "ola"
-    MONTANA = "montana"
-    ARBOL = "arbol"
-    PEZ = "pez"
-    PAJARO = "pajaro"
-    HERRADURA = "herradura"
-    NOTA = "nota"
+    TRIANGLE = "triangle"
+    HEXAGON = "hexagon"
+    CROSS = "cross"
+    WAVE = "wave"
+    MOUNTAIN = "mountain"
+    TREE = "tree"
+    FISH = "fish"
+    BIRD = "bird"
+    HORSESHOE = "horseshoe"
+    NOTE = "note"
     FLOR = "flor"
 
 
 # The ones everybody has, which are also the ones a seat gets at random.
 FREE = (
-    Character.TIBURON,
-    Character.MANIACA,
-    Character.ROCA,
-    Character.NOVATO,
-    Character.CALCULADORA,
-    Character.FANFARRON,
-    Character.CABULERA,
-    Character.SOMBRA,
-    Character.CAZADORA,
-    Character.VOLTIO,
+    Character.SHARK,
+    Character.MANIAC,
+    Character.ROCK,
+    Character.ROOKIE,
+    Character.CALCULATOR,
+    Character.BRAGGART,
+    Character.MYSTIC,
+    Character.SHADOW,
+    Character.HUNTRESS,
+    Character.VOLT,
 )
 
-# Display names: proper names, the same in every language.
+# Display names, in English: the frontend puts them in the player's language (avatar/names.ts).
 CHARACTER_NAMES = {
-    Character.TIBURON: "Tiburón",
-    Character.MANIACA: "Maníaca",
-    Character.ROCA: "Roca",
-    Character.NOVATO: "Novato",
-    Character.CALCULADORA: "Calculadora",
-    Character.FANFARRON: "Fanfarrón",
-    Character.CABULERA: "Cabulera",
-    Character.SOMBRA: "Sombra",
-    Character.CAZADORA: "Cazadora",
-    Character.VOLTIO: "Voltio",
-    Character.NOVATA: "Novata",
-    Character.CHISPITA: "Chispita",
-    Character.CANTERA: "Cantera",
-    Character.PAYADOR: "Payador",
-    Character.BAQUEANO: "Baqueano",
-    Character.PROMESERA: "Promesera",
-    Character.ESCRIBANA: "Escribana",
-    Character.CHISPA: "Chispa",
+    Character.SHARK: "Shark",
+    Character.MANIAC: "Maniac",
+    Character.ROCK: "Rock",
+    Character.ROOKIE: "Rookie",
+    Character.CALCULATOR: "Calculator",
+    Character.BRAGGART: "Braggart",
+    Character.MYSTIC: "Mystic",
+    Character.SHADOW: "Shadow",
+    Character.HUNTRESS: "Huntress",
+    Character.VOLT: "Volt",
+    Character.NOVICE: "Novice",
+    Character.SPARKLE: "Sparkle",
+    Character.QUARRY: "Quarry",
+    Character.MINSTREL: "Minstrel",
+    Character.SCOUT: "Scout",
+    Character.PILGRIM: "Pilgrim",
+    Character.NOTARY: "Notary",
+    Character.SPARK: "Spark",
     Character.PENUMBRA: "Penumbra",
-    Character.TIMBERA: "Timbera",
-    Character.COMETA: "Cometa",
+    Character.GAMBLER: "Gambler",
+    Character.COMET: "Comet",
     Character.BARRACUDA: "Barracuda",
-    Character.NOVATO_BARRIAL: "Novato",
-    Character.NOVATO_PROVINCIAL: "Novato",
-    Character.NOVATO_NACIONAL: "Novato",
-    Character.NOVATO_MUNDIAL: "Novato",
-    Character.NOVATA_BARRIAL: "Novata",
-    Character.NOVATA_PROVINCIAL: "Novata",
-    Character.NOVATA_NACIONAL: "Novata",
-    Character.NOVATA_MUNDIAL: "Novata",
-    Character.TIBURON_MUNDIAL: "Tiburón",
-    Character.MANIACA_MUNDIAL: "Maníaca",
-    Character.CALCULADORA_MUNDIAL: "Calculadora",
-    Character.FANFARRON_MUNDIAL: "Fanfarrón",
-    Character.CABULERA_MUNDIAL: "Cabulera",
-    Character.SOMBRA_MUNDIAL: "Sombra",
-    Character.CAZADORA_MUNDIAL: "Cazadora",
-    Character.VOLTIO_MUNDIAL: "Voltio",
-    Character.ROCA_CAMPEON: "Roca",
+    Character.ROOKIE_NEIGHBORHOOD: "Rookie",
+    Character.ROOKIE_PROVINCIAL: "Rookie",
+    Character.ROOKIE_NATIONAL: "Rookie",
+    Character.ROOKIE_WORLD: "Rookie",
+    Character.NOVICE_NEIGHBORHOOD: "Novice",
+    Character.NOVICE_PROVINCIAL: "Novice",
+    Character.NOVICE_NATIONAL: "Novice",
+    Character.NOVICE_WORLD: "Novice",
+    Character.SHARK_WORLD: "Shark",
+    Character.MANIAC_WORLD: "Maniac",
+    Character.CALCULATOR_WORLD: "Calculator",
+    Character.BRAGGART_WORLD: "Braggart",
+    Character.MYSTIC_WORLD: "Mystic",
+    Character.SHADOW_WORLD: "Shadow",
+    Character.HUNTRESS_WORLD: "Huntress",
+    Character.VOLT_WORLD: "Volt",
+    Character.ROCK_CHAMPION: "Rock",
 }
 # Whoever wears a skin is still who they are.
 CHARACTER_NAMES |= {
@@ -187,16 +187,16 @@ CHARACTER_NAMES |= {
 }
 
 TEAM_NAMES = (
-    "Los Pumas",
-    "Las Vizcachas",
-    "Los Teros",
-    "Los Carpinchos",
-    "Las Mulitas",
-    "Los Chimangos",
-    "Los Horneros",
-    "Las Calandrias",
-    "Los Yaguaretés",
-    "Los Ñandúes",
+    "The Pumas",
+    "The Viscachas",
+    "The Lapwings",
+    "The Capybaras",
+    "The Armadillos",
+    "The Caracaras",
+    "The Ovenbirds",
+    "The Mockingbirds",
+    "The Jaguars",
+    "The Rheas",
 )
 
 

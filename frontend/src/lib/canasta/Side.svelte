@@ -5,8 +5,8 @@
   import Meld from "./Meld.svelte";
   import type { CanastaSideView, Card, Lay } from "./types";
 
-  // A side's part of the felt: its name, what it needs, its red threes and its juegos, sized so
-  // that all of them fit. The viewer's also shows the juegos set aside to open with.
+  // A side's part of the felt: its name, what it needs, its red threes and its melds, sized so
+  // that all of them fit. The viewer's also shows the melds set aside to open with.
   let {
     side,
     name,
@@ -20,11 +20,11 @@
     side: CanastaSideView;
     name: string;
     canastasToCut: number;
-    /** Juegos set aside to open with. */
+    /** Melds set aside to open with. */
     aside?: Lay[];
-    /** Numbers of the juegos the move on screen touched. */
+    /** Numbers of the melds the move on screen touched. */
     fresh?: number[];
-    /** Whether a juego takes the cards picked in the hand. */
+    /** Whether a meld takes the cards picked in the hand. */
     pickable?: (number: number) => boolean;
     onPick?: (number: number) => void;
     onTakeBack?: (number: number) => void;

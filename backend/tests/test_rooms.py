@@ -11,8 +11,8 @@ from app.games.schemas import GameOptions
 from app.games.session import GameSession
 from tests.test_registry import load
 
-PRESET = {"kind": "bot", "bot_preset": "prolijo"}
-CLIENT = {"kind": "client_bot", "client_bot": "team:sheriff@live", "marker": "escudo"}
+PRESET = {"kind": "bot", "bot_preset": "tidy"}
+CLIENT = {"kind": "client_bot", "client_bot": "team:sheriff@live", "marker": "shield"}
 
 
 @pytest.fixture
@@ -26,12 +26,12 @@ def clock(monkeypatch):
 class Table:
     """A room over the API, as its people's browsers use it."""
 
-    def __init__(self, client, fmt="parejas_pica_pica", **options):
+    def __init__(self, client, fmt="pairs_pica_pica", **options):
         self.client = client
         body = {
             "options": {"game": "truco", "format": fmt, **options},
             "name": "Ana",
-            "character": "sombra",
+            "character": "shadow",
         }
         res = client.post("/api/rooms", json=body)
         assert res.status_code == 201, res.text
@@ -88,10 +88,10 @@ def test_a_room_is_created_with_its_host_in_the_first_place(client):
     table = Table(client)
     view = table.view()
     assert view["room"] is True and view["started"] is False and view["places"] == 4
-    assert view["options"]["format"] == "parejas_pica_pica"
+    assert view["options"]["format"] == "pairs_pica_pica"
     assert view["lobby_until"] is not None
     [ana] = view["seats"]
-    assert (ana["name"], ana["character"], ana["host"], ana["place"]) == ("Ana", "sombra", True, 0)
+    assert (ana["name"], ana["character"], ana["host"], ana["place"]) == ("Ana", "shadow", True, 0)
     assert view["me"] == 0
     # Tokens stay private.
     assert table.host not in client.get(f"/api/games/{table.id}").text
@@ -99,14 +99,14 @@ def test_a_room_is_created_with_its_host_in_the_first_place(client):
 
 def test_people_join_in_turns_between_the_teams_and_the_rest_wait(client):
     table = Table(client, "pica_pica")
-    beto = table.join("Beto", "sombra")
+    beto = table.join("Beto", "shadow")
     table.join("Caro")
     view = table.view(beto)
     assert places(view) == {0: "Ana", 1: "Beto", None: ["Caro"]}
     assert view["seats"][view["me"]]["name"] == "Beto"
-    assert len({s["character"] for s in view["seats"]}) == 3  # sombra was taken
+    assert len({s["character"] for s in view["seats"]}) == 3  # shadow was taken
     # A bigger table seats who was waiting; a smaller one puts out the last places.
-    assert places(table.options("parejas")) == {0: "Ana", 1: "Beto", 2: "Caro"}
+    assert places(table.options("pairs")) == {0: "Ana", 1: "Beto", 2: "Caro"}
     assert places(table.options("pica_pica")) == {0: "Ana", 1: "Beto", None: ["Caro"]}
 
 
@@ -137,7 +137,7 @@ def test_someone_waiting_swaps_with_someone_playing(client):
     view = table.ask("POST", "move", {"member": member(table.view(), "Caro"), "place": 0})
     assert places(view) == {0: "Caro", 1: "Beto", None: ["Ana"]}
     # The host waits outside and still decides.
-    table.options("parejas")
+    table.options("pairs")
 
 
 def test_only_the_host_decides(client):
@@ -162,7 +162,7 @@ def test_bots_fill_places_and_give_them_up_to_people(client):
     table = Table(client)
     view = table.bots(1, 2, 3)
     assert places(view) == {0: "Ana", 1: "bot", 2: "bot", 3: "bot"}
-    assert {s["bot"] for s in view["seats"] if s["kind"] == "bot"} == {"preset:prolijo"}
+    assert {s["bot"] for s in view["seats"] if s["kind"] == "bot"} == {"preset:tidy"}
     bot_face = next(s["character"] for s in view["seats"] if s["place"] == 1)
     table.join("Beto", bot_face)  # a person keeps their character: the bot takes another
     view = table.view()
@@ -172,7 +172,7 @@ def test_bots_fill_places_and_give_them_up_to_people(client):
     view = table.bots(1, 2, bot=CLIENT)
     assert places(view) == {0: "Ana", 1: "Beto", 2: "bot", 3: "bot"}
     bots = {s["place"]: (s["bot"], s["marker"]) for s in view["seats"] if s["kind"] == "bot"}
-    assert bots == {2: ("team:sheriff@live", "escudo"), 3: ("preset:prolijo", None)}
+    assert bots == {2: ("team:sheriff@live", "shield"), 3: ("preset:tidy", None)}
     # A smaller table drops them, and the host takes one away.
     out = next(s["id"] for s in view["seats"] if s["place"] == 3)
     assert places(table.ask("DELETE", f"members/{out}")) == {0: "Ana", 1: "Beto", 2: "bot"}
@@ -194,12 +194,12 @@ def test_what_cant_be_played_is_refused(client):
     assert client.post("/api/rooms", json={"options": bad}).status_code == 422
     table = Table(client)
     table.ask("PUT", "options", bad, status=400)
-    assert table.view()["options"]["format"] == "parejas_pica_pica"
+    assert table.view()["options"]["format"] == "pairs_pica_pica"
 
 
 def test_the_dice_balance_the_teams():
     for seed in range(30):
-        room = Room("r", GameOptions(format="redonda"), "Ana", None)
+        room = Room("r", GameOptions(format="full_table"), "Ana", None)
         token = room.seats[0].token
         for name in ("Beto", "Caro"):
             room.enter(name, None)
@@ -290,11 +290,11 @@ def test_the_room_becomes_its_game_for_the_same_link_and_tokens(client, clock):
     view = table.view(beto)
     assert "room" not in view and view["started"] and view["version"] > room["version"]
     assert view["me"] == 2 and view["mode"] == "interactive"
-    assert view["format"] == "parejas_pica_pica"
+    assert view["format"] == "pairs_pica_pica"
     assert view["team_names"] == ["Los Pumas", "Los Teros"]
     assert [s["name"] for s in view["seats"]][::2] == ["Ana", "Beto"]
-    assert view["seats"][0]["character"] == "sombra"
-    assert view["seats"][1]["marker"] == "escudo"
+    assert view["seats"][0]["character"] == "shadow"
+    assert view["seats"][1]["marker"] == "shield"
     clock[0] = view["deal_at"]
     assert len(table.view(beto)["my_cards"]) == 3
     # The answer can be asked for again (a lost one), by the host alone.
@@ -309,7 +309,7 @@ def test_the_room_becomes_its_game_for_the_same_link_and_tokens(client, clock):
 
 
 def test_every_format_starts_from_a_room(client):
-    for fmt, size in [("pica_pica", 2), ("parejas", 4), ("reglamento", 6), ("redonda", 6)]:
+    for fmt, size in [("pica_pica", 2), ("pairs", 4), ("rulebook", 6), ("full_table", 6)]:
         table = Table(client, fmt)
         started = table.start(*range(1, size))
         view = table.view()

@@ -108,7 +108,7 @@ export class Stage {
     canvas.addEventListener("webglcontextrestored", this.draw);
   }
 
-  /** A window taller than wide. The table is laid out by it, never by which controls show. */
+  /** A window workshop than wide. The table is laid out by it, never by which controls show. */
   get tall(): boolean {
     return this.canvas.clientWidth < this.canvas.clientHeight;
   }

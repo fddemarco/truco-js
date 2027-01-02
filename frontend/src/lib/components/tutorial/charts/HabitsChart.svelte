@@ -7,8 +7,8 @@
   import { INK } from "./Plot.svelte";
 
   /**
-   * What each of the champion's habits is worth: the partidos it loses without it, longest bar
-   * first. One that loses partidos goes the other way, in the other colour.
+   * What each of the champion's habits is worth: the matches it loses without it, longest bar
+   * first. One that loses matches goes the other way, in the other colour.
    */
   let { strong = false }: { strong?: boolean } = $props();
   // Where it starts; the reader switches from there.
@@ -65,7 +65,7 @@
             <span
               class="absolute h-full {mean < 0 ? 'rounded-l-[4px]' : 'rounded-r-[4px]'}"
               style="left: {at(Math.min(0, mean))}%; width: {at(Math.abs(mean)) -
-                at(0)}%; background: {mean < 0 ? INK.noQuiero : INK.canto}"
+                at(0)}%; background: {mean < 0 ? INK.noQuiero : INK.call}"
             ></span>
             <span class="absolute -inset-y-1 w-px bg-amber-100/50" style="left: {at(0)}%"></span>
           </span>

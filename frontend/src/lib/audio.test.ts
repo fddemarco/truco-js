@@ -60,8 +60,8 @@ describe("audio", () => {
   });
 
   it("gives moves their sound", () => {
-    expect(sfxFor("jugar")).toBe("card");
-    expect(sfxFor("reparto")).toBeNull();
+    expect(sfxFor("play")).toBe("card");
+    expect(sfxFor("deal")).toBeNull();
     expect(sfxFor("quiero")).toBeNull();
   });
 
@@ -118,7 +118,7 @@ describe("music", () => {
     expect(club.volume).toBeCloseTo(audio.profile.musicVolume);
     scene.play("/audio/story/club.ogg", "/audio/story/rain.ogg");
     expect(FakeAudio.made).toHaveLength(3); // the same music goes on
-    scene.play("/audio/story/roca.ogg", null);
+    scene.play("/audio/story/rock.ogg", null);
     vi.advanceTimersByTime(2_000);
     expect(FakeAudio.made.map((a) => a.paused)).toEqual([true, true, true, false]);
     scene.stop();
@@ -172,7 +172,7 @@ describe("music", () => {
     expect(player.src).toBe(at(1));
     const loaded = player.loaded.length;
     setPlaylist("mahjong"); // from its home to its table: nothing changes
-    setPlaylist("palabras"); // nor in another game with the same playlist
+    setPlaylist("wordboard"); // nor in another game with the same playlist
     setPlaylist(null);
     expect(player.loaded).toHaveLength(loaded);
     expect(FakeAudio.made).toHaveLength(1);

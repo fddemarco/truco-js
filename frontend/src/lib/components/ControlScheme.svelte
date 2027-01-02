@@ -6,16 +6,16 @@
   import { appScreen } from "$lib/screen.svelte";
 
   /**
-   * How the table is played, beside the keys: cards, cantos, señas and turning to a player, on
+   * How the table is played, beside the keys: cards, calls, signals and turning to a player, on
    * the layout this screen gets: a phone never reads about a computer, nor the other way round.
-   * Cards and cantos act at once; only señas are held.
+   * Cards and calls act at once; only signals are held.
    */
   const phone = new MediaQuery(MOBILE_QUERY, false);
   const shown = $derived<MessageKey[]>([
     "controls.touch.cards",
-    phone.current ? "controls.phone.cantos" : "controls.desk.cantos",
+    phone.current ? "controls.phone.calls" : "controls.desk.calls",
     ...(flags.interactive ? (["controls.more"] as const) : []),
-    phone.current ? "controls.phone.senas" : "controls.desk.senas",
+    phone.current ? "controls.phone.signals" : "controls.desk.signals",
     "controls.touch.look",
     ...(appScreen.keys ? (["controls.keyHints"] as const) : []),
   ]);

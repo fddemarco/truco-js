@@ -1,6 +1,6 @@
-"""Batalla naval: a partida, from placing the fleets to the last ship sunk.
+"""Naval battle: a match, from placing the fleets to the last ship sunk.
 
-Rules cited as (N4.2) are in `docs/reglamento-batalla-naval.md`.
+Rules cited as (N4.2) are in `docs/rulebook-naval-battle.md`.
 """
 
 from __future__ import annotations
@@ -15,24 +15,24 @@ from app.naval.board import CELLS, FLEETS, Fleet, Ship, ShipKind, halo, problem
 PLAYERS = 2  # (N1.1)
 
 
-class Tiros(StrEnum):
+class Firing(StrEnum):
     """How many shots a turn has (N4)."""
 
-    UNO = "uno"
-    REPITE = "repite"
-    SALVA = "salva"
+    ONE = "one"
+    HIT_AGAIN = "hit_again"
+    SALVO = "salvo"
 
 
 class Result(StrEnum):
-    AGUA = "agua"
-    TOCADO = "tocado"
-    HUNDIDO = "hundido"
+    MISS = "miss"
+    HIT = "hit"
+    SUNK = "sunk"
 
 
 @dataclass(frozen=True)
 class Config:
-    fleet: Fleet = Fleet.CLASICA
-    tiros: Tiros = Tiros.REPITE
+    fleet: Fleet = Fleet.CLASSIC
+    firing: Firing = Firing.HIT_AGAIN
     touching: bool = False  # the ships of a fleet may touch (N2.4)
 
     @property
@@ -55,11 +55,11 @@ class Shot:
 class Event:
     """What happened, for the views and the log. Nothing here tells where a ship afloat is.
 
-    - reparto: the partida starts and both place their ships
-    - colocar: `seat` has placed theirs
-    - empieza: both have; `seat` shoots first
-    - tirar: `seat` fired `shots`
-    - resultado: `seat` won
+    - deal: the match starts and both place their ships
+    - place: `seat` has placed theirs
+    - starts: both have; `seat` shoots first
+    - fire: `seat` fired `shots`
+    - result: `seat` won
     """
 
     kind: str
@@ -118,14 +118,14 @@ class Waters:
         ship = next((s for s in self.ships if cell in s.cells), None)
         self.shots[cell] = ship is not None
         if ship is None:
-            return Shot(cell, Result.AGUA)
+            return Shot(cell, Result.MISS)
         if self.is_sunk(ship):
-            return Shot(cell, Result.HUNDIDO, ship)
-        return Shot(cell, Result.TOCADO)
+            return Shot(cell, Result.SUNK, ship)
+        return Shot(cell, Result.HIT)
 
 
 @dataclass
-class Partida:
+class Match:
     config: Config
     rng: random.Random
     waters: list[Waters] = field(default_factory=lambda: [Waters() for _ in range(PLAYERS)])
@@ -154,18 +154,18 @@ class Partida:
 
     def volley(self, seat: int) -> int:
         """How many shots `seat` fires at once (N4)."""
-        if self.config.tiros != Tiros.SALVA:
+        if self.config.firing != Firing.SALVO:
             return 1
         return min(len(self.waters[seat].afloat), len(self.chart(seat).open))  # (N4.4)
 
     # --- moves ------------------------------------------------------------------------------
 
     def deal(self) -> None:
-        """The partida starts: both place their ships, at the same time (N2)."""
+        """The match starts: both place their ships, at the same time (N2)."""
         if self.dealt:
             raise NavalError("already started")
         self.dealt = True
-        self.events.append(Event("reparto"))
+        self.events.append(Event("deal"))
 
     def place(self, seat: int, ships: Sequence[Ship]) -> None:
         """`seat` places the whole fleet, for good (N2.5)."""
@@ -179,15 +179,15 @@ class Partida:
         order = list(ShipKind)
         placed = sorted(ships, key=lambda s: order.index(s.kind))
         self.waters[seat] = Waters(tuple(placed))
-        self.events.append(Event("colocar", seat))
+        self.events.append(Event("place", seat))
         if not self.placing:
             self.to_act = self.rng.randrange(PLAYERS)  # (N3.1)
-            self.events.append(Event("empieza", self.to_act))
+            self.events.append(Event("starts", self.to_act))
 
     def fire(self, seat: int, cells: Sequence[int]) -> list[Shot]:
         """`seat` fires at these cells of the rival's waters (N3, N4)."""
         if self.finished:
-            raise NavalError("the partida is over")
+            raise NavalError("the match is over")
         if self.to_act is None:
             raise NavalError("the ships aren't placed yet")
         if self.to_act != seat:
@@ -200,10 +200,10 @@ class Partida:
         rival = self.waters[1 - seat]
         shots = [rival.take(c) for c in cells]
         self.turn += 1
-        self.events.append(Event("tirar", seat, tuple(shots)))
+        self.events.append(Event("fire", seat, tuple(shots)))
         if not rival.afloat:
             self.winner, self.to_act = seat, None  # (N6.1)
-            self.events.append(Event("resultado", seat))
-        elif self.config.tiros != Tiros.REPITE or shots[0].result == Result.AGUA:
+            self.events.append(Event("result", seat))
+        elif self.config.firing != Firing.HIT_AGAIN or shots[0].result == Result.MISS:
             self.to_act = 1 - seat  # (N4.1), (N4.2), (N4.3)
         return shots

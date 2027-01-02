@@ -37,7 +37,7 @@ test("the wood keeps its size when a panel grows", () => {
   for (const layers of panels) expect(layers).not.toMatch(/cover|contain|%/);
 });
 
-test("what is behind the page stays put when the window gets taller", () => {
+test("what is behind the page stays put when the window gets workshop", () => {
   // A phone hides its bars after a scroll. Laid from the top by rem and vw, nothing moves.
   const layers = ["src/app.css", "src/night.css", "src/lib/hub/bar-table.css"].flatMap((path) =>
     [...readFileSync(path, "utf8").matchAll(/^[^\n]*\bbody(::before)? \{([^}]*)\}/gm)].flatMap(

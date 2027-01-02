@@ -1,0 +1,19 @@
+/** Maniac: a comic's explosion, and she loves it. */
+import { glide, pop } from "../build";
+import type { Pose } from "../rig";
+import type { Scene } from "../types";
+import { words } from "./maniac.json";
+
+export default {
+  character: "maniac",
+  words,
+  body: { lean: 9, tilt: -4, chest: 9 },
+  around: (t, view) => {
+    const poses: Pose = { dots: { x: -((t * 26) % 58), y: glide(t, 0, 1000) } };
+    ["far", "mid", "near"].forEach((name, i) => {
+      const scale = pop(t, i + 1) * (view.tall ? 0.8 : 1);
+      poses[`burst-${name}`] = { y: 420, turn: (i % 2 ? -1 : 1) * t * (4 + 2 * i), scale };
+    });
+    return poses;
+  },
+} satisfies Scene;

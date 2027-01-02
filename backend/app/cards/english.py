@@ -1,4 +1,4 @@
-"""The English deck (baraja inglesa), shared by the card games that play it: 52 cards, ace to
+"""The English deck (English deck), shared by the card games that play it: 52 cards, ace to
 king in four suits. Jokers are each game's own (canasta's are in app/canasta/cards.py), and so
 is what a card is worth. Suits are the frontend's (`$lib/englishCards.ts`).
 No web or database imports: the engines that use it run in the browser too.

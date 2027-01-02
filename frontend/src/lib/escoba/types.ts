@@ -18,15 +18,15 @@ export interface Card {
 }
 
 export const FORMATS: readonly { id: EscobaFormat; players: number }[] = [
-  { id: "mano_a_mano", players: 2 },
-  { id: "parejas", players: 4 },
-  { id: "tres", players: 3 },
-  { id: "cuatro", players: 4 },
+  { id: "heads_up", players: 2 },
+  { id: "pairs", players: 4 },
+  { id: "three", players: 3 },
+  { id: "four", players: 4 },
 ];
 export const TARGETS = [15, 21, 30] as const;
-export const LEVELS: readonly EscobaLevel[] = ["facil", "normal", "dificil"];
+export const LEVELS: readonly EscobaLevel[] = ["easy", "normal", "hard"];
 
-/** A card's value towards 15: its number, sota 8, caballo 9, rey 10 (E1.2). */
+/** A card's value towards 15: its number, jack 8, knight 9, king 10 (E1.2). */
 export const value = (c: Card) => (c.number <= 7 ? c.number : c.number - 2);
 
 export const sameCard = (a: Card, b: Card) => a.number === b.number && a.suit === b.suit;
@@ -40,7 +40,7 @@ export const movesOf = (moves: EscobaMove[], card: Card) =>
 export const cardKey = (c: Card) => `${c.number}-${c.suit}`;
 
 /** The one worth a point by itself (E8.3). */
-export const isSieteDeOro = (c: Card) => c.number === 7 && c.suit === "oro";
+export const isSevenOfCoins = (c: Card) => c.number === 7 && c.suit === "coin";
 
 /** The same cards, in any order. */
 export const sameCards = (a: readonly Card[], b: readonly Card[]) =>

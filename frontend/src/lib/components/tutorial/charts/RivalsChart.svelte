@@ -10,7 +10,7 @@
 
   /**
    * The same two situations against each of the table's bots: how often it refuses the bluff of
-   * the last ronda, over the line from which bluffing pays, and how often the champion pays its
+   * the last round, over the line from which bluffing pays, and how often the champion pays its
    * truco with one good card.
    */
   /** Fewer times than this say nothing. */
@@ -79,7 +79,7 @@
           </span>
           <span>
             <span class="sr-only">{t("learn.chart.rivals.refuses")}:</span>
-            {@render share(row.refuses, INK.canto, bar)}
+            {@render share(row.refuses, INK.call, bar)}
           </span>
           <span>
             <span class="sr-only">{t("learn.chart.rivals.pays")}:</span>

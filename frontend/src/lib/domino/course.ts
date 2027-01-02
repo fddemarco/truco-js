@@ -1,5 +1,5 @@
 /**
- * Dominó's course: three short levels (unir fichas, dominó o cierre, jugar con cabeza), each
+ * Dominó's course: three short levels (join tiles, domino or block, play with your head), each
  * ending in a practice game against a bot. Every answer a rule decides is worked out by
  * `rules.ts`, so a lesson can't contradict the game (`course.test.ts` checks each one).
  */
@@ -13,7 +13,7 @@ import {
   type Text,
 } from "$lib/learn/course";
 import Figure from "./Figure.svelte";
-import { cierre, dominoPoints, endsAfter, fits, salidaOf, tiles, unseen } from "./rules";
+import { block, dominoPoints, endsAfter, fits, startOf, tiles, unseen } from "./rules";
 import { tileText } from "./text";
 import { isDouble, pips, type DominoCreate, type Tile } from "./types";
 
@@ -29,22 +29,22 @@ const tileOption = (t: Tile) => ({
   figure: draw({ hand: [t] }),
 });
 
-/** The learner against a fácil bot, mano a mano to 50, with hints. */
+/** The learner against an easy bot, heads up to 50, with hints. */
 const practice: TablePractice = {
   path: "/api/domino",
   body: ({ name, character }): DominoCreate => ({
-    format: "mano_a_mano",
+    format: "heads_up",
     target: 50,
     speed: "normal",
     assisted: true,
     seats: [
       { kind: "human", name, character },
-      { kind: "bot", level: "facil" },
+      { kind: "bot", level: "easy" },
     ],
   }),
 };
 
-// --- level 1: unir fichas ------------------------------------------------------------------
+// --- level 1: join tiles ------------------------------------------------------------------
 
 const some = tiles("00 63 66");
 const worth = tiles("54")[0];
@@ -54,7 +54,7 @@ const hand1 = tiles("52 41 50");
 const line2 = tiles("25 55 51");
 const hand2 = tiles("64 30 33");
 const turns = [
-  { text: l("Robás del pozo", "You draw from the pozo"), plays: false },
+  { text: l("Robás del pozo", "You draw from the boneyard"), plays: false },
   { text: l("Jugás una ficha", "You play a tile"), plays: true },
 ];
 
@@ -62,8 +62,8 @@ const turns = [
 
 const names = [l("Vos", "You"), l("Beto", "Beto"), l("Caro", "Caro"), l("Nadie", "Nobody")];
 const hands = (all: Tile[][]) => draw(...all.map((hand, i) => ({ caption: names[i], hand })));
-/** Who wins a cierre: a name's index, the last one for nobody. */
-const winnerOf = (all: Tile[][]) => cierre(all)?.winner ?? names.length - 1;
+/** Who wins a block: a name's index, the last one for nobody. */
+const winnerOf = (all: Tile[][]) => block(all)?.winner ?? names.length - 1;
 const seats = names.map((_, i) => i);
 
 const left = [tiles("53 10"), tiles("66")];
@@ -90,14 +90,13 @@ const sides = [
 export const DOMINO_COURSE: Course = {
   game: "domino",
   base: "/domino",
-  name: "Dominó",
   intro: l(
     "Tres niveles cortos: unir las fichas, cómo se gana una mano y jugar con cabeza. Cada uno termina con una partida de práctica contra un bot.",
-    "Three short levels: matching the tiles, how a mano is won and playing smart. Each one ends with a practice game against a bot.",
+    "Three short levels: matching the tiles, how a hand is won and playing smart. Each one ends with a practice game against a bot.",
   ),
   levels: [
     {
-      id: "unir-fichas",
+      id: "join-tiles",
       title: l("Unir fichas", "Matching tiles"),
       summary: l(
         "Las fichas, quién sale y qué se puede jugar.",
@@ -110,7 +109,7 @@ export const DOMINO_COURSE: Course = {
           title: l("Las fichas", "The tiles"),
           body: l(
             "Son **28**: cada par de números del 0 (la blanca) al 6, una vez. Las que repiten el número son los **dobles**. Mano a mano, cada uno recibe siete y las demás quedan boca abajo: el **pozo**.",
-            "There are **28**: every pair of numbers from 0 (the blank) to 6, once. The ones that repeat a number are the **doubles**. Mano a mano, each player gets seven and the rest stay face down: the **pozo**.",
+            "There are **28**: every pair of numbers from 0 (the blank) to 6, once. The ones that repeat a number are the **doubles**. Heads up, each player gets seven and the rest stay face down: the **boneyard**.",
           ),
           figure: draw({ hand: some }),
         },
@@ -131,7 +130,7 @@ export const DOMINO_COURSE: Course = {
             "These are the highest tiles that were dealt. Which one opens?",
           ),
           options: dealt.map(tileOption),
-          answer: answer(dealt, (t) => t === salidaOf(dealt)),
+          answer: answer(dealt, (t) => t === startOf(dealt)),
           explain: l(
             "Sale el **doble más alto**, aunque haya una ficha con más puntos. Solo si nadie tiene un doble sale la ficha más alta.",
             "The **highest double** opens, even if another tile has more points. Only when nobody holds a double does the highest tile open.",
@@ -160,14 +159,14 @@ export const DOMINO_COURSE: Course = {
           kind: "choice",
           prompt: l(
             "Te toca, mano a mano. ¿Qué hacés?",
-            "It's your turn, mano a mano. What do you do?",
+            "It's your turn, heads up. What do you do?",
           ),
           figure: table(line2, hand2),
           options: turns.map(({ text }) => ({ text })),
           answer: answer(turns, (x) => x.plays === hand2.some((t) => fits(t, line2))),
           explain: l(
             "Las puntas son 2 y 1, y no tenés ninguno. Robás del pozo, de a una, hasta sacar una ficha que vaya.",
-            "The ends are 2 and 1, and you have neither. You draw from the pozo, one at a time, until a tile fits.",
+            "The ends are 2 and 1, and you have neither. You draw from the boneyard, one at a time, until a tile fits.",
           ),
         },
         {
@@ -175,33 +174,33 @@ export const DOMINO_COURSE: Course = {
           title: l("Paso", "Paso"),
           body: l(
             "En el pozo siempre quedan dos fichas (una, si juegan más de dos). Si ya no se puede robar, **pasás**: la app lo hace por vos. En parejas no hay pozo, así que el que no puede jugar pasa.",
-            "Two tiles always stay in the pozo (one, with more than two players). When nothing can be drawn, you **pass**: the app does it for you. In parejas there is no pozo, so whoever can't play passes.",
+            "Two tiles always stay in the boneyard (one, with more than two players). When nothing can be drawn, you **pass**: the app does it for you. In pairs there is no boneyard, so whoever can't play passes.",
           ),
         },
       ],
     },
     {
-      id: "domino-o-cierre",
-      title: l("Dominó o cierre", "Dominó or cierre"),
+      id: "domino-or-block",
+      title: l("Dominó o cierre", "Domino or block"),
       summary: l(
         "Las dos formas de ganar una mano y cuánto se anota.",
-        "The two ways to win a mano, and what it scores.",
+        "The two ways to win a hand, and what it scores.",
       ),
       practice,
       steps: [
         {
           kind: "info",
-          title: l("¡Dominó!", "¡Dominó!"),
+          title: l("¡Dominó!", "Domino!"),
           body: l(
             "El que pone su última ficha hace **dominó**: gana la mano y anota los puntos de las fichas que les quedaron a los demás.",
-            "Whoever puts down their last tile makes **dominó**: they win the mano and score the points of the tiles the others are left with.",
+            "Whoever puts down their last tile makes **domino**: they win the hand and score the points of the tiles the others are left with.",
           ),
         },
         {
           kind: "number",
           prompt: l(
             "Hiciste dominó y a los demás les quedó esto. ¿Cuánto anotás?",
-            "You made dominó and the others were left with this. What do you score?",
+            "You made domino and the others were left with this. What do you score?",
           ),
           figure: draw(...left.map((hand, i) => ({ caption: names[i + 1], hand }))),
           answer: dominoPoints(left),
@@ -209,15 +208,15 @@ export const DOMINO_COURSE: Course = {
         },
         {
           kind: "info",
-          title: l("Cierre", "Cierre"),
+          title: l("Cierre", "Block"),
           body: l(
             "Si nadie puede jugar ninguna ficha, la mano se **cierra**. Gana el que tiene **menos puntos** en la mano, y anota la diferencia con cada uno de los demás.",
-            "If nobody can play any tile, the mano is **closed**. Whoever holds the **fewest points** wins, and scores the difference with each of the others.",
+            "If nobody can play any tile, the hand is **closed**. Whoever holds the **fewest points** wins, and scores the difference with each of the others.",
           ),
         },
         {
           kind: "choice",
-          prompt: l("Se cerró. ¿Quién gana la mano?", "It's closed. Who wins the mano?"),
+          prompt: l("Se cerró. ¿Quién gana la mano?", "It's closed. Who wins the hand?"),
           figure: hands(closed),
           options: names.map((text) => ({ text })),
           answer: answer(seats, (i) => i === winnerOf(closed)),
@@ -230,7 +229,7 @@ export const DOMINO_COURSE: Course = {
           kind: "number",
           prompt: l("¿Y cuánto anotás?", "And how much do you score?"),
           figure: hands(closed),
-          answer: cierre(closed)!.points,
+          answer: block(closed)!.points,
           explain: l(
             "La diferencia con cada uno: 9 − 6 = 3 y 8 − 6 = 2. En total, 5.",
             "The difference with each one: 9 − 6 = 3 and 8 − 6 = 2. That makes 5.",
@@ -238,20 +237,20 @@ export const DOMINO_COURSE: Course = {
         },
         {
           kind: "choice",
-          prompt: l("Otro cierre. ¿Quién gana?", "Another cierre. Who wins?"),
+          prompt: l("Otro cierre. ¿Quién gana?", "Another block. Who wins?"),
           figure: hands(tied),
           options: names.map((text) => ({ text })),
           answer: answer(seats, (i) => i === winnerOf(tied)),
           explain: l(
             "Vos y Beto empatan en lo más bajo, con 4: nadie gana la mano y nadie anota.",
-            "You and Beto tie for the lowest, with 4: nobody wins the mano and nobody scores.",
+            "You and Beto tie for the lowest, with 4: nobody wins the hand and nobody scores.",
           ),
         },
         {
           kind: "number",
           prompt: l(
             "En parejas, tu compañero hizo dominó. A los rivales les quedó esto. ¿Cuánto anota tu pareja?",
-            "In parejas, your partner made dominó. The rivals were left with this. What does your pair score?",
+            "In pairs, your partner made domino. The rivals were left with this. What does your pair score?",
           ),
           figure: draw(
             { caption: l("Los rivales", "The rivals"), hand: rivalPair.flat() },
@@ -266,7 +265,7 @@ export const DOMINO_COURSE: Course = {
       ],
     },
     {
-      id: "con-cabeza",
+      id: "with-your-head",
       title: l("Jugar con cabeza", "Playing smart"),
       summary: l(
         "Soltar lo pesado, contar los números y dejar al rival sin jugada.",

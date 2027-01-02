@@ -7,9 +7,8 @@ import { TARGETS } from "./types";
 
 export const BACKGAMMON = cardGame<Schemas["BackgammonOptions"]>({
   id: "backgammon",
-  name: "backgammon",
   path: "/api/backgammon",
-  // Always two: what stays in sight is how long the partido is.
+  // Always two: what stays in sight is how long the match is.
   size: {
     key: "target",
     values: TARGETS,
@@ -25,12 +24,12 @@ export const BACKGAMMON = cardGame<Schemas["BackgammonOptions"]>({
   title: ({ target }) => t("setup.to", { target: target ?? 3 }),
   options: [
     {
-      key: "cubo",
+      key: "with_cube",
       values: [false, true],
       start: false,
-      label: "backgammon.cubo",
-      hint: () => t("backgammon.cuboHint"),
-      fact: (on) => (on ? t("backgammon.cuboFact") : null),
+      label: "backgammon.cube",
+      hint: () => t("backgammon.cubeHint"),
+      fact: (on) => (on ? t("backgammon.cubeFact") : null),
     },
     HINTS,
   ],

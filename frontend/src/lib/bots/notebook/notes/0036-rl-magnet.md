@@ -9,14 +9,14 @@ From the poker research: a KL penalty toward the policy's own moving average (ma
 ## Command
 
 ```
-pnpm lab rl --iterations 12 --updates 30 --batch 400 --partidos 1 --memory 1 --pfsp 2 --magnet 0.5 --init rl-maniac2-mem --lr 0.002 --ema 0.98 --self 0.2 --league 0.2 --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo,maniac,scorekeeper,mirror --eval-pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo,maniac,scorekeeper,mirror --gate rl-maniac2-mem --seed 36 --slug rl-magnet --hypothesis 'From the poker research: a KL penalty toward the policy'\''s own moving average (magnetic mirror descent, weight 0.5) on top of prioritized opponents keeps most of note 0026'\''s pool gain and leaves a policy a fresh hunter exploits less than rl-pfsp (84%).'
+pnpm lab rl --iterations 12 --updates 30 --batch 400 --matches 1 --memory 1 --pfsp 2 --magnet 0.5 --init rl-maniac2-mem --lr 0.002 --ema 0.98 --self 0.2 --league 0.2 --pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,bluffer,envido-lover,tidy,maniac,scorekeeper,mirror --eval-pool odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,bluffer,envido-lover,tidy,maniac,scorekeeper,mirror --gate rl-maniac2-mem --seed 36 --slug rl-magnet --hypothesis 'From the poker research: a KL penalty toward the policy'\''s own moving average (magnetic mirror descent, weight 0.5) on top of prioritized opponents keeps most of note 0026'\''s pool gain and leaves a policy a fresh hunter exploits less than rl-pfsp (84%).'
 ```
 
 ## Results
 
-Gate: rl-maniac2-mem; eval: 2,000 duplicate partido pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, mentiroso, envidioso, prolijo, maniac, scorekeeper, mirror.
+Gate: rl-maniac2-mem; eval: 2,000 duplicate match pairs per opponent, seed 7, over odds2-pool-1, odds-tuned-1, smart-tuned-1, caller, sheriff, bluffer, envido lover, tidy, maniac, scorekeeper, mirror.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | --------------- |
 | 1         | 129,239       | 0.246       | 0.26    | 81.3%             | +0.0% +/- 0.1    | yes (league 1)  |
 | 2         | 266,827       | 0.186       | 0.27    | 81.3%             | +0.1% +/- 0.1    | yes (league 2)  |

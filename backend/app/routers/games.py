@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.games import create, registry, setup
 from app.games.catalogue import GAMES
-from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
+from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SIGNAL_EXAMPLES
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
 from app.games.room_schemas import RoomView
 from app.games.schemas import (
@@ -20,7 +20,7 @@ from app.games.schemas import (
     Joined,
     JoinRequest,
     ScoringInfo,
-    SenaRequest,
+    SignalRequest,
 )
 from app.games.session import GameSession
 from app.games.views import to_action
@@ -80,9 +80,9 @@ def _truco[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = 
     return run_game(game_id, lambda game: fn(as_kind(game, GameSession)), since)
 
 
-@router.get("/scoring", summary="Canto points (defaults)")
+@router.get("/scoring", summary="Call points (defaults)")
 def scoring_info() -> ScoringInfo:
-    """The canto chains a game can give points to, with the reglamento's points (the
+    """The call chains a game can give points to, with the rulebook's points (the
     defaults). Send changed ones as `scoring` when creating a game."""
     return setup.scoring_info()
 
@@ -102,7 +102,7 @@ def new_game(
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
     """A new game with its rule `mode`, `format` and one entry per seat: 2 seats for
-    `pica_pica`, 4 for `parejas` and `parejas_pica_pica`, 6 otherwise. Bot seats play
+    `pica_pica`, 4 for `pairs` and `pairs_pica_pica`, 6 otherwise. Bot seats play
     themselves; each human seat is taken with `POST /{game_id}/join`, and the game starts once
     all of them are. Keep the `host_token`: it frees a seat whose player lost their token."""
     return create_game(body, creator)
@@ -149,10 +149,10 @@ def game_view(
     `game` says which (truco's is a `GameView`, any other's its own). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
-    Clients poll this about every 2 s; the table deals the next mano on the first request after
+    Clients poll this about every 2 s; the table deals the next hand on the first request after
     `deal_at`.
 
-    `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
+    `look`: the seat the viewer's camera is on; only its signals are visible (14.4).
     `since`: the last step the client has; the view carries the steps after it.
 
     Conditional: the answer's `ETag`, sent back as `If-None-Match` with the same token, `look`
@@ -180,7 +180,7 @@ def game_view(
 
 @router.post(
     "/{game_id}/act",
-    summary="Move: canto, answer, card, seña...",
+    summary="Move: call, answer, card, signal...",
     responses={400: {"description": "Not a legal move for this seat now"}},
 )
 def act(
@@ -188,12 +188,12 @@ def act(
     body: Annotated[ActRequest, Body(openapi_examples=ACT_EXAMPLES)],
     token: SeatToken,
 ) -> GameView:
-    """Every move goes here: cantos (`envido`, `real_envido`, `falta_envido`, `truco`,
+    """Every move goes here: calls (`envido`, `real_envido`, `falta_envido`, `truco`,
     `retruco`, `vale_cuatro`; at a table with flor, `flor`, `contraflor`,
     `contraflor_al_resto`), their answers (`quiero`, `no_quiero`), playing a card
-    (`jugar` + `card`), leaving (`me_voy_al_mazo`, `nos_vamos_al_mazo`), strict señas
-    (`sena` + `sena`) and the interactive-mode moves (`declarar` + `number`, `son_buenas`,
-    `reclamar`, `objetar`, `pedir_perdon`, `aceptar_perdon`, `tapar` + `card`, `mostrar` +
+    (`play` + `card`), leaving (`fold`, `team_fold`), strict signals
+    (`signal` + `signal`) and the interactive-mode moves (`declare` + `number`, `son_buenas`,
+    `claim`, `challenge`, `apologize`, `accept_apology`, `cover` + `card`, `show` +
     `card`). The legal ones are the view's `actions`: send one as it is. Answers with the
     table after the move, and after the bots that play next."""
     action = to_action(body.action)
@@ -201,25 +201,25 @@ def act(
 
 
 @router.post(
-    "/{game_id}/sena",
-    summary="Make a seña (interactive mode)",
-    responses={400: {"description": "Strict mode, no partners, or no mano in progress"}},
+    "/{game_id}/signal",
+    summary="Make a signal (interactive mode)",
+    responses={400: {"description": "Strict mode, no partners, or no hand in progress"}},
 )
-def sena(
+def signal(
     game_id: str,
-    body: Annotated[SenaRequest, Body(openapi_examples=SENA_EXAMPLES)],
+    body: Annotated[SignalRequest, Body(openapi_examples=SIGNAL_EXAMPLES)],
     token: SeatToken,
 ) -> GameView:
-    """A timed seña at the table (Anexo C), in interactive games with partners (every
-    format but `pica_pica`): the gesture (`sena_01`...`sena_12`), where on the face it is
+    """A timed signal at the table (Annex C), in interactive games with partners (every
+    format but `pica_pica`): the gesture (`signal_01`...`signal_12`), where on the face it is
     made (`spot`), for how long, and optionally the partner it is meant for. Every seat whose
-    camera is on you sees it live in `senas`. A seña from outside the current duelo is
-    interference (15.6). Strict games make señas with `POST /{game_id}/act` instead
-    (`{"kind": "sena", "sena": "sena_01"}`)."""
+    camera is on you sees it live in `signals`. A signal from outside the current duel is
+    interference (15.6). Strict games make signals with `POST /{game_id}/act` instead
+    (`{"kind": "signal", "signal": "signal_01"}`)."""
     return _truco(
         game_id,
-        lambda game: game.sena(
-            token, body.sena, body.spot, body.duration_ms, body.target, body.look, body.since
+        lambda game: game.signal(
+            token, body.signal, body.spot, body.duration_ms, body.target, body.look, body.since
         ),
         body.since,
     )
@@ -227,7 +227,7 @@ def sena(
 
 @router.get("/{game_id}/bot", summary="Client-side bot: its seat's state")
 def bot_state(game_id: str, token: SeatToken) -> BotState:
-    """A client-side bot's seat: the mano so far in the sim's codes, for the host's browser
+    """A client-side bot's seat: the hand so far in the sim's codes, for the host's browser
     that plays it (`frontend/src/lib/bots/`)."""
     return _truco(game_id, lambda game: game.bot_state(token))
 

@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import * as A from "../sim/actions.ts";
 import { cardId as c, RANK } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
-import { Partido } from "../sim/partido.ts";
+import { Match } from "../sim/match.ts";
 import { Rng } from "../sim/rng.ts";
 import {
   actionOf,
   DeepBot,
   DeepNet,
   INPUTS,
-  MAZO,
+  DECK,
   MOVES,
   NO_QUIERO,
   read,
@@ -39,12 +39,12 @@ function redeal(d: Duel, seat: number, rng: Rng): Duel {
 }
 
 describe("the deep bot", () => {
-  it.each(HISTORIES)("plays whole partidos with legal moves (%s)", (history) => {
+  it.each(HISTORIES)("plays whole matches with legal moves (%s)", (history) => {
     const rng = new Rng(1);
     const bots = [new DeepBot(net(history)), build({ family: "scorekeeper" })];
     const obs = new Observation();
     for (let g = 0; g < 5; g++) {
-      const p = new Partido(30, g & 1);
+      const p = new Match(30, g & 1);
       for (const b of bots) b.reset?.();
       while (!p.finished) {
         const d = p.deal(rng);
@@ -67,7 +67,7 @@ describe("the deep bot", () => {
     const rival = build({ family: "scorekeeper" });
     const obs = new Observation();
     for (let g = 0; g < 5; g++) {
-      const p = new Partido(30, g & 1);
+      const p = new Match(30, g & 1);
       bot.reset();
       blind.reset();
       while (!p.finished) {
@@ -89,7 +89,7 @@ describe("the deep bot", () => {
 
   it("sees its cards strongest first, and two of the same rank as one move", () => {
     const d = new Duel().deal(
-      [c(4, "copa"), c(1, "espada"), c(4, "oro"), c(5, "oro"), c(6, "oro"), c(7, "copa")],
+      [c(4, "cup"), c(1, "sword"), c(4, "coin"), c(5, "coin"), c(6, "coin"), c(7, "cup")],
       0,
       0,
       0,
@@ -101,14 +101,14 @@ describe("the deep bot", () => {
     read(obs, x, mask, slots);
     expect(Array.from(slots, (s) => RANK[s])).toEqual([14, 1, 1]);
     expect(Array.from(mask.subarray(0, 3))).toEqual([1, 1, 0]);
-    expect(actionOf(obs, 0, slots)).toBe(c(1, "espada"));
+    expect(actionOf(obs, 0, slots)).toBe(c(1, "sword"));
     expect(actionOf(obs, SLOTS + 3, slots)).toBe(A.TRUCO);
     for (let k = 0; k < x.n; k++) expect(x.at[k]).toBeLessThan(INPUTS);
   });
 
-  it("never refuses a canto that then ends the partido (11.10)", () => {
+  it("never refuses a call that then ends the match (11.10)", () => {
     const d = new Duel().deal(
-      [c(4, "copa"), c(5, "copa"), c(4, "oro"), c(5, "oro"), c(6, "oro"), c(7, "copa")],
+      [c(4, "cup"), c(5, "cup"), c(4, "coin"), c(5, "coin"), c(6, "coin"), c(7, "cup")],
       1,
       20,
       29,
@@ -117,7 +117,7 @@ describe("the deep bot", () => {
     const bot = new DeepBot(net());
     bot.think(observe(d, 0, new Observation()));
     expect(bot.mask[NO_QUIERO]).toBe(0);
-    expect(bot.mask[MAZO]).toBe(0);
+    expect(bot.mask[DECK]).toBe(0);
   });
 
   it("keeps its weights as text to within half a step of 8 bits", () => {

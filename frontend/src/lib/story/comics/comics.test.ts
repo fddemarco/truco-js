@@ -15,7 +15,7 @@ import {
   story,
   taught,
 } from "../story.svelte";
-import { due, withPartido, type League } from "../league";
+import { due, withMatch, type League } from "../league";
 import { TIER_IDS, TIERS, type Tier } from "../tiers";
 import Comic from "./Comic.svelte";
 import {
@@ -32,14 +32,14 @@ import {
 vi.mock("../field", () => ({
   playField: async (tier: Tier, league: League) => {
     for (let [next] = due(tier, league); next; [next] = due(tier, league))
-      league = withPartido(league, next, [30, 9]);
+      league = withMatch(league, next, [30, 9]);
     return league;
   },
 }));
 
 beforeEach(() => {
   vi.useFakeTimers();
-  setStory({ hero: "novato" });
+  setStory({ hero: "rookie" });
 });
 afterEach(() => vi.useRealTimers());
 
@@ -83,9 +83,9 @@ describe("the comics", () => {
         shots.findIndex((shot) => shot.id === id),
       );
     };
-    expect(at("window")).toEqual({ music: "/audio/story/lluvia.ogg", rain: true });
+    expect(at("window")).toEqual({ music: "/audio/story/drizzle.ogg", rain: true });
     expect(at("warned")).toEqual({ music: "/audio/story/club.ogg", rain: false });
-    expect(at("street", "teacher")).toEqual({ music: "/audio/story/maestro.ogg", rain: true });
+    expect(at("street", "teacher")).toEqual({ music: "/audio/story/master.ogg", rain: true });
   });
 
   it("write each line letter by letter: a tap ends it, and the next one goes on", async () => {
@@ -113,7 +113,7 @@ describe("the comics", () => {
     expect(written()).toMatch(/^En tu pueblo/); // whole, without waiting
   });
 
-  it("come one picture at a time, and go to Roca's table in the middle of chapter 1", async () => {
+  it("come one picture at a time, and go to Rock's table in the middle of chapter 1", async () => {
     const onDone = vi.fn();
     render(Comic, { comic: "opening", onDone });
     await open();
@@ -128,10 +128,10 @@ describe("the comics", () => {
   });
 
   it("sing the last bluff with the very picture of the truco that was true", () => {
-    const [truth, lie] = ["canto", "bluff"].map((id) =>
+    const [truth, lie] = ["call", "bluff"].map((id) =>
       shotsOf("equals").find((shot) => shot.id === id)!,
     );
-    expect({ ...lie, id: "canto" }).toEqual(truth);
+    expect({ ...lie, id: "call" }).toEqual(truth);
   });
 
   it("open each chapter on its title, by itself or at a tap", async () => {
@@ -155,7 +155,7 @@ describe("the comics", () => {
         expect(
           (messages[locale] as Record<string, string>)[`truco.comic.chapter.${n}`],
         ).toBeTruthy();
-    for (const name of ["telon", "fin"])
+    for (const name of ["curtain", "finale"])
       expect(existsSync(`static/audio/story/${name}.ogg`)).toBe(true);
   });
 
@@ -227,61 +227,61 @@ describe("the comics", () => {
   });
 
   it("come up once, one after the other before their league, and only to who is in them", () => {
-    expect(comicDue("barrial")).toBe("opening");
+    expect(comicDue("neighborhood")).toBe("opening");
     readComic("opening");
-    expect(comicDue("barrial")).toBeNull(); // Roca's lesson comes first
+    expect(comicDue("neighborhood")).toBeNull(); // Rock's lesson comes first
     taught();
-    expect(comicDue("barrial")).toBe("teacher");
+    expect(comicDue("neighborhood")).toBe("teacher");
     readComic("teacher");
-    expect(comicDue("barrial")).toBeNull();
-    expect(comicsOf("barrial")).toEqual(["opening", "teacher"]);
-    setStory({ hero: "novato" });
-    startLeague("barrial", 1);
-    expect(comicDue("barrial")).toBeNull();
+    expect(comicDue("neighborhood")).toBeNull();
+    expect(comicsOf("neighborhood")).toEqual(["opening", "teacher"]);
+    setStory({ hero: "rookie" });
+    startLeague("neighborhood", 1);
+    expect(comicDue("neighborhood")).toBeNull();
     expect(comicDue("provincial")).toBeNull(); // not open yet
-    setStory({ hero: "novato", won: ["barrial"] });
+    setStory({ hero: "rookie", won: ["neighborhood"] });
     expect(comicDue("provincial")).toBe("road");
     readComic("road");
     expect(comicDue("provincial")).toBeNull();
-    setStory({ hero: "novato", won: ["barrial", "provincial"] });
-    expect(comicDue("nacional")).toBe("country");
-    setStory({ hero: "novato", won: ["barrial", "provincial", "nacional"] });
-    expect(comicDue("mundial")).toBe("world");
+    setStory({ hero: "rookie", won: ["neighborhood", "provincial"] });
+    expect(comicDue("national")).toBe("country");
+    setStory({ hero: "rookie", won: ["neighborhood", "provincial", "national"] });
+    expect(comicDue("world")).toBe("world");
     // The last one comes after the champion's series, on the same league's page.
     const won = [...TIER_IDS];
-    setStory({ hero: "novato", won, read: ["world"] });
-    expect(comicDue("mundial")).toBeNull();
-    setStory({ hero: "novato", won, read: ["world"], beaten: ["mundial"] });
-    expect(comicDue("mundial")).toBe("truth");
-    expect(comicDue("barrial")).toBeNull();
+    setStory({ hero: "rookie", won, read: ["world"] });
+    expect(comicDue("world")).toBeNull();
+    setStory({ hero: "rookie", won, read: ["world"], beaten: ["world"] });
+    expect(comicDue("world")).toBe("truth");
+    expect(comicDue("neighborhood")).toBeNull();
     readComic("truth");
-    expect(comicDue("mundial")).toBeNull();
-    // And the end of the story, once Roca is beaten too.
-    setStory({ hero: "novato", won, read: ["world", "truth"], beaten: ["mundial"], final: true });
-    expect(comicDue("mundial")).toBe("equals");
-    expect(comicDue("nacional")).toBeNull();
+    expect(comicDue("world")).toBeNull();
+    // And the end of the story, once Rock is beaten too.
+    setStory({ hero: "rookie", won, read: ["world", "truth"], beaten: ["world"], final: true });
+    expect(comicDue("world")).toBe("equals");
+    expect(comicDue("national")).toBeNull();
     readComic("equals");
-    expect(comicDue("mundial")).toBeNull();
-    setStory({ hero: "novata" });
-    expect(comicsOf("barrial")).toEqual([]);
+    expect(comicDue("world")).toBeNull();
+    setStory({ hero: "novice" });
+    expect(comicsOf("neighborhood")).toEqual([]);
     expect(parseStory('{"read":["opening","x"]}').read).toEqual(["opening"]);
   });
 
-  it("tell each region of the Nacional on arriving there, before its rival", async () => {
+  it("tell each region of the National on arriving there, before its rival", async () => {
     const switches = flags as Flags;
     const regions = ["mendoza", "tucuman", "cordoba", "mardel", "ushuaia"] as const;
-    const won = ["barrial", "provincial"] as const;
-    setStory({ hero: "novato", won: [...won], read: ["country"] });
-    expect(comicDue("nacional")).toBeNull(); // the league hasn't started
-    startLeague("nacional", 1);
+    const won = ["neighborhood", "provincial"] as const;
+    setStory({ hero: "rookie", won: [...won], read: ["country"] });
+    expect(comicDue("national")).toBeNull(); // the league hasn't started
+    startLeague("national", 1);
     for (const [i, region] of regions.entries()) {
-      expect(comicDue("nacional")).toBe(region);
+      expect(comicDue("national")).toBe(region);
       readComic(region);
-      expect(comicDue("nacional")).toBeNull();
+      expect(comicDue("national")).toBeNull();
       if (region === "ushuaia") break;
-      const first = { id: `${i}`, tier: "nacional", kind: "match", rival: i + 1 } as const;
+      const first = { id: `${i}`, tier: "national", kind: "match", rival: i + 1 } as const;
       for (let n = 0; n < 3; n++) {
-        expect(comicDue("nacional")).toBeNull(); // the same rival
+        expect(comicDue("national")).toBeNull(); // the same rival
         sit(first);
         await finish(first.id, [9, 30]); // losing doesn't stop the trip
       }
@@ -289,20 +289,20 @@ describe("the comics", () => {
     // With trips to wait for, it is seen at their end.
     setStory({ ...story(), read: ["country"] });
     switches.shop = true;
-    setStory({ ...story(), waits: { nacional: { from: Date.now(), minutes: 30 } } });
-    expect(comicDue("nacional")).toBeNull();
-    expect(comicDue("nacional", Date.now() + 31 * 60_000)).toBe("ushuaia");
+    setStory({ ...story(), waits: { national: { from: Date.now(), minutes: 30 } } });
+    expect(comicDue("national")).toBeNull();
+    expect(comicDue("national", Date.now() + 31 * 60_000)).toBe("ushuaia");
     switches.shop = false;
-    setStory({ hero: "novata", won: [...won] });
-    startLeague("nacional", 1);
-    expect(comicDue("nacional")).toBeNull();
+    setStory({ hero: "novice", won: [...won] });
+    startLeague("national", 1);
+    expect(comicDue("national")).toBeNull();
   });
 
   it("call each Flor by their flower, as the league's page does", () => {
     for (const locale of ["es", "en"] as const) {
       const texts: Record<string, string> = messages[locale];
       const regions = ["mendoza", "tucuman", "cordoba", "mardel", "ushuaia"];
-      for (const [i, { id, flower }] of TIERS.nacional.rivals.entries())
+      for (const [i, { id, flower }] of TIERS.national.rivals.entries())
         expect(texts[`truco.comic.${regions[i]}.${id}.1`]).toContain(flower![locale]);
     }
   });

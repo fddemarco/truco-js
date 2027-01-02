@@ -1,44 +1,45 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import type { GameAction, GameView } from "$lib/api/client";
-  import { SENA_NAMES, SPOTS, type BodySpot, type Sena } from "$lib/avatar/avatar";
+  import { SPOTS, type BodySpot, type Signal } from "$lib/avatar/avatar";
+  import { SIGNAL_NAMES } from "$lib/avatar/names";
   import { ACTION_LABELS } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
-  import { actionForHeard, cameraWanted, senaMove, senasInGame, voiceLegal } from "$lib/inputs";
+  import { actionForHeard, cameraWanted, signalMove, signalsInGame, voiceLegal } from "$lib/inputs";
   import { log } from "$lib/log";
   import { profile } from "$lib/profile.svelte";
-  import type { Pipeline } from "$lib/senas/detectors";
-  import type { FaceCamera } from "$lib/senas/landmarker";
-  import { OFFICIAL } from "$lib/senas/gestures";
-  import { CONFIRM_KINDS, grammarFor, matchCanto } from "$lib/voice/cantos";
+  import type { Pipeline } from "$lib/signals/detectors";
+  import type { FaceCamera } from "$lib/signals/landmarker";
+  import { OFFICIAL } from "$lib/signals/gestures";
+  import { CONFIRM_KINDS, grammarFor, matchCall } from "$lib/voice/calls";
   import type { PushToTalk } from "$lib/voice/vosk";
 
   /**
-   * The opt-in inputs at the table (Ajustes > Controles): a hold-to-talk button for cantos
-   * and a camera button for señas. Both run in this browser only: the microphone and the
+   * The opt-in inputs at the table (Settings > Controles): a hold-to-talk button for calls
+   * and a camera button for signals. Both run in this browser only: the microphone and the
    * camera are read here, and only the recognised move is sent, like a tap. The camera starts
-   * off in every game; once switched on it reads whenever a seña can be made (`cameraWanted`)
+   * off in every game; once switched on it reads whenever a signal can be made (`cameraWanted`)
    * and is switched off otherwise. It reads nothing while the player talks to the microphone.
    */
   interface Props {
     view: GameView;
     busy: boolean;
-    /** Interactive señas with partners: made any time, with a duration. */
+    /** Interactive signals with partners: made any time, with a duration. */
     timed: boolean;
     onAct: (action: GameAction) => void;
-    onSena?: (sena: Sena, spot: BodySpot, durationMs: number) => void;
-    /** The seña the camera sees held now, for the viewer's own face. */
-    onMaking: (s: { sena: Sena; spot: BodySpot } | null) => void;
+    onSignal?: (signal: Signal, spot: BodySpot, durationMs: number) => void;
+    /** The signal the camera sees held now, for the viewer's own face. */
+    onMaking: (s: { signal: Signal; spot: BodySpot } | null) => void;
     /** Icons only, stacked (the phone's middle right); what was heard shows to the left. */
     compact?: boolean;
   }
-  let { view, busy, timed, onAct, onSena, onMaking, compact = false }: Props = $props();
+  let { view, busy, timed, onAct, onSignal, onMaking, compact = false }: Props = $props();
   const bubble = $derived(
     compact ? "right-full top-1/2 mr-2 -translate-y-1/2" : "bottom-full left-0 mb-2",
   );
 
   const showVoice = $derived(profile.voice && view.me !== null);
-  const showCamera = $derived(profile.camera && senasInGame(view));
+  const showCamera = $derived(profile.camera && signalsInGame(view));
 
   // --- voice ---------------------------------------------------------------------------------
   let ptt: PushToTalk | null = null;
@@ -78,7 +79,7 @@
   });
 
   function label(a: GameAction) {
-    return a.kind === "declarar" ? String(a.number) : (ACTION_LABELS[a.kind] ?? a.kind);
+    return a.kind === "declare" ? String(a.number) : (ACTION_LABELS[a.kind] ?? a.kind);
   }
 
   async function press(e: PointerEvent) {
@@ -102,7 +103,7 @@
     const words = await ptt.release();
     partial = "";
     const now = busy ? null : voiceLegal(view.actions);
-    const heard = now ? matchCanto(words.text, now) : null;
+    const heard = now ? matchCall(words.text, now) : null;
     const action = heard ? actionForHeard(heard, view.actions) : null;
     // Only what was matched is logged: never what was said.
     log.info("voice.heard", {
@@ -139,7 +140,7 @@
   let starting = false;
   let cameraError = $state(false);
   let face = $state(true);
-  let holding = $state<Sena | null>(null);
+  let holding = $state<Signal | null>(null);
   const wanted = $derived(showCamera && cameraWanted(view, cameraOn));
 
   async function startCamera() {
@@ -148,8 +149,8 @@
     cameraError = false;
     try {
       const [{ FaceCamera }, { Pipeline }] = await Promise.all([
-        import("$lib/senas/landmarker"),
-        import("$lib/senas/detectors"),
+        import("$lib/signals/landmarker"),
+        import("$lib/signals/detectors"),
       ]);
       camera ??= new FaceCamera();
       await camera.load();
@@ -161,7 +162,7 @@
       await camera.start(video, (r) => {
         if (!pipeline) return;
         face = r.frame.bs !== null;
-        // Talking moves the mouth, and an open mouth is a seña.
+        // Talking moves the mouth, and an open mouth is a signal.
         if (talking) {
           pipeline.reset();
           if (holding) onMaking(null);
@@ -172,9 +173,9 @@
         const step = pipeline.push(r.frame);
         if (step.holding !== holding) {
           holding = step.holding;
-          onMaking(holding ? { sena: holding, spot: SPOTS[holding][0] } : null);
+          onMaking(holding ? { signal: holding, spot: SPOTS[holding][0] } : null);
         }
-        if (step.made) made(step.made.sena, step.made.durationMs);
+        if (step.made) made(step.made.signal, step.made.durationMs);
       });
       running = true;
       log.info("camera.on", { delegate: camera.delegate });
@@ -197,12 +198,12 @@
     log.info("camera.off", {});
   }
 
-  function made(sena: Sena, durationMs: number) {
-    const move = senaMove(sena, durationMs, busy ? [] : view.actions, timed && !!onSena);
-    log.info("camera.sena", { sena, sent: move?.kind ?? null });
+  function made(signal: Signal, durationMs: number) {
+    const move = signalMove(signal, durationMs, busy ? [] : view.actions, timed && !!onSignal);
+    log.info("camera.signal", { signal, sent: move?.kind ?? null });
     if (!move) return;
     if (move.kind === "act") onAct(move.action);
-    else onSena?.(move.sena, move.spot, move.durationMs);
+    else onSignal?.(move.signal, move.spot, move.durationMs);
   }
 
   // On as soon as it is wanted; off a moment after, so back-to-back turns don't flicker it.
@@ -288,7 +289,8 @@
               class="absolute inset-0 flex items-center justify-center px-1 text-center text-[0.6rem] leading-tight font-semibold text-white"
             >
               {#if !running}{t("inputs.cameraWaiting")}
-              {:else if holding}<span class="rounded bg-black/60 px-1">{SENA_NAMES[holding]}</span>
+              {:else if holding}<span class="rounded bg-black/60 px-1">{SIGNAL_NAMES[holding]}</span
+                >
               {:else if !face}<span class="rounded bg-black/60 px-1">{t("inputs.noFace")}</span
                 >{/if}
             </span>

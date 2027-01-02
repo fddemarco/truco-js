@@ -12,20 +12,20 @@
 
 import * as A from "../sim/actions.ts";
 import { RANK } from "../sim/cards.ts";
-import { PARDA } from "../sim/duel.ts";
-import { Partido } from "../sim/partido.ts";
+import { TIE } from "../sim/duel.ts";
+import { Match } from "../sim/match.ts";
 import { mix, Rng } from "../sim/rng.ts";
 import { build, Observation, observe, type BotSpec } from "../bots/index.ts";
 import { envidoChance, trucoChance } from "../bots/odds.ts";
 import { nameOf, resolve } from "./catalog.ts";
 
-/** Moves by kind: a card by its place in the hand, the cantos, the answers, the mazo. */
+/** Moves by kind: a card by its place in the hand, the calls, the answers, the deck. */
 export const KINDS = 13;
 const CARD = 0; // the only card, or the lowest, middle or highest in hand
-const CANTO = 4;
+const CALL = 4;
 
 export function kindOf(obs: Observation, action: number): number {
-  if (action >= A.ENVIDO) return CANTO + action - A.ENVIDO;
+  if (action >= A.ENVIDO) return CALL + action - A.ENVIDO;
   const cards: number[] = [];
   const n = obs.myCards(cards);
   if (n === 1) return CARD;
@@ -37,25 +37,25 @@ export function kindOf(obs: Observation, action: number): number {
 const third = (p: number) => (p < 1 / 3 ? 0 : p < 2 / 3 ? 1 : 2);
 
 /** The kind of situation: what is asked of the bot, how good its cards are for it (thirds of
- * the win-chance tables), the ronda and who won the first one, and mano or pie. */
+ * the win-chance tables), the round and who won the first one, and hand or pie. */
 export function situationOf(obs: Observation): string {
   const d = obs.d;
   const envidoOpen = d.envidoOpen() || d.answeringEnvido();
-  const tanto = envidoOpen ? third(envidoChance(d, obs.seat, obs.myTanto())) : "-";
+  const tally = envidoOpen ? third(envidoChance(d, obs.seat, obs.myTally())) : "-";
   const truco = third(trucoChance(d, obs.seat));
-  const first = d.rondas === 0 ? "-" : [obs.seat, obs.rival, PARDA].indexOf(d.results[0]);
+  const first = d.rounds === 0 ? "-" : [obs.seat, obs.rival, TIE].indexOf(d.results[0]);
   const asked = d.answeringEnvido() ? "envido" : obs.isLegal(A.QUIERO) ? "truco" : "turn";
-  return `${asked}|${tanto}|${truco}|${d.rondas}${first}|${d.inRonda}|${d.trucoLevel}`;
+  return `${asked}|${tally}|${truco}|${d.rounds}${first}|${d.inRound}|${d.trucoLevel}`;
 }
 
 /** Moves by kind in each situation, per rival. */
 export type Fingerprint = Map<string, Float64Array>;
 
-/** `spec` against each of `rivals`, `partidos` each, on the deals of `seed`. */
+/** `spec` against each of `rivals`, `matches` each, on the deals of `seed`. */
 export function fingerprint(
   spec: BotSpec,
   rivals: BotSpec[],
-  partidos: number,
+  matches: number,
   seed: number,
 ): Fingerprint {
   const out: Fingerprint = new Map();
@@ -63,12 +63,12 @@ export function fingerprint(
   const me = build(spec);
   for (let r = 0; r < rivals.length; r++) {
     const rival = build(rivals[r]);
-    for (let g = 0; g < partidos; g++) {
+    for (let g = 0; g < matches; g++) {
       const deals = new Rng(mix(seed, r, g, 1));
       const dice = [new Rng(mix(seed, r, g, 2)), new Rng(mix(seed, r, g, 3))];
       me.reset?.();
       rival.reset?.();
-      const p = new Partido(30, g & 1);
+      const p = new Match(30, g & 1);
       while (!p.finished) {
         const d = p.deal(deals);
         while (!d.finished) {
@@ -113,7 +113,7 @@ export function distance(a: Fingerprint, b: Fingerprint, min = 20): number {
 }
 
 /** Rivals that draw out different sides of a bot. */
-const RIVALS = ["odds2-pool-1", "zorro", "sheriff", "mentiroso", "maniac", "champion"];
+const RIVALS = ["odds2-pool-1", "fox", "sheriff", "bluffer", "maniac", "champion"];
 
 export type Near = { name: string; distance: number };
 export type Style = {
@@ -135,11 +135,11 @@ export type StyleReport = {
 export function ownStyle(
   cands: BotSpec[],
   offered: BotSpec[],
-  partidos: number,
+  matches: number,
   seed: number,
   rivals: BotSpec[] = RIVALS.map(resolve),
 ): StyleReport {
-  const print = (b: BotSpec, s = seed) => fingerprint(b, rivals, partidos, s);
+  const print = (b: BotSpec, s = seed) => fingerprint(b, rivals, matches, s);
   const table = offered.map((b) => ({ name: nameOf(b), moves: print(b) }));
   const nearTo = (moves: Fingerprint, but?: string): Near[] =>
     table

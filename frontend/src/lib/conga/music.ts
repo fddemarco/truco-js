@@ -4,12 +4,20 @@ import type { GameMusic } from "$lib/songs";
 export default {
   playlist: "tropical",
   songs: [
-    { title: "Son del Malecón", category: "tropical", file: "/audio/conga/siete-en-escalera.ogg" },
-    { title: "Chachachá del chaparrón", category: "tropical", file: "/audio/conga/as-de-oros.ogg" },
     {
-      title: "Brisa de palmar",
+      title: { es: "Son del Malecón", en: "Son of the Malecón" },
       category: "tropical",
-      file: "/audio/conga/corto-en-la-guajira.ogg",
+      file: "/audio/conga/seven-in-a-run.ogg",
+    },
+    {
+      title: { es: "Chachachá del chaparrón", en: "Cloudburst Cha-cha-chá" },
+      category: "tropical",
+      file: "/audio/conga/ace-of-coins.ogg",
+    },
+    {
+      title: { es: "Brisa de palmar", en: "Palm Grove Breeze" },
+      category: "tropical",
+      file: "/audio/conga/cut-in-guajira.ogg",
     },
   ],
 } satisfies GameMusic;

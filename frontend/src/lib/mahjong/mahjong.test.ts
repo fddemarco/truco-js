@@ -1,4 +1,4 @@
-import { mix, Rng } from "@juegos/lab/rng";
+import { mix, Rng } from "@games/lab/rng";
 import { existsSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { blockedBy, freePairs, freeTiles, isFree, shapeOf } from "./board";
@@ -153,11 +153,11 @@ describe.each(LAYOUTS.map((l) => [l.id, l] as const))("the layout %s (M3)", (id,
 
 it("has the layouts' tiles the rules say (M3.1)", () => {
   expect(LAYOUTS.map((l) => [l.id, l.places.length])).toEqual([
-    ["tortuga", 144],
-    ["cancha", 144],
+    ["turtle", 144],
+    ["pitch", 144],
     ["mate", 144],
-    ["sol", 100],
-    ["obelisco", 72],
+    ["sun", 100],
+    ["obelisk", 72],
   ]);
 });
 
@@ -167,11 +167,11 @@ describe("a deal", () => {
       mix(...newDeal(shapeFor(id), new Rng(2026)).faces.map((f) => FACES.indexOf(f)));
     expect(Object.fromEntries(LAYOUTS.map((l) => [l.id, code(l.id)]))).toMatchInlineSnapshot(`
       {
-        "cancha": 575389255,
         "mate": 3733291223,
-        "obelisco": 928278417,
-        "sol": 1311008952,
-        "tortuga": 1736093970,
+        "obelisk": 928278417,
+        "pitch": 575389255,
+        "sun": 1311008952,
+        "turtle": 1736093970,
       }
     `);
   });
@@ -212,7 +212,7 @@ describe("the hint (M5.1)", () => {
 
 describe("a game", () => {
   it("takes only two free tiles that match (M2)", () => {
-    const game = newGame("obelisco", 5);
+    const game = newGame("obelisk", 5);
     const board = boardOf(game)!;
     const [a, b] = freePairs(board.shape, board.present, board.faces)[0];
     const blocked = board.faces.findIndex((_, t) => !isFree(board.shape, board.present, t));
@@ -228,7 +228,7 @@ describe("a game", () => {
   });
 
   it("goes back a pair at a time, but not past a shuffle (M5.3)", () => {
-    let game = play(newGame("obelisco", 5), 3);
+    let game = play(newGame("obelisk", 5), 3);
     expect(undo(game).moves).toEqual(game.moves.slice(0, 2));
     game = shuffle(game, boardOf(game)!)!;
     expect(canUndo(game)).toBe(false);
@@ -250,21 +250,21 @@ describe("a game", () => {
   });
 
   it("starts the same deal again (M5.4), which is no record", () => {
-    const game = play(newGame("sol", 9), 4);
+    const game = play(newGame("sun", 9), 4);
     const again = restart(game);
-    expect(boardOf(again)!.faces).toEqual(boardOf(newGame("sol", 9))!.faces);
+    expect(boardOf(again)!.faces).toEqual(boardOf(newGame("sun", 9))!.faces);
     expect(again.moves).toEqual([]);
     expect(unaided(again)).toBe(false);
   });
 
   it("counts wins, and the best time of the unaided ones (M6.2)", () => {
-    const won = (more: Partial<Game>) => ({ ...newGame("sol", 1), ms: 60_000, ...more });
+    const won = (more: Partial<Game>) => ({ ...newGame("sun", 1), ms: 60_000, ...more });
     let { records, isBest } = countWin({}, won({ hints: 1 }));
-    expect([isBest, recordOf(records, "sol")]).toEqual([false, { won: 1, best: null }]);
+    expect([isBest, recordOf(records, "sun")]).toEqual([false, { won: 1, best: null }]);
     ({ records, isBest } = countWin(records, won({})));
-    expect([isBest, recordOf(records, "sol")]).toEqual([true, { won: 2, best: 60_000 }]);
+    expect([isBest, recordOf(records, "sun")]).toEqual([true, { won: 2, best: 60_000 }]);
     ({ records, isBest } = countWin(records, won({ ms: 90_000 })));
-    expect([isBest, recordOf(records, "sol")]).toEqual([false, { won: 3, best: 60_000 }]);
+    expect([isBest, recordOf(records, "sun")]).toEqual([false, { won: 3, best: 60_000 }]);
     expect(recordOf(records, "mate")).toEqual({ won: 0, best: null });
   });
 
@@ -279,13 +279,13 @@ describe("what is kept", () => {
   const roundTrip = (value: unknown) => JSON.parse(JSON.stringify(value));
 
   it("reads a game back, shuffles included", () => {
-    let game = play(newGame("obelisco", 11), 2);
+    let game = play(newGame("obelisk", 11), 2);
     game = play(shuffle(game, boardOf(game)!)!, 2);
     expect(parseGame(roundTrip(game))).toEqual(game);
   });
 
   it("drops a game it can't go on with", () => {
-    const game = play(newGame("obelisco", 11), 2);
+    const game = play(newGame("obelisk", 11), 2);
     const [a, b] = game.moves[0];
     const bad: unknown[] = [
       null,
@@ -306,8 +306,8 @@ describe("what is kept", () => {
 
   it("reads the records of the layouts there are", () => {
     expect(
-      parseRecords({ sol: { won: 2, best: 5 }, nada: { won: 1, best: 1 }, mate: null }),
-    ).toEqual({ sol: { won: 2, best: 5 } });
+      parseRecords({ sun: { won: 2, best: 5 }, nope: { won: 1, best: 1 }, mate: null }),
+    ).toEqual({ sun: { won: 2, best: 5 } });
     expect(parseRecords(null)).toBeNull();
   });
 
@@ -317,11 +317,11 @@ describe("what is kept", () => {
 
     it("start with the layout that fits the screen, and hold the player's own", () => {
       vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("portrait") }));
-      expect(defaultLayout()).toBe("sol");
+      expect(defaultLayout()).toBe("sun");
       vi.stubGlobal("matchMedia", () => ({ matches: false }));
-      expect(loadOptions()).toEqual({ layout: "tortuga", assisted: true });
-      optionsSave.save({ layout: "sol", assisted: false });
-      expect(loadOptions()).toEqual({ layout: "sol", assisted: false });
+      expect(loadOptions()).toEqual({ layout: "turtle", assisted: true });
+      optionsSave.save({ layout: "sun", assisted: false });
+      expect(loadOptions()).toEqual({ layout: "sun", assisted: false });
     });
   });
 });

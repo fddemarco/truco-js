@@ -1,12 +1,12 @@
 /**
- * A game of mahjong solitaire (docs/reglamento-mahjong-solitario.md), as plain data: which
+ * A game of mahjong solitaire (docs/rulebook-mahjong-solitaire.md), as plain data: which
  * deal it is and what was done to it. Everything else (the faces, the tiles left, what is
  * free) follows from that, so a game is saved in a few bytes, undone by dropping its last
  * move, and checked by playing it again.
  *
  * Every function returns a new game and leaves the old one alone.
  */
-import { mix, Rng } from "@juegos/lab/rng";
+import { mix, Rng } from "@games/lab/rng";
 import {
   blockedBy,
   freePairs,

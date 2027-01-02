@@ -21,7 +21,7 @@ def offline_report(tmp_path, monkeypatch, **extra) -> tuple[str, dict]:
 
     seats = [HUMAN, BOT, BOT, BOT, BOT, BOT]
     game = call(
-        "POST", "/api/games", {"mode": "strict", "format": "redonda", "seats": seats, **extra}
+        "POST", "/api/games", {"mode": "strict", "format": "full_table", "seats": seats, **extra}
     )["id"]
     token = call("POST", f"/api/games/{game}/join", {"seat": 0, "name": "Ana"})["token"]
     view = call("GET", f"/api/games/{game}", token=token)
@@ -52,7 +52,7 @@ def test_a_report_loads_the_offline_game_back(tmp_path, monkeypatch, capsys):
     capsys.readouterr()
     assert inspect.main([path]) == 0
     out = capsys.readouterr().out
-    assert f"game {game.id}: redonda strict, 6 seats" in out
+    assert f"game {game.id}: full_table strict, 6 seats" in out
     assert "seat 5 team 1" in out
     assert "1 errors in the log" in out
 
@@ -97,7 +97,7 @@ def test_an_online_report_of_another_game_prints_its_own_fields(tmp_path, capsys
         "to_act": 1,
         "me": 0,
         "seats": [{"seat": 0, "name": "Ana", "kind": "human"}],
-        "table_cards": [{"number": 7, "suit": "oro"}],
+        "table_cards": [{"number": 7, "suit": "coin"}],
     }
     report = {"at": "t", "url": "u", "game_id": "g1", "saved": None, "view": view, "logs": []}
     (tmp_path / "r.json").write_text(json.dumps(report))
@@ -105,4 +105,4 @@ def test_an_online_report_of_another_game_prints_its_own_fields(tmp_path, capsys
     out = capsys.readouterr().out
     assert "game g1 (escoba, last view drawn, version 4)" in out
     assert "seat 0 Ana [human]" in out
-    assert 'table_cards [{"number": 7, "suit": "oro"}]' in out
+    assert 'table_cards [{"number": 7, "suit": "coin"}]' in out

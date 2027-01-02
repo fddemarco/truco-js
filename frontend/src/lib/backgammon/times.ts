@@ -3,10 +3,10 @@
 import type { GameTimes } from "$lib/times.svelte";
 
 export default {
-  think: { what: "Piensa el rival", ms: 350, kinds: [] },
-  look: { what: "Sus dados, antes de mover", ms: 600, kinds: ["tirar"] },
-  startLook: { what: "Quién empieza, y por qué", ms: 1600, kinds: ["reparto"] },
-  settle: { what: "Después de su última ficha", ms: 350, kinds: ["mover"] },
-  end: { what: "La última ficha afuera", ms: 1200, kinds: ["fin"] },
-  say: { what: "Un pase, y el cubo", ms: 1500, kinds: ["pasar", "doblar", "aceptar"] },
+  think: { what: "The rival thinks", ms: 350, kinds: [] },
+  look: { what: "Their dice, before moving", ms: 600, kinds: ["roll"] },
+  startLook: { what: "Who starts, and why", ms: 1600, kinds: ["deal"] },
+  settle: { what: "After its last piece", ms: 350, kinds: ["move"] },
+  end: { what: "The last checker off", ms: 1200, kinds: ["fin"] },
+  say: { what: "A pass, and the cube", ms: 1500, kinds: ["pass", "double", "accept"] },
 } satisfies GameTimes;

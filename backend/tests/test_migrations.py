@@ -80,8 +80,8 @@ def test_a_database_from_before_alembic_is_adopted_with_its_rows(tmp_path, monke
 
 @pytest.mark.skipif(not TEST_DATABASE_URL, reason="Postgres only (TEST_DATABASE_URL)")
 def test_production_s_older_format_enum_gets_every_format(data_dir):
-    # Production's enum was made before `parejas` and adopted as it was (0001): 0006 failed there
-    # with `"PAREJAS" is not an existing enum label`, and with it the production build.
+    # Production's enum was made before `pairs` and adopted as it was (0001): 0006 failed there
+    # with `"PAIRS" is not an existing enum label`, and with it the production build.
     from alembic import command
 
     engine = db.get_engine()
@@ -89,14 +89,14 @@ def test_production_s_older_format_enum_gets_every_format(data_dir):
         command.downgrade(db._alembic_config(conn), "0005")
         conn.execute(text("ALTER TABLE win_rate ALTER COLUMN format TYPE varchar"))
         conn.execute(text("DROP TYPE format"))
-        conn.execute(text("CREATE TYPE format AS ENUM ('REGLAMENTO', 'REDONDA', 'PICA_PICA')"))
+        conn.execute(text("CREATE TYPE format AS ENUM ('RULEBOOK', 'FULL TABLE', 'PICA_PICA')"))
         conn.execute(
             text("ALTER TABLE win_rate ALTER COLUMN format TYPE format USING format::format")
         )
     db.migrate(engine, "0007")  # the last one with the table
     with engine.connect() as conn:
         labels = conn.execute(text("SELECT unnest(enum_range(NULL::format))::text")).scalars().all()
-    assert labels == ["REGLAMENTO", "REDONDA", "PAREJAS", "PAREJAS_PICA_PICA", "PICA_PICA"]
+    assert labels == ["RULEBOOK", "FULL_TABLE", "PAIRS", "PAIRS_PICA_PICA", "PICA_PICA"]
     db.migrate(engine)
     assert _diff(engine) == []
 

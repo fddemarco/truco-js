@@ -4,7 +4,7 @@
   import Gift from "./Gift.svelte";
 
   // The way from the shop to the stickers: one of each kind, and what they cost, which is nothing.
-  const shown = ["fuego/fire", "senas/tiburon-02", "senas/maniaca-06"];
+  const shown = ["fire/fire", "signals/shark-02", "signals/maniac-06"];
 </script>
 
 <a href="/stickers" class="shelf">

@@ -25,7 +25,7 @@
   // A comic over the whole window, one picture at a time, with a dialog box under it as in the
   // consoles of the nineties: who speaks, and their line, letter by letter. A tap ends the line,
   // and the next one brings the next line or the next picture. On a narrow screen the picture is
-  // cut at the sides and the camera goes across it. A shot can stop for one of Roca's classes.
+  // cut at the sides and the camera goes across it. A shot can stop for one of Rock's classes.
   // A chapter is behind a curtain: it opens on the first picture and closes on the last.
   let { comic, onDone }: { comic: ComicId; onDone: () => void } = $props();
 

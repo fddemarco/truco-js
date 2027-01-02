@@ -31,7 +31,7 @@ SCENES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "vic
 *STEPS, AVATAR, TOUCH = json.loads((SCENES / "beat.json").read_text())["beats"]
 
 
-def tiburon(mix: Mix, rng: np.random.Generator) -> None:
+def shark(mix: Mix, rng: np.random.Generator) -> None:
     """Three waves, and a double bass that comes nearer."""
     for i, at in enumerate(STEPS[:3]):
         t = seconds(1.0)
@@ -43,7 +43,7 @@ def tiburon(mix: Mix, rng: np.random.Generator) -> None:
     mix.add(upright(note("E2"), 2.0, rng), AVATAR + 0.02, 0.6)
 
 
-def maniaca(mix: Mix, rng: np.random.Generator) -> None:
+def maniac(mix: Mix, rng: np.random.Generator) -> None:
     """Three explosions, each one bigger."""
     mix.add(whoosh(0.4, 200, 3000, rng), STEPS[0], 0.3)
     for i, at in enumerate(STEPS[1:]):
@@ -52,7 +52,7 @@ def maniaca(mix: Mix, rng: np.random.Generator) -> None:
     mix.add(brass(note("F#4"), 0.5), AVATAR, 0.4, 0.2)
 
 
-def roca(mix: Mix, rng: np.random.Generator) -> None:
+def rock(mix: Mix, rng: np.random.Generator) -> None:
     """A guitar without any hurry: a string for each part, and a slow chord."""
     for at, name in zip(STEPS, ("E2", "B2", "G3", "B3"), strict=True):
         mix.add(pluck(note(name), 1.6, rng), at, 0.6)
@@ -60,7 +60,7 @@ def roca(mix: Mix, rng: np.random.Generator) -> None:
         mix.add(pluck(note(name), 2.4, rng), AVATAR + 0.05 * i, 0.5, -0.3 + 0.15 * i)
 
 
-def novato(mix: Mix, rng: np.random.Generator) -> None:
+def rookie(mix: Mix, rng: np.random.Generator) -> None:
     """The switch of a spotlight that looks for somebody, a ta-da and a cracker."""
     mix.add(kick(0.15), STEPS[0], 0.6)
     for at, name in zip(STEPS[1:], ("E4", "G4", "B4"), strict=True):
@@ -72,7 +72,7 @@ def novato(mix: Mix, rng: np.random.Generator) -> None:
     mix.add(noise(0.3, 700, 6000, rng) * np.exp(-t / 0.04), TOUCH, 0.7)
 
 
-def calculadora(mix: Mix, rng: np.random.Generator) -> None:
+def calculator(mix: Mix, rng: np.random.Generator) -> None:
     """A note for each bar, a line that goes up, and the bell of a right answer."""
     mix.add(whoosh(0.35, 300, 4000, rng), STEPS[0], 0.15)
     scale = ("C4", "D4", "E4", "G4", "A4", "C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6", "G6")
@@ -85,7 +85,7 @@ def calculadora(mix: Mix, rng: np.random.Generator) -> None:
     mix.add(bell(1.6), TOUCH, 0.4)
 
 
-def fanfarron(mix: Mix, rng: np.random.Generator) -> None:
+def braggart(mix: Mix, rng: np.random.Generator) -> None:
     """His own fanfare, and a cymbal."""
     for at, name in zip(STEPS, ("C4", "F4", "A4", "C5"), strict=True):
         mix.add(brass(note(name), 0.16), at, 0.45)
@@ -95,7 +95,7 @@ def fanfarron(mix: Mix, rng: np.random.Generator) -> None:
     mix.add(cymbal(rng, 1.6), TOUCH + 0.1, 0.4)
 
 
-def cabulera(mix: Mix, rng: np.random.Generator) -> None:
+def mystic(mix: Mix, rng: np.random.Generator) -> None:
     """A music box, the clicks of a wheel that slows down, and its bell."""
     for at, name in zip(STEPS, ("D5", "A5", "F#5", "B5"), strict=True):
         mix.add(musicbox(note(name), 1.4), at, 0.5)
@@ -108,7 +108,7 @@ def cabulera(mix: Mix, rng: np.random.Generator) -> None:
     mix.add(bell(1.2), TOUCH, 0.35, 0.3)
 
 
-def sombra(mix: Mix, rng: np.random.Generator) -> None:
+def shadow(mix: Mix, rng: np.random.Generator) -> None:
     """The blinds, slow steps, and the switch of a lamp."""
     mix.add(vibes(note("D3"), 1.6), STEPS[0], 0.5)
     for i in range(13):
@@ -121,7 +121,7 @@ def sombra(mix: Mix, rng: np.random.Generator) -> None:
         mix.add(vibes(note(name), 1.9), TOUCH + 0.02 * i, 0.4, -0.3 + 0.2 * i)
 
 
-def cazadora(mix: Mix, rng: np.random.Generator) -> None:
+def huntress(mix: Mix, rng: np.random.Generator) -> None:
     """A guitar from the far west of somewhere else."""
     for at, name in zip(STEPS, ("E2", "G2", "A2", "B2"), strict=True):
         mix.add(twang(note(name), 0.9, rng), at, 0.7, -0.2)
@@ -130,7 +130,7 @@ def cazadora(mix: Mix, rng: np.random.Generator) -> None:
     mix.add(twang(note("E3"), 1.8, rng), TOUCH, 0.6, 0.3)
 
 
-def voltio(mix: Mix, rng: np.random.Generator) -> None:
+def volt(mix: Mix, rng: np.random.Generator) -> None:
     """An old console that starts: a bass, a scale for the city, and one more life."""
     for at, name in zip(STEPS, ("E3", "E3", "G3", "A3"), strict=True):
         mix.add(kick(), at, 0.7)
@@ -147,15 +147,15 @@ def voltio(mix: Mix, rng: np.random.Generator) -> None:
 RECORDERS = {
     f.__name__: f
     for f in (
-        tiburon,
-        maniaca,
-        roca,
-        novato,
-        calculadora,
-        fanfarron,
-        cabulera,
-        sombra,
-        cazadora,
-        voltio,
+        shark,
+        maniac,
+        rock,
+        rookie,
+        calculator,
+        braggart,
+        mystic,
+        shadow,
+        huntress,
+        volt,
     )
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** A row of small buttons over a chart: which canto it is about, who is mano. */
+  /** A row of small buttons over a chart: which call it is about, who leads. */
   let {
     label,
     options,

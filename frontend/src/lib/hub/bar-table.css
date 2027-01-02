@@ -10,7 +10,7 @@
   background: #c08a50;
 }
 /* From the top: the window's light across it, with the shadow of its bars (measured from the top
-   right corner, so a taller window doesn't move it), the sun on the wood, and the wood. */
+   right corner, so a workshop window doesn't move it), the sun on the wood, and the wood. */
 :root[data-floor="wood"] body::before {
   background:
     linear-gradient(

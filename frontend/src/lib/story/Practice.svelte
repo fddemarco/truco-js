@@ -1,21 +1,22 @@
 <script lang="ts">
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { goto } from "$app/navigation";
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
   import { versionOf } from "$lib/setup/variants";
   import ClassScene from "./ClassScene.svelte";
   import { openClasses } from "./classes";
-  import { dealFriendly, partner, practiceFor } from "./partido";
+  import { dealFriendly, partner, practiceFor } from "./match";
   import type { TierId } from "./tiers";
 
-  // How to get ready for a league: the classes open by now, and a partido that counts for nothing,
+  // How to get ready for a league: the classes open by now, and a match that counts for nothing,
   // played like the league. Its version of truco is said before it is dealt.
   let { id }: { id: TierId } = $props();
 
   // svelte-ignore state_referenced_locally
   const scoring = practiceFor(id);
   const version = versionOf(scoring);
-  const name = partner().name;
+  const name = CHARACTER_NAMES[partner().character];
 
   let studying = $state<TierId | null>(null);
   let busy = $state(false);
@@ -47,7 +48,7 @@
     <span
       >{t("truco.story.practice", { name })}
       <span class="block text-sm font-normal"
-        >{version && version !== "reglamento"
+        >{version && version !== "rulebook"
           ? `${t("truco.story.version", { version: t(`version.${version}`) })}. `
           : ""}{t("truco.story.to", { target: scoring.target })}</span
       ></span

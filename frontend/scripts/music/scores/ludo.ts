@@ -1,7 +1,7 @@
 /** Ludo: it left India as pachisi and is played everywhere. A ska to run from, a sitar, and West African guitars. */
 import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
-const teComi: Song = {
+const gotYou: Song = {
   tempo: 152,
   bar: 4,
   band: {
@@ -30,7 +30,7 @@ const teComi: Song = {
   const stabs =
     "r/2 r/8 d4' d4'/4 | r/1 | r/2 r/8 eb4' eb4'/4 | r/1 | r/2 r/8 d4' d4'/4 | r/1 | r | bb3'/4 bb3' r/2";
   const rhythm = { organ: bubble, guitar: chop, bass: low, kit };
-  teComi.form = [
+  gotYou.form = [
     { chords: "Bb | Gm | Cm | F7", parts: rhythm },
     { chords: a, parts: { trumpet: run, ...rhythm } },
     { chords: a, parts: { trumpet: duet(run, "Bb major"), trombone: stabs, ...rhythm } },
@@ -126,7 +126,7 @@ const pachisi: Song = {
   ];
 }
 
-const cuatroColores: Song = {
+const fourColours: Song = {
   tempo: 116,
   bar: 4,
   band: {
@@ -157,7 +157,7 @@ const cuatroColores: Song = {
   const red =
     "a5/4. a5/8 g5/4 f5 | g5/4. d5/8 b4/2 | e5/4. e5/8 d5/4 c5 | e5/4 c5 a4/2 | a4/8 c5 f5 a5 c6/4 a5 | b5/8 g5 d5 g5 b5/2 | c6/8 g5 e5 g5 c6/4 g5 | b5/4 g5/8 f5 d5/4 r";
   const rhythm = { weave, bass: low, kit };
-  cuatroColores.form = [
+  fourColours.form = [
     { chords: "C | F | G7 | C", parts: { weave, kit: drums({ rim: "x..x..x...x.x..." }) } },
     { chords: a, parts: { lead: yellow, ...rhythm } },
     { chords: a, parts: { lead: duet(yellow, "C major"), ...rhythm } },
@@ -188,7 +188,7 @@ const cuatroColores: Song = {
 }
 
 export default {
-  "te-comi": teComi,
+  "got-you": gotYou,
   pachisi,
-  "cuatro-colores": cuatroColores,
+  "four-colours": fourColours,
 } satisfies Record<string, Song>;

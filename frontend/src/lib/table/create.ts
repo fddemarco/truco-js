@@ -1,5 +1,5 @@
 /**
- * Creating a table of any game whose people all play on this device (Partida local, a lesson's
+ * Creating a table of any game whose people all play on this device (Match local, a lesson's
  * practice game) and sitting them: in this browser (offline, the Pyodide worker), or on the
  * server where that can't run. An online game starts as a room instead (`$lib/room`). The host's token is kept, so are the tokens of the client-side bots this browser
  * plays (`seatBots.ts`), and each person on this device joins their seat.

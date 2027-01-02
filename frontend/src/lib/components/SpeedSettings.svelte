@@ -5,14 +5,14 @@
 
   /**
    * How fast the table plays out, a named slider for each speed in `of`, independent of one
-   * another: the animations' speed, how long a canto stays on screen, and the least time a
-   * seña does (see $lib/animation). Cantos and señas are truco's: the settings have them apart.
+   * another: the animations' speed, how long a call stays on screen, and the least time a
+   * signal does (see $lib/animation). Calls and signals are truco's: the settings have them apart.
    */
   let { of }: { of: (keyof Timing)[] } = $props();
   const SECTIONS: { key: keyof Timing; name: string }[] = [
     { key: "animations", name: "animations" },
-    { key: "cantoMs", name: "cantos" },
-    { key: "senaMs", name: "senas" },
+    { key: "callMs", name: "calls" },
+    { key: "signalMs", name: "signals" },
   ];
   const uid = $props.id();
   const label = (key: keyof Timing, value: number) => timingLabel(key, value, i18n.locale);

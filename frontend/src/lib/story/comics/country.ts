@@ -1,7 +1,7 @@
 /**
  * Chapter 3 of the story, "Rumbo al Nacional", shot by shot (docs/story-script.md), in six comics.
  * The first is seen before the league: the player signs up against the five Flores. Each of the
- * others is the arrival at a Flor's region, seen before playing them: what Roca teaches there, the
+ * others is the arrival at a Flor's region, seen before playing them: what Rock teaches there, the
  * table where it is tried, and who waits. It is written like `opening.ts`.
  */
 import type { Shot } from "./comics";
@@ -10,7 +10,7 @@ export const COUNTRY: Shot[] = [
   {
     id: "theatre",
     says: [null, null],
-    music: "partido",
+    music: "match",
     enter: "dark",
     tall: [0.1, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.65, z: 1.35 }],
@@ -35,7 +35,7 @@ export const COUNTRY: Shot[] = [
   {
     id: "dare",
     picture: "country/rivals",
-    says: [null, null, "roca"],
+    says: [null, null, "rock"],
     enter: "fade",
     tall: [1, 0],
     wide: [
@@ -44,7 +44,7 @@ export const COUNTRY: Shot[] = [
     ],
     slow: 9,
   },
-  { id: "platform", says: [null, "roca"], music: "viaje", enter: "dark", tall: [0.9, 0.35] },
+  { id: "platform", says: [null, "rock"], music: "journey", enter: "dark", tall: [0.9, 0.35] },
   {
     id: "train",
     says: [null],
@@ -55,7 +55,7 @@ export const COUNTRY: Shot[] = [
   },
   {
     id: "map",
-    says: ["roca", "roca"],
+    says: ["rock", "rock"],
     enter: "fade",
     tall: [0.1, 0.6],
     slow: 6,
@@ -70,7 +70,7 @@ export const MENDOZA: Shot[] = drawn([
   {
     id: "dawn",
     says: [null],
-    music: "viaje",
+    music: "journey",
     enter: "fade",
     tall: [0.5, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.3, z: 1.35 }],
@@ -78,18 +78,18 @@ export const MENDOZA: Shot[] = drawn([
   },
   {
     id: "mendoza",
-    says: [null, null, "roca"],
-    teaches: "nacional",
+    says: [null, null, "rock"],
+    teaches: "national",
     asks: [1],
-    music: "caminos",
+    music: "roads",
     enter: "iris",
     tall: [0.9, 0.35],
     slow: 6,
   },
   {
-    id: "chispa",
+    id: "spark",
     says: [null, null],
-    music: "partido",
+    music: "match",
     enter: "iris",
     tall: [0.5, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.25, z: 1.35 }],
@@ -98,11 +98,11 @@ export const MENDOZA: Shot[] = drawn([
 ]);
 
 export const TUCUMAN: Shot[] = drawn([
-  { id: "truck", says: [null], music: "caminos", enter: "wipe", tall: [0, 0.45] },
+  { id: "truck", says: [null], music: "roads", enter: "wipe", tall: [0, 0.45] },
   {
     id: "tucuman",
     says: [null, null],
-    teaches: "nacional",
+    teaches: "national",
     asks: [2],
     enter: "fade",
     tall: [0.7, 0.3],
@@ -112,7 +112,7 @@ export const TUCUMAN: Shot[] = drawn([
   {
     id: "penumbra",
     says: [null, null],
-    music: "partido",
+    music: "match",
     enter: "iris",
     tall: [0.5, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.4, z: 1.35 }],
@@ -121,20 +121,20 @@ export const TUCUMAN: Shot[] = drawn([
 ]);
 
 export const CORDOBA: Shot[] = drawn([
-  { id: "tiptoe", says: [null], music: "caminos", enter: "push", tall: [0.1, 0.9], slow: 5 },
+  { id: "tiptoe", says: [null], music: "roads", enter: "push", tall: [0.1, 0.9], slow: 5 },
   {
     id: "cordoba",
     says: [null, null, null],
-    teaches: "nacional",
+    teaches: "national",
     asks: [0],
     enter: "fade",
     tall: [0.95, 0],
     slow: 6,
   },
   {
-    id: "timbera",
+    id: "gambler",
     says: [null, null],
-    music: "partido",
+    music: "match",
     enter: "iris",
     tall: [0.5, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.35, z: 1.35 }],
@@ -143,20 +143,20 @@ export const CORDOBA: Shot[] = drawn([
 ]);
 
 export const MARDEL: Shot[] = drawn([
-  { id: "sea", says: [null], music: "caminos", enter: "wipe", tall: [0.1, 0.55] },
+  { id: "sea", says: [null], music: "roads", enter: "wipe", tall: [0.1, 0.55] },
   {
     id: "wind",
-    says: [null, "roca", null],
-    teaches: "nacional",
+    says: [null, "rock", null],
+    teaches: "national",
     asks: [3],
     enter: "push",
     tall: [0.95, 0.1],
     slow: 6,
   },
   {
-    id: "cometa",
+    id: "comet",
     says: [null, null],
-    music: "partido",
+    music: "match",
     enter: "iris",
     tall: [0.5, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.25, z: 1.35 }],
@@ -165,7 +165,7 @@ export const MARDEL: Shot[] = drawn([
 ]);
 
 export const USHUAIA: Shot[] = drawn([
-  { id: "south", says: [null], music: "nieve", enter: "thirds", tall: [0, 1], slow: 6 },
+  { id: "south", says: [null], music: "snowfall", enter: "thirds", tall: [0, 1], slow: 6 },
   { id: "snow", says: [null], enter: "dark", tall: [1, 0.3], slow: 6 },
   {
     id: "window",
@@ -176,13 +176,13 @@ export const USHUAIA: Shot[] = drawn([
     hold: 4500,
   },
   { id: "bar", says: [null, null, null], enter: "dark", tall: [0.15, 0.75], slow: 7 },
-  { id: "still", says: [null], music: "silencio", enter: "push", tall: [0.2, 0.75] },
+  { id: "still", says: [null], music: "silence", enter: "push", tall: [0.2, 0.75] },
   {
     id: "truco",
     says: [null],
     enter: "flash",
     tall: [0.35, 0.48],
-    words: [{ text: "canto", as: "shout", x: 32, y: 15.4, width: 26, size: 8.5 }],
+    words: [{ text: "call", as: "shout", x: 32, y: 15.4, width: 26, size: 8.5 }],
   },
   {
     id: "answer",
@@ -192,8 +192,8 @@ export const USHUAIA: Shot[] = drawn([
     wide: [{ z: 1 }, { x: 0.5, y: 0.6, z: 1.18 }],
     slow: 9,
   },
-  { id: "facedown", says: [null, "roca"], enter: "fade", tall: [0.3, 0.7] },
-  { id: "walks", says: [null], music: "roca", enter: "fade", tall: [0, 0.8], slow: 6 },
+  { id: "facedown", says: [null, "rock"], enter: "fade", tall: [0.3, 0.7] },
+  { id: "walks", says: [null], music: "rock", enter: "fade", tall: [0, 0.8], slow: 6 },
   {
     id: "doorway",
     says: [null, null],
@@ -211,9 +211,9 @@ export const USHUAIA: Shot[] = drawn([
     slow: 6,
     hold: 5000,
   },
-  { id: "morning", says: [null], music: "maestro", enter: "dark", tall: [0, 0.55], slow: 6 },
+  { id: "morning", says: [null], music: "master", enter: "dark", tall: [0, 0.55], slow: 6 },
   { id: "coffee", says: [null], enter: "fade", tall: [0.85, 0.45] },
-  { id: "asks", says: ["roca", null], enter: "fade", tall: [0.7, 0.45] },
+  { id: "asks", says: ["rock", null], enter: "fade", tall: [0.7, 0.45] },
   {
     id: "quiero",
     says: [null],
@@ -223,7 +223,7 @@ export const USHUAIA: Shot[] = drawn([
   },
   {
     id: "footprints",
-    says: [null, "roca"],
+    says: [null, "rock"],
     enter: "dark",
     tall: [0.5, 0.45],
     wide: [{ z: 1 }, { x: 0.5, y: 0.4, z: 1.3 }],
@@ -232,7 +232,7 @@ export const USHUAIA: Shot[] = drawn([
   {
     id: "barracuda",
     says: [null, null],
-    music: "partido",
+    music: "match",
     enter: "iris",
     tall: [0.5, 0.5],
     wide: [{ z: 1 }, { x: 0.5, y: 0.1, z: 1.35 }],

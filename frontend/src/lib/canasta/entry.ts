@@ -4,8 +4,8 @@ import type { GameEntry } from "$lib/games";
 
 export default {
   id: "canasta",
-  name: "Canasta",
-  group: "cartas",
+  name: { es: "Canasta", en: "Canasta" },
+  group: "cards",
   order: 7,
   hint: "hub.canasta",
   players: [2, 4],

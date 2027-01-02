@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import * as A from "../sim/actions.ts";
 import { cardId as c, DECK_SIZE, RANK } from "../sim/cards.ts";
-import { isSena, Mesa, MesaPartido, NOS_VAMOS, SENA } from "../sim/mesa.ts";
+import { isSignal, TeamTable, TeamTableMatch, TEAM_FOLD, SIGNAL } from "../sim/teamTable.ts";
 import { Rng } from "../sim/rng.ts";
 import { DeepNet, MOVES, NO_QUIERO, SLOTS, Sparse } from "./deep.ts";
 import { buildTeam, layerOf, observeTeam, TeamObservation, type TeamBot } from "./team.ts";
@@ -19,17 +19,17 @@ import {
 
 const net = () => new DeepNet(teamShape({ hidden: 8 })).init(new Rng(7));
 const deep = () => new TeamDeepBot(net(), layerOf("live", {}));
-const rule = () => buildTeam({ family: "socio" });
+const rule = () => buildTeam({ family: "partner" });
 
-function inputs(m: Mesa, seat: number): Map<number, number> {
+function inputs(m: TeamTable, seat: number): Map<number, number> {
   const x = new Sparse(TEAM_INPUTS);
   readTeam(observeTeam(m, seat, new TeamObservation()), x, new Uint8Array(MOVES), new Int8Array(3));
   return new Map(Array.from({ length: x.n }, (_, i) => [x.at[i], x.value[i]]));
 }
 
 /** `m` with every card `seat` can't see dealt again at random, its partners' included. */
-function redeal(m: Mesa, seat: number, rng: Rng): Mesa {
-  const out = new Mesa().copyFrom(m);
+function redeal(m: TeamTable, seat: number, rng: Rng): TeamTable {
+  const out = new TeamTable().copyFrom(m);
   const known = new Set<number>(m.dealt.slice(seat * 3, seat * 3 + 3));
   for (let i = 0; i < m.nPlayed; i++) known.add(m.played[i]);
   const rest = Array.from({ length: DECK_SIZE }, (_, i) => i).filter((k) => !known.has(k));
@@ -41,12 +41,17 @@ function redeal(m: Mesa, seat: number, rng: Rng): Mesa {
   return out;
 }
 
-/** Whole partidos, the net in team 0's seats; `each` sees every turn. */
-function play(players: number, seats: TeamBot[], games: number, each: (m: Mesa) => void): void {
+/** Whole matches, the net in team 0's seats; `each` sees every turn. */
+function play(
+  players: number,
+  seats: TeamBot[],
+  games: number,
+  each: (m: TeamTable) => void,
+): void {
   const rng = new Rng(3);
   const obs = new TeamObservation();
   for (let g = 0; g < games; g++) {
-    const p = new MesaPartido(players, 30, g % players);
+    const p = new TeamTableMatch(players, 30, g % players);
     for (const b of seats) b.reset?.();
     while (!p.finished) {
       const m = p.deal(rng);
@@ -62,7 +67,7 @@ function play(players: number, seats: TeamBot[], games: number, each: (m: Mesa) 
 }
 
 it("draws its moves from its policy only when asked to", () => {
-  const m = new MesaPartido(6, 30, 0).deal(new Rng(5));
+  const m = new TeamTableMatch(6, 30, 0).deal(new Rng(5));
   const obs = observeTeam(m, m.toAct, new TeamObservation());
   const moves = (draws: boolean) => {
     const bot = new TeamDeepBot(net(), layerOf("alone", {}), draws);
@@ -78,15 +83,15 @@ it("draws its moves from its policy only when asked to", () => {
 describe.each([4, 6])("the team net, %i players", (players) => {
   const table = () => Array.from({ length: players }, (_, s) => (s % 2 ? rule() : deep()));
 
-  it("plays whole partidos with legal moves, and never takes its partners to the mazo", () => {
+  it("plays whole matches with legal moves, and never folds for its partners", () => {
     play(players, table(), 4, (m) => {
       for (let i = 0; i < m.logLen; i++)
-        if ((m.log[i] >> 6) % 2 === 0) expect([A.MAZO, NOS_VAMOS]).not.toContain(m.log[i] & 63);
+        if ((m.log[i] >> 6) % 2 === 0) expect([A.DECK, TEAM_FOLD]).not.toContain(m.log[i] & 63);
     });
   });
 
   it("with its team's cards in sight, reads its partners' and never the rivals'", () => {
-    const read = (m: Mesa, seat: number) => {
+    const read = (m: TeamTable, seat: number) => {
       const x = new Sparse(SHARED_INPUTS);
       readMates(observeTeam(m, seat, new TeamObservation()), x);
       return Array.from({ length: x.n }, (_, i) => [x.at[i], x.value[i]]);
@@ -112,7 +117,7 @@ describe.each([4, 6])("the team net, %i players", (players) => {
       expect(read(other, seat)).toEqual(read(m, seat));
       if (seat % 2 === 0)
         for (let i = 0; i < m.logLen; i++)
-          if ((m.log[i] >> 6) % 2 === 0) expect(isSena(m.log[i] & 63)).toBe(false);
+          if ((m.log[i] >> 6) % 2 === 0) expect(isSignal(m.log[i] & 63)).toBe(false);
     });
     expect(changed).toBeGreaterThan(100);
   });
@@ -135,13 +140,13 @@ describe.each([4, 6])("the team net, %i players", (players) => {
       rng.shuffle(deck);
       const n = players * 3;
       const turned = Array.from({ length: n }, (_, i) => deck[(i + 6) % n]);
-      const a = new Mesa().deal(deck, players, 2, 11, 7);
-      const b = new Mesa().deal(turned, players, 0, 11, 7);
+      const a = new TeamTable().deal(deck, players, 2, 11, 7);
+      const b = new TeamTable().deal(turned, players, 0, 11, 7);
       while (!a.finished) {
         expect(b.toAct).toBe((a.toAct - 2 + players) % players);
         expect(inputs(b, b.toAct)).toEqual(inputs(a, a.toAct));
         const legal: number[] = [];
-        const move = legal[rng.int(a.legal(legal) - 8)] ?? A.MAZO; // no señas: nobody draws
+        const move = legal[rng.int(a.legal(legal) - 8)] ?? A.DECK; // no signals: nobody draws
         a.apply(move);
         b.apply(move);
       }
@@ -150,40 +155,40 @@ describe.each([4, 6])("the team net, %i players", (players) => {
 });
 
 describe("the team net", () => {
-  const weak = [c(4, "copa"), c(5, "copa"), c(12, "oro")];
+  const weak = [c(4, "cup"), c(5, "cup"), c(12, "coin")];
   const deal = (score0 = 0, score1 = 0) =>
-    new Mesa().deal(
+    new TeamTable().deal(
       [
         ...weak,
-        c(1, "espada"),
-        c(4, "oro"),
-        c(4, "basto"),
-        c(6, "copa"),
-        c(6, "oro"),
-        c(5, "oro"),
-      ].concat([c(7, "copa"), c(10, "oro"), c(11, "basto")]),
+        c(1, "sword"),
+        c(4, "coin"),
+        c(4, "club"),
+        c(6, "cup"),
+        c(6, "coin"),
+        c(5, "coin"),
+      ].concat([c(7, "cup"), c(10, "coin"), c(11, "club")]),
       4,
       0,
       score0,
       score1,
     );
 
-  it("reads a partner's seña until the card is played", () => {
+  it("reads a partner's signal until the card is played", () => {
     const m = deal();
     const quiet = inputs(m, 0);
     m.forceSeen = 1; // seat 0 notices
     m.signalFrom(2, 0);
     const told = inputs(m, 0);
     expect(told.size).toBeGreaterThan(quiet.size);
-    // A seña seen twice says no more.
+    // A signal seen twice says no more.
     m.forceSeen = 1;
     m.signalFrom(2, 0);
     expect(inputs(m, 0)).toEqual(told);
   });
 
-  it("makes its layer's señas before it plays, and none at a table without them", () => {
-    const m = new Mesa().deal(
-      [c(1, "espada"), ...weak.slice(0, 2), ...Array.from({ length: 9 }, (_, i) => 30 + i)],
+  it("makes its layer's signals before it plays, and none at a table without them", () => {
+    const m = new TeamTable().deal(
+      [c(1, "sword"), ...weak.slice(0, 2), ...Array.from({ length: 9 }, (_, i) => 30 + i)],
       4,
       0,
       0,
@@ -191,12 +196,12 @@ describe("the team net", () => {
     );
     m.rng = new Rng(1);
     const obs = new TeamObservation();
-    expect(deep().act(observeTeam(m, 0, obs), new Rng(1))).toBe(SENA);
-    m.senasPerTurn = 0;
-    expect(isSena(deep().act(observeTeam(m, 0, obs), new Rng(1)))).toBe(false);
+    expect(deep().act(observeTeam(m, 0, obs), new Rng(1))).toBe(SIGNAL);
+    m.signalsPerTurn = 0;
+    expect(isSignal(deep().act(observeTeam(m, 0, obs), new Rng(1)))).toBe(false);
   });
 
-  it("never refuses a canto that then ends the partido (11.10)", () => {
+  it("never refuses a call that then ends the match (11.10)", () => {
     for (const [score, folds] of [
       [29, 0],
       [10, 1],
@@ -218,11 +223,11 @@ describe("the team net", () => {
     expect(Array.from(bot.slots, (s) => RANK[s])).toEqual([7, 2, 1]);
     for (const a of [...weak, A.ENVIDO, A.FALTA_ENVIDO, A.TRUCO])
       expect(teamActionOf(obs, moveFor(a, bot.slots), bot.slots)).toBe(a);
-    expect(moveFor(NOS_VAMOS, bot.slots)).toBe(-1);
+    expect(moveFor(TEAM_FOLD, bot.slots)).toBe(-1);
     expect(SLOTS).toBe(3);
   });
 
-  it("keeps its habits out of replays, and forgets them with the partido", () => {
+  it("keeps its habits out of replays, and forgets them with the match", () => {
     const bot = deep();
     const obs = new TeamObservation();
     bot.think(observeTeam(deal(), 0, obs));
@@ -232,7 +237,7 @@ describe("the team net", () => {
     bot.habits.live = true;
     bot.think(observeTeam(deal(), 0, obs));
     expect(Array.from(bot.p)).toEqual(fresh);
-    bot.think(observeTeam(deal(1, 0), 0, obs)); // the next mano: the first one counts now
+    bot.think(observeTeam(deal(1, 0), 0, obs)); // the next hand: the first one counts now
     bot.think(observeTeam(deal(), 0, obs));
     expect(Array.from(bot.p)).not.toEqual(fresh);
     bot.reset();

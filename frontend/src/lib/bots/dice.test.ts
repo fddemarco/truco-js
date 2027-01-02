@@ -56,7 +56,7 @@ describe("the setup page's dice", () => {
   });
 
   it("falls back to the default preset when nothing can be drawn", () => {
-    expect(drawBots([true], [], false)).toEqual(["preset:prolijo"]);
+    expect(drawBots([true], [], false)).toEqual(["preset:tidy"]);
   });
 
   it("draws different characters, at most as many as are free", () => {

@@ -5,7 +5,7 @@ Each player numbers the points from their own side (B1.3), so a player's fifteen
 ones on the bar at 25. Every checker goes down the numbers, and the rival's point `p` is
 `25 - p`. A `Position` is the player to move and their rival, each by their own numbers.
 
-Rules cited as (B3.5) are in `docs/reglamento-backgammon.md`.
+Rules cited as (B3.5) are in `docs/rulebook-backgammon.md`.
 """
 
 from __future__ import annotations

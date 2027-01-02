@@ -1,9 +1,10 @@
 /**
- * The player's username. Choosing it is free, and each change after that costs more fósforos than
- * the one before (docs/adr/2026-12-28-changing-the-username-costs-fosforos.md).
+ * The player's username. Choosing it is free, and each change after that costs more matchsticks than
+ * the one before (docs/adr/2026-12-28-changing-the-username-costs-matchsticks.md).
  */
 import { flags } from "$lib/flags";
-import { CHARACTER_NAMES, type Character } from "$lib/avatar/avatar";
+import { type Character } from "$lib/avatar/avatar";
+import { CHARACTER_NAMES } from "$lib/avatar/names";
 import { log } from "$lib/log";
 import { profile, updateProfile, USERNAME_MAX } from "$lib/profile.svelte";
 import { spend } from "$lib/shop/purse.svelte";
@@ -11,7 +12,7 @@ import { spend } from "$lib/shop/purse.svelte";
 /** The first change, and what each one adds to the next. */
 export const RENAME = 1000;
 
-/** What the next change costs. Without the shop there are no fósforos, and it is free. */
+/** What the next change costs. Without the shop there are no matchsticks, and it is free. */
 export const renamePrice = (after = 0): number =>
   flags.shop ? RENAME * (profile.renames + 1 + after) : 0;
 

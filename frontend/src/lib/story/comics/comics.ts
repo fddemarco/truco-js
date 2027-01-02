@@ -15,7 +15,7 @@ import { TEACHER } from "./teacher";
 import { TRUTH } from "./truth";
 import { WORLD } from "./world";
 
-/** The words over a picture: a canto, a laugh, a score. All of it is in percent of the picture: `x` and `y` are the middle,
+/** The words over a picture: a call, a laugh, a score. All of it is in percent of the picture: `x` and `y` are the middle,
  * `size` the height of the letters, so that they stay inside the balloon that is drawn there. */
 export interface Words {
   /** Its message is `truco.comic.<comic>.<text>`. */
@@ -59,7 +59,7 @@ export interface Shot {
   /** Who says each line of the box, null for whoever tells the story: the line is the message
    * `truco.comic.<comic>.<shot>.<n>`, from 0. */
   says?: readonly (Character | null)[];
-  /** After what is said, Roca's class for this league (`classes.ts`), over the same picture. */
+  /** After what is said, Rock's class for this league (`classes.ts`), over the same picture. */
   teaches?: TierId;
   /** Only these of its questions; none: all of them. */
   asks?: readonly number[];
@@ -124,16 +124,16 @@ export const pictureOf = (comic: ComicId, { id, picture = `${comic}/${id}` }: Sh
 
 /** Who each comic is drawn for: the player is in its pictures. */
 export const DRAWN: Record<ComicId, readonly Hero[]> = {
-  opening: ["novato"],
-  teacher: ["novato"],
-  road: ["novato"],
-  country: ["novato"],
-  mendoza: ["novato"],
-  tucuman: ["novato"],
-  cordoba: ["novato"],
-  mardel: ["novato"],
-  ushuaia: ["novato"],
-  world: ["novato"],
-  truth: ["novato"],
-  equals: ["novato"],
+  opening: ["rookie"],
+  teacher: ["rookie"],
+  road: ["rookie"],
+  country: ["rookie"],
+  mendoza: ["rookie"],
+  tucuman: ["rookie"],
+  cordoba: ["rookie"],
+  mardel: ["rookie"],
+  ushuaia: ["rookie"],
+  world: ["rookie"],
+  truth: ["rookie"],
+  equals: ["rookie"],
 };

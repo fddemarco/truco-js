@@ -7,17 +7,16 @@ import { FORMATS, TARGETS, type BurakoFormat } from "./types";
 
 export const BURAKO = cardGame<Schemas["BurakoOptions"]>({
   id: "burako",
-  name: "burako",
   path: "/api/burako",
   size: {
     key: "format",
     values: FORMATS.map((f) => f.id),
-    start: "parejas",
+    start: "pairs",
     name: (format) => t(`burako.size.${format as BurakoFormat}`),
   },
   places: ({ format }) => FORMATS.find((f) => f.id === format)?.players ?? 4,
-  teams: ({ format }) => format === "parejas",
-  title: ({ format }) => t(`burako.format.${format ?? "parejas"}`),
+  teams: ({ format }) => format === "pairs",
+  title: ({ format }) => t(`burako.format.${format ?? "pairs"}`),
   options: [
     {
       key: "target",

@@ -63,9 +63,9 @@ def test_the_result_is_announced_once():
     game.match.warn(1)
     game.match.warn(1)
     with capture_logs() as logs:
-        game._after_change(manos=0)
-        game._after_change(manos=0)
-    assert [e.kind for e in game.events].count("resultado") == 1
+        game._after_change(hands=0)
+        game._after_change(hands=0)
+    assert [e.kind for e in game.events].count("result") == 1
     assert sum(e["event"] == "game.finished" for e in logs) == 1
 
 
@@ -88,11 +88,11 @@ def test_the_table_deals_once_its_wait_is_over(monkeypatch, mode, speed):
         assert game.match.hand is None
     assert game.tick(now[0] + wait)
     assert game.match.hand is not None or game.match.history  # dealt (bots may finish it)
-    assert game.events[0].kind == "reparto"
+    assert game.events[0].kind == "deal"
 
 
-def test_faster_speeds_deal_sooner_but_interactive_keeps_time_for_reclamos():
-    """Reclamos stay open until the next deal (11.7): even instant interactive games wait."""
+def test_faster_speeds_deal_sooner_but_interactive_keeps_time_for_claims():
+    """Claims stay open until the next deal (11.7): even instant interactive games wait."""
     for waits in (DEAL_WAIT_MS, INTERACTIVE_DEAL_WAIT_MS):
         assert waits["normal"] > waits["fast"] > waits["instant"] >= 0
     assert DEAL_WAIT_MS["instant"] == 0
@@ -119,7 +119,7 @@ def test_nobody_cuts_the_table_deals_by_itself():
     assert game.match.hand is not None
 
 
-def test_nothing_is_dealt_while_a_mano_is_in_progress():
+def test_nothing_is_dealt_while_a_hand_is_in_progress():
     game = new_session(humans=6)
     for s in range(6):
         game.join(s)
@@ -133,7 +133,7 @@ def test_a_move_returns_the_view_it_leaves():
     tokens = [game.join(s) for s in range(6)]
     deal_now(game)
     seat = game.match.hand.to_act
-    action = next(a for a in game.match.actions_for(seat) if a.kind == "jugar")
+    action = next(a for a in game.match.actions_for(seat) if a.kind == "play")
     view = game.act(tokens[seat], action, since=game.steps[-1].index)
     assert view.version == game.version and view.me == seat
     assert [s.seat for s in view.steps] == [seat]

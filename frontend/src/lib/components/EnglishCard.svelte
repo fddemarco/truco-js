@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { englishCardName } from "$lib/cardText";
+  import { t } from "$lib/i18n.svelte";
   import {
     ENGLISH_BACK,
-    englishCardName,
     englishCardSrc,
     jokerSrc,
     type EnglishSuit,
@@ -19,14 +20,15 @@
   let props: Props = $props();
 
   const image = $derived.by(() => {
-    if (props.faceDown) return { src: ENGLISH_BACK, alt: "Dorso", back: "card-back english" };
+    if (props.faceDown)
+      return { src: ENGLISH_BACK, alt: t("card.back"), back: "card-back english" };
     if ("joker" in props) return { src: jokerSrc(props.joker), alt: "Joker" };
     if ("suit" in props)
       return {
         src: englishCardSrc(props.number, props.suit),
         alt: englishCardName(props.number, props.suit),
       };
-    return { src: ENGLISH_BACK, alt: "Dorso", back: "card-back english" };
+    return { src: ENGLISH_BACK, alt: t("card.back"), back: "card-back english" };
   });
 </script>
 

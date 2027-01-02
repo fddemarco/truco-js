@@ -20,16 +20,16 @@ const { voices } = read("published.json");
 
 // Its name, its line, and the card's colour, which is the avatar's own, with the ink that reads on it.
 const CAST = {
-  tiburon: ["Tiburón", "Huele un envido flojo a tres mesas.", "#1F6F78", cream],
-  maniaca: ["Maníaca", "Canta primero. Mira las cartas después.", "#EE6C2B", ink],
-  roca: ["Roca", "Lleva cuarenta años sin mover una ceja.", "#6B7A3A", cream],
-  novato: ["Novato", "Ganó. Todavía no sabe cómo.", "#5BBF9A", ink],
-  calculadora: ["Calculadora", "Sabe tu tanto antes que vos.", "#7A4F9A", cream],
-  fanfarron: ["Fanfarrón", "Te cuenta la jugada antes de hacerla.", "#DDA32B", ink],
-  cabulera: ["Cabulera", "No es suerte. Bueno, un poco sí.", "#2F5FB3", cream],
-  sombra: ["Sombra", "Nadie vio cuándo se sentó.", "#A31D2E", cream],
-  cazadora: ["Cazadora", "Te deja cantar. Después te caza.", "#6A2038", cream],
-  voltio: ["Voltio", "Juega rápido y festeja antes.", "#2CC9E3", ink],
+  shark: ["Tiburón", "Huele un envido flojo a tres mesas.", "#1F6F78", cream],
+  maniac: ["Maníaca", "Canta primero. Mira las cartas después.", "#EE6C2B", ink],
+  rock: ["Roca", "Lleva cuarenta años sin mover una ceja.", "#6B7A3A", cream],
+  rookie: ["Novato", "Ganó. Todavía no sabe cómo.", "#5BBF9A", ink],
+  calculator: ["Calculadora", "Sabe tu tanto antes que vos.", "#7A4F9A", cream],
+  braggart: ["Fanfarrón", "Te cuenta la jugada antes de hacerla.", "#DDA32B", ink],
+  mystic: ["Cabulera", "No es suerte. Bueno, un poco sí.", "#2F5FB3", cream],
+  shadow: ["Sombra", "Nadie vio cuándo se sentó.", "#A31D2E", cream],
+  huntress: ["Cazadora", "Te deja cantar. Después te caza.", "#6A2038", cream],
+  volt: ["Voltio", "Juega rápido y festeja antes.", "#2CC9E3", ink],
 };
 
 const card = (id) => {

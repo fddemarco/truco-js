@@ -1,10 +1,10 @@
-"""What the avatars' faces are drawn with: ink lines, eyes, brows and the mouths of the señas.
+"""What the avatars' faces are drawn with: ink lines, eyes, brows and the mouths of the signals.
 
-The mouths are Tiburón's (tiburon.py), the reference for the whole cast: `at` puts one on another
+The mouths are Shark's (shark.py), the reference for the whole cast: `at` puts one on another
 face. Shapes are lists of points joined by smooth curves; a point with a third value is a corner.
 Ink lines are filled shapes whose width changes along the way, as a brush line does.
 
-Right and left are the image's. In the rules they are the signaller's (Anexo C.1): their right is
+Right and left are the image's. In the rules they are the signaller's (Annex C.1): their right is
 the image's left, so 02 winks the image's left eye and 03 pulls the mouth to the image's left.
 """
 
@@ -146,7 +146,7 @@ class Avatar:
     name: str
     frame: tuple[float, float, float]  # the table's square: x, y and side, in the base's units
     rest: dict[str, str]  # the parts of the resting face, from back to front
-    senas: dict[str, dict[str, str]]  # by seña, the parts it changes ("" takes one away)
+    signals: dict[str, dict[str, str]]  # by signal, the parts it changes ("" takes one away)
     over: set[str] = field(default_factory=set)  # parts drawn over the hair or the hat too
     body: str = ""  # the hair and the clothes, when they are drawn by the script and not in a file
 
@@ -171,7 +171,7 @@ def dot_eye(
 
 
 def wink(look: Look, x: float, y: float, half: float, weight: float, *lashes: tuple) -> str:
-    """The closed left eye: an arch, as Tiburón's."""
+    """The closed left eye: an arch, as Shark's."""
     lid = [(x - half, y + half * 0.24), (x - half * 0.55, y - half * 0.12), (x, y - half * 0.22),
            (x + half * 0.55, y - half * 0.04), (x + half, y + half * 0.36)]  # fmt: skip
     return group(
@@ -288,7 +288,7 @@ def half_eye(
     look: Look, side: str, x: float, lid_y: float, drop: float, rx: float, reach: tuple[float, float],
     *, light: str = "#2f3335", shade: str = "#c4c3cb", cheek: float = 0, slant: float = 0,
 ) -> str:  # fmt: skip
-    """Tiburón's resting eye: a straight heavy lid, the iris hanging from it and the outer lash.
+    """Shark's resting eye: a straight heavy lid, the iris hanging from it and the outer lash.
 
     `reach` is where the lid begins (by the temple) and ends (by the nose), `drop` how far the iris hangs. `cheek` is how much of
     the iris the cheek covers and `slant` how far the lid comes down on the nose's side.
@@ -366,8 +366,8 @@ def half_eye(
     return group(f"eye-{side}", *parts)
 
 
-# --- Señas ------------------------------------------------------------------------------------
-# Tiburón's mouths, in his own frame: each one is put on another face by a point in its middle.
+# --- Signals ------------------------------------------------------------------------------------
+# Shark's mouths, in his own frame: each one is put on another face by a point in its middle.
 
 
 def grin_drawing(look: Look) -> str:
@@ -475,7 +475,7 @@ def rest_mouth(
 ) -> str:
     """The closed mouth at rest: a line that goes up at the right end, a half-smile. (x, y) is the
     middle of the mouth and `half` half the width of a flat one: the smile is wider. `smug` is
-    Tiburón's own line: longer, higher and steeper."""
+    Shark's own line: longer, higher and steeper."""
     k = half / 33
     if smug:
         points = [(-38.15, 10.8), (-24, 9.9), (-10, 6.6), (4.85, 1.8), (22, -4.8), (38.15, -12.3)]
@@ -539,7 +539,7 @@ def hatched_blush(look: Look, glow: str, size: float, *cheeks: tuple[float, floa
 
 
 def slashed_blush(look: Look, *cheeks: tuple[float, float]) -> str:
-    """Tiburón's two slanted strokes."""
+    """Shark's two slanted strokes."""
     d = "".join(
         f"M{n(x + dx - 3.8)} {n(y + 8.4)}L{n(x + dx + 3.8)} {n(y - 8.4)}" for x, y in cheeks for dx in (-6.8, 6.8)
     )  # fmt: skip
@@ -564,12 +564,12 @@ def face(
     spread: float = 1,
     smug: bool = False,
 ) -> dict[str, dict[str, str]]:
-    """The resting face and the parts that each seña changes: {"rest": ..., "senas": ...}.
+    """The resting face and the parts that each signal changes: {"rest": ..., "signals": ...}.
 
     `eyes` has left, right, wide-left, wide-right, wink, narrow-left and narrow-right. `lift` is how
     high the brows go in 01 and `frown` how they move in 12 (towards the nose, down, turn).
-    `mouth` is its middle, `size` how big Tiburón's mouths are on this face, and `bridge` where the
-    nose wrinkles. `back` goes behind the eyes and `front` over everything. `smug` is Tiburón's
+    `mouth` is its middle, `size` how big Shark's mouths are on this face, and `bridge` where the
+    nose wrinkles. `back` goes behind the eyes and `front` over everything. `smug` is Shark's
     half-smile.
     """
     left, right = brows
@@ -584,7 +584,7 @@ def face(
         "mouth": rest_mouth(look, *mouth, half, weight, smug),
         **(front or {}),
     }
-    senas = {
+    signals = {
         "01": {
             "eye-left": eyes["wide-left"],
             "eye-right": eyes["wide-right"],
@@ -606,4 +606,4 @@ def face(
             "mouth": tight_mouth(look, *mouth, half * 1.1, weight),
         },
     }
-    return {"rest": rest, "senas": senas}
+    return {"rest": rest, "signals": signals}

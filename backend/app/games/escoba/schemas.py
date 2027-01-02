@@ -32,12 +32,12 @@ class EscobaOptions(BaseModel):
     """How an escoba table plays, whoever sits at it."""
 
     game: Literal["escoba"] = "escoba"
-    # parejas: 2 v 2, partners across; mano_a_mano: 1 v 1; tres, cuatro: everyone alone
-    format: EscobaFormat = EscobaFormat.PAREJAS
-    target: Literal[15, 21, 30] = 30  # the points that win the partida
+    # pairs: 2 v 2, partners across; heads_up: 1 v 1; three, cuatro: everyone alone
+    format: EscobaFormat = EscobaFormat.PAIRS
+    target: Literal[15, 21, 30] = 30  # the points that win the match
     # The wait after a hand's count before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
-    # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
+    # Assisted: each human seat's view carries a `hint`, the move a hard bot would make.
     assisted: bool = False
 
 
@@ -47,7 +47,7 @@ class EscobaCreate(EscobaOptions):
 
 class EscobaCardIn(BaseModel):
     number: int = Field(ge=1, le=12)
-    suit: Literal["espada", "basto", "oro", "copa"]
+    suit: Literal["sword", "club", "coin", "cup"]
 
 
 class EscobaPlay(BaseModel):
@@ -68,7 +68,7 @@ class EscobaMoveView(BaseModel):
 
 
 class EscobaSeatView(TableSeatView):
-    team: int  # parejas: 0 or 1 (partners sit across); everyone alone: the seat
+    team: int  # pairs: 0 or 1 (partners sit across); everyone alone: the seat
     cards: int  # how many cards the seat holds
 
 
@@ -79,20 +79,20 @@ class TeamCountView(BaseModel):
 
     team: int
     cards: int  # how many cards it lifted
-    oros: int  # how many oros
-    siete_de_oro: bool
-    setenta: int | None  # its setenta (None without a card of every suit)
+    coins: int  # how many coins
+    seven_of_coins: bool
+    seventy: int | None  # its seventy (None without a card of every suit)
     escobas: int
-    # The points: the most cards, the most oros, the siete de oro, the setenta, the escobas.
-    points_cartas: int
-    points_oros: int
-    points_siete: int
-    points_setenta: int
+    # The points: the most cards, the most coins, the seven of coins, the seventy, the escobas.
+    points_cards: int
+    points_coins: int
+    points_seven: int
+    points_seventy: int
     total: int
 
 
 class EscobaPlayerStats(BaseModel):
-    """What one seat did in the whole partida, for the end's summary and the achievements."""
+    """What one seat did in the whole match, for the end's summary and the achievements."""
 
     model_config = READ
 
@@ -100,7 +100,7 @@ class EscobaPlayerStats(BaseModel):
     cards: int = 0  # lifted, with its own (and what it was left with at the end, E7.2)
     escobas: int = 0
     best_escobas: int = 0  # the most in one hand
-    sietes: int = 0  # sietes de oro lifted
+    sevens: int = 0  # sietes de oro lifted
 
 
 class EscobaStepView(BaseModel):
@@ -116,10 +116,10 @@ class EscobaStepView(BaseModel):
 
 class EscobaView(TableView[EscobaSeatView]):
     """The escoba table as one seat (or a spectator) sees it. `score` is by team (each seat's
-    own in formats without partners). Events: `reparto` (`seat` the dealer, `cards` the
-    table's first four), `muestra` (the dealer lifted the table, `cards`), `jugar` (`card`
-    played, `cards` lifted), `escoba` (`seat` cleared the table), `resto` (the last taker
-    got `cards`), `fin_mano` (`points` per team) and `resultado` (`points`: the final score,
+    own in formats without partners). Events: `deal` (`seat` the dealer, `cards` the
+    table's first four), `opening_cards` (the dealer lifted the table, `cards`), `play` (`card`
+    played, `cards` lifted), `escoba` (`seat` cleared the table), `rest` (the last taker
+    got `cards`), `hand_end` (`points` per team) and `result` (`points`: the final score,
     `team` the winner)."""
 
     game: str = "escoba"
@@ -137,14 +137,14 @@ class EscobaView(TableView[EscobaSeatView]):
     lifted: list[list[CardModel]] = []
     last_taker: int | None = None  # the seat that lifted last this hand (E7.2)
     moves: list[EscobaMoveView] = []  # the viewer's legal moves, on their turn
-    assisted: bool = False  # the partida gives hints
-    hint: EscobaMoveView | None = None  # assisted: a dificil bot's move, on their turn
+    assisted: bool = False  # the match gives hints
+    hint: EscobaMoveView | None = None  # assisted: a hard bot's move, on their turn
     last_count: list[TeamCountView] | None = None  # the last finished hand's count
     # Once it is over: what each seat did, and the hands where each team took the four points
-    # that are counted (E8.1 to E8.4). Empty in a partida saved before they were counted.
+    # that are counted (E8.1 to E8.4). Empty in a match saved before they were counted.
     player_stats: list[EscobaPlayerStats] = []
     full_hands: list[int] = []
-    winner: int | None = None  # the team that won the partida
+    winner: int | None = None  # the team that won the match
     finished: bool = False
     # The steps after the request's `since` (on arrival: the hand's since the viewer's last
     # move, played from `base`, the table before them).

@@ -4,7 +4,7 @@ export default {
   id: "pet-chameleon",
   kind: "pet",
   order: 29,
-  name: { es: "Neón", en: "Neón" },
+  name: { es: "Neón", en: "Neon" },
   price: 1000,
   pet: "chameleon",
   by: "night",

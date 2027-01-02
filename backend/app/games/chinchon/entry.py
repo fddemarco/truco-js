@@ -12,7 +12,7 @@ from app.games.entry import GameEntry
 
 ENTRY = GameEntry(
     id="chinchon",
-    about=("Chinchón: create a partida and move (draw, throw or cut)."),
+    about=("Chinchón: create a match and move (draw, throw or cut)."),
     options=ChinchonRoomOptions,
     create=ChinchonCreate,
     seat=ChinchonSeatSetup,

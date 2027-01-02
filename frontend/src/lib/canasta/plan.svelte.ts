@@ -1,6 +1,6 @@
 /**
  * What this seat is about to do, before it is sent: the cards picked in the hand, and the
- * juegos set aside until they add up to what the side needs to open (T6.5). Cards are kept by
+ * melds set aside until they add up to what the side needs to open (T6.5). Cards are kept by
  * their key, since two decks have every card twice.
  */
 import { minimum as minimumAt, readLays, total, type Why } from "./rules";
@@ -50,7 +50,7 @@ export class Plan {
   });
   readonly opened = $derived(this.side?.opened ?? false);
 
-  /** The juegos set aside. */
+  /** The melds set aside. */
   readonly aside = $derived<Lay[]>(
     this.opened ? [] : this.#aside.map((a) => ({ number: a.number, cards: this.#cards(a.keys) })),
   );
@@ -75,7 +75,7 @@ export class Plan {
   readonly minimum = $derived(this.side?.minimum ?? minimumAt(0));
   readonly enough = $derived(this.opened || this.points >= this.minimum);
 
-  /** Everything that goes down now: the juegos set aside with the picked cards added. */
+  /** Everything that goes down now: the melds set aside with the picked cards added. */
   readonly lays = $derived.by<Lay[]>(() => {
     const extra = this.reading.lays ?? [];
     const joined = this.aside.map((lay) => ({
@@ -95,18 +95,18 @@ export class Plan {
     this.picked = this.isPicked(key) ? this.picked.filter((k) => k !== key) : [...this.picked, key];
   }
 
-  /** Whether the juego of `number` takes the picked cards. */
+  /** Whether the meld of `number` takes the picked cards. */
   takes = (number: number) =>
     this.#melds.has(number) && this.selected.length > 0 && this.onto(number) !== null;
 
-  /** The picked cards as laid down with the comodines on `number`. */
+  /** The picked cards as laid down with the jokers on `number`. */
   onto = (number: number): Lay[] | null => {
     if (this.selected.some((c) => c.number !== number && c.number !== 2 && c.suit !== "joker"))
       return null;
     return readLays(this.selected, this.#melds, number).lays;
   };
 
-  /** Puts the picked cards with the juegos set aside. */
+  /** Puts the picked cards with the melds set aside. */
   setAside(lays: Lay[] | null = this.reading.lays): void {
     if (!lays) return;
     const free = [...this.picked];
@@ -131,7 +131,7 @@ export class Plan {
   #had = new Map<string, number>(); // how many of each card the hand held
 
   /**
-   * After the hand changed: picks and juegos whose cards left it are gone. Two equal cards
+   * After the hand changed: picks and melds whose cards left it are gone. Two equal cards
    * share a face, so when one of them left, the other isn't taken for it.
    */
   prune(): void {
@@ -161,11 +161,11 @@ export class Plan {
   }
 
   /**
-   * Taking the pozo with the juegos set aside (T7.5): the pozo's top card with two natural ones
+   * Taking the pile with the melds set aside (T7.5): the pile's top card with two natural ones
    * of the hand, and the rest as they were. Null when that isn't enough, or there are none.
    */
   readonly takeAside = $derived.by<Lay[] | null>(() => {
-    const top = this.#view().pozo_top as Card | null;
+    const top = this.#view().pile_top as Card | null;
     if (!top || !this.aside.length) return null;
     const natural = (c: Card) => c.number === top.number && c.suit !== "joker" && c.number > 3;
     const joined = this.aside.find((x) => x.number === top.number);

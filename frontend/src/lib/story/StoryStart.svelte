@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { avatarPortrait } from "$lib/avatar/avatar";
@@ -9,21 +10,21 @@
 
   // The story's first screen: which of the two the player is. One tap goes on.
   // With only one to be there is nothing to choose, and the story starts at once.
-  const NAMES: Record<Hero, string> = { novato: "Novato", novata: "Novata" };
+
   const all = heroes();
   let hero = $state<Hero>(all[0]);
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
     chooseHero(hero);
-    void goto("/truco/story/barrial");
+    void goto("/truco/story/neighborhood");
   }
 
   // Not in the page's `load`, which also runs when a link to it is only pointed at.
   $effect(() => {
     if (all.length > 1) return;
     untrack(() => chooseHero(all[0]));
-    void goto("/truco/story/barrial", { replaceState: true });
+    void goto("/truco/story/neighborhood", { replaceState: true });
   });
 </script>
 
@@ -45,7 +46,7 @@
             <label class="hero" class:chosen={hero === one}>
               <input type="radio" name="hero" class="sr-only" value={one} bind:group={hero} />
               <img src={avatarPortrait(one)} alt="" class="h-40 w-full object-contain sm:h-52" />
-              <span class="text-lg font-bold text-amber-50">{NAMES[one]}</span>
+              <span class="text-lg font-bold text-amber-50">{CHARACTER_NAMES[one]}</span>
             </label>
           {/each}
         </div>

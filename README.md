@@ -1,6 +1,6 @@
 # Ignitro
 
-A webapp of table games: truco with an RL-powered bot, and a hub of other card, table and one-player [games](#games). You can play one against one, two against two or three against three, against people (on one device or online) and bots. Truco plays by [its reglamento](docs/reglamento-truco.md).
+A webapp of table games: truco with an RL-powered bot, and a hub of other card, table and one-player [games](#games). You can play one against one, two against two or three against three, against people (on one device or online) and bots. Truco plays by [its rulebook](docs/rulebook-truco.md).
 
 **Stack:** FastAPI + SQLModel (SQLite locally; Neon Postgres if online play is deployed) · a pure-Python truco engine · SvelteKit SPA + TypeScript + Tailwind · client-side bots on a TypeScript port of the engine.
 
@@ -14,13 +14,13 @@ Each fact is written in one place:
 
 - **Run it on my machine:** [Quick start](#quick-start) below
 - **Understand how the code fits together:** [CLAUDE.md](CLAUDE.md), then [backend/CLAUDE.md](backend/CLAUDE.md), [frontend/CLAUDE.md](frontend/CLAUDE.md), and a file per game and per part in [.claude/rules/](.claude/rules/). What a single file does is in the comment on top of it
-- **Know the rules the engines implement:** `docs/reglamento-<game>.md`, in Spanish. For truco, also [docs/truco-variants.md](docs/truco-variants.md) (its other versions: flor, falta envido...) and [docs/state-machine.md](docs/state-machine.md) (who may act in each phase of a mano)
+- **Know the rules the engines implement:** `docs/rulebook-<game>.md`, in Spanish. For truco, also [docs/truco-variants.md](docs/truco-variants.md) (its other versions: flor, falta envido...) and [docs/state-machine.md](docs/state-machine.md) (who may act in each phase of a hand)
 - **Call or test the API:** [docs/api.md](docs/api.md) (a game's own routes: [docs/api/](docs/api/)), or the live Swagger UI at `/api/docs`
 - **Add a game:** [docs/adding-a-game.md](docs/adding-a-game.md)
 - **Change the UI (design guardrails):** [docs/table-design.md](docs/table-design.md)
 - **Truco's story mode (its leagues, its rivals and how hard each is):** [docs/story-mode.md](docs/story-mode.md)
-- **Voice cantos, camera señas, and the offline tools (bot labs, golden games):** [docs/experiments.md](docs/experiments.md)
-- **Make or change art (avatars, señas, cards):** [docs/art-prompts.md](docs/art-prompts.md)
+- **Voice calls, camera signals, and the offline tools (bot labs, golden games):** [docs/experiments.md](docs/experiments.md)
+- **Make or change art (avatars, signals, cards):** [docs/art-prompts.md](docs/art-prompts.md)
 - **Build, try and publish the Android app; choose what it has (`/dev`):** [docs/android.md](docs/android.md)
 - **Deploy it (Vercel + Neon, migrations):** [docs/deployment.md](docs/deployment.md)
 - **Know whose it is, and add something others made:** [docs/licensing.md](docs/licensing.md)
@@ -46,7 +46,7 @@ Locally, the database is SQLite in `data/app.sqlite` (created and migrated on fi
 - **Play online on your network:** `HOST=0.0.0.0 make dev`, turn on online games in `/dev` in each browser, then share `http://<this machine>:5173`.
 - **Offline games:** a game where you're the only human (or everyone plays on this device) runs in the browser, with no server or database, and keeps working without a connection once the page has loaded. `pnpm dev`/`pnpm build` fetch what it needs (Pyodide and pydantic) into `frontend/static/pyodide/`.
 - **On a phone:** install it from the browser (Chrome's _Install_ / _Add to Home screen_, or Safari's _Share → Add to Home Screen_; the games hub offers it) and it opens full screen from its own icon. In the browser, the full-screen button in the homes' corners and the table menu hides the bars on Android.
-- **Voice cantos lab:** run `cd frontend && pnpm vosk-model` once to fetch the speech model.
+- **Voice calls lab:** run `cd frontend && pnpm vosk-model` once to fetch the speech model.
 - **Start over:** `make clean` deletes `data/` (the database, running games and logs).
 
 ## Common tasks
@@ -65,7 +65,7 @@ Run Python through uv (`cd backend && uv run ...`) and JavaScript through pnpm (
 
 ### When a game breaks
 
-At the table, open the menu and pick **Informe de depuración** (or run `__trucoReport()` in the browser console). It downloads a JSON report: the tab's log (with every deal, move, reveal and result of an offline game's engine, and any UI error with its stack), the last view the table drew and, for an offline game (`local.…`), the whole game as the browser saved it. Load it back with the same engine:
+At the table, open the menu and pick **Report de debug** (or run `__trucoReport()` in the browser console). It downloads a JSON report: the tab's log (with every deal, move, reveal and result of an offline game's engine, and any UI error with its stack), the last view the table drew and, for an offline game (`local.…`), the whole game as the browser saved it. Load it back with the same engine:
 
 ```bash
 cd backend
@@ -82,8 +82,8 @@ uv run python -m app.games.inspect report.json --logs    # the log, one line per
 backend/      FastAPI app (app/), the truco engine (app/truco/), Alembic migrations, tests
 frontend/     SvelteKit SPA, client-side bots and their lab (src/lib/bots/), the table kit every game shares (src/lib/table/), the game-agnostic bot lab (packages/lab/)
 experiments/  offline computations (golden games)
-docs/         the reglamento, the API guide, experiments, deployment, art workflow
-tools/art/    the avatar and seña image pipeline
+docs/         the rulebook, the API guide, experiments, deployment, art workflow
+tools/art/    the avatar and signal image pipeline
 tools/words/  builds the word game's dictionaries from their free sources
 data/         local state: database, logs (gitignored)
 .claude/      Claude Code skills, the auto-format hook and the instructions per game and per part (rules/)

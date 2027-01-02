@@ -21,21 +21,21 @@ def start(api: Api, seats, **options) -> tuple[str, str]:
 
 
 def next_move(view):
-    """A simple person: takes the pozo if it can, cuts if it can, throws its last card."""
+    """A simple person: takes the pile if it can, cuts if it can, throws its last card."""
     match view["phase"]:
-        case "robar" if view["takes"]:
-            return {"kind": "levantar", "lays": view["takes"][0]}
-        case "robar":
-            return {"kind": "robar"}
-        case "responder":
-            return {"kind": "responder", "yes": True}
+        case "draw" if view["takes"]:
+            return {"kind": "take", "lays": view["takes"][0]}
+        case "draw":
+            return {"kind": "draw"}
+        case "answer":
+            return {"kind": "answer", "yes": True}
     if view["way_out"]:
-        return {"kind": "cortar"}
-    return {"kind": "tirar", "card": view["my_cards"][0]}
+        return {"kind": "cut"}
+    return {"kind": "discard", "card": view["my_cards"][0]}
 
 
-@pytest.mark.parametrize(("fmt", "bots"), [("mano_a_mano", 1), ("tres", 2), ("parejas", 3)])
-def test_a_partida_plays_to_the_end(api, fmt, bots):
+@pytest.mark.parametrize(("fmt", "bots"), [("heads_up", 1), ("three", 2), ("pairs", 3)])
+def test_a_match_plays_to_the_end(api, fmt, bots):
     game, token = start(api, [HUMAN, *[bot()] * bots], format=fmt, target=1500)
     view = {"step": -1}
     for _ in range(3000):
@@ -48,13 +48,13 @@ def test_a_partida_plays_to_the_end(api, fmt, bots):
         if view["finished"]:
             break
     else:
-        pytest.fail("the partida didn't end")
+        pytest.fail("the match didn't end")
     assert view["game"] == "canasta" and view["score"][view["winner"]] >= 1500
-    assert view["last_hand"]["counts"] and view["events"][-1]["kind"] == "resultado"
+    assert view["last_hand"]["counts"] and view["events"][-1]["kind"] == "result"
 
 
 def test_the_table_is_read_and_joined_like_any_game(api):
-    game, token = start(api, [HUMAN, bot()], format="mano_a_mano")
+    game, token = start(api, [HUMAN, bot()], format="heads_up")
     view = api.get(f"/api/games/{game}", token).json()
     assert view["me"] == 0 and view["started"] and len(view["my_cards"]) == 15
     spectator = api.get(f"/api/games/{game}").json()
@@ -63,19 +63,19 @@ def test_the_table_is_read_and_joined_like_any_game(api):
 
 
 def test_bad_moves_and_setups(api):
-    game, token = start(api, [HUMAN, bot()], format="mano_a_mano")
+    game, token = start(api, [HUMAN, bot()], format="heads_up")
     path = f"/api/canasta/{game}/play"
-    assert api.post(path, {"kind": "robar"}, "nope").status_code == 403
-    assert api.post(path, {"kind": "robar"}).status_code == 422
+    assert api.post(path, {"kind": "draw"}, "nope").status_code == 403
+    assert api.post(path, {"kind": "draw"}).status_code == 422
     assert api.post(path, {"kind": "mirar"}, token).status_code == 422
-    five_of_gold = {"kind": "tirar", "card": {"number": 5, "suit": "oro"}}
+    five_of_gold = {"kind": "discard", "card": {"number": 5, "suit": "coin"}}
     assert api.post(path, five_of_gold, token).status_code == 422
-    assert api.post(path, {"kind": "tirar"}, token).status_code == 400
+    assert api.post(path, {"kind": "discard"}, token).status_code == 400
     two = [HUMAN, bot()]
-    assert api.post("/api/canasta", {"seats": two}).status_code == 422  # parejas needs four
-    odd = {"seats": two, "format": "mano_a_mano", "target": 700}
+    assert api.post("/api/canasta", {"seats": two}).status_code == 422  # pairs needs four
+    odd = {"seats": two, "format": "heads_up", "target": 700}
     assert api.post("/api/canasta", odd).status_code == 422
-    other = api.post("/api/chancho", {"seats": [HUMAN, bot(), bot()]}).json()["id"]
+    other = api.post("/api/pig", {"seats": [HUMAN, bot(), bot()]}).json()["id"]
     other_token = api.post(f"/api/games/{other}/join", {"seat": 0}).json()["token"]
-    res = api.post(f"/api/canasta/{other}/play", {"kind": "robar"}, other_token)
+    res = api.post(f"/api/canasta/{other}/play", {"kind": "draw"}, other_token)
     assert res.status_code == 404

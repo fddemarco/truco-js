@@ -17,16 +17,16 @@ beforeEach(() => {
 
 describe("a lesson's practice game", () => {
   it("seats the player first, then as many bots as the format takes", () => {
-    const seats = practiceSeats(duel, "Ana", "novato");
+    const seats = practiceSeats(duel, "Ana", "rookie");
     expect(seats).toHaveLength(2);
-    expect(seats[0]).toMatchObject({ kind: "human", name: "Ana", character: "novato" });
+    expect(seats[0]).toMatchObject({ kind: "human", name: "Ana", character: "rookie" });
     expect(seats[1]).toMatchObject({ kind: "bot" });
-    expect(practiceSeats({ ...duel, format: "redonda" }, "Ana", null)).toHaveLength(6);
+    expect(practiceSeats({ ...duel, format: "full_table" }, "Ana", null)).toHaveLength(6);
   });
 
   it("seats the level's rival as a bot this browser plays", async () => {
-    const [, rival] = practiceSeats({ ...duel, rival: "zorro" }, "Ana", null);
-    expect(rival).toMatchObject({ kind: "client_bot", client_bot: "zorro" });
+    const [, rival] = practiceSeats({ ...duel, rival: "fox" }, "Ana", null);
+    expect(rival).toMatchObject({ kind: "client_bot", client_bot: "fox" });
     expect(rival.marker).toBeTruthy();
     const level = LEVELS.find((l) => l.practice.rival)!;
     await startPractice(level);

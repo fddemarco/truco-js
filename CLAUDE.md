@@ -16,18 +16,18 @@ Each fact has one home. Read the one you need, and change it in the same pull re
 | One game, or one part of the app | `.claude/rules/<name>.md`: loaded by itself when a file it is about is read; `ls .claude/rules` |
 | What a file does | its own header comment, never a list in a doc |
 | Which word we use for each thing, and what it means | `docs/vocabulary.md`: read it before naming something |
-| A game's rules (the spec, in Spanish) | `docs/reglamento-<game>.md`; truco's other versions, `docs/truco-variants.md` |
+| A game's rules (the spec) | `docs/rulebook-<game>.md`; truco's other versions, `docs/truco-variants.md` |
 | The files every game has, and how to add one | `docs/adding-a-game.md` |
 | The API | `docs/api.md`, and a game's own routes in `docs/api/<game>.md` |
 | How the UI looks and behaves | `docs/table-design.md`: read it before changing the UI |
 | What a game needs to be at truco's standard, and what is left for the next ones | `docs/next-games-ux.md` |
 | Deploying, the Android app, making art | `docs/deployment.md`, `docs/android.md`, `docs/art-prompts.md` |
-| Truco's story mode, and the script of its comics | `docs/story-mode.md`, `docs/story-script.md`; Novata's, still a plan: `docs/novata-story.md`, `docs/novata-songs.md`, `docs/novata-script.md`, `docs/novata-look.md` |
+| Truco's story mode, and the script of its comics | `docs/story-mode.md`, `docs/story-script.md`; Novice's, still a plan: `docs/novice-story.md`, `docs/novice-songs.md`, `docs/novice-script.md`, `docs/novice-look.md` |
 | Whose it is, and the licences of what others made | `LICENSE`, `docs/licensing.md`: read it before adding a package, a sound, a font or a picture |
 | Voice, camera and the offline tools | `docs/experiments.md` |
 | Why something is the way it is | `docs/adr/` (architecture) and `docs/ui-decisions/` (UI) |
 
-**When two of them disagree:** the code and its tests say what the app does, and a reglamento says what a rule should be.
+**When two of them disagree:** the code and its tests say what the app does, and a rulebook says what a rule should be.
 The decision logs and the bot lab's notes are history: true on their date, not kept up to date. Fix the document that is wrong.
 
 ## How it works
@@ -43,7 +43,7 @@ UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon)   only
 - **The engines and `app/games/` run in the browser too:** they never import FastAPI, SQLModel or the database.
 - **An online game starts as a room** at the game's own link (ADR 0011, 0012).
 - **Truco has two rule modes:** strict (tight rules, for bots) and interactive (a real table, with the engine as referee).
-  Each is played in five formats: `reglamento` and `redonda` (3 v 3), `parejas_pica_pica` and `parejas` (2 v 2), `pica_pica` (1 v 1).
+  Each is played in five formats: `rulebook` and `full_table` (3 v 3), `pairs_pica_pica` and `pairs` (2 v 2), `pica_pica` (1 v 1).
 - **A game registers itself** with files of agreed names. Never write a list of the games, nor an `if` per game, in shared code or in a doc: what one game needs is a field of its entry or a file in its folder.
 - **One-player games** are TypeScript only, with no route or Python engine (ADR 0013).
 - **Two builds:** the site (the developer build, private, with `/dev`) and the Android app (the user build: truco, offline, with a shop).
@@ -51,9 +51,10 @@ UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon)   only
 
 ## Rules
 
-1. **The reglamento is the spec.** Check the rule before changing an engine, cite its number in the code (`(15.1)`), and test it, in each mode it applies to.
+1. **The rulebook is the spec.** Check the rule before changing an engine, cite its number in the code (`(15.1)`), and test it, in each mode it applies to.
 2. **Every backend change has tests.** After changing a route or a model, run `make gen-api`; never edit `schema.d.ts`.
-3. **Game terms stay in Spanish** in every language, in code and in the UI (mano, ronda, envido, truco, parda, quiero, irse al mazo, señas...).
+3. **Everything with a single version is in English:** code, ids, file names, routes, docs, comments and `/dev`. What a player reads is written in both, whole in Spanish and whole in English.
+   Only these words stay in Spanish everywhere: truco, retruco, vale cuatro, envido, real envido, falta envido, flor, contraflor, al resto, quiero, no quiero, son buenas, pica-pica, ancho, and the games escoba, chinchón, conga, burako and generala (ADR `2027-01-02-english-is-the-language-of-the-code.md`).
 4. **Every architectural decision gets an ADR** in its pull request (`docs/adr/README.md`): wide impact, global effect or hard to change. A UI decision goes in `docs/ui-decisions/`, never in the ADRs.
 5. **Nothing that every branch writes to:** an entry in a log is a dated file of its own, listed nowhere. In a list that has to be shared, put the new entry in its place, not at the end.
 6. **Writing these docs:** one sentence per line, lists instead of wide tables. Say what crosses files, what surprises and why; leave out what the code or a file's header already says.
@@ -68,8 +69,8 @@ UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon)   only
 - `make test` (`test-api`, `test-web`), `make lint`, `make fmt`, `make coverage` (with CI's floors).
 - CI runs only the tests that a change can affect, and a release runs them all. `tools/affected.py` picks them by their imports: its header says what a test must do when what it needs isn't an import.
 - `make gen-api`: the frontend's API types. `make migration m="..."` and `make migrate`: the database.
-- `make golden`: record the games the TypeScript sims must replay, after changing the engine of truco, escoba or chinchón. `make shop-prices`: after changing what something costs or pays in fósforos.
+- `make golden`: record the games the TypeScript sims must replay, after changing the engine of truco, escoba or chinchón. `make shop-prices`: after changing what something costs or pays in matchsticks.
 - Logs: `data/logs/app.jsonl` (JSON lines, backend and browser). `data/` is local and gitignored; `make clean` deletes it.
-- A bug report (table menu > Informe de depuración, in the developer build): `cd backend && uv run python -m app.games.inspect report.json [--view SEAT | --logs]`.
+- A bug report (table menu > Report de debug, in the developer build): `cd backend && uv run python -m app.games.inspect report.json [--view SEAT | --logs]`.
 - What only one part needs (bot labs, art, music, words...) is in its rule file. The offline tools are listed in `docs/experiments.md`.
 - Skills: `run-dev`, `add-endpoint`, `add-page`, `bot-lab`.

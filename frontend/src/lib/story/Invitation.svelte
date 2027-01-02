@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { onMount } from "svelte";
   import { fade } from "svelte/transition";
   import { goto } from "$app/navigation";
@@ -9,21 +10,21 @@
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { warmLocalTable } from "$lib/local/server";
   import { profile, updateProfile } from "$lib/profile.svelte";
-  import { dealFriendly, practiceFor } from "./partido";
+  import { dealFriendly, practiceFor } from "./match";
   import ClassScene from "./ClassScene.svelte";
   import SpeechBox from "./SpeechBox.svelte";
   import StoryMap from "./StoryMap.svelte";
   import { comicsOf, decline, startLeague, story, tierOf } from "./story.svelte";
   import { TIER_IDS } from "./tiers";
 
-  // What joins the comic to the map: Roca invites the player to the first league. Whoever says yes
+  // What joins the comic to the map: Rock invites the player to the first league. Whoever says yes
   // hears how it is played, over its map, and starts it. Whoever says no can play his other pupil
   // or have his class, and finds him asking again the next time.
   let { me }: { me: { name: string; character: Character } } = $props();
 
   const id = TIER_IDS[0];
   const tier = tierOf(id);
-  const pupil = tier.rivals[0].name;
+  const pupil = CHARACTER_NAMES[tier.rivals[0].character];
 
   // In a comic they have already met.
   const ASKS = [...(comicsOf(id).length ? [] : ["hello"]), "potential", "ask"];
@@ -51,7 +52,7 @@
     typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let score: ReturnType<typeof scoreScene> | null = null;
-  const sound = () => score?.play("/audio/story/roca.ogg", null);
+  const sound = () => score?.play("/audio/story/rock.ogg", null);
   onMount(() => {
     warmLocalTable();
     score = scoreScene();
@@ -141,7 +142,7 @@
     {/if}
   </div>
   <div class="foot">
-    {#key text}<SpeechBox bind:this={box} who="roca" {text} whole={calm} />{/key}
+    {#key text}<SpeechBox bind:this={box} who="rock" {text} whole={calm} />{/key}
     {#if error}<p class="font-semibold text-red-300" role="alert">{error}</p>{/if}
     <!-- The same room for one button or three: the picture doesn't change its size. -->
     <div class="buttons">

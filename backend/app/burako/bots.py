@@ -1,12 +1,12 @@
 """Burako's server bots, at three levels, each choosing from what its seat may know: its
-tiles, the juegos on the table, the pozo (it is in sight), how many tiles the others hold and
-which ones they took with the pozo.
+tiles, the melds on the table, the pile (it is in sight), how many tiles the others hold and
+which ones they took with the pile.
 
-- `facil`: puts down whatever it can, comodines included, takes only a small pozo that fits
+- `easy`: puts down whatever it can, jokers included, takes only a small pile that fits
   and throws almost any tile.
-- `normal`: takes the pozo when it is worth more than the tiles it brings, keeps the comodines
+- `normal`: takes the pile when it is worth more than the tiles it brings, keeps the jokers
   to finish a canasta or to run out of tiles, and doesn't throw what the next player waits for.
-- `dificil`: weighs what matters most (the pozo, what to put down, what to throw) by dealing
+- `hard`: weighs what matters most (the pile, what to put down, what to throw) by dealing
   the hidden tiles in ways that fit what was seen and playing each choice on for a few turns.
 """
 
@@ -18,29 +18,29 @@ from enum import StrEnum
 from statistics import mean, stdev
 
 from app.burako.game import Hand, Move, Phase
-from app.burako.melds import CANASTA, PURE_BONUS, SMALLEST, Juego, Lay, arrange, extended, takes
+from app.burako.melds import CANASTA, PURE_BONUS, SMALLEST, Combo, Lay, arrange, extended, takes
 from app.burako.tiles import TOP, Tile, order, total, value
 
-WORLDS = 12  # deals of the hidden tiles `dificil` tries
+WORLDS = 12  # deals of the hidden tiles `hard` tries
 ROUNDS = 2  # turns of each player it plays on in each
 THROWS = 4  # the discards it weighs, the best ones at first sight
 SURE = 1.0  # standard errors another choice has to be ahead by
 JUNK = 7  # points a tile that fits nowhere costs
-FEW = 5  # tiles in the hand from which comodines go to run out of them
-LAST_TURNS = 2  # turns of each player left in the mazo when everything goes down
+FEW = 5  # tiles in the hand from which jokers go to run out of them
+LAST_TURNS = 2  # turns of each player left in the stock when everything goes down
 
 
 class BurakoLevel(StrEnum):
-    FACIL = "facil"
+    EASY = "easy"
     NORMAL = "normal"
-    DIFICIL = "dificil"
+    HARD = "hard"
 
 
 def choose(hand: Hand, seat: int, level: BurakoLevel, rng: random.Random) -> Move:
     """The bot's move for `seat`, always one the rules allow."""
-    careless = level == BurakoLevel.FACIL
+    careless = level == BurakoLevel.EASY
     first = _play(hand, seat, careless, rng)
-    if level != BurakoLevel.DIFICIL:
+    if level != BurakoLevel.HARD:
         return first
     others = [m for m in _options(hand, seat, first, rng) if m != first]
     return _search(hand, seat, [first, *others], rng) if others else first
@@ -48,15 +48,15 @@ def choose(hand: Hand, seat: int, level: BurakoLevel, rng: random.Random) -> Mov
 
 def _play(hand: Hand, seat: int, careless: bool, rng: random.Random) -> Move:
     """A move by rules of thumb."""
-    if hand.phase == Phase.ROBAR:
-        wants = bool(hand.pozo) and _wants(hand, seat, careless)
-        return Move("levantar" if wants else "robar")
+    if hand.phase == Phase.DRAW:
+        wants = bool(hand.pile) and _wants(hand, seat, careless)
+        return Move("take" if wants else "draw")
     if hand.can_swap and not careless and _useless(hand, seat, hand.drawn[0]):
-        return Move("cambiar")
+        return Move("swap")
     lays = _lays(hand, seat, careless)
     if lays:
-        return Move("bajar", lays)
-    return Move("tirar", tile=_throws(hand, seat, careless, rng)[0])
+        return Move("lay", lays)
+    return Move("discard", tile=_throws(hand, seat, careless, rng)[0])
 
 
 # --- putting tiles down ---------------------------------------------------------------------
@@ -64,25 +64,25 @@ def _play(hand: Hand, seat: int, careless: bool, rng: random.Random) -> Move:
 
 @dataclass
 class Plan:
-    """A hand being put down: the side's juegos as they would be, what went to each and what
+    """A hand being put down: the side's melds as they would be, what went to each and what
     is left."""
 
-    juegos: list[Juego]
+    combos: list[Combo]
     rest: list[Tile]
     old: int  # the first ones are on the table already
     added: dict[int, list[Tile]] = field(default_factory=dict)
 
     def add(self, i: int, tiles: Sequence[Tile]) -> None:
-        after = extended(self.juegos[i].tiles, tiles)
+        after = extended(self.combos[i].tiles, tiles)
         assert after is not None
-        self.juegos[i] = after
+        self.combos[i] = after
         self.added.setdefault(i, []).extend(tiles)
         self._take(tiles)
 
-    def start(self, juego: Juego) -> None:
-        self.added[len(self.juegos)] = list(juego.tiles)
-        self.juegos.append(juego)
-        self._take(juego.tiles)
+    def start(self, combo: Combo) -> None:
+        self.added[len(self.combos)] = list(combo.tiles)
+        self.combos.append(combo)
+        self._take(combo.tiles)
 
     def _take(self, tiles: Iterable[Tile]) -> None:
         for t in tiles:
@@ -90,12 +90,12 @@ class Plan:
 
     @property
     def canastas(self) -> int:
-        return sum(j.canasta for j in self.juegos)
+        return sum(j.canasta for j in self.combos)
 
     @property
     def points(self) -> int:
         """What the side would have down."""
-        return sum(j.bonus + total(j.tiles) for j in self.juegos)
+        return sum(j.bonus + total(j.tiles) for j in self.combos)
 
     def lays(self) -> tuple[Lay, ...]:
         return tuple(
@@ -104,44 +104,44 @@ class Plan:
 
 
 def _start(hand: Hand, seat: int, more: Sequence[Tile] = ()) -> Plan:
-    """Every tile that goes down without spending a comodín: on the side's juegos first, then
+    """Every tile that goes down without spending a joker: on the side's melds first, then
     in new ones, the longest first."""
     melds = hand.melds[hand.config.team_of(seat)]
-    juegos = [m.juego for m in melds]
-    plan = Plan(juegos, [*hand.hands[seat], *more], len(juegos))
+    combos = [m.combo for m in melds]
+    plan = Plan(combos, [*hand.hands[seat], *more], len(combos))
     _grow(plan)
-    while (juego := _longest(plan.rest)) is not None:
-        plan.start(juego)
+    while (combo := _longest(plan.rest)) is not None:
+        plan.start(combo)
         _grow(plan)
     return plan
 
 
 def _grow(plan: Plan) -> None:
-    """Tiles onto the juegos, the ones closest to a canasta first."""
+    """Tiles onto the melds, the ones closest to a canasta first."""
     by_need = sorted(
-        range(len(plan.juegos)),
-        key=lambda i: (plan.juegos[i].canasta, -len(plan.juegos[i].tiles)),
+        range(len(plan.combos)),
+        key=lambda i: (plan.combos[i].canasta, -len(plan.combos[i].tiles)),
     )
     again = True
     while again:
         again = False
         for i in by_need:
-            wanted = takes(plan.juegos[i])
+            wanted = takes(plan.combos[i])
             found = next((t for t in plan.rest if t in wanted), None)
             while found is not None:
                 plan.add(i, (found,))
                 again = True
-                wanted = takes(plan.juegos[i])
+                wanted = takes(plan.combos[i])
                 found = next((t for t in plan.rest if t in wanted), None)
 
 
-def _longest(tiles: Sequence[Tile]) -> Juego | None:
-    """The longest juego without comodines that `tiles` make, then the one worth the most."""
+def _longest(tiles: Sequence[Tile]) -> Combo | None:
+    """The longest meld without jokers that `tiles` make, then the one worth the most."""
     best: tuple[tuple[int, int], tuple[Tile, ...]] | None = None
     held: dict[str, set[int]] = {}
     same: dict[int, list[Tile]] = {}
     for t in tiles:
-        if not t.comodin:
+        if not t.joker:
             held.setdefault(t.color, set()).add(t.number)
             if t.number != 2:
                 same.setdefault(t.number, []).append(t)
@@ -172,49 +172,49 @@ def _wilds(plan: Plan) -> list[Tile]:
 
 
 def _finish(plan: Plan) -> None:
-    """A comodín on the juego of six that it makes a canasta."""
-    for i, juego in enumerate(plan.juegos):
+    """A joker on the meld of six that it makes a canasta."""
+    for i, combo in enumerate(plan.combos):
         wilds = _wilds(plan)
-        if wilds and juego.pure and len(juego.tiles) == CANASTA - 1:
+        if wilds and combo.pure and len(combo.tiles) == CANASTA - 1:
             plan.add(i, wilds[:1])
             _grow(plan)
             return
 
 
 def _spend(plan: Plan) -> None:
-    """Every comodín that can go down: with two tiles that wait for a third, as a pierna of
-    twos, or on the juego that loses the least."""
+    """Every joker that can go down: with two tiles that wait for a third, as a group of
+    twos, or on the meld that loses the least."""
     while wilds := _wilds(plan):
         wild = wilds[0]
         new = _pair(plan.rest, wild) or arrange(wilds[:SMALLEST])
         if new is not None:
             plan.start(new)
         else:
-            open_ = [i for i, j in enumerate(plan.juegos) if j.pure and extended(j.tiles, (wild,))]
+            open_ = [i for i, j in enumerate(plan.combos) if j.pure and extended(j.tiles, (wild,))]
             if not open_:
                 return
-            plan.add(min(open_, key=lambda i: _spoils(plan.juegos[i])), (wild,))
+            plan.add(min(open_, key=lambda i: _spoils(plan.combos[i])), (wild,))
         _grow(plan)
 
 
-def _spoils(juego: Juego) -> float:
-    """What a comodín takes from a juego without one: the pure canasta it is, or may be."""
-    size = len(juego.tiles)
+def _spoils(combo: Combo) -> float:
+    """What a joker takes from a meld without one: the pure canasta it is, or may be."""
+    size = len(combo.tiles)
     if size >= CANASTA:
         return PURE_BONUS
     return -50 if size == CANASTA - 1 else size
 
 
-def _pair(rest: Sequence[Tile], wild: Tile) -> Juego | None:
-    """Two tiles of the hand that make a juego with `wild`, the ones worth the most."""
+def _pair(rest: Sequence[Tile], wild: Tile) -> Combo | None:
+    """Two tiles of the hand that make a meld with `wild`, the ones worth the most."""
     plain = [t for t in rest if not t.wild]
-    best: Juego | None = None
+    best: Combo | None = None
     for i, a in enumerate(plain):
         for b in plain[i + 1 :]:
             if a.number == b.number or (a.color == b.color and _apart(a, b) <= 2):
-                juego = arrange((a, b, wild))
-                if juego and (best is None or total(juego.tiles) > total(best.tiles)):
-                    best = juego
+                combo = arrange((a, b, wild))
+                if combo and (best is None or total(combo.tiles) > total(best.tiles)):
+                    best = combo
     return best
 
 
@@ -235,11 +235,11 @@ def _lays(hand: Hand, seat: int, careless: bool) -> tuple[Lay, ...]:
     if not plan.canastas:
         _finish(plan)
     if _wilds(plan):
-        last = len(hand.mazo) <= LAST_TURNS * hand.config.players
+        last = len(hand.stock) <= LAST_TURNS * hand.config.players
         all_in = _start(hand, seat)
         _spend(all_in)
         out = len(all_in.rest) <= 1 and (not bought or all_in.canastas > 0)
-        # Few tiles left: to the muerto sooner, or a canasta needs whatever there is.
+        # Few tiles left: to the pot sooner, or a canasta needs whatever there is.
         held = hand.hands[seat] if bought else all_in.rest
         few = len(held) <= FEW - 2 and not (bought and plan.canastas)
         if out or last or few:
@@ -248,7 +248,7 @@ def _lays(hand: Hand, seat: int, careless: bool) -> tuple[Lay, ...]:
 
 
 def _allowed(hand: Hand, seat: int, plan: Plan) -> tuple[Lay, ...]:
-    """The plan's juegos, or as many of them as leave two tiles to go on if the seat can't run
+    """The plan's melds, or as many of them as leave two tiles to go on if the seat can't run
     out of them (U8.3)."""
     lays = list(plan.lays())
     while lays and hand.refusal(seat, lays) is not None:
@@ -263,7 +263,7 @@ def _allowed(hand: Hand, seat: int, plan: Plan) -> tuple[Lay, ...]:
 
 
 def _shorter(hand: Hand, seat: int, lay: Lay) -> Iterable[Lay]:
-    """`lay` with one tile less, where the juego still takes it."""
+    """`lay` with one tile less, where the meld still takes it."""
     assert lay.meld is not None
     old = hand.melds[hand.config.team_of(seat)][lay.meld].tiles
     for i in range(len(lay.tiles)):
@@ -272,37 +272,37 @@ def _shorter(hand: Hand, seat: int, lay: Lay) -> Iterable[Lay]:
             yield Lay(tiles, lay.meld)
 
 
-# --- the pozo -------------------------------------------------------------------------------
+# --- the pile -------------------------------------------------------------------------------
 
 
 def _wants(hand: Hand, seat: int, careless: bool) -> bool:
-    """Whether the pozo is worth taking: what goes down thanks to it against the tiles that
+    """Whether the pile is worth taking: what goes down thanks to it against the tiles that
     stay in the hand."""
-    if len(hand.pozo) == 1 and not _helps(hand, seat, careless):
+    if len(hand.pile) == 1 and not _helps(hand, seat, careless):
         return False
-    without, with_it = _start(hand, seat), _start(hand, seat, hand.pozo)
-    down = len(hand.pozo) - (len(with_it.rest) - len(without.rest))
+    without, with_it = _start(hand, seat), _start(hand, seat, hand.pile)
+    down = len(hand.pile) - (len(with_it.rest) - len(without.rest))
     if careless:
-        return down > 0 and len(hand.pozo) <= 4
-    junk = len(hand.pozo) - down
+        return down > 0 and len(hand.pile) <= 4
+    junk = len(hand.pile) - down
     gain = with_it.points - without.points
-    stays = list((Counter(hand.pozo) & Counter(with_it.rest)).elements())
+    stays = list((Counter(hand.pile) & Counter(with_it.rest)).elements())
     for t in stays:
         gain += value(t) if t.wild else 5 * min(2, _friends(t, with_it.rest))
     cost = JUNK
     team = hand.config.team_of(seat)
     if len(without.rest) <= 3 and (not hand.bought[team] or without.canastas):
         cost *= 2  # about to run out of tiles
-    if len(hand.mazo) <= LAST_TURNS * hand.config.players:
+    if len(hand.stock) <= LAST_TURNS * hand.config.players:
         cost *= 2
     return gain - cost * junk > 4
 
 
 def _helps(hand: Hand, seat: int, careless: bool) -> bool:
-    """Whether something goes down after taking the pozo. Two bots that took a single tile
-    only to keep it could trade it for ever, without touching the mazo."""
+    """Whether something goes down after taking the pile. Two bots that took a single tile
+    only to keep it could trade it for ever, without touching the stock."""
     after = hand.copy()
-    after.play(seat, Move("levantar"))
+    after.play(seat, Move("take"))
     return bool(_lays(after, seat, careless))
 
 
@@ -334,8 +334,8 @@ def _throws(hand: Hand, seat: int, careless: bool, rng: random.Random) -> list[T
     if careless:
         return sorted(options, key=lambda t: (t.wild, rng.random()))
     team = hand.config.team_of(seat)
-    rivals = [m.juego for m in hand.melds[1 - team]]
-    ours = [m.juego for m in hand.melds[team]]
+    rivals = [m.combo for m in hand.melds[1 - team]]
+    ours = [m.combo for m in hand.melds[team]]
     held = hand.hands[seat]
     known = hand.known[(seat + 1) % hand.config.players]
 
@@ -359,19 +359,19 @@ def _throws(hand: Hand, seat: int, careless: bool, rng: random.Random) -> list[T
 def _options(hand: Hand, seat: int, first: Move, rng: random.Random) -> list[Move]:
     """The choices worth weighing against `first`, what the rules of thumb say."""
     match first.kind:
-        case "robar" | "levantar":
-            worth_it = len(hand.pozo) > 1 or (hand.pozo and _helps(hand, seat, False))
-            return [Move("robar"), Move("levantar")] if worth_it else []
-        case "tirar":
-            return [Move("tirar", tile=t) for t in _throws(hand, seat, False, rng)[:THROWS]]
-        case "bajar":
+        case "draw" | "take":
+            worth_it = len(hand.pile) > 1 or (hand.pile and _helps(hand, seat, False))
+            return [Move("draw"), Move("take")] if worth_it else []
+        case "discard":
+            return [Move("discard", tile=t) for t in _throws(hand, seat, False, rng)[:THROWS]]
+        case "lay":
             plain, spent = _start(hand, seat), _start(hand, seat)
             _spend(spent)
-            out = [Move("tirar", tile=_throws(hand, seat, False, rng)[0])]
+            out = [Move("discard", tile=_throws(hand, seat, False, rng)[0])]
             for plan in (plain, spent):
                 lays = _allowed(hand, seat, plan)
                 if lays:
-                    out.append(Move("bajar", lays))
+                    out.append(Move("lay", lays))
             return out
         case _:
             return []
@@ -400,7 +400,7 @@ def _deal_hidden(hand: Hand, seat: int, rng: random.Random) -> Hand:
     the ones everyone knows they hold."""
     world = hand.copy()
     others = [s for s in range(hand.config.players) if s != seat]
-    hidden = [*hand.mazo, *(t for muerto in hand.muertos for t in muerto)]
+    hidden = [*hand.stock, *(t for pot in hand.pots for t in pot)]
     for s in others:
         rest = list(hand.hands[s])
         for t in hand.known[s]:
@@ -411,8 +411,8 @@ def _deal_hidden(hand: Hand, seat: int, rng: random.Random) -> Hand:
     for s in others:
         need = len(hand.hands[s]) - len(hand.known[s])
         world.hands[s] = [*hand.known[s], *(hidden.pop() for _ in range(need))]
-    world.muertos = [[hidden.pop() for _ in muerto] for muerto in hand.muertos]
-    world.mazo = hidden
+    world.pots = [[hidden.pop() for _ in pot] for pot in hand.pots]
+    world.stock = hidden
     return world
 
 
@@ -434,10 +434,10 @@ def _play_on(world: Hand, seat: int, move: Move, rng: random.Random) -> float:
 def _stands(hand: Hand, team: int) -> float:
     """What a side's position is worth in the middle of a hand."""
     config = hand.config
-    juegos = [m.juego for m in hand.melds[team]]
-    points = float(sum(j.bonus + total(j.tiles) for j in juegos))
-    room = min(1.0, len(hand.mazo) / (6 * config.players))  # the turns left to use
-    for j in juegos:
+    combos = [m.combo for m in hand.melds[team]]
+    points = float(sum(j.bonus + total(j.tiles) for j in combos))
+    room = min(1.0, len(hand.stock) / (6 * config.players))  # the turns left to use
+    for j in combos:
         missing = CANASTA - len(j.tiles)
         if missing > 0:
             points += room * (120 if j.pure else 70) * (0.0, 0.6, 0.35, 0.15, 0.05)[missing]
@@ -445,6 +445,6 @@ def _stands(hand: Hand, team: int) -> float:
     points -= (1 - 0.6 * room) * sum(total(x) for x in hands)
     if not hand.bought[team]:
         points -= 100 * (1 - 0.5 * room) + 6 * min(len(x) for x in hands)
-    elif any(j.canasta for j in juegos):
+    elif any(j.canasta for j in combos):
         points += room * max(0, 60 - 8 * min(len(x) for x in hands))
     return points

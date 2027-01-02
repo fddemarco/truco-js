@@ -5,7 +5,7 @@ import type { Step } from "./levels";
 import { CIRCLE_WINS, GUESSES } from "./paper";
 import { SEMINAR } from "./seminar";
 import {
-  afterSena,
+  afterSignal,
   afterSilence,
   against,
   answersToEnvido,
@@ -23,13 +23,13 @@ import {
 } from "./theory";
 import {
   acceptValue,
-  partidoChance,
-  pTantoAtLeast,
+  matchChance,
+  pTallyAtLeast,
   scoreBreakEven,
-  tantoDistribution,
+  tallyDistribution,
 } from "./truco";
 
-const steps = (id: string) => SEMINAR.find((level) => level.id === `seminario-${id}`)!.steps;
+const steps = (id: string) => SEMINAR.find((level) => level.id === `seminar-${id}`)!.steps;
 /** What a question marks as right, in English. */
 function answerOf(id: string, prompt: RegExp): string {
   const step = steps(id).find(
@@ -42,57 +42,57 @@ const said = (id: string) => JSON.stringify(steps(id));
 describe("the seminar's questions", () => {
   it("counts the hands that are left", () => {
     expect(hiddenDeals(1, 0)).toBe(7770);
-    expect(answerOf("juego", /played a card/)).toBe(String(hiddenDeals(1, 1)));
+    expect(answerOf("game", /played a card/)).toBe(String(hiddenDeals(1, 1)));
     expect(hiddenDeals(1, 3)).toBe(1);
     // Two partners and three rivals: 37! / (3!⁵ · 22!).
     expect(hiddenDeals(5, 0) / 1.575e18).toBeCloseTo(1, 2);
   });
 
-  it("asks for as much envido as partido", () => {
+  it("asks for as much envido as match", () => {
     const bar = faltaBreakEven(10, 10, edgeFor(0.86, 10));
-    expect(answerOf("precio", /86%/)).toBe(`${Math.round(bar * 100)}%`);
+    expect(answerOf("price", /86%/)).toBe(`${Math.round(bar * 100)}%`);
     expect(faltaBreakEven(10, 10, edgeFor(0.3, 10))).toBeLessThan(0.3);
-    expect(answerOf("precio", /much better/)).toBe("Quiero");
+    expect(answerOf("price", /much better/)).toBe("Quiero");
   });
 
-  it("doesn't tell two players apart with 10 partidos", () => {
+  it("doesn't tell two players apart with 10 matches", () => {
     expect(marginOf(0.6, 5)).toBeCloseTo(0.3, 2);
-    expect(answerOf("suerte", /6 of 10/)).toBe("There is no telling");
+    expect(answerOf("luck", /6 of 10/)).toBe("There is no telling");
   });
 
   it("doesn't judge a quiero by how it went", () => {
     expect(acceptValue(0.4, 2)).toBeCloseTo(-0.4);
     expect(acceptValue(0.4, 2)).toBeGreaterThan(-1);
-    expect(answerOf("jugadas", /40%/)).toMatch(/^No/);
+    expect(answerOf("moves", /40%/)).toMatch(/^No/);
   });
 
   it("doubts a rival who lies one time in five", () => {
-    expect(afterSena(0.2)).toBeCloseTo(0.31, 2);
-    expect(answerOf("senas", /1 of every 5/)).toBe("That they are lying");
+    expect(afterSignal(0.2)).toBeCloseTo(0.31, 2);
+    expect(answerOf("signals", /1 of every 5/)).toBe("That they are lying");
   });
 
   it("accepts the falta of whoever raises with anything, and not that of a 31", () => {
-    const dist = tantoDistribution();
-    const wins = 1 - pTantoAtLeast(dist, 28); // mano: 27 ties are yours (11.6)
+    const dist = tallyDistribution();
+    const wins = 1 - pTallyAtLeast(dist, 28); // hand: 27 ties are yours (11.6)
     expect(wins).toBeCloseTo(0.83, 2);
-    // Refusing gives the 2 points of the envido (Anexo B).
-    expect(partidoChance(0, 2)).toBeLessThan(0.5);
-    expect(wins).toBeGreaterThan(partidoChance(0, 2));
-    expect(answerOf("explotable", /27 as mano/)).toBe("Quiero");
+    // Refusing gives the 2 points of the envido (Annex B).
+    expect(matchChance(0, 2)).toBeLessThan(0.5);
+    expect(wins).toBeGreaterThan(matchChance(0, 2));
+    expect(answerOf("exploitable", /27 leading/)).toBe("Quiero");
   });
 
   it("raises a 20 to falta against whoever only accepts with 31", () => {
-    expect(said("explotable")).toContain("31 or more");
+    expect(said("exploitable")).toContain("31 or more");
     const { falta, accept, refuse } = answersToEnvido(20, 20, 31);
     expect(falta).toBeGreaterThan(Math.max(accept, refuse));
   });
 
   it("says what the paper measured", () => {
     for (const number of ["72.6%", "73.8%", "73.6%", "26.9%", "65.7%", "70.1%"]) {
-      expect(said("explotable")).toContain(number);
+      expect(said("exploitable")).toContain(number);
       expect(paper).toContain(number);
     }
-    expect(said("red")).toContain("91.7% to 81.7%");
+    expect(said("network")).toContain("91.7% to 81.7%");
     expect(paper).toContain("from 91.7% to 81.7%");
     expect(paper).toContain("13,258");
     // 370 inputs, two layers of 32 and 10 moves, each with its bias.
@@ -105,15 +105,15 @@ describe("the seminar's questions", () => {
 
 describe("the theory", () => {
   it("keeps equals equal, and mirrors an edge", () => {
-    expect(partidoChance(7, 7)).toBeCloseTo(0.5);
-    expect(partidoChance(3, 9, 0.2)).toBeCloseTo(1 - partidoChance(9, 3, -0.2));
-    expect(partidoChance(10, 10, edgeFor(0.7, 10))).toBeCloseTo(0.7, 1);
+    expect(matchChance(7, 7)).toBeCloseTo(0.5);
+    expect(matchChance(3, 9, 0.2)).toBeCloseTo(1 - matchChance(9, 3, -0.2));
+    expect(matchChance(10, 10, edgeFor(0.7, 10))).toBeCloseTo(0.7, 1);
     // The truco's bar moves much less than the falta's.
     const edge = edgeFor(0.86, 10);
     expect(scoreBreakEven(10, 10, 2, 1, edge)).toBeLessThan(0.4);
   });
 
-  it("has no falta for the partido in the buenas", () => {
+  it("has no falta for the match in the upper half", () => {
     expect(() => faltaBreakEven(16, 3)).toThrow();
     expect(() => answersToEnvido(25, 20, 28, 14)).toThrow();
   });
@@ -159,7 +159,7 @@ describe("the theory", () => {
   });
 
   it("learns from a silence, more the better one looks", () => {
-    expect(afterSena(0)).toBe(1);
+    expect(afterSignal(0)).toBe(1);
     expect(afterSilence(0, 0)).toBeCloseTo(HOLDS_ONE);
     expect(afterSilence(1, 0)).toBe(0);
     expect(afterSilence(0.8, 0)).toBeLessThan(afterSilence(0.4, 0));
@@ -170,7 +170,7 @@ describe("the theory", () => {
     // With 33, a rival who folds nearly everything is paid better with a quiero.
     expect(faltaPaysFrom(33, 20)).toBeNull();
     expect(answersToEnvido(20, 20, 20).fold).toBe(0);
-    expect(answersToEnvido(20, 20, 20).falta).toBe(0); // ties are the mano's (11.6)
+    expect(answersToEnvido(20, 20, 20).falta).toBe(0); // ties are the hand's (11.6)
   });
 
   it("leaves nobody an edge at the equilibrium of the circle", () => {

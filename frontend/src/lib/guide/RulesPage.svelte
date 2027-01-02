@@ -4,7 +4,7 @@
   import type { Guide } from "./guide";
   import GuideView from "./GuideView.svelte";
 
-  // A game's rules page: its guide over its reglamento, in the reader's language.
+  // A game's rules page: its guide over its rulebook, in the reader's language.
   let {
     name,
     home,

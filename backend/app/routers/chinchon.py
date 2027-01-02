@@ -22,34 +22,34 @@ CREATE_EXAMPLES: dict[str, Example] = {
             "seats": [
                 {"kind": "human", "name": "Ana"},
                 {"kind": "bot", "level": "normal"},
-                {"kind": "bot", "level": "dificil"},
-                {"kind": "bot", "level": "facil"},
+                {"kind": "bot", "level": "hard"},
+                {"kind": "bot", "level": "easy"},
             ],
         },
     },
     "two": {
-        "summary": "One against one, 40 cards, 101, with reenganche",
+        "summary": "One against one, 40 cards, 101, with rejoin",
         "value": {
             "seats": [{"kind": "human"}, {"kind": "human"}],
             "deck": 40,
             "limit": 101,
-            "reenganche": True,
+            "rejoin": True,
         },
     },
 }
 
 PLAY_EXAMPLES: dict[str, Example] = {
     "draw": {
-        "summary": "Take the pozo's top card",
-        "value": {"kind": "robar", "source": "pozo"},
+        "summary": "Take the pile's top card",
+        "value": {"kind": "draw", "source": "pile"},
     },
     "throw": {
-        "summary": "Throw a card to the pozo",
-        "value": {"kind": "tirar", "card": {"number": 12, "suit": "espada"}},
+        "summary": "Throw a card to the pile",
+        "value": {"kind": "discard", "card": {"number": 12, "suit": "sword"}},
     },
     "cut": {
         "summary": "Cut, putting a card face down",
-        "value": {"kind": "cortar", "card": {"number": 3, "suit": "oro"}},
+        "value": {"kind": "cut", "card": {"number": 3, "suit": "coin"}},
     },
 }
 
@@ -68,10 +68,10 @@ def new_game(
     body: Annotated[ChinchonCreate, Body(openapi_examples=CREATE_EXAMPLES)],
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
-    """A new chinchón partida for 2 to 4 players, one entry per seat (bots with a `level`:
-    `facil`, `normal`, `dificil`), with its options: the `deck` (50 with two comodines, 48 or
-    40), the `limit` (100 or 101), `menos_diez` and `reenganche`. Human seats are taken with
-    `POST /api/games/{game_id}/join`; the partida starts once all of them are."""
+    """A new chinchón match for 2 to 4 players, one entry per seat (bots with a `level`:
+    `easy`, `normal`, `hard`), with its options: the `deck` (50 with two jokers, 48 or
+    40), the `limit` (100 or 101), `minus_ten` and `rejoin`. Human seats are taken with
+    `POST /api/games/{game_id}/join`; the match starts once all of them are."""
     return create_game(body, creator)
 
 
@@ -85,9 +85,9 @@ def play(
     body: Annotated[ChinchonPlay, Body(openapi_examples=PLAY_EXAMPLES)],
     token: SeatToken,
 ) -> ChinchonView:
-    """On your turn, `robar` from the `mazo` or the `pozo`, then `tirar` a card to the pozo
-    (not a comodín, nor the card just taken from the pozo) or `cortar` putting a card face
-    down, when what is left out of your juegos adds up to 5 or less. The view's `moves` are
+    """On your turn, `draw` from the `stock` or the `pile`, then `discard` a card to the pile
+    (not a joker, nor the card just taken from the pile) or `cut` putting a card face
+    down, when what is left out of your melds adds up to 5 or less. The view's `moves` are
     the legal ones (a cut's with the points it leaves). Answers with the table after the move
     and the bots after it. Another game's table is 404 here."""
     return run_game(game_id, lambda g: as_kind(g, ChinchonSession).play(token, body), body.since)

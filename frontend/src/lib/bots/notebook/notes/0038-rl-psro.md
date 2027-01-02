@@ -9,14 +9,14 @@ PSRO step: training rl-magnet against the Nash mixture of the population meta-ga
 ## Command
 
 ```
-pnpm lab rl --iterations 12 --updates 30 --batch 400 --partidos 1 --memory 1 --nash 1 --nash-from population --magnet 0.5 --init rl-magnet --lr 0.002 --ema 0.98 --self 0.1 --league 0.1 --pool rl-maniac2-mem,rl-pfsp,es-pfsp,rl-league,rl-magnet,hunter,hunter2,hunter3,odds2-pool-1,smart-tuned-1,maniac --eval-pool rl-maniac2-mem,rl-pfsp,es-pfsp,rl-league,rl-magnet,hunter,hunter2,hunter3,odds2-pool-1,smart-tuned-1,maniac --gate rl-magnet --seed 38 --workers 2 --slug rl-psro --hypothesis 'PSRO step: training rl-magnet against the Nash mixture of the population meta-game (rl-magnet 35%, hunter3 45%, maniac 20%, from a round robin of 11 champions, exploiters and pool bots) beats rl-magnet over that population and leaves a policy a fresh hunter exploits less than rl-magnet'\''s.'
+pnpm lab rl --iterations 12 --updates 30 --batch 400 --matches 1 --memory 1 --nash 1 --nash-from population --magnet 0.5 --init rl-magnet --lr 0.002 --ema 0.98 --self 0.1 --league 0.1 --pool rl-maniac2-mem,rl-pfsp,es-pfsp,rl-league,rl-magnet,hunter,hunter2,hunter3,odds2-pool-1,smart-tuned-1,maniac --eval-pool rl-maniac2-mem,rl-pfsp,es-pfsp,rl-league,rl-magnet,hunter,hunter2,hunter3,odds2-pool-1,smart-tuned-1,maniac --gate rl-magnet --seed 38 --workers 2 --slug rl-psro --hypothesis 'PSRO step: training rl-magnet against the Nash mixture of the population meta-game (rl-magnet 35%, hunter3 45%, maniac 20%, from a round robin of 11 champions, exploiters and pool bots) beats rl-magnet over that population and leaves a policy a fresh hunter exploits less than rl-magnet'\''s.'
 ```
 
 ## Results
 
-Gate: rl-magnet; eval: 2,000 duplicate partido pairs per opponent, seed 7, over rl-maniac2-mem, rl-pfsp, es-pfsp, rl-league, rl-magnet, hunter, hunter2, hunter3, odds2-pool-1, smart-tuned-1, maniac.
+Gate: rl-magnet; eval: 2,000 duplicate match pairs per opponent, seed 7, over rl-maniac2-mem, rl-pfsp, es-pfsp, rl-league, rl-magnet, hunter, hunter2, hunter3, odds2-pool-1, smart-tuned-1, maniac.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
+| Iteration | Hands trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot        |
 | --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | --------------- |
 | 1         | 144,140       | -0.000      | 0.29    | 53.6%             | +0.2% +/- 0.1    | yes (league 1)  |
 | 2         | 290,792       | -0.002      | 0.29    | 53.9%             | +0.4% +/- 0.1    | yes (league 2)  |

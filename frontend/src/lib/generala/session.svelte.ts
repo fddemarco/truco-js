@@ -1,5 +1,5 @@
 /**
- * A generala partida in this browser: the table kit's session (`$lib/table`) plus its two moves
+ * A generala match in this browser: the table kit's session (`$lib/table`) plus its two moves
  * (roll, write a box) and its beats: every roll takes as long as the dice need to land, and a
  * box written, the time to read it.
  */
@@ -31,14 +31,14 @@ export function stepBeat(
   shaken: number | null = null,
 ): GeneralaBeat {
   const at = timesOf("generala", TIMES, paceOf(profile.timing));
-  const kind = step.events[0]?.kind ?? "reparto";
+  const kind = step.events[0]?.kind ?? "deal";
   const mine = step.seat === me;
-  const think = kind === "reparto" || mine ? 0 : at.think;
+  const think = kind === "deal" || mine ? 0 : at.think;
   let ms = at.start;
-  if (kind === "tirar") {
+  if (kind === "roll") {
     ms = 1000 * paceAt(step.view) * tossLeft(mine ? shaken : null) + (mine ? 0 : at.look);
-    if (step.events.some((e) => e.kind === "servida")) ms += at.servida;
-  } else if (kind === "anotar") ms = mine ? 0 : at.write;
+    if (step.events.some((e) => e.kind === "served")) ms += at.served;
+  } else if (kind === "write") ms = mine ? 0 : at.write;
   return {
     id: nextId++,
     seat: step.seat ?? null,
@@ -67,7 +67,7 @@ export class GeneralaSession extends TableSession<GeneralaView, GeneralaBeat> {
 
   protected override land(b: GeneralaBeat): void {
     super.land(b);
-    if (b.kind === "anotar") sound("card");
+    if (b.kind === "write") sound("card");
   }
 
   /** Nothing is hidden, so sharing a device needs no curtain: the turn just goes on. */
@@ -83,12 +83,12 @@ export class GeneralaSession extends TableSession<GeneralaView, GeneralaBeat> {
 
   async roll(keep: number[]): Promise<void> {
     this.shaking = performance.now();
-    await this.move({ kind: "tirar", keep });
+    await this.move({ kind: "roll", keep });
     this.shaking = null;
   }
 
   write(box: Box): Promise<void> {
-    return this.move({ kind: "anotar", box });
+    return this.move({ kind: "write", box });
   }
 
   private async move(body: Pick<GeneralaPlay, "kind"> & Partial<GeneralaPlay>): Promise<void> {

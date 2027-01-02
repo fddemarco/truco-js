@@ -13,20 +13,14 @@
     SWEEP_MS,
     type Beat,
   } from "$lib/animation";
-  import {
-    avatarSrc,
-    CHARACTER_NAMES,
-    SENAS,
-    SPOTS,
-    type BodySpot,
-    type Sena,
-  } from "$lib/avatar/avatar";
+  import { avatarSrc, SIGNALS, SPOTS, type BodySpot, type Signal } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import type { Suit } from "$lib/cards";
   import {
     inSwipeZone,
     keptSlots,
     MOBILE_QUERY,
-    SenaPress,
+    SignalPress,
     SIDEWAYS_QUERY,
     swipeDirection,
     type TableLayout,
@@ -49,13 +43,13 @@
   import { DEVELOPER } from "$lib/flags";
   import { downloadReport } from "$lib/table/debugReport";
   import { tableExit } from "$lib/table/exit";
-  import { senaMove, senasInGame } from "$lib/inputs";
-  import { actionForKey, commandForCode, keyLabel, senaForCode } from "$lib/keys";
+  import { signalMove, signalsInGame } from "$lib/inputs";
+  import { actionForKey, commandForCode, keyLabel, signalForCode } from "$lib/keys";
   import { playedCardSize, SPREAD, spreadNudge, STACK_DX, STACK_DY } from "$lib/playedCards";
   import { bindings, profile, updateProfile } from "$lib/profile.svelte";
   import { appScreen, toggleFullscreen } from "$lib/screen.svelte";
-  import { SenaDisplay } from "$lib/senas/timing";
-  import { BOT_SENA_MS, WaitingSenas } from "$lib/senas/waiting";
+  import { SignalDisplay } from "$lib/signals/timing";
+  import { BOT_SIGNAL_MS, WaitingSignals } from "$lib/signals/waiting";
   import { off } from "$lib/view";
   import ActionPanel from "./ActionPanel.svelte";
   import Hand from "./Hand.svelte";
@@ -67,14 +61,14 @@
   import PanelDialog from "./PanelDialog.svelte";
   import SettingsDialog from "$lib/settings/SettingsDialog.svelte";
   import { settingsAt, type SettingsTab } from "$lib/settings/settings";
-  import Mazo from "./Mazo.svelte";
+  import Deck from "./Deck.svelte";
   import PlayingCard from "./PlayingCard.svelte";
   import { describeEvent, said } from "$lib/eventText";
   import Scoreboard from "./Scoreboard.svelte";
   import SeatBadge from "./SeatBadge.svelte";
   import GazeMarker from "./GazeMarker.svelte";
-  import SenaBar from "./SenaBar.svelte";
-  import SenaTray from "./SenaTray.svelte";
+  import SignalBar from "./SignalBar.svelte";
+  import SignalTray from "./SignalTray.svelte";
   import TableInputs from "./TableInputs.svelte";
   import MascotFloor from "$lib/mascots/MascotFloor.svelte";
 
@@ -82,24 +76,24 @@
     view: GameView;
     /** The seat whose eyes the camera uses: the viewer's, or seat 0 for spectators. */
     viewer: number;
-    /** server clock − local clock, to time señas. */
+    /** server clock − local clock, to time signals. */
     offset?: number;
     /** The move being animated, if any. */
     beat?: Beat | null;
     /** The beat's player is still thinking: its move isn't on the table yet. */
     thinking?: boolean;
-    /** On a new deal, the seats that had cards on the table: they go back to the mazo first. */
+    /** On a new deal, the seats that had cards on the table: they go back to the deck first. */
     swept?: number[];
     /** Moves are still being animated: the table is behind, so nothing can be played. */
     busy?: boolean;
     onAct: (action: GameAction) => void;
-    /** The next deal, between manos: who cuts, whether it's this device, when it happens. */
+    /** The next deal, between hands: who cuts, whether it's this device, when it happens. */
     nextDeal?: { endsAt: number } | null;
-    onSena?: (sena: Sena, spot: BodySpot, durationMs: number) => void;
-    /** The face a seat makes that is no seña of the game (a rival's in the story). */
-    face?: { seat: number; sena: Sena } | null;
-    /** The viewer made a seña that is only a face (`onlyFaces`), and for how long. */
-    onFace?: (sena: Sena, durationMs: number) => void;
+    onSignal?: (signal: Signal, spot: BodySpot, durationMs: number) => void;
+    /** The face a seat makes that is no signal of the game (a rival's in the story). */
+    face?: { seat: number; signal: Signal } | null;
+    /** The viewer made a signal that is only a face (`onlyFaces`), and for how long. */
+    onFace?: (signal: Signal, durationMs: number) => void;
     /** The camera turned to another player across. */
     onLook?: (seat: number) => void;
     /** The seats this same person plays (their whole team), the viewer's included. */
@@ -120,7 +114,7 @@
     busy = false,
     onAct,
     nextDeal = null,
-    onSena,
+    onSignal,
     face = null,
     onFace,
     onLook,
@@ -137,8 +131,8 @@
   const sidewaysQuery = new MediaQuery(SIDEWAYS_QUERY, false);
   const mobile = $derived(layout ? layout === "mobile" : phone.current);
   const sideways = $derived(mobile && !layout && sidewaysQuery.current);
-  // The phone's panels, one at a time: the menu, the señas.
-  let sheet = $state<"menu" | "senas" | null>(null);
+  // The phone's panels, one at a time: the menu, the signals.
+  let sheet = $state<"menu" | "signals" | null>(null);
 
   let now = $state(Date.now());
   onMount(() => {
@@ -146,7 +140,7 @@
     return () => clearInterval(id);
   });
 
-  // The end of the partido: once the last move has played out.
+  // The end of the match: once the last move has played out.
   const gameOver = $derived(!!view.result && !busy);
 
   // The move is the viewer's (once the table has caught up).
@@ -176,7 +170,7 @@
   let focus = $state(0);
   let focusedFor = -1;
   $effect(() => {
-    // A new viewer (a mate) looks at their partner across first, whose señas are for them, so
+    // A new viewer (a mate) looks at their partner across first, whose signals are for them, so
     // nobody has to turn to see them; with none across, straight ahead.
     if (viewer !== focusedFor) {
       focusedFor = viewer;
@@ -190,7 +184,7 @@
   /** Whether a seat's face stands out: the acting seat's, and who they are turned to. */
   const lookOf = (seat: number): "focus" | "dim" =>
     (seat === viewer && view.me !== null) || (!fixed && seat === focus) ? "focus" : "dim";
-  /** Pica-pica: whether a seat plays the duelo on the table (15.2) or waits it out, dimmed. */
+  /** Pica-pica: whether a seat plays the duel on the table (15.2) or waits it out, dimmed. */
   const duelOf = (seat: number): "in" | "out" | null =>
     view.duel ? (view.duel.includes(seat) ? "in" : "out") : null;
   /** What a click on a face does: turns to that player, if the acting seat faces them. */
@@ -217,7 +211,7 @@
   }
 
   // Where things are, for cards flying between them: measured from the layout itself (the
-  // seats and the mazo sit in the grid), in % of the scene that holds the flying cards.
+  // seats and the deck sit in the grid), in % of the scene that holds the flying cards.
   let camera = $state<HTMLElement>();
   function spot(selector: string): { x: number; y: number } {
     const el = camera?.querySelector(selector);
@@ -230,7 +224,7 @@
     };
   }
   const seatSpot = (seat: number) => spot(`[data-testid="seat-${seat}"]`);
-  const mazoSpot = () => spot('[data-testid="mazo"]');
+  const deckSpot = () => spot('[data-testid="deck"]');
   // The played cards: sized from the room the felt has, times the profile's card size
   // ($lib/playedCards). Measured from the stacks' area.
   let stacksWidth = $state(0);
@@ -240,7 +234,7 @@
   let hudBottom = $state(0);
   let scoresEl = $state<HTMLElement>();
   let stacksHeight = $state(0);
-  let mazoHeight = $state(0);
+  let deckHeight = $state(0);
   const rem =
     typeof document === "undefined"
       ? 16
@@ -255,47 +249,47 @@
         max: (mobile ? 4.05 : 10.1) * rem,
         fill: mobile ? 0.71 : 0.83,
         rem,
-        // On a phone the mazo sits beside the dealer, off the cards' part of the felt.
-        mazo: mobile ? 0 : mazoHeight + 0.75 * rem,
+        // On a phone the deck sits beside the dealer, off the cards' part of the felt.
+        deck: mobile ? 0 : deckHeight + 0.75 * rem,
       },
       profile.cardScale,
     ),
   );
   /**
-   * The mazo sits in front of the dealer. On a computer, on the felt in their column: beside
+   * The deck sits in front of the dealer. On a computer, on the felt in their column: beside
    * their stack, toward the middle of the table, or, when the stacks moved apart, in the corner
    * they leave free (top right for a dealer across, bottom left for one on the viewer's side).
    * On a phone, beside their face, toward the middle, so the cards get the whole felt.
    */
-  const mazoInPile = $derived(played.shift > 0);
-  function mazoSide(col: number): "left" | "right" {
+  const deckInPile = $derived(played.shift > 0);
+  function deckSide(col: number): "left" | "right" {
     return col > (cols - 1) / 2 ? "left" : "right";
   }
 
-  // Señas are only seen face to face: the player across in focus (14.4). Spectators see none (the server sends them no card information).
-  // The viewer's own face shows the seña while its key is held, not the server's copy, which
+  // Signals are only seen face to face: the player across in focus (14.4). Spectators see none (the server sends them no card information).
+  // The viewer's own face shows the signal while its key is held, not the server's copy, which
   // only arrives on release and would replay it.
-  // Each seña seen stays up at least the player's seña time (Ajustes > Juego).
-  const display = new SenaDisplay();
-  const senas = $derived(display.at(view.senas, now + offset, profile.timing.senaMs));
-  function senaOf(seat: number) {
+  // Each signal seen stays up at least the player's signal time (Settings > Game).
+  const display = new SignalDisplay();
+  const signals = $derived(display.at(view.signals, now + offset, profile.timing.signalMs));
+  function signalOf(seat: number) {
     if (view.me !== null && seat === view.me) return making ?? undefined;
-    const made = waiting.showing.get(seat) ?? (face?.seat === seat ? face.sena : undefined);
-    if (made) return { sena: made, spot: SPOTS[made][0] };
+    const made = waiting.showing.get(seat) ?? (face?.seat === seat ? face.signal : undefined);
+    if (made) return { signal: made, spot: SPOTS[made][0] };
     if (view.me !== null && seat !== focus) return undefined;
-    return senas.get(seat);
+    return signals.get(seat);
   }
 
-  // The señas made as moves (a bot's, and anyone's in strict mode) wait until the viewer looks
-  // at who made them ($lib/senas/waiting). Whoever plays a whole team sees every face across.
-  const waitingSenas = new WaitingSenas();
+  // The signals made as moves (a bot's, and anyone's in strict mode) wait until the viewer looks
+  // at who made them ($lib/signals/waiting). Whoever plays a whole team sees every face across.
+  const waitingSignals = new WaitingSignals();
   const waiting = $derived.by(() => {
     void now; // looked at again at each tick, by a clock of its own: 0.3 s is two ticks
-    return waitingSenas.next(
+    return waitingSignals.next(
       view,
       (seat) => fixed || seat === focus,
       Date.now(),
-      Math.max(BOT_SENA_MS, profile.timing.senaMs),
+      Math.max(BOT_SIGNAL_MS, profile.timing.signalMs),
     );
   });
   $effect(() => {
@@ -305,7 +299,7 @@
   });
 
   // Interactive: where the player across in focus is looking, among the viewer's side, so
-  // partners can tell who sees their señas (14.4).
+  // partners can tell who sees their signals (14.4).
   const nearSeats = $derived(
     near.filter((s): s is number => s !== null).map((s) => ({ seat: s, team: view.seats[s].team })),
   );
@@ -314,10 +308,10 @@
     return at != null && near.includes(at) ? at : null;
   }
 
-  /** Mano, or a pie: each team has its own, its last player in the order. */
-  function roleOf(seat: number): "mano" | "pie" | null {
-    if (view.mano === seat) return "mano";
-    if (view.pies.includes(seat)) return "pie";
+  /** Hand, or a pie: each team has its own, its last player in the order. */
+  function roleOf(seat: number): "opener" | "last" | null {
+    if (view.opener === seat) return "opener";
+    if (view.last_seats.includes(seat)) return "last";
     return null;
   }
 
@@ -351,21 +345,19 @@
   const speaking = $derived(
     move &&
       move.seat !== null &&
-      !["jugar", "declarar", "son_buenas"].includes(move.kind) &&
+      !["play", "declare", "son_buenas"].includes(move.kind) &&
       !BANNERS.has(move.kind)
       ? move
       : null,
   );
-  // Only a new deal and the end of the match get a banner. Rondas, envidos and the end of a
-  // mano show on the cards, the scoreboard and the log instead.
-  const banner = $derived(
-    move && (move.kind === "reparto" || move.kind === "resultado") ? move : null,
-  );
+  // Only a new deal and the end of the match get a banner. Rounds, envidos and the end of a
+  // hand show on the cards, the scoreboard and the log instead.
+  const banner = $derived(move && (move.kind === "deal" || move.kind === "result") ? move : null);
   const leaving = $derived(move && move.seat !== null && LEAVE.has(move.kind) ? move : null);
-  const dealing = $derived(move?.kind === "reparto" ? move : null);
+  const dealing = $derived(move?.kind === "deal" ? move : null);
 
   // The player's timing: beats come timed from the queue; the CSS animations follow --pace,
-  // and a canto's words stay up its own time (--say), a move's words the animations' pace.
+  // and a call's words stay up its own time (--say), a move's words the animations' pace.
   const pace = $derived(paceOf(profile.timing));
   const sayMs = (kind: string) => Math.round(shownMs(kind, profile.timing, true));
 
@@ -397,65 +389,70 @@
   const envidoBest = $derived(bestSaid(envidoShown, view));
 
   function flying(seat: number) {
-    return move?.kind === "jugar" && move.seat === seat ? move.id : null;
+    return move?.kind === "play" && move.seat === seat ? move.id : null;
   }
-  function wonRonda(seat: number) {
-    return move?.kind === "ronda" && move.seat === seat;
+  function wonRound(seat: number) {
+    return move?.kind === "round" && move.seat === seat;
   }
 
   // --- input ---------------------------------------------------------------------------------
-  // Cards and cantos are made at once (a click, a tap or their key); señas start once held
-  // SENA_PRESS_MS and last until let go ($lib/controls).
-  // Timed señas: interactive mode, with a partner to signal (not one against one).
-  const timedSenas = $derived(view.mode === "interactive" && view.seats.length > 2);
-  // Señas in this game at all (strict mode's are moves of the turn): the seña bar's place.
-  const senasHere = $derived(senasInGame(view) && (timedSenas || view.mode === "strict"));
-  const inDuelo = $derived(view.hand_kind === "pica_pica");
-  // The seña being made, shown on the viewer's own face while held: a key, the bar, the
+  // Cards and calls are made at once (a click, a tap or their key); signals start once held
+  // SIGNAL_PRESS_MS and last until let go ($lib/controls).
+  // Timed signals: interactive mode, with a partner to signal (not one against one).
+  const timedSignals = $derived(view.mode === "interactive" && view.seats.length > 2);
+  // Signals in this game at all (strict mode's are moves of the turn): the signal bar's place.
+  const signalsHere = $derived(signalsInGame(view) && (timedSignals || view.mode === "strict"));
+  const inDuel = $derived(view.hand_kind === "pica_pica");
+  // The signal being made, shown on the viewer's own face while held: a key, the bar, the
   // phone's tray or the camera (never the server's copy, which only arrives once it is sent).
-  let making = $state<{ code: string; sena: Sena; spot: BodySpot } | null>(null);
-  // One against one there is no partner, so a seña is no move: it still makes the face, at
+  let making = $state<{ code: string; signal: Signal; spot: BodySpot } | null>(null);
+  // One against one there is no partner, so a signal is no move: it still makes the face, at
   // any time, and it is never sent. No bot reads it.
   const onlyFaces = $derived(view.seats.length === 2);
   /** Whether the viewer can make any, whoever plays the whole team too: they can mislead the
    * rivals. */
-  const senasTray = $derived(view.me !== null && (senasHere || onlyFaces));
-  /** Whether the viewer can make this seña now: any time when timed, else a legal move. */
-  function canSena(sena: Sena): boolean {
+  const signalsTray = $derived(view.me !== null && (signalsHere || onlyFaces));
+  /** Whether the viewer can make this signal now: any time when timed, else a legal move. */
+  function canSignal(signal: Signal): boolean {
     if (onlyFaces) return view.me !== null;
-    if (view.me === null || !senasHere) return false;
-    // Not between manos, nor once out of this one (8.1). From outside a duelo, it is a trap the
+    if (view.me === null || !signalsHere) return false;
+    // Not between hands, nor once out of this one (8.1). From outside a duel, it is a trap the
     // rules leave open (15.6).
-    if (timedSenas) return !!onSena && !!view.phase && (view.seats[view.me].active || inDuelo);
-    return !busy && view.actions.some((a) => a.kind === "sena" && a.sena === sena);
+    if (timedSignals) return !!onSignal && !!view.phase && (view.seats[view.me].active || inDuel);
+    return !busy && view.actions.some((a) => a.kind === "signal" && a.signal === signal);
   }
-  /** A seña made and let go: a move of the turn in strict mode, a timed seña otherwise. */
-  function senaMade(sena: Sena, _spot: BodySpot, durationMs: number) {
-    if (onlyFaces) return onFace?.(sena, durationMs);
-    // Let go once the mano was over: too late, and it says nothing.
-    if (timedSenas && !canSena(sena)) return;
-    const move = senaMove(sena, durationMs, busy ? [] : view.actions, timedSenas && !!onSena);
+  /** A signal made and let go: a move of the turn in strict mode, a timed signal otherwise. */
+  function signalMade(signal: Signal, _spot: BodySpot, durationMs: number) {
+    if (onlyFaces) return onFace?.(signal, durationMs);
+    // Let go once the hand was over: too late, and it says nothing.
+    if (timedSignals && !canSignal(signal)) return;
+    const move = signalMove(
+      signal,
+      durationMs,
+      busy ? [] : view.actions,
+      timedSignals && !!onSignal,
+    );
     if (move?.kind === "act") onAct(move.action);
-    else if (move) onSena?.(move.sena, move.spot, move.durationMs);
+    else if (move) onSignal?.(move.signal, move.spot, move.durationMs);
   }
 
-  // A seña's key held.
-  let senaKey = $state<{ code: string; sena: Sena; started: boolean } | null>(null);
-  const keySena = new SenaPress((made) => {
-    if (senaKey) senaKey = { ...senaKey, started: true };
-    making = { code: senaKey?.code ?? "key", ...made };
+  // A signal's key held.
+  let signalKey = $state<{ code: string; signal: Signal; started: boolean } | null>(null);
+  const keySignal = new SignalPress((made) => {
+    if (signalKey) signalKey = { ...signalKey, started: true };
+    making = { code: signalKey?.code ?? "key", ...made };
   });
   function release() {
-    keySena.cancel();
-    senaKey = null;
+    keySignal.cancel();
+    signalKey = null;
     making = null;
   }
   const keys = $derived(bindings());
-  // The keys on the cards, the cantos and the señas (a computer): Tab shows or hides them.
+  // The keys on the cards, the calls and the signals (a computer): Tab shows or hides them.
   const keyHints = $derived(profile.keyHints && appScreen.keys);
-  // The señas bar goes with them, but stays where there is no Tab to bring it back (a tablet).
-  const senaBar = $derived(senasTray && (profile.keyHints || !appScreen.keys));
-  // The hand as dealt this mano: each card keeps its key after the others are played (S D F
+  // The signals bar goes with them, but stays where there is no Tab to bring it back (a tablet).
+  const signalBar = $derived(signalsTray && (profile.keyHints || !appScreen.keys));
+  // The hand as dealt this hand: each card keeps its key after the others are played (S D F
   // on cards 1 2 3; playing the second leaves S and F where they were).
   let dealtBefore = { hand: -1, cards: {} as Record<number, CardModel[]> }; // by seat
   const dealt = $derived.by(() => {
@@ -475,9 +472,9 @@
       return i >= 0 && i < 3 ? keyLabel(keys[(["card1", "card2", "card3"] as const)[i]]) : "";
     });
   });
-  const senaKeyLabels = $derived(
+  const signalKeyLabels = $derived(
     keyHints
-      ? (Object.fromEntries(SENAS.map((s) => [s, keyLabel(keys[s])])) as Record<Sena, string>)
+      ? (Object.fromEntries(SIGNALS.map((s) => [s, keyLabel(keys[s])])) as Record<Signal, string>)
       : {},
   );
   /** What is open over the table: how to play, or the settings at one of their tabs. */
@@ -545,7 +542,7 @@
   const handDue = $derived(fixed ? view.to_act != null && view.to_act === view.me : undefined);
 
   function playCard(card: CardModel) {
-    onAct({ kind: "jugar", card, number: null, sena: null });
+    onAct({ kind: "play", card, number: null, signal: null });
   }
   function typing(target: EventTarget | null) {
     return (
@@ -560,7 +557,7 @@
       return;
     }
     if (e.code === "Tab") {
-      // Tab shows or hides the keys on the cards, the cantos and the señas.
+      // Tab shows or hides the keys on the cards, the calls and the signals.
       e.preventDefault();
       if (!e.repeat) updateProfile({ keyHints: !profile.keyHints });
       return;
@@ -583,19 +580,19 @@
       onAct(action);
       return;
     }
-    const sena = senaForCode(e.code, keys);
-    if (sena && canSena(sena.sena)) {
+    const signal = signalForCode(e.code, keys);
+    if (signal && canSignal(signal.signal)) {
       e.preventDefault();
-      senaKey = { code: e.code, sena: sena.sena, started: false };
-      keySena.press(sena.sena, sena.spot);
+      signalKey = { code: e.code, signal: signal.signal, started: false };
+      keySignal.press(signal.signal, signal.spot);
     }
   }
   function keyup(e: KeyboardEvent) {
-    if (senaKey?.code === e.code) {
-      const made = keySena.release();
-      senaKey = null;
+    if (signalKey?.code === e.code) {
+      const made = keySignal.release();
+      signalKey = null;
       if (making && making.code === e.code) making = null;
-      if (made) senaMade(made.sena, made.spot, made.durationMs);
+      if (made) signalMade(made.signal, made.spot, made.durationMs);
     }
   }
 
@@ -613,12 +610,12 @@
     if (dir === "left") pan(1);
     else if (dir === "right") pan(-1);
   }
-  // The viewer's own seña, from the tray or the bar: shown on their face once it starts.
-  function senaMaking(s: { sena: Sena; spot: BodySpot } | null) {
+  // The viewer's own signal, from the tray or the bar: shown on their face once it starts.
+  function signalMaking(s: { signal: Signal; spot: BodySpot } | null) {
     making = s ? { code: "pointer", ...s } : null;
   }
-  // The seña the camera sees held (Ajustes > Controles), unless a key or a finger is making one.
-  function cameraMaking(s: { sena: Sena; spot: BodySpot } | null) {
+  // The signal the camera sees held (Settings > Controles), unless a key or a finger is making one.
+  function cameraMaking(s: { signal: Signal; spot: BodySpot } | null) {
     if (s) making = { code: "camera", ...s };
     else if (making?.code === "camera") making = null;
   }
@@ -626,7 +623,7 @@
   // Quiero and No quiero said aloud: the colours of their buttons (ActionPanel), equal weight.
   const SAY_TONES: Record<string, string> = {
     quiero: "bg-violet-500 text-white",
-    aceptar_perdon: "bg-violet-500 text-white",
+    accept_apology: "bg-violet-500 text-white",
     no_quiero: "bg-teal-500 text-white",
   };
 
@@ -640,27 +637,27 @@
 
 <svelte:window onkeydown={keydown} onkeyup={keyup} onblur={release} />
 
-<!-- The mazo on the felt, in the dealer's column (see mazoSide). -->
-{#snippet pileMazo(top: number | null, bottom: number | null, col: number)}
+<!-- The deck on the felt, in the dealer's column (see deckSide). -->
+{#snippet pileDeck(top: number | null, bottom: number | null, col: number)}
   {#if top === view.dealer || bottom === view.dealer}
     <div
-      class="pile-mazo relative z-10 {top === view.dealer ? 'far' : 'near'} {mazoInPile
+      class="pile-deck relative z-10 {top === view.dealer ? 'far' : 'near'} {deckInPile
         ? 'corner'
-        : mazoSide(col)}"
-      bind:clientHeight={mazoHeight}
-      data-testid="mazo"
+        : deckSide(col)}"
+      bind:clientHeight={deckHeight}
+      data-testid="deck"
     >
-      <Mazo class="w-full" state={nextDeal && !busy ? "shuffling" : "idle"} />
-      <span class="mazo-label">{t("game.mazo")}</span>
+      <Deck class="w-full" state={nextDeal && !busy ? "shuffling" : "idle"} />
+      <span class="deck-label">{t("game.deck")}</span>
     </div>
   {/if}
 {/snippet}
 
-<!-- A phone's mazo: beside the dealer's face, toward the middle of the table. -->
-{#snippet seatMazo(seat: number, col: number)}
+<!-- A phone's deck: beside the dealer's face, toward the middle of the table. -->
+{#snippet seatDeck(seat: number, col: number)}
   {#if seat === view.dealer}
-    <div class="seat-mazo {mazoSide(col)}" data-testid="mazo">
-      <Mazo class="w-full" state={nextDeal && !busy ? "shuffling" : "idle"} />
+    <div class="seat-deck {deckSide(col)}" data-testid="deck">
+      <Deck class="w-full" state={nextDeal && !busy ? "shuffling" : "idle"} />
     </div>
   {/if}
 {/snippet}
@@ -669,7 +666,7 @@
   {@const cards = view.seats[seat].played}
   {@const keys = cardKeys(cards)}
   {@const fly = flying(seat)}
-  {@const won = wonRonda(seat)}
+  {@const won = wonRound(seat)}
   {@const centre =
     ((col + 0.5) * stacksWidth) / cols + (from === "far" ? -played.shift : played.shift)}
   {@const nudge = spreadNudge(centre, played.card, cards.length, stacksWidth)}
@@ -705,8 +702,8 @@
 <!-- What a player says, over their face (far) or above them (near). The bubbles float over
      the seat and take no room: three slots, always there, each filled while it has words. -->
 {#snippet bubble(seat: number, place: "over" | "above")}
-  {@const tanto = envidoShown.find((s) => s.seat === seat)}
-  {@const best = !!tanto && envidoBest === seat}
+  {@const tally = envidoShown.find((s) => s.seat === seat)}
+  {@const best = !!tally && envidoBest === seat}
   {@const thinks = thinking && !!beat && beat.seat === seat}
   {@const says = !!speaking && speaking.seat === seat}
   <div
@@ -714,17 +711,17 @@
     role="status"
     data-testid="envido-said-{seat}"
     data-best={best || undefined}
-    {...off(!tanto)}
+    {...off(!tally)}
   >
-    {#if tanto}
+    {#if tally}
       <span
-        class="tanto relative block rounded-full px-3 py-1 font-extrabold whitespace-nowrap shadow-lg {best
+        class="tally relative block rounded-full px-3 py-1 font-extrabold whitespace-nowrap shadow-lg {best
           ? 'best text-lg text-amber-950'
-          : tanto.number === null
+          : tally.number === null
             ? 'bg-white/90 text-sm text-slate-600'
             : 'bg-white text-lg text-slate-900'}"
       >
-        {tanto.number ?? ACTION_LABELS.son_buenas}
+        {tally.number ?? ACTION_LABELS.son_buenas}
         {#if best}
           <span
             class="star absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full bg-amber-400 text-[0.7rem] text-amber-950 shadow"
@@ -775,25 +772,25 @@
     duel={duelOf(seat)}
     mine={view.seats[seat].team === myTeam}
     role={roleOf(seat)}
-    ownPie={view.seats[seat].team === (myTeam ?? 0)}
+    ownLast={view.seats[seat].team === (myTeam ?? 0)}
     turn={view.to_act === seat && !busy}
-    sena={senaOf(seat)}
+    signal={signalOf(seat)}
     onclick={lookAt(seat)}
   />
 {/snippet}
 
-<!-- A face on the phone. Touch your own: the señas (when the game has them). A mate this person
+<!-- A face on the phone. Touch your own: the signals (when the game has them). A mate this person
      plays keeps it, switched off, so turning to them changes nothing here. -->
 {#snippet phoneFace(seat: number)}
   {@const own = seat === viewer && view.me !== null}
   {#if own || mates.includes(seat)}
-    <!-- A div, not a button: the badge is one already. The Señas button is the same, for keys. -->
+    <!-- A div, not a button: the badge is one already. The Signals button is the same, for keys. -->
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
-      class={own && senasTray ? "cursor-pointer" : ""}
+      class={own && signalsTray ? "cursor-pointer" : ""}
       role="presentation"
-      data-testid="sena-trigger"
-      onclick={() => own && senasTray && (sheet = "senas")}
+      data-testid="signal-trigger"
+      onclick={() => own && signalsTray && (sheet = "signals")}
     >
       <div class="pointer-events-none">{@render seatBadge(seat, "sm")}</div>
     </div>
@@ -803,32 +800,32 @@
 {/snippet}
 
 <!-- The played cards, one pile per column: the far player's stack, then the near one's, and
-     the mazo in the dealer's. -->
+     the deck in the dealer's. -->
 {#snippet piles()}
   {#each far as top, col (col)}
     {@const bottom = near[col]}
     <div class="pile">
       {#if top !== null}{@render stack(top, "far", col)}{/if}
       {#if bottom !== null}{@render stack(bottom, bottom === viewer ? "me" : "near", col)}{/if}
-      {#if !mobile}{@render pileMazo(top, bottom, col)}{/if}
+      {#if !mobile}{@render pileDeck(top, bottom, col)}{/if}
     </div>
   {/each}
 {/snippet}
 
-<!-- Cards in flight: a player going to the mazo (their cards slide onto it), and a new deal
-     (the last mano's cards go back to the mazo, then out to every player). Where from and to
+<!-- Cards in flight: a player folding (their cards slide onto it), and a new deal
+     (the last hand's cards go back to the deck, then out to every player). Where from and to
      is measured from the layout when the move plays. -->
 {#snippet travels()}
   <div class="pointer-events-none absolute inset-0 z-20" aria-hidden="true">
     {#if leaving && leaving.seat !== null}
       {@const from = seatSpot(leaving.seat)}
-      {@const to = mazoSpot()}
+      {@const to = deckSpot()}
       {#key leaving.id}
         {#each [0, 1, 2] as i (i)}
           <div
             class="travel absolute"
             style="--x0: {from.x}%; --y0: {from.y}%; --x1: {to.x}%; --y1: {to.y}%; --i: {i}"
-            data-testid="to-mazo"
+            data-testid="to-deck"
           >
             <PlayingCard faceDown class="w-[var(--travel)]" />
           </div>
@@ -836,7 +833,7 @@
       {/key}
     {/if}
     {#if dealing}
-      {@const deck = mazoSpot()}
+      {@const deck = deckSpot()}
       {#key dealing.id}
         {#each swept as seat, i (seat)}
           {@const from = seatSpot(seat)}
@@ -976,7 +973,7 @@
                   {@render gaze(top)}
                   <!-- No hand here: the cards played say how many are left. A card shown floats
                        under the face, off the played cards' room. -->
-                  {@render seatMazo(top, col)}
+                  {@render seatDeck(top, col)}
                   <div class="absolute top-full left-1/2 flex -translate-x-1/2 gap-1">
                     {#each ts.shown as c, i (cardKeys(ts.shown)[i])}
                       <PlayingCard
@@ -1010,7 +1007,7 @@
                 <div class="relative flex flex-col items-center" data-testid="seat-{bottom}">
                   {@render bubble(bottom, "above")}
                   {@render phoneFace(bottom)}
-                  {@render seatMazo(bottom, col)}
+                  {@render seatDeck(bottom, col)}
                 </div>
               </div>
             {/if}
@@ -1089,7 +1086,7 @@
           </div>
         </div>
 
-        <!-- the kind of mano, its rondas and what is sung so far -->
+        <!-- the kind of hand, its rounds and what is sung so far -->
         <div class="relative flex flex-col items-center gap-1 pt-1">
           <div class="flex min-h-5 items-center gap-1.5 text-[0.65rem] font-bold">
             <span
@@ -1097,18 +1094,18 @@
                 ? 'bg-amber-300/90 text-amber-950'
                 : 'bg-white/15 text-white/85'}"
               data-testid="phone-hand-kind"
-              {...off(!view.hand_kind)}><HandKindIcon kind={view.hand_kind ?? "redonda"} /></span
+              {...off(!view.hand_kind)}><HandKindIcon kind={view.hand_kind ?? "full_table"} /></span
             >
-            {#each table.rondas as r, i (i)}
+            {#each table.rounds as r, i (i)}
               <span
                 class="size-2.5 rounded-full ring-1 ring-white/50 {r === null
                   ? 'bg-white/10'
-                  : r === 'parda'
+                  : r === 'tie'
                     ? 'bg-slate-300'
                     : r === 0
                       ? 'bg-indigo-400'
                       : 'bg-rose-400'}"
-                title={t("game.rondaN", { n: i + 1 })}
+                title={t("game.roundN", { n: i + 1 })}
               ></span>
             {/each}
             <span
@@ -1154,7 +1151,7 @@
           <ActionPanel
             actions={panelMoves}
             {onAct}
-            tanto={view.my_tanto}
+            tally={view.my_tally}
             trucoLevel={view.truco_level}
             {florPending}
             expands={view.mode === "interactive"}
@@ -1163,20 +1160,20 @@
         </div>
       </div>
 
-      <!-- the señas: your own face making one, on the middle left, across from voice and camera.
+      <!-- the signals: your own face making one, on the middle left, across from voice and camera.
            It opens the tray even when none can be made, which then says why. -->
       <button
         type="button"
         class="hit absolute top-1/2 left-2 z-30 size-11 -translate-y-1/2 rounded-full bg-white/85 p-1 shadow select-none hover:bg-white"
-        aria-label={t("touch.senas")}
+        aria-label={t("touch.signals")}
         aria-haspopup="dialog"
-        aria-expanded={sheet === "senas"}
-        data-testid="sena-button"
-        onclick={() => (sheet = "senas")}
-        {...off(!senasTray)}
+        aria-expanded={sheet === "signals"}
+        data-testid="signal-button"
+        onclick={() => (sheet = "signals")}
+        {...off(!signalsTray)}
       >
         <img
-          src={avatarSrc(view.seats[view.me ?? viewer].character, "sena_02", SPOTS.sena_02[0])}
+          src={avatarSrc(view.seats[view.me ?? viewer].character, "signal_02", SPOTS.signal_02[0])}
           alt=""
           class="size-full rounded-full object-cover"
           draggable="false"
@@ -1188,9 +1185,9 @@
         <TableInputs
           {view}
           {busy}
-          timed={timedSenas}
+          timed={timedSignals}
           {onAct}
-          {onSena}
+          {onSignal}
           onMaking={cameraMaking}
           compact
         />
@@ -1198,34 +1195,34 @@
 
       <!-- the panels, one at a time, over the table -->
       <button
-        class="hit absolute inset-0 z-40 {sheet === 'senas' ? '' : 'bg-black/40'}"
+        class="hit absolute inset-0 z-40 {sheet === 'signals' ? '' : 'bg-black/40'}"
         aria-label={t("help.close")}
         onclick={() => (sheet = null)}
         {...off(!sheet)}
       ></button>
-      <!-- the señas: over the hand and the moves, so the viewer's own face stays in view -->
+      <!-- the signals: over the hand and the moves, so the viewer's own face stays in view -->
       <div
         class="sheet sheet-up hit absolute inset-x-0 bottom-0 z-50 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
         role="dialog"
-        aria-label={t("touch.senas")}
-        data-testid="sena-sheet"
-        data-open={sheet === "senas"}
-        {...off(sheet !== "senas")}
+        aria-label={t("touch.signals")}
+        data-testid="signal-sheet"
+        data-open={sheet === "signals"}
+        {...off(sheet !== "signals")}
       >
-        <SenaTray
+        <SignalTray
           character={view.seats[view.me ?? viewer].character}
-          can={canSena}
+          can={canSignal}
           note={t(
             onlyFaces
-              ? "touch.senasAlone"
-              : timedSenas
-                ? "touch.senasTimed"
+              ? "touch.signalsAlone"
+              : timedSignals
+                ? "touch.signalsTimed"
                 : myMove
-                  ? "touch.senasStrict"
-                  : "touch.senasWait",
+                  ? "touch.signalsStrict"
+                  : "touch.signalsWait",
           )}
-          onMaking={senaMaking}
-          onMade={senaMade}
+          onMaking={signalMaking}
+          onMade={signalMade}
           onClose={() => (sheet = null)}
         />
       </div>
@@ -1248,7 +1245,7 @@
 <!-- The computer: first person at the table, filling the window, in layers (see .layer). The
      board fills the whole window: the players across, the felt with the played cards, the
      viewer's side. The controls float over it: a rail on the left (the bar, the score,
-     what is going on) and the dock at the bottom (voice and señas, the hand, the
+     what is going on) and the dock at the bottom (voice and signals, the hand, the
      moves). The board keeps its players and cards clear of the controls by their measured
      size (--hud-left, --hud-bottom); the felt itself runs under them. Every part keeps its
      place; sizes come from the window (see .scene.desk). -->
@@ -1358,10 +1355,10 @@
         </div>
       </div>
 
-      <!-- Nocturna by night, Pochoclo by day: on the floor under the scoreboard -->
+      <!-- Nocturna by night, Popcorn by day: on the floor under the scoreboard -->
       <MascotFloor game="truco" gameId={view.id} over={!!view.result} beside={scoresEl} />
 
-      <!-- between manos: the countdown to the deal -->
+      <!-- between hands: the countdown to the deal -->
       {@render notices()}
     </section>
 
@@ -1421,7 +1418,7 @@
         {@render promptLine("py-2 text-sm font-semibold backdrop-blur")}
       </aside>
 
-      <!-- the viewer's hand, between their voice and señas on the left and the moves on the right -->
+      <!-- the viewer's hand, between their voice and signals on the left and the moves on the right -->
       <div
         class="dock grid items-end gap-3 px-4 pt-1 pb-3 {nextMate === null
           ? 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
@@ -1430,19 +1427,26 @@
         {...off(view.me === null)}
       >
         <div class="hit flex min-w-0 flex-wrap items-end gap-2 justify-self-start">
-          <TableInputs {view} {busy} timed={timedSenas} {onAct} {onSena} onMaking={cameraMaking} />
-          <!-- the señas as an ability bar (when the game has señas), part of the key hints: Tab
+          <TableInputs
+            {view}
+            {busy}
+            timed={timedSignals}
+            {onAct}
+            {onSignal}
+            onMaking={cameraMaking}
+          />
+          <!-- the signals as an ability bar (when the game has signals), part of the key hints: Tab
              shows or hides it with the keys (its keys work either way). Whoever plays the whole
              team sees every hand: no bar. -->
           {#if nextMate === null}
-            <div {...off(!senaBar)} data-testid="sena-bar-slot">
-              <SenaBar
+            <div {...off(!signalBar)} data-testid="signal-bar-slot">
+              <SignalBar
                 character={view.seats[view.me ?? viewer].character}
-                can={canSena}
-                pressing={senaKey}
-                keyLabels={senaKeyLabels}
-                onMaking={senaMaking}
-                onMade={senaMade}
+                can={canSignal}
+                pressing={signalKey}
+                keyLabels={signalKeyLabels}
+                onMaking={signalMaking}
+                onMade={signalMade}
               />
             </div>
           {/if}
@@ -1468,7 +1472,7 @@
           <ActionPanel
             actions={panelMoves}
             {onAct}
-            tanto={view.my_tanto}
+            tally={view.my_tally}
             showKeys={keyHints}
             trucoLevel={view.truco_level}
             {florPending}
@@ -1485,7 +1489,7 @@
 {/snippet}
 
 <!-- Playing a whole team: to another player's cards. Dim, unless the move is with them. In a
-     duelo there is nowhere to go: the hand is always that of whoever plays it. -->
+     duel there is nowhere to go: the hand is always that of whoever plays it. -->
 {#snippet mateArrow(mate: number | null, side: "previous" | "next")}
   {#if mate !== null}
     {@const label = t("game.playAs", { name: CHARACTER_NAMES[view.seats[mate].character] })}
@@ -1527,13 +1531,13 @@
    */
   /* The scene clips (never `hidden`): the camera's turn can push the felt past the window's
      edge, and a hidden overflow can still be scrolled, by focus or scrollIntoView (the end of
-     the partido's panel did), which slid the whole table sideways. */
+     the match's panel did), which slid the whole table sideways. */
   /*
    * The table's layers, bottom to top, each positioned over the whole scene with its own
    * z-index: the board (the felt, the players, the played cards and the cards in flight), the
    * controls over it (the rail, the dock, the phone's bars), the panels that open from them
    * (menus, the moves), then whatever takes over the table (the end of the
-   * partido, the phone's turn-upright notice). The board never makes room for the
+   * match, the phone's turn-upright notice). The board never makes room for the
    * controls: it fills the scene, and keeps its players and cards clear of them by their size.
    */
   .scene {
@@ -1598,18 +1602,18 @@
   }
   .scene.desk .camera {
     /* All the room there is, in sane proportions: never wider than 1.8 times its height
-       (the players would spread out) nor taller than its width over 1.2. The 3rem are for the
+       (the players would spread out) nor workshop than its width over 1.2. The 3rem are for the
        camera's pan (1.5rem a side), so a turned table keeps its rim inside the window. */
     width: min(100cqw - 3rem, 180cqh);
     height: min(100cqh, 100cqw / 1.2);
     /* Everything on the table grows with it, so a big window gets a big table rather than
-       empty felt: the players, their cards, the mazo (and the played cards, playedCardSize). */
+       empty felt: the players, their cards, the deck (and the played cards, playedCardSize). */
     container-type: size;
     --seat-lg: clamp(2.8rem, 13.9cqh, 8rem);
     --seat-md: clamp(2.2rem, 9.9cqh, 5.6rem);
     --back-far: clamp(1.125rem, 4.4cqh, 2.7rem);
     --back-near: clamp(0.9rem, 3.5cqh, 2.25rem);
-    --mazo: clamp(2rem, 8cqh, 4.5rem);
+    --deck: clamp(2rem, 8cqh, 4.5rem);
     --travel: clamp(1.75rem, 6cqh, 3.5rem);
   }
   .hud-desk .rail {
@@ -1641,7 +1645,7 @@
     --seat-sm: clamp(2rem, 6.4dvh, 3.2rem);
     --back: clamp(0.875rem, 2.4dvh, 1.125rem);
     --hand: clamp(2.95rem, min(23.8dvw, 9.9dvh), 5.2rem);
-    --mazo: clamp(1.5rem, 4dvh, 1.75rem);
+    --deck: clamp(1.5rem, 4dvh, 1.75rem);
     --travel: 1.75rem;
   }
 
@@ -1754,47 +1758,47 @@
   .pile > :global(*) {
     grid-area: 1 / 1;
   }
-  /* The mazo in the dealer's column, level with their stack: beside it toward the middle of
+  /* The deck in the dealer's column, level with their stack: beside it toward the middle of
      the table (clear of a stack of three), or in the corner the stacks leave free once they
      moved apart (right of the far stack's place, left of the near one's). */
-  .pile-mazo {
-    width: var(--mazo);
+  .pile-deck {
+    width: var(--deck);
   }
-  .pile-mazo.far {
+  .pile-deck.far {
     align-self: start;
   }
-  .pile-mazo.near {
+  .pile-deck.near {
     align-self: end;
   }
-  .pile-mazo.right {
+  .pile-deck.right {
     translate: calc(0.67 * var(--card) + 0.5rem + 50%) 0;
   }
-  .pile-mazo.left {
+  .pile-deck.left {
     translate: calc(-0.67 * var(--card) - 0.5rem - 50%) 0;
   }
-  .pile-mazo.corner.far {
+  .pile-deck.corner.far {
     margin-top: 0.5rem;
     translate: calc(50% + 0.5rem) 0;
   }
-  .pile-mazo.corner.near {
+  .pile-deck.corner.near {
     margin-bottom: 0.5rem;
     translate: calc(-50% - 0.5rem) 0;
   }
-  /* On a phone, the mazo sits beside the dealer's face, level with its middle and clear of the
-     mano / pie icon. */
-  .seat-mazo {
+  /* On a phone, the deck sits beside the dealer's face, level with its middle and clear of the
+     opener / last icon. */
+  .seat-deck {
     position: absolute;
     top: calc(var(--seat-sm) / 2 + 0.25rem);
     translate: 0 -50%;
-    width: var(--mazo);
+    width: var(--deck);
   }
-  .seat-mazo.left {
+  .seat-deck.left {
     right: calc(50% + var(--seat-sm) / 2 + 0.75rem);
   }
-  .seat-mazo.right {
+  .seat-deck.right {
     left: calc(50% + var(--seat-sm) / 2 + 0.75rem);
   }
-  .mazo-label {
+  .deck-label {
     position: absolute;
     bottom: -1rem;
     left: 50%;
@@ -1813,7 +1817,7 @@
   .stack:hover {
     z-index: 30;
   }
-  /* Pica-pica: the cards of whoever isn't in the duelo fade with their face (SeatBadge). A
+  /* Pica-pica: the cards of whoever isn't in the duel fade with their face (SeatBadge). A
      stack pointed at, to be read, comes back. */
   .stack,
   .back {
@@ -1847,21 +1851,21 @@
   }
 
   /* A number said in the envido: it pops up, and the best so far turns gold. */
-  .tanto {
-    animation: tanto-in calc(0.3s * var(--pace, 1)) ease-out both;
+  .tally {
+    animation: tally-in calc(0.3s * var(--pace, 1)) ease-out both;
     transition:
       transform 0.25s ease-out,
       box-shadow 0.25s ease-out,
       background 0.25s ease-out;
   }
-  .tanto.best {
+  .tally.best {
     background: linear-gradient(135deg, #fde68a, #fbbf24 55%, #f59e0b);
     box-shadow:
       0 0 0 3px #fbbf24,
       0 0 22px 6px rgb(251 191 36 / 0.65);
     transform: translateY(-5px) scale(1.06);
   }
-  @keyframes tanto-in {
+  @keyframes tally-in {
     from {
       opacity: 0;
       scale: 0.6;
@@ -2021,7 +2025,7 @@
     }
   }
 
-  /* Cards travelling across the table: to the mazo, or dealt from it. */
+  /* Cards travelling across the table: to the deck, or dealt from it. */
   .travel {
     left: var(--x0);
     top: var(--y0);
@@ -2093,10 +2097,10 @@
     }
     .camera,
     .played,
-    .tanto {
+    .tally {
       transition: none;
     }
-    .tanto {
+    .tally {
       animation: none;
     }
     .fly,

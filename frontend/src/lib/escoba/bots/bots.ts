@@ -3,12 +3,12 @@
  * seat may know (`Obs`: its cards, the table, every card lifted so far, which is public, and
  * how many cards each seat holds) and picks one of the legal moves. Families:
  *
- * - `random`: any legal move (the server's facil).
- * - `greedy`: the server's normal and dificil (`careful`: never leaves a table one card
+ * - `random`: any legal move (the server's easy).
+ * - `greedy`: the server's normal and hard (`careful`: never leaves a table one card
  *   sweeps if it can help it), a port of `backend/app/escoba/bots.py` with its weights as
  *   params.
  * - `heur`: weighs a move by what it wins and what it gives away: the points still open (a
- *   card counts toward cartas, oros, the setenta race only while they are undecided), and the
+ *   card counts toward cards, coins, the seventy race only while they are undecided), and the
  *   chance the next player holds a card that sweeps the table it leaves, from the cards not
  *   seen yet. Tunable.
  * - `pimc`: deals the unseen cards at random (others' hands and the stock) `samples` times,
@@ -18,14 +18,14 @@
  * Plain Node TypeScript (the lab's workers import it): relative imports only.
  */
 
-import { Rng } from "@juegos/lab/rng";
+import { Rng } from "@games/lab/rng";
 import { DECK_SIZE, NUMBER, SUIT } from "../../bots/sim/cards.ts";
 import {
   FIFTEEN,
   Hand,
-  ORO,
-  SETENTA,
-  SIETE_DE_ORO,
+  COIN,
+  SEVENTY,
+  SEVEN_OF_COINS,
   VALUE,
   teamOf,
   type Move,
@@ -109,9 +109,9 @@ const random = (name: string): Bot => ({ name, decide: (o, rng) => rng.int(o.leg
 
 function greedy(name: string, p?: Params): Bot {
   const w = {
-    siete: num(p, "siete", 6),
+    sevenOfCoins: num(p, "sevenOfCoins", 6),
     seven: num(p, "seven", 3),
-    oro: num(p, "oro", 1.5),
+    coin: num(p, "coin", 1.5),
     sixAce: num(p, "sixAce", 1),
     escoba: num(p, "escoba", 20),
     sweep: num(p, "sweep", 15),
@@ -119,9 +119,9 @@ function greedy(name: string, p?: Params): Bot {
   };
   const worth = (c: number) =>
     1 +
-    (c === SIETE_DE_ORO ? w.siete : 0) +
+    (c === SEVEN_OF_COINS ? w.sevenOfCoins : 0) +
     (NUMBER[c] === 7 ? w.seven : 0) +
-    (SUIT[c] === ORO ? w.oro : 0) +
+    (SUIT[c] === COIN ? w.coin : 0) +
     (NUMBER[c] === 6 || NUMBER[c] === 1 ? w.sixAce : 0);
   const score = (o: Obs, m: Move) => {
     let s: number;
@@ -162,9 +162,9 @@ function holdsOne(pool: number, good: number, hold: number): number {
 export type HeurWeights = {
   escoba: number;
   card: number;
-  oro: number;
-  siete: number;
-  setenta: number;
+  coin: number;
+  sevenOfCoins: number;
+  seventy: number;
   risk: number;
   keep: number;
   last: number;
@@ -173,9 +173,9 @@ export type HeurWeights = {
 export const HEUR_DEFAULTS: HeurWeights = {
   escoba: 1.0,
   card: 0.06,
-  oro: 0.12,
-  siete: 1.0,
-  setenta: 0.08,
+  coin: 0.12,
+  sevenOfCoins: 1.0,
+  seventy: 0.08,
   risk: 1.0,
   keep: 0.05,
   last: 0.3,
@@ -190,31 +190,31 @@ export function heurScore(o: Obs, m: Move, w: HeurWeights, pool: number[]): numb
   const mine = o.lifted[team];
   const half = DECK_SIZE / 2;
   const cardsOpen = mine.length <= half && others.every((p) => p.length <= half);
-  const orosMine = mine.filter((c) => SUIT[c] === ORO).length;
-  const orosOpen =
-    orosMine <= 5 && others.every((p) => p.filter((c) => SUIT[c] === ORO).length <= 5);
-  // The setenta race: a card is worth what it adds over the best of its suit so far.
+  const coinsMine = mine.filter((c) => SUIT[c] === COIN).length;
+  const coinsOpen =
+    coinsMine <= 5 && others.every((p) => p.filter((c) => SUIT[c] === COIN).length <= 5);
+  // The seventy race: a card is worth what it adds over the best of its suit so far.
   const bestOf = [0, 0, 0, 0];
-  for (const c of mine) bestOf[SUIT[c]] = Math.max(bestOf[SUIT[c]], SETENTA[c]);
+  for (const c of mine) bestOf[SUIT[c]] = Math.max(bestOf[SUIT[c]], SEVENTY[c]);
   let v = 0;
   if (m.take.length) {
     const lifted = [m.card, ...m.take];
     for (const c of lifted) {
       if (cardsOpen) v += w.card;
-      if (SUIT[c] === ORO && orosOpen) v += w.oro;
-      if (c === SIETE_DE_ORO) v += w.siete;
-      const gain = SETENTA[c] - bestOf[SUIT[c]];
+      if (SUIT[c] === COIN && coinsOpen) v += w.coin;
+      if (c === SEVEN_OF_COINS) v += w.sevenOfCoins;
+      const gain = SEVENTY[c] - bestOf[SUIT[c]];
       if (gain > 0) {
-        v += (w.setenta * gain) / 10;
-        bestOf[SUIT[c]] = SETENTA[c];
+        v += (w.seventy * gain) / 10;
+        bestOf[SUIT[c]] = SEVENTY[c];
       }
     }
     if (m.take.length === o.table.length) v += w.escoba;
   } else {
     // A card dropped is a card the others may lift: its own worth, as a cost.
     const c = m.card;
-    v -= w.keep * (1 + (SUIT[c] === ORO ? 1 : 0) + (NUMBER[c] === 7 ? 2 : 0));
-    if (c === SIETE_DE_ORO) v -= w.siete * 0.5;
+    v -= w.keep * (1 + (SUIT[c] === COIN ? 1 : 0) + (NUMBER[c] === 7 ? 2 : 0));
+    if (c === SEVEN_OF_COINS) v -= w.sevenOfCoins * 0.5;
   }
   // The table it leaves: can the next player sweep it?
   const left = m.take.length ? o.table.filter((c) => !m.take.includes(c)) : [...o.table, m.card];
@@ -333,9 +333,9 @@ export const FAMILIES: Record<string, (name: string, p?: Params) => Bot> = {
 /** The baselines by name: the server's three levels and the defaults of each family. */
 export const BASELINES: Record<string, Spec> = {
   random: { family: "random", name: "random" },
-  facil: { family: "random", name: "facil" },
+  easy: { family: "random", name: "easy" },
   normal: { family: "greedy", name: "normal", params: { careful: 0 } },
-  dificil: { family: "greedy", name: "dificil", params: { careful: 1 } },
+  hard: { family: "greedy", name: "hard", params: { careful: 1 } },
   heur: { family: "heur", name: "heur" },
   pimc: { family: "pimc", name: "pimc" },
 };

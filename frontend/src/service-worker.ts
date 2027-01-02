@@ -21,7 +21,7 @@
  * - A request the network can't answer (offline, or aborted: an `<audio>` that stopped)
  *   answers a network error instead of leaving a rejected promise in the worker.
  * - The API: never cached, except the few reads the setup page needs (bot presets, saved
- *   bots, canto points), which fall back to their last answer offline.
+ *   bots, call points), which fall back to their last answer offline.
  * - Never cached: the voice lab's speech model (tens of MB, fetched on demand).
  * - In development (`pnpm dev`) it caches nothing.
  */

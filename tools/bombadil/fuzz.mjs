@@ -88,7 +88,7 @@ function detail(name, cells) {
     noErrorBanner: () => table?.alert,
     controlsStayInTheWindow: () => `at ${table?.size}`,
     controlsDontOverlap: () => `at ${table?.size}`,
-    playsByTheReglamento: () => engine?.wrong.at(-1)?.replace(/^mano \d+: /, ""),
+    playsByTheRulebook: () => engine?.wrong.at(-1)?.replace(/^hand \d+: /, ""),
     noBotBreaks: () => engine?.broken.at(-1),
     nothingIsRefused: () => engine?.refused.at(-1),
   }[name]?.();
@@ -108,19 +108,19 @@ async function* states(trace) {
 }
 
 const found = new Map();
-const played = new Map(); // manos, by size and version
-const totals = { states: 0, manos: 0, partidos: 0 };
+const played = new Map(); // hands, by size and version
+const totals = { states: 0, hands: 0, matches: 0 };
 async function read(trace) {
   const cells = {};
-  const [manos, partidos] = [new Set(), new Set()];
+  const [hands, matches] = [new Set(), new Set()];
   let before = null;
   for await (const { index, action, snapshots = [], violations = [] } of states(trace)) {
     totals.states++;
     // Only the cells that changed are written again.
     for (const { name, value } of snapshots) cells[name] = value;
     for (const line of cells.engine?.recent ?? []) {
-      if (line.startsWith("game.mano_finished")) manos.add(line);
-      if (line.startsWith("game.finished")) partidos.add(line);
+      if (line.startsWith("game.hand_finished")) hands.add(line);
+      if (line.startsWith("game.finished")) matches.add(line);
     }
     for (const { name } of violations) {
       const why = detail(name, cells);
@@ -133,9 +133,9 @@ async function read(trace) {
   }
   const { players = 0, version } = cells.setup ?? {};
   const kind = `${players / 2}v${players / 2} ${version}`;
-  played.set(kind, (played.get(kind) ?? 0) + manos.size);
-  totals.manos += manos.size;
-  totals.partidos += partidos.size;
+  played.set(kind, (played.get(kind) ?? 0) + hands.size);
+  totals.hands += hands.size;
+  totals.matches += matches.size;
 }
 
 const short = (action) => {
@@ -171,9 +171,9 @@ try {
 }
 await each((i) => read(traces[i]));
 
-const { states: n, manos, partidos } = totals;
+const { states: n, hands, matches } = totals;
 console.log(
-  `${traces.length} tables, ${n} states, ${manos} manos and ${partidos} partidos finished.`,
+  `${traces.length} tables, ${n} states, ${hands} hands and ${matches} matches finished.`,
 );
 console.log([...played].map(([kind, n]) => `${kind}: ${n}`).join(", "));
 for (const { name, why, index, action, before, traces: at, log } of found.values()) {

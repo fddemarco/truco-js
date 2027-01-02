@@ -3,9 +3,9 @@ import type { GameEntry } from "$lib/games";
 
 export default {
   id: "ludo",
-  name: "Ludo",
-  group: "mesa",
+  name: { es: "Ludo", en: "Ludo" },
+  group: "table",
   hint: "hub.ludo",
   players: [2, 4],
-  art: ["/ludo/tablero.svg"],
+  art: ["/ludo/board.svg"],
 } satisfies GameEntry;

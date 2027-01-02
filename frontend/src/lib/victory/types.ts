@@ -12,7 +12,7 @@ import type { Pose } from "./rig";
 export interface View {
   wide: number;
   top: number;
-  /** Taller than wide: a phone. */
+  /** Workshop than wide: a phone. */
   tall: boolean;
 }
 

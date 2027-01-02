@@ -26,7 +26,7 @@ def test_an_old_database_gets_new_not_null_columns_with_a_default(tmp_path, monk
 
     try:
         with TestClient(create_app()) as client:
-            bots = [{"kind": "bot", "bot_preset": "prolijo"}] * 5
+            bots = [{"kind": "bot", "bot_preset": "tidy"}] * 5
             res = client.post("/api/games", json={"seats": [{"kind": "human"}, *bots]})
             assert res.status_code == 201, res.text
         with sqlite3.connect(tmp_path / "app.sqlite") as conn:

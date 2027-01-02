@@ -19,24 +19,24 @@ const src = (size: 2 | 4 | 6, more: Partial<BotSources> = {}): BotSources => ({
   size,
   locale: "es",
   saved: [],
-  presets: [{ key: "prolijo", name: "Prolijo" } as never],
+  presets: [{ key: "tidy", name: "Prolijo" } as never],
   ...more,
 });
 
 beforeEach(() => localStorage.clear());
 
 describe("the table's settings", () => {
-  it("plays pica-pica with partners unless only redondas is on", () => {
+  it("plays pica-pica with partners unless only full tables is on", () => {
     const formats = SIZES.flatMap((size) =>
-      [false, true].map((soloRedondas) => formatOf({ size, soloRedondas })),
+      [false, true].map((soloFullTables) => formatOf({ size, soloFullTables })),
     );
     expect(formats).toEqual([
       "pica_pica",
       "pica_pica",
-      "parejas_pica_pica",
-      "parejas",
-      "reglamento",
-      "redonda",
+      "pairs_pica_pica",
+      "pairs",
+      "rulebook",
+      "full_table",
     ]);
   });
 
@@ -45,7 +45,9 @@ describe("the table's settings", () => {
     saveSetup(setup);
     expect(loadSetup()).toEqual(setup);
     expect(parseSetup("{")).toEqual(DEFAULT_SETUP);
-    expect(parseSetup('{"size":5,"mode":"x","bots":[1],"soloRedondas":1}')).toEqual(DEFAULT_SETUP);
+    expect(parseSetup('{"size":5,"mode":"x","bots":[1],"soloFullTables":1}')).toEqual(
+      DEFAULT_SETUP,
+    );
   });
 });
 
@@ -89,7 +91,7 @@ describe("the bots a table offers", () => {
   });
 
   it("sends each kind of bot as the server knows it", () => {
-    expect(botSeat("preset:prolijo", src(2))).toMatchObject({ kind: "bot", bot_preset: "prolijo" });
+    expect(botSeat("preset:tidy", src(2))).toMatchObject({ kind: "bot", bot_preset: "tidy" });
     // Whoever plays their whole team meets the champion that sees its own team's cards too.
     const whole = { ...src(4), wholeTeam: true };
     expect(botSeat("team:champion~10", whole).client_bot).toBe("team:shared~10");
@@ -98,11 +100,11 @@ describe("the bots a table offers", () => {
       client_bot: CHAMPION.key,
       marker: CHAMPION.marker,
     });
-    const mine = saveTeamBot({ name: "Mío", core: "prolijo", layer: "socio", marker: "ojo" });
+    const mine = saveTeamBot({ name: "Mío", core: "tidy", layer: "partner", marker: "eye" });
     const saved = src(4, { saved: loadTeamBots() });
     expect(botSeat(`teamsaved:${mine.id}`, saved)).toMatchObject({
-      client_bot: "team:prolijo@socio",
-      marker: "ojo",
+      client_bot: "team:tidy@partner",
+      marker: "eye",
     });
     expect(botGroups(saved, "")[1].bots[0]).toMatchObject({ name: "Mío" });
   });
@@ -140,21 +142,21 @@ describe("the bots a table offers", () => {
   });
 
   it("lists every bot by Elo in groups, the chosen one included", () => {
-    const chosen = "team:cauteloso@mute";
+    const chosen = "team:cautious@mute";
     const all = botGroups(src(4), chosen).flatMap((g) => g.bots.map((b) => b.value));
     expect(all).toContain(chosen);
-    expect(all).toContain("preset:prolijo");
+    expect(all).toContain("preset:tidy");
     expect(new Set(all).size).toBe(all.length);
   });
 });
 
 describe("the places", () => {
-  const seats = firstSeats({ name: "Franco", character: "sombra" });
+  const seats = firstSeats({ name: "Franco", character: "shadow" });
   const faces = (s: typeof seats) => new Set(s.map((x) => x.character)).size;
 
   it("start with this player and bots of different characters", () => {
     expect(seats.map((s) => s.kind)).toEqual(["human", ...Array(5).fill("bot")]);
-    expect(seats[0].character).toBe("sombra");
+    expect(seats[0].character).toBe("shadow");
     expect(faces(seats)).toBe(6);
   });
 
@@ -173,8 +175,8 @@ describe("the places", () => {
   });
 
   it("swap characters instead of repeating them", () => {
-    const taken = withCharacter(seats, 1, "sombra");
-    expect(taken[1].character).toBe("sombra");
+    const taken = withCharacter(seats, 1, "shadow");
+    expect(taken[1].character).toBe("shadow");
     expect(taken[0].character).toBe(seats[1].character);
     const free = CHARACTERS.find((c) => !seats.some((s) => s.character === c))!;
     expect(faces(withCharacter(seats, 1, free))).toBe(6);

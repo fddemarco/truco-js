@@ -12,8 +12,8 @@ describe("profile", () => {
   });
 
   it("keeps valid fields, trimmed", () => {
-    const p = parseProfile(JSON.stringify({ name: "  Ana ", character: "roca", muted: true }));
-    expect(p).toMatchObject({ name: "Ana", character: "roca", muted: true });
+    const p = parseProfile(JSON.stringify({ name: "  Ana ", character: "rock", muted: true }));
+    expect(p).toMatchObject({ name: "Ana", character: "rock", muted: true });
   });
 
   it("keeps the words after great plays on unless switched off", () => {
@@ -31,22 +31,22 @@ describe("profile", () => {
       JSON.stringify({
         voice: true,
         camera: true,
-        cameraGestures: { sena_05: "labios_apretados", sena_12: "cachetes", sena_01: "ceno" },
+        cameraGestures: { signal_05: "pressed_lips", signal_12: "cachetes", signal_01: "frown" },
       }),
     );
     expect(p).toMatchObject({ voice: true, camera: true });
-    expect(p.cameraGestures).toEqual({ sena_05: "labios_apretados" });
+    expect(p.cameraGestures).toEqual({ signal_05: "pressed_lips" });
   });
 
   it("keeps each timing slider on its range and steps, and drops anything else", () => {
     const timing = parseProfile(
-      JSON.stringify({ timing: { animations: 3.1, cantoMs: 99999, senaMs: "fast" } }),
+      JSON.stringify({ timing: { animations: 3.1, callMs: 99999, signalMs: "fast" } }),
     ).timing;
-    expect(timing).toEqual({ animations: 3, cantoMs: 2500, senaMs: 100 });
+    expect(timing).toEqual({ animations: 3, callMs: 2500, signalMs: 100 });
   });
 
-  it("defaults to the old fast animations, 0.55 s cantos and 0.1 s señas", () => {
-    expect(DEFAULT_PROFILE.timing).toEqual({ animations: 2, cantoMs: 550, senaMs: 100 });
+  it("defaults to the old fast animations, 0.55 s calls and 0.1 s signals", () => {
+    expect(DEFAULT_PROFILE.timing).toEqual({ animations: 2, callMs: 550, signalMs: 100 });
     // Older profiles kept one speed, then one per table size: the new defaults win.
     const old = parseProfile(JSON.stringify({ speed: "normal", speeds: { "1v1": "instant" } }));
     expect(old.timing).toEqual(DEFAULT_PROFILE.timing);
@@ -67,12 +67,12 @@ describe("profile", () => {
   });
 
   it("reads an avatar that is gone as the one in its place", () => {
-    expect(parseProfile(JSON.stringify({ character: "novata_inicio" })).character).toBe("novata");
+    expect(parseProfile(JSON.stringify({ character: "novice_inicio" })).character).toBe("novice");
   });
 
   it("updates and persists", () => {
-    updateProfile({ name: "Beto", character: "novato" });
-    expect(profile).toMatchObject({ name: "Beto", character: "novato" });
+    updateProfile({ name: "Beto", character: "rookie" });
+    expect(profile).toMatchObject({ name: "Beto", character: "rookie" });
     expect(parseProfile(localStorage.getItem("profile"))).toMatchObject({ name: "Beto" });
   });
 });

@@ -21,7 +21,7 @@ Rooms are in `setup.md`, offline games in `offline.md`, truco's own table in `tr
 
 ## Polls
 
-- Clients poll every 2 s (chancho every 1 s) with `If-None-Match`. While nothing changed, `registry.peek` answers 304 from two columns: `view_rev`, which every visible change bumps, and `wake_at`, when the view changes by the clock.
+- Clients poll every 2 s (pig every 1 s) with `If-None-Match`. While nothing changed, `registry.peek` answers 304 from two columns: `view_rev`, which every visible change bumps, and `wake_at`, when the view changes by the clock.
 - **A view that can change by the clock in a new way must add that moment to `wake_at`.**
 - Answers are `no-store`: otherwise the browser revalidates by itself, and the seat never counts as seen.
 

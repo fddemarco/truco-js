@@ -19,7 +19,7 @@ export default {
     sharing: { site: false, app: false },
     achievements: { site: false, app: false },
     story: { site: false, app: false },
-    novataStory: { site: false, app: false },
+    noviceStory: { site: false, app: false },
     stickers: app,
     petsAtHome: app,
     party: { site: true, app: true },

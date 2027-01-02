@@ -1,5 +1,5 @@
-"""Batalla naval at the table (`app/games/naval/session.py`): seats, what each one may see,
-hints and the steps. Rules cited as (N5.5) are in docs/reglamento-batalla-naval.md."""
+"""Naval battle at the table (`app/games/naval/session.py`): seats, what each one may see,
+hints and the steps. Rules cited as (N5.5) are in docs/rulebook-naval-battle.md."""
 
 import json
 import pickle
@@ -15,12 +15,12 @@ from app.naval.bots import NavalLevel
 from tests.naval.test_game import ROWS, cell, cells
 
 HUMAN = NavalSeatSetup(kind="human")
-BOT = NavalSeatSetup(kind="bot", level=NavalLevel.FACIL)
-PLACE = NavalPlay(kind="colocar", ships=[ship_model(s) for s in ROWS])
+BOT = NavalSeatSetup(kind="bot", level=NavalLevel.EASY)
+PLACE = NavalPlay(kind="place", ships=[ship_model(s) for s in ROWS])
 
 
 def fire(names, since=None):
-    return NavalPlay(kind="tirar", cells=cells(names), since=since)
+    return NavalPlay(kind="fire", cells=cells(names), since=since)
 
 
 def table(*setups, placed=True, first=0, **options):
@@ -31,10 +31,10 @@ def table(*setups, placed=True, first=0, **options):
     tokens = [game.join(i, f"P{i}") for i, s in enumerate(setups) if s.kind == "human"]
     assert game.tick(platform.now_ms())
     if placed:
-        for i in game.partida.placing:
-            game.partida.place(i, ROWS)
+        for i in game.match.placing:
+            game.match.place(i, ROWS)
             game._moved(i)
-        game.partida.to_act = first
+        game.match.to_act = first
     return game, tokens
 
 
@@ -55,7 +55,7 @@ def test_both_place_at_the_same_time():
     assert view.volley == 0
     view = game.play(a, PLACE)
     assert not view.placing and view.volley == 1
-    assert view.events[-1].kind == "empieza" and view.events[-1].seat == view.to_act
+    assert view.events[-1].kind == "starts" and view.events[-1].seat == view.to_act
 
 
 def test_nobody_is_told_where_the_rivals_ships_are():
@@ -76,7 +76,7 @@ def test_nobody_is_told_where_the_rivals_ships_are():
     assert view.score == [1, 0]
     # What isn't sunk isn't in the answer under any name.
     sent = json.dumps(game.view(since=0).model_dump(mode="json")["seats"])
-    assert "portaaviones" not in sent and "destructor" in sent
+    assert "carrier" not in sent and "destroyer" in sent
 
 
 def test_a_shot_as_everyone_sees_it():
@@ -85,8 +85,8 @@ def test_a_shot_as_everyone_sees_it():
     view = game.play(a, fire("B7", since=before))
     (step,) = view.steps
     (event,) = step.events
-    assert (event.kind, event.seat) == ("tirar", 0)
-    assert [(s.cell, s.result, s.ship) for s in event.shots] == [(cell("B7"), "agua", None)]
+    assert (event.kind, event.seat) == ("fire", 0)
+    assert [(s.cell, s.result, s.ship) for s in event.shots] == [(cell("B7"), "miss", None)]
     assert view.seats[1].water == [cell("B7")] and view.to_act == 1 and view.turn == 1
     assert game.view(b, since=before).steps[0].events == step.events
 
@@ -105,7 +105,7 @@ def test_a_refused_move_changes_nothing():
 
 
 def test_a_bot_places_at_once_and_shoots_back():
-    game, (a,) = table(HUMAN, BOT, placed=False, tiros="uno")
+    game, (a,) = table(HUMAN, BOT, placed=False, firing="one")
     assert [s.ready for s in game.view(a).seats] == [False, True]
     view = game.play(a, PLACE)
     assert view.to_act == 0
@@ -123,28 +123,28 @@ def test_a_bot_that_fails_still_shoots(monkeypatch):
     def broken(*_):
         raise RuntimeError("no idea")
 
-    game, (a,) = table(HUMAN, BOT, tiros="uno")
+    game, (a,) = table(HUMAN, BOT, firing="one")
     monkeypatch.setattr("app.games.naval.session.choose", broken)
     view = game.play(a, fire("E5"))
     assert view.to_act == 0 and len(view.seats[0].hits + view.seats[0].water) == 1
 
 
-@pytest.mark.parametrize("options", [{"tiros": "salva"}, {"fleet": "cuaderno"}, {}])
-def test_the_hints_play_a_whole_partida(options):
+@pytest.mark.parametrize("options", [{"firing": "salvo"}, {"fleet": "notebook"}, {}])
+def test_the_hints_play_a_whole_match(options):
     game, (a, b) = table(HUMAN, HUMAN, placed=False, assisted=True, **options)
     for token in (a, b):
-        c = game.partida.config
+        c = game.match.config
         ships = [ship_model(s) for s in draw_fleet(c.fleet, c.touching, game.rng)]
-        game.play(token, NavalPlay(kind="colocar", ships=ships))
+        game.play(token, NavalPlay(kind="place", ships=ships))
     view = game.view(a)
     while not view.finished:
         token, other = (a, b) if view.to_act == 0 else (b, a)
         hint = game.view(token).hint
         assert len(hint) == view.volley and game.view(token).hint == hint
         assert game.view(other).hint == [] and game.view().hint == []
-        view = game.play(token, NavalPlay(kind="tirar", cells=hint))
+        view = game.play(token, NavalPlay(kind="fire", cells=hint))
     assert view.winners and view.to_act is None and view.hint == []
-    assert view.events[-1].kind == "resultado"
+    assert view.events[-1].kind == "result"
     # N6.3: now both fleets are there for everyone.
     assert all(s.ships for s in game.view().seats)
 
@@ -155,16 +155,16 @@ def test_giving_up_shows_the_fleets_too():
     assert view.finished and all(s.ships for s in view.seats)
 
 
-def test_a_stored_partida_goes_on_and_keeps_few_steps():
-    game, (a, b) = table(HUMAN, HUMAN, tiros="uno", touching=True)
+def test_a_stored_match_goes_on_and_keeps_few_steps():
+    game, (a, b) = table(HUMAN, HUMAN, firing="one", touching=True)
     for i in range(20):
-        game.play(a, NavalPlay(kind="tirar", cells=[i]))
-        game.play(b, NavalPlay(kind="tirar", cells=[i]))
+        game.play(a, NavalPlay(kind="fire", cells=[i]))
+        game.play(b, NavalPlay(kind="fire", cells=[i]))
     data = pickle.dumps(game)
     assert len(data) < 30_000
     again = pickle.loads(data)  # noqa: S301 (our own)
     assert again.deal_step == again.next_step - 24
-    assert "turn 40" in again.describe() and "portaaviones" in again.describe()
+    assert "turn 40" in again.describe() and "carrier" in again.describe()
     assert again.play(a, fire("J10")).to_act == 1
 
 
@@ -173,6 +173,6 @@ def test_bad_tables_are_refused():
     with pytest.raises(GameError, match="seats"):
         NavalSession("g", config(body), seats(body)[:1])
     odd = seats(NavalCreate(seats=[HUMAN, BOT]))
-    odd[1].bot = "facil?"
+    odd[1].bot = "easy?"
     with pytest.raises(GameError, match="level"):
         NavalSession("g", config(body), odd)

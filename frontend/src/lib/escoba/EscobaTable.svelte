@@ -170,7 +170,7 @@
     {/each}
   {/snippet}
   {#snippet note(s)}
-    {#if teamOfMe !== null && s.team === teamOfMe && view.format === "parejas"}{t(
+    {#if teamOfMe !== null && s.team === teamOfMe && view.format === "pairs"}{t(
         "escoba.partner",
       )}{/if}
   {/snippet}
@@ -182,7 +182,7 @@
   {/snippet}
 
   {#snippet felt()}
-    <div class="mesa" class:many={view.table.length > 8} class:crowd={teams.length > 2}>
+    <div class="table" class:many={view.table.length > 8} class:crowd={teams.length > 2}>
       {#each view.table as c (cardKey(c))}
         <button
           type="button"
@@ -215,7 +215,7 @@
     </div>
     <div class="corner right">
       <div class="pile">
-        <span class="cards" data-spot="mazo" data-card>
+        <span class="cards" data-spot="stock" data-card>
           {#if view.stock}<PlayingCard faceDown class="w-full" />{/if}
         </span>
         <span>{t("escoba.stock", { n: view.stock })}</span>
@@ -309,7 +309,7 @@
 
 <style>
   /* As many cards as there may be, always in the middle and over the line of text. */
-  .mesa {
+  .table {
     position: absolute;
     inset: 0.6rem 0.6rem 2.2rem;
     display: flex;
@@ -320,7 +320,7 @@
     padding-inline: 3.4rem;
     --w: min(calc(var(--card) * 0.9), 3.9rem);
   }
-  .mesa.many {
+  .table.many {
     gap: 0.3rem;
     --w: min(calc(var(--card) * 0.72), 3.1rem);
   }
@@ -392,11 +392,11 @@
     transform: rotate(90deg) scale(0.8);
   }
   @media (min-width: 768px) and (min-height: 501px) {
-    .mesa {
+    .table {
       --w: 5rem;
       padding-inline: 6rem;
     }
-    .mesa.many {
+    .table.many {
       --w: 4rem;
     }
     .corner {
@@ -409,11 +409,11 @@
     }
   }
   @media (max-height: 500px) and (orientation: landscape) {
-    .mesa {
+    .table {
       --w: 2.9rem;
       padding-inline: 4rem;
     }
-    .mesa.many {
+    .table.many {
       --w: 2.2rem;
     }
     .left {
@@ -421,7 +421,7 @@
       grid-auto-flow: column;
       width: auto;
     }
-    .mesa.crowd {
+    .table.crowd {
       padding-inline: 7.5rem 4rem;
     }
     .pile {

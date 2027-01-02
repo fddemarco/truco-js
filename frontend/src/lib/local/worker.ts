@@ -30,8 +30,8 @@ const SOURCES = import.meta.glob(
 ) as Record<string, string>;
 
 // The word game's dictionaries: files of their own beside the build (the service worker keeps
-// them), written where app/palabras/lexicon.py reads them.
-const WORDS = import.meta.glob("../../../../backend/app/palabras/words/*.{dawg,txt}", {
+// them), written where app/wordboard/lexicon.py reads them.
+const WORDS = import.meta.glob("../../../../backend/app/wordboard/words/*.{dawg,txt}", {
   query: "?url",
   import: "default",
   eager: true,

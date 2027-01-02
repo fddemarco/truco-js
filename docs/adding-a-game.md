@@ -34,9 +34,9 @@ In `frontend/src/lib/<id>/`, beside the game's own table, session, course and ru
 - **`mvp.ts`**: who the best player of a finished game is, for the victory scene before its results: `export default` a `GameMvp` (`lib/victory/mvp.ts`). Without it there is no scene.
 - **`times.ts`**: how long each thing that happens is shown, in ms, with its words for `/dev` (`GameTimes`, `lib/times.svelte.ts`). Its session reads them with `timesOf(id, TIMES)` as it makes each beat, never from a constant, so `/dev` can change them.
 - **`summary.ts`**: what the end says, for the kit's `Summary`: who won, the score and a few tiles. A card game's **`flights.ts`** says which cards fly on a move.
-- **`achievements.ts`**, if it has achievements, with its drawings in `medals.ts`. In the app for phones they are the only thing of a game that pays fósforos (`.claude/rules/achievements.md`).
+- **`achievements.ts`**, if it has achievements, with its drawings in `medals.ts`. In the app for phones they are the only thing of a game that pays matchsticks (`.claude/rules/achievements.md`).
 
-And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`). The first is a `GameHome`: Crear sala, Partida local, Aprender, Reglamento and Ajustes, the same for every game. A game so simple that its how to play says it all has no lessons: `lessons: false` in its entry, and no course or `learn` pages.
+And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`). The first is a `GameHome`: Create room, Local match, Aprender, Rulebook and Settings, the same for every game. A game so simple that its how to play says it all has no lessons: `lessons: false` in its entry, and no course or `learn` pages.
 
 The home is `Home.svelte` for a game at truco's standard (`next-games-ux.md`): its box on the bar's table in the classic look, and `GameHome` in the others.
 
@@ -46,14 +46,14 @@ Every table game also has the training mode, for its lessons and not for the set
 
 ### Docs
 
-- `docs/reglamento-<name>.md`: the rules it implements, in Spanish.
+- `docs/rulebook-<name>.md`: the rules it implements, in English.
 - `docs/api/<id>.md`: its routes.
 - `.claude/rules/<id>.md`: what whoever changes it has to know.
 - A dated file in `docs/ui-decisions/` for its design decisions, and in `docs/adr/` only for an architectural one.
 
 ## A one-player game
 
-It lives in the browser only (ADR 0013): the frontend's `entry.ts` (with `group: "solitarios"`), `messages.ts`, `label.ts`, `guide.ts` and `music.ts`, its pages at `/<id>` and `/<id>/play`, its reglamento and its `.claude/rules/<id>.md`. It gives `GameHome` its own `play` snippet, and saves the game in the browser with `lib/solo/`.
+It lives in the browser only (ADR 0013): the frontend's `entry.ts` (with `group: "solitaires"`), `messages.ts`, `label.ts`, `guide.ts` and `music.ts`, its pages at `/<id>` and `/<id>/play`, its rulebook and its `.claude/rules/<id>.md`. It gives `GameHome` its own `play` snippet, and saves the game in the browser with `lib/solo/`.
 
 ## Check it
 

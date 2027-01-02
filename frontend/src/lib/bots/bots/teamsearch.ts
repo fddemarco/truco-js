@@ -4,29 +4,29 @@
  * played as they did, plays every move out with the net in every seat, and moves the net's policy
  * toward what came out better, as `deepsearch.ts` does one against one.
  *
- * - A deal fits what is known: the tantos said (11.4, 11.5) and the señas this seat noticed, taken
+ * - A deal fits what is known: the tallies said (11.4, 11.5) and the signals this seat noticed, taken
  *   as true. The partners' cards are hidden too, unless the net sees them (`share`).
- * - A move is worth the chance of the partido at the mano's end. `edge` says how much better than
- *   its rivals the net takes itself to be: at 0, even, it would gamble a partido it is winning.
+ * - A move is worth the chance of the match at the hand's end. `edge` says how much better than
+ *   its rivals the net takes itself to be: at 0, even, it would gamble a match it is winning.
  */
 
 import { DECK_SIZE, RANK } from "../sim/cards.ts";
-import { isSena, Mesa } from "../sim/mesa.ts";
+import { isSignal, TeamTable } from "../sim/teamTable.ts";
 import { Rng } from "../sim/rng.ts";
 import { MOVES } from "./deep.ts";
-import { BUEN_ENVIDO, observeTeam, registerTeam, SENA_RANK, TeamObservation } from "./team.ts";
+import { GOOD_ENVIDO, observeTeam, registerTeam, SIGNAL_RANK, TeamObservation } from "./team.ts";
 import type { TeamBot } from "./team.ts";
 import type { Params } from "./bot.ts";
 import { moveFor, teamActionOf, TeamDeepBot, teamParts } from "./teamdeep.ts";
 
-/** The least tanto a "buen envido" shows (`liveLayer`). */
-const GOOD_TANTO = 28;
+/** The least tally a "good envido" shows (`liveLayer`). */
+const GOOD_TALLY = 28;
 /** Deals drawn for each one played out. */
 const DRAWN = 4;
 
-/** The chance of the partido by the points each side has: between equals, or with `edge` for the
+/** The chance of the match by the points each side has: between equals, or with `edge` for the
  * better side, which counts more the longer there is to go. */
-export function partidoChance(mine: number, theirs: number, target: number, edge: number): number {
+export function matchChance(mine: number, theirs: number, target: number, edge: number): number {
   if (mine >= target) return 1;
   if (theirs >= target) return 0;
   const a = Math.sqrt(target - mine);
@@ -48,8 +48,8 @@ export class TeamSearchBot implements TeamBot {
   private readonly sure: number;
   private readonly rng = new Rng(0);
   private readonly obs = new TeamObservation();
-  private readonly sim = new Mesa();
-  private readonly worlds: Mesa[];
+  private readonly sim = new TeamTable();
+  private readonly worlds: TeamTable[];
   private readonly weights: Float64Array;
   private readonly deck = new Int8Array(DECK_SIZE);
   private readonly used = new Uint8Array(DECK_SIZE);
@@ -64,7 +64,7 @@ export class TeamSearchBot implements TeamBot {
     this.eta = Number(params.eta ?? 10);
     this.edge = Number(params.edge ?? 1);
     this.sure = Number(params.sure ?? 0.97);
-    this.worlds = Array.from({ length: this.samples * DRAWN }, () => new Mesa());
+    this.worlds = Array.from({ length: this.samples * DRAWN }, () => new TeamTable());
     this.weights = new Float64Array(this.worlds.length);
     this.signal = this.me.signal;
   }
@@ -75,8 +75,8 @@ export class TeamSearchBot implements TeamBot {
 
   act(obs: TeamObservation, rng: Rng): number {
     const { me, sim } = this;
-    const sena = me.layer.send(obs, rng);
-    if (sena >= 0) return sena;
+    const signal = me.layer.send(obs, rng);
+    if (signal >= 0) return signal;
     const n = me.think(obs);
     const best = me.best();
     const slots = me.slots.slice();
@@ -112,7 +112,7 @@ export class TeamSearchBot implements TeamBot {
           const bot = (seat & 1) === team ? me : this.them;
           m.apply(bot.act(observeTeam(m, seat, this.obs), this.rng));
         }
-        worth[a] += partidoChance(
+        worth[a] += matchChance(
           m.scores[team] + m.points[team],
           m.scores[1 - team] + m.points[1 - team],
           m.target,
@@ -135,33 +135,33 @@ export class TeamSearchBot implements TeamBot {
   }
 
   /** Whether the hand `m` gives `seat` fits what it said and what I saw it show. */
-  private fits(obs: TeamObservation, m: Mesa, seat: number): boolean {
+  private fits(obs: TeamObservation, m: TeamTable, seat: number): boolean {
     if (m.envidoDone && m.envidoAccepted) {
-      const tanto = m.tantoOf(seat);
+      const tally = m.tallyOf(seat);
       if (m.said[seat] >= 0) {
-        if (tanto !== m.said[seat]) return false;
+        if (tally !== m.said[seat]) return false;
       } else if (m.envidoTeam !== (seat & 1)) {
         let theirs = -1;
         for (let s = m.envidoTeam; s < m.players; s += 2) theirs = Math.max(theirs, m.said[s]);
-        if (theirs >= 0 && tanto > theirs) return false;
+        if (theirs >= 0 && tally > theirs) return false;
       }
     }
     for (let k = 0; k < obs.nSeen; k++) {
       if (obs.seenSeat[k] !== seat) continue;
-      if (obs.seenSena[k] === BUEN_ENVIDO) {
-        if (m.tantoOf(seat) < GOOD_TANTO) return false;
+      if (obs.seenSignal[k] === GOOD_ENVIDO) {
+        if (m.tallyOf(seat) < GOOD_TALLY) return false;
         continue;
       }
       let has = false;
       for (let i = seat * 3; i < seat * 3 + 3; i++)
-        if (RANK[m.dealt[i]] === SENA_RANK[obs.seenSena[k]]) has = true;
+        if (RANK[m.dealt[i]] === SIGNAL_RANK[obs.seenSignal[k]]) has = true;
       if (!has) return false;
     }
     return true;
   }
 
   /** Fills `out` with the table as I see it and cards for everyone else. */
-  private deal(obs: TeamObservation, out: Mesa): void {
+  private deal(obs: TeamObservation, out: TeamTable): void {
     const m = out.copyFrom(obs.m);
     const { deck, used, rng } = this;
     used.fill(0);
@@ -200,20 +200,20 @@ export class TeamSearchBot implements TeamBot {
       // Those cards are out of the deck.
       for (let h = 0; h < hidden; h++) deck[h] = deck[--n];
     }
-    // The señas I noticed, for my own later turns.
+    // The signals I noticed, for my own later turns.
     for (let k = 0; k < obs.nSeen; k++) {
       m.seenBy[k] = obs.seat;
       m.seenSeat[k] = obs.seenSeat[k];
-      m.seenSena[k] = obs.seenSena[k];
-      m.seenRonda[k] = obs.seenRonda[k];
+      m.seenSignal[k] = obs.seenSignal[k];
+      m.seenRound[k] = obs.seenRound[k];
     }
     m.nSeen = obs.nSeen;
   }
 
   /** How likely the net would have played as the hidden seats did, with the cards of `w`. */
-  private likelihood(obs: TeamObservation, w: Mesa): number {
+  private likelihood(obs: TeamObservation, w: TeamTable): number {
     const m = this.sim.copyFrom(w);
-    m.deal(w.dealt, w.players, w.mano, w.scores[0], w.scores[1], w.target);
+    m.deal(w.dealt, w.players, w.opener, w.scores[0], w.scores[1], w.target);
     m.falta = w.falta;
     m.noEnvido = w.noEnvido;
     m.nSeen = 0;
@@ -223,7 +223,7 @@ export class TeamSearchBot implements TeamBot {
     for (let i = 0; i < w.logLen; i++) {
       const seat = w.log[i] >> 6;
       const action = w.log[i] & 63;
-      if (isSena(action)) continue;
+      if (isSignal(action)) continue;
       const known = seat === obs.seat || (this.share && (seat & 1) === (obs.seat & 1));
       if (!known && m.toAct === seat) {
         const o = observeTeam(m, seat, this.obs);

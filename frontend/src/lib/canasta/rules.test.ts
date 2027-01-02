@@ -30,7 +30,7 @@ describe("canasta's rules for the table and the lessons", () => {
     expect(() => cards("14p")).toThrow();
   });
 
-  it("knows what a juego is (T6.1, T6.2, T8.5)", () => {
+  it("knows what a meld is (T6.1, T6.2, T8.5)", () => {
     expect(problem(7, cards("7p 7c *"))).toBeNull();
     expect(problem(7, cards("7p 7c"))).toBe("cards");
     expect(problem(7, cards("7p * 2c"))).toBe("naturals");
@@ -40,7 +40,7 @@ describe("canasta's rules for the table and the lessons", () => {
     expect(problem(3, cards("3p 3t 2c"))).toBe("threes");
   });
 
-  it("reads the juegos in a selection", () => {
+  it("reads the melds in a selection", () => {
     const melds = new Map([[9, cards("9p 9c 9d")]]);
     expect(readLays([], none)).toEqual({ lays: null, why: null });
     expect(readLays(cards("9t"), melds).lays).toEqual([{ number: 9, cards: cards("9t") }]);
@@ -53,7 +53,7 @@ describe("canasta's rules for the table and the lessons", () => {
     expect(readLays(cards("Kp Kc Qp Qc *"), none).why).toBe("oneByOne");
   });
 
-  it("knows when the pozo can be taken (T7.2 to T7.4)", () => {
+  it("knows when the pile can be taken (T7.2 to T7.4)", () => {
     const hand = cards("9p 2c 5d");
     expect(canTake(cards("9d")[0], hand)).toBe(true);
     expect(canTake(cards("9d")[0], hand, { frozen: true })).toBe(false);
@@ -86,13 +86,13 @@ describe("where canasta's cards lie", () => {
     expect(layHand([], 100, 50, 15)).toEqual({ places: [], rows: 1 });
   });
 
-  it("shows a juego's number on top, and a canasta's kind by its colour", () => {
+  it("shows a meld's number on top, and a canasta's kind by its colour", () => {
     expect(isWild(stacked(cards("9p 9c 2d")).at(-1)!)).toBe(false);
     expect(stacked(cards("9c 9p 9d 9t 9p 9c 9t")).at(-1)!.suit).toMatch(/heart|diamond/);
     expect(stacked(cards("9c 9p 9d 9t 9p 9c *")).at(-1)!.suit).toMatch(/spade|club/);
   });
 
-  it("sizes the juegos so that all of them fit", () => {
+  it("sizes the melds so that all of them fit", () => {
     expect(meldWidth(370, 1000, [3, 3], 74)).toBeCloseTo(370 / (5 * 1.14));
     expect(meldWidth(370, 1000, Array(10).fill(3), 74)).toBeLessThan(33);
     expect(meldWidth(1000, 100, [6], 74)).toBeLessThan(meldWidth(1000, 100, [7], 74));
@@ -103,7 +103,7 @@ describe("where canasta's cards lie", () => {
 describe("canasta's course", () => {
   it("holds together", () => {
     expect(courseProblems(CANASTA_COURSE)).toEqual([]);
-    expect(CANASTA_COURSE.levels.map((x) => x.id)).toEqual(["juegos", "pozo", "cortar"]);
+    expect(CANASTA_COURSE.levels.map((x) => x.id)).toEqual(["melds", "pile", "cut"]);
   });
 
   it("has the answers its explanations give", () => {
@@ -117,14 +117,14 @@ describe("canasta's course", () => {
     ]);
   });
 
-  it("practises one on one against a fácil bot", () => {
+  it("practises one on one against an easy bot", () => {
     const practice = CANASTA_COURSE.levels[0].practice as TablePractice;
     expect(practice.body({ name: "Ana", character: null })).toMatchObject({
-      format: "mano_a_mano",
+      format: "heads_up",
       assisted: true,
       seats: [
         { kind: "human", name: "Ana" },
-        { kind: "bot", level: "facil" },
+        { kind: "bot", level: "easy" },
       ],
     });
   });

@@ -12,7 +12,7 @@
   };
 </script>
 
-<select class="input" aria-label="Carpeta" bind:value={folder} onchange={() => (large = null)}>
+<select class="input" aria-label="Folder" bind:value={folder} onchange={() => (large = null)}>
   {#each Object.entries(folders) as [name, inside] (name)}
     <option value={name}>{name} ({inside.length})</option>
   {/each}
@@ -28,16 +28,16 @@
       />
     </div>
     <div class="flex items-center gap-2">
-      <button type="button" class="btn" aria-label="Anterior" onclick={() => turn(-1)}
+      <button type="button" class="btn" aria-label="Previous" onclick={() => turn(-1)}
         ><Icon name="chevronLeft" /></button
       >
       <span class="min-w-0 flex-1 text-center text-sm break-all">{nameOf(files[large])}</span>
-      <button type="button" class="btn" aria-label="Siguiente" onclick={() => turn(1)}
+      <button type="button" class="btn" aria-label="Next" onclick={() => turn(1)}
         ><Icon name="chevronRight" /></button
       >
     </div>
     <button type="button" class="btn w-full justify-center" onclick={() => (large = null)}
-      >Ver todas</button
+      >See them all</button
     >
   </div>
 {:else}

@@ -15,10 +15,10 @@ interface Thing {
   /** Its place among its kind, the lowest first. Leave gaps. */
   order: number;
   name: Record<Locale, string>;
-  /** In fósforos; null: it only comes with its `product`. */
+  /** In matchsticks; null: it only comes with its `product`. */
   price: number | null;
   /** The product in Google Play that brings it (products.ts, docs/android.md). Several things can come
-   * with the same one. Ignitro completo brings all that fósforos buy without being named here. */
+   * with the same one. Ignitro full brings all that matchsticks buy without being named here. */
   product?: string;
 }
 /** The back of the Spanish deck. */
@@ -98,7 +98,7 @@ export const SHELVES: readonly Shelf[] = [
   })).filter((shelf) => shelf.items.length > 0),
 ];
 
-/** Whether a product brings it: Ignitro completo does with everything that fósforos buy, too. */
+/** Whether a product brings it: Ignitro full does with everything that matchsticks buy, too. */
 export const brings = (product: string, item: Item): boolean =>
   item.product === product || (product === FULL && !!item.price);
 

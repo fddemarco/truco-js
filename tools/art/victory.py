@@ -29,10 +29,10 @@ OUT = Path(__file__).resolve().parents[2] / "frontend" / "static" / "victory"
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in sys.argv[1:] or ["tiburon", *ALL]:
+    for name in sys.argv[1:] or ["shark", *ALL]:
         scene = importlib.import_module(f"victories.{name}")
         layers = scene.scenery()
-        avatar = figure(ALL[name], portrait(ALL[name])) if name in ALL else figure(*scene.tiburon())
+        avatar = figure(ALL[name], portrait(ALL[name])) if name in ALL else figure(*scene.shark())
         drawing = "\n".join(
             [
                 f'<g data-layer="back">\n{layers["back"]}\n</g>',

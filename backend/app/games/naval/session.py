@@ -1,9 +1,9 @@
-"""A partida of batalla naval at the table: `app.naval`'s `Partida` played by the platform's seats.
+"""A match of naval battle at the table: `app.naval`'s `Match` played by the platform's seats.
 
 Every human seat holds a token; server bots (a `NavalLevel` each) place their ships at once and
 shoot as soon as it is their turn. Where a ship afloat is goes only in its owner's view: a rival
 and a spectator get the shots and the ships sunk (N5.5). Rules cited as (N2.5) are in
-`docs/reglamento-batalla-naval.md`.
+`docs/rulebook-naval-battle.md`.
 """
 
 import random
@@ -25,7 +25,7 @@ from app.games.platform import GameError, Seat, TableGame
 from app.games.table_schemas import EventView, GameSpeed
 from app.naval.board import Ship, draw_fleet
 from app.naval.bots import NavalLevel, choose
-from app.naval.game import PLAYERS, Config, Event, NavalError, Partida
+from app.naval.game import PLAYERS, Config, Event, Match, NavalError
 
 log = structlog.get_logger("game")
 
@@ -34,7 +34,7 @@ KEPT_STEPS = 24  # the last moves a player who comes back can still see
 
 
 def config(body: NavalCreate) -> Config:
-    return Config(body.fleet, body.tiros, body.touching)
+    return Config(body.fleet, body.firing, body.touching)
 
 
 def seats(body: NavalCreate) -> list[Seat]:
@@ -51,7 +51,7 @@ def seats(body: NavalCreate) -> list[Seat]:
 
 
 class NavalSession(TableGame[NavalView]):
-    """A partida of batalla naval at the table."""
+    """A match of naval battle at the table."""
 
     game = "naval"
 
@@ -65,14 +65,14 @@ class NavalSession(TableGame[NavalView]):
         assisted: bool = False,
     ) -> None:
         if len(seats) != PLAYERS:
-            raise GameError(f"this partida needs {PLAYERS} seats")
+            raise GameError(f"this match needs {PLAYERS} seats")
         if any(s.kind == "bot" and not isinstance(s.bot, NavalLevel) for s in seats):
             raise GameError("every bot needs its level")
         super().__init__(game_id, seats, speed)
         self.rng = rng or random.Random()
-        self.partida = Partida(config, self.rng)
+        self.match = Match(config, self.rng)
         self.assisted = assisted
-        self._shown = 0  # the partida's events already in the table's log
+        self._shown = 0  # the match's events already in the table's log
         self._hint: tuple[int, list[int]] = (-1, [])  # the turn it is for, and the cells
 
     # --- requests -------------------------------------------------------------------
@@ -84,11 +84,11 @@ class NavalSession(TableGame[NavalView]):
             self._check_running()
             self._check_unfinished()
             try:
-                if move.kind == "colocar":
+                if move.kind == "place":
                     ships = [Ship(s.kind, s.cell, s.down) for s in move.ships]
-                    self.partida.place(seat, ships)
+                    self.match.place(seat, ships)
                 else:
-                    self.partida.fire(seat, move.cells)
+                    self.match.fire(seat, move.cells)
             except NavalError as e:
                 raise GameError(str(e)) from e
             self._moved(seat)
@@ -100,10 +100,10 @@ class NavalSession(TableGame[NavalView]):
 
     @property
     def finished(self) -> bool:
-        return self.ended is not None or self.partida.finished
+        return self.ended is not None or self.match.finished
 
     def describe(self) -> str:
-        p = self.partida
+        p = self.match
         lines = [
             super().describe(),
             f"{p.config}, turn {p.turn}, to act: {p.to_act}, placing: {p.placing}",
@@ -114,27 +114,27 @@ class NavalSession(TableGame[NavalView]):
         return "\n".join(lines)
 
     def _can_deal(self) -> bool:
-        return self.started and not self.partida.dealt and not self.finished
+        return self.started and not self.match.dealt and not self.finished
 
     def _deal_wait_ms(self) -> int:
         return 0
 
     def _deal(self) -> None:
         self.deal_at = None
-        self.partida.deal()
+        self.match.deal()
         self._log_events()
         self._commit(None)
         log.info("game.dealt", game_id=self.id)
         self._run_bots()
 
     def _bot_to_act(self) -> int | None:
-        p = self.partida
+        p = self.match
         waiting = p.placing or ([p.to_act] if p.to_act is not None else [])
         return next((i for i in waiting if self.seats[i].kind == "bot"), None)
 
     def _bot_move(self, seat: int) -> bool:
         """A bot places its ships or shoots; one that fails is logged and shoots anywhere."""
-        p = self.partida
+        p = self.match
         if seat in p.placing:
             p.place(seat, draw_fleet(p.config.fleet, p.config.touching, self.rng))
         else:
@@ -149,7 +149,7 @@ class NavalSession(TableGame[NavalView]):
 
     def _commit(self, seat: int | None) -> None:
         super()._commit(seat)
-        # A partida has one deal, so what is kept is the last moves instead of the last hands.
+        # A match has one deal, so what is kept is the last moves instead of the last hands.
         self.deal_step = max(self._next_step - KEPT_STEPS, 0)
         self.previous_deal_step = max(self.deal_step - KEPT_STEPS, 0)
 
@@ -170,7 +170,7 @@ class NavalSession(TableGame[NavalView]):
         ]
 
     def _build_view(self, me: int | None, look: int | None, now: int) -> NavalView:
-        p = self.partida
+        p = self.match
         placing = p.placing
         to_act = p.to_act
         if placing and not self.finished:
@@ -187,7 +187,7 @@ class NavalSession(TableGame[NavalView]):
             deal_at=self.deal_at,
             events=events_of(self.events),
             me=me,
-            tiros=p.config.tiros,
+            firing=p.config.firing,
             fleet=p.config.fleet,
             fleet_ships=list(p.config.ships),
             touching=p.config.touching,
@@ -205,7 +205,7 @@ class NavalSession(TableGame[NavalView]):
     # --- internals ------------------------------------------------------------------
 
     def _seat_view(self, i: int, me: int | None, now: int) -> NavalSeatView:
-        s, w = self.seats[i], self.partida.waters[i]
+        s, w = self.seats[i], self.match.waters[i]
         shown = w.ready and (i == me or self.finished)  # (N5.5)
         return NavalSeatView(
             seat=i,
@@ -220,29 +220,29 @@ class NavalSession(TableGame[NavalView]):
             sunk=[ship_model(x) for x in w.sunk],
             hits=[c for c, hit in w.shots.items() if hit],
             water=[c for c, hit in w.shots.items() if not hit],
-            clear=sorted(w.clear(self.partida.config.touching)),
+            clear=sorted(w.clear(self.match.config.touching)),
         )
 
     def _hint_for(self, seat: int) -> list[int]:
         """Worked out once a turn: asking again gives the same cells."""
-        p = self.partida
+        p = self.match
         if self._hint[0] != p.turn:
-            cells = choose(p.chart(seat), p.volley(seat), NavalLevel.DIFICIL, self.rng)
+            cells = choose(p.chart(seat), p.volley(seat), NavalLevel.HARD, self.rng)
             self._hint = (p.turn, cells)
         return list(self._hint[1])
 
     def _moved(self, seat: int) -> None:
-        p = self.partida
+        p = self.match
         self._log_events()
         self._commit(seat)
         if p.finished:
             log.info("game.finished", game_id=self.id, winner=p.winner, turns=p.turn)
 
     def _log_events(self) -> None:
-        """The partida's new events into the table's log (and the step being built)."""
-        for e in self.partida.events[self._shown :]:
+        """The match's new events into the table's log (and the step being built)."""
+        for e in self.match.events[self._shown :]:
             self._event(event_view(e), keep=MAX_EVENTS)
-        self._shown = len(self.partida.events)
+        self._shown = len(self.match.events)
 
 
 def ship_model(ship: Ship) -> ShipModel:

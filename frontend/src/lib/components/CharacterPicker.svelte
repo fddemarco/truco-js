@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { CHARACTER_NAMES, isSkin, wearerOf, type Character } from "$lib/avatar/avatar";
+  import { isSkin, wearerOf, type Character } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { t } from "$lib/i18n.svelte";
   import { clothesName } from "$lib/story/clothes";
   import { prizeOf, SECRET } from "$lib/story/prizes";

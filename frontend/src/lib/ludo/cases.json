@@ -7,7 +7,7 @@
     ],
     "seat": 1,
     "die": 3,
-    "barreras": false,
+    "blockades": false,
     "can": [{ "end": 39, "eats": [] }, null, null, null]
   },
   {
@@ -18,7 +18,7 @@
     ],
     "seat": 1,
     "die": 6,
-    "barreras": false,
+    "blockades": false,
     "can": [
       null,
       { "end": 30, "eats": [[2, 2]] },
@@ -34,7 +34,7 @@
     ],
     "seat": 0,
     "die": 4,
-    "barreras": false,
+    "blockades": false,
     "can": [null, { "end": 21, "eats": [[2, 3]] }, null, null]
   },
   {
@@ -45,7 +45,7 @@
     ],
     "seat": 1,
     "die": 4,
-    "barreras": false,
+    "blockades": false,
     "can": [null, null, { "end": 5, "eats": [] }, null]
   },
   {
@@ -56,7 +56,7 @@
     ],
     "seat": 1,
     "die": 6,
-    "barreras": false,
+    "blockades": false,
     "can": [null, null, { "end": 42, "eats": [] }, { "end": 23, "eats": [[0, 0]] }]
   },
   {
@@ -67,7 +67,7 @@
     ],
     "seat": 2,
     "die": 4,
-    "barreras": false,
+    "blockades": false,
     "can": [{ "end": 5, "eats": [] }, null, { "end": 34, "eats": [[1, 2]] }, null]
   },
   {
@@ -78,7 +78,7 @@
     ],
     "seat": 0,
     "die": 3,
-    "barreras": false,
+    "blockades": false,
     "can": [{ "end": 8, "eats": [[1, 2]] }, null, null, null]
   },
   {
@@ -89,7 +89,7 @@
     ],
     "seat": 1,
     "die": 3,
-    "barreras": false,
+    "blockades": false,
     "can": [null, null, null, { "end": 54, "eats": [] }]
   },
   {
@@ -100,7 +100,7 @@
     ],
     "seat": 0,
     "die": 2,
-    "barreras": false,
+    "blockades": false,
     "can": [null, null, null, { "end": 8, "eats": [] }]
   },
   {
@@ -111,7 +111,7 @@
     ],
     "seat": 0,
     "die": 1,
-    "barreras": false,
+    "blockades": false,
     "can": [null, null, null, { "end": 45, "eats": [] }]
   },
   {
@@ -122,7 +122,7 @@
     ],
     "seat": 2,
     "die": 5,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 10, "eats": [[1, 3]] }, null, null, { "end": 11, "eats": [] }]
   },
   {
@@ -133,7 +133,7 @@
     ],
     "seat": 2,
     "die": 5,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 19, "eats": [] },
       null,
@@ -149,7 +149,7 @@
     ],
     "seat": 0,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 11, "eats": [] }, { "end": 8, "eats": [] }, null, { "end": 1, "eats": [] }]
   },
   {
@@ -160,7 +160,7 @@
     ],
     "seat": 0,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 11, "eats": [] }, { "end": 22, "eats": [] }, null, { "end": 3, "eats": [] }]
   },
   {
@@ -171,7 +171,7 @@
     ],
     "seat": 0,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 17, "eats": [[1, 2]] },
       { "end": 32, "eats": [] },
@@ -187,7 +187,7 @@
     ],
     "seat": 1,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 12, "eats": [] },
       { "end": 47, "eats": [] },
@@ -203,7 +203,7 @@
     ],
     "seat": 2,
     "die": 5,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 45, "eats": [] },
       null,
@@ -219,7 +219,7 @@
     ],
     "seat": 1,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 25, "eats": [] },
       { "end": 55, "eats": [] },
@@ -235,7 +235,7 @@
     ],
     "seat": 1,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 30, "eats": [[0, 1]] }, null, null, { "end": 44, "eats": [] }]
   },
   {
@@ -246,7 +246,7 @@
     ],
     "seat": 0,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 24, "eats": [[2, 3]] },
       { "end": 45, "eats": [] },
@@ -261,7 +261,7 @@
     ],
     "seat": 0,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 15, "eats": [[1, 2]] },
       { "end": 35, "eats": [] },
@@ -276,7 +276,7 @@
     ],
     "seat": 0,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 20, "eats": [] },
       { "end": 39, "eats": [[1, 0]] },
@@ -291,7 +291,7 @@
     ],
     "seat": 0,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 44, "eats": [] }, null, { "end": 40, "eats": [] }, { "end": 42, "eats": [] }]
   },
   {
@@ -303,7 +303,7 @@
     ],
     "seat": 1,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 5, "eats": [] }, null, { "end": 19, "eats": [] }, null]
   },
   {
@@ -315,7 +315,7 @@
     ],
     "seat": 3,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 23, "eats": [] },
       { "end": 17, "eats": [] },
@@ -332,7 +332,7 @@
     ],
     "seat": 3,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 25, "eats": [] },
       { "end": 28, "eats": [[0, 3]] },
@@ -349,7 +349,7 @@
     ],
     "seat": 3,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 28, "eats": [[1, 1]] }, { "end": 2, "eats": [] }, null, null]
   },
   {
@@ -361,7 +361,7 @@
     ],
     "seat": 0,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 21, "eats": [] },
       { "end": 11, "eats": [] },
@@ -378,7 +378,7 @@
     ],
     "seat": 0,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 42, "eats": [[3, 2]] },
       { "end": 1, "eats": [] },
@@ -395,7 +395,7 @@
     ],
     "seat": 3,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 29, "eats": [] }, { "end": 10, "eats": [[2, 2]] }, null]
   },
   {
@@ -407,7 +407,7 @@
     ],
     "seat": 3,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 37, "eats": [] }, { "end": 22, "eats": [] }, null]
   },
   {
@@ -419,7 +419,7 @@
     ],
     "seat": 1,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [
       null,
       { "end": 46, "eats": [] },
@@ -436,7 +436,7 @@
     ],
     "seat": 1,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [
       null,
       { "end": 47, "eats": [] },
@@ -453,7 +453,7 @@
     ],
     "seat": 2,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 44, "eats": [[1, 1]] }, null, { "end": 9, "eats": [] }]
   },
   {
@@ -465,7 +465,7 @@
     ],
     "seat": 1,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [
       null,
       { "end": 5, "eats": [[0, 1]] },
@@ -482,7 +482,7 @@
     ],
     "seat": 1,
     "die": 5,
-    "barreras": true,
+    "blockades": true,
     "can": [
       null,
       { "end": 10, "eats": [] },
@@ -499,7 +499,7 @@
     ],
     "seat": 2,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [null, null, { "end": 6, "eats": [] }, { "end": 24, "eats": [[3, 3]] }]
   },
   {
@@ -511,7 +511,7 @@
     ],
     "seat": 3,
     "die": 5,
-    "barreras": true,
+    "blockades": true,
     "can": [
       null,
       { "end": 46, "eats": [] },
@@ -528,7 +528,7 @@
     ],
     "seat": 0,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 49, "eats": [] }, null, null, { "end": 28, "eats": [[3, 1]] }]
   },
   {
@@ -540,7 +540,7 @@
     ],
     "seat": 1,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 24, "eats": [[3, 1]] }, null, null, { "end": 8, "eats": [] }]
   },
   {
@@ -552,7 +552,7 @@
     ],
     "seat": 0,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 32, "eats": [[1, 2]] }, { "end": 17, "eats": [] }, null]
   },
   {
@@ -564,7 +564,7 @@
     ],
     "seat": 3,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 27, "eats": [] }, null, null, null]
   },
   {
@@ -576,7 +576,7 @@
     ],
     "seat": 0,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [null, null, { "end": 39, "eats": [[2, 1]] }, null]
   },
   {
@@ -588,7 +588,7 @@
     ],
     "seat": 2,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [null, null, null, { "end": 8, "eats": [] }]
   },
   {
@@ -600,7 +600,7 @@
     ],
     "seat": 0,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 4, "eats": [] }, null, { "end": 12, "eats": [[3, 2]] }]
   },
   {
@@ -612,7 +612,7 @@
     ],
     "seat": 3,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 14, "eats": [] }, null, { "end": 32, "eats": [] }, { "end": 8, "eats": [] }]
   },
   {
@@ -624,7 +624,7 @@
     ],
     "seat": 2,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 19, "eats": [[3, 3]] },
       { "end": 9, "eats": [] },
@@ -641,7 +641,7 @@
     ],
     "seat": 0,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 16, "eats": [] }, null, { "end": 23, "eats": [] }]
   },
   {
@@ -653,7 +653,7 @@
     ],
     "seat": 3,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 21, "eats": [] },
       null,
@@ -670,7 +670,7 @@
     ],
     "seat": 3,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 28, "eats": [] },
       null,
@@ -687,7 +687,7 @@
     ],
     "seat": 2,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [
       null,
       { "end": 6, "eats": [[1, 1]] },
@@ -704,7 +704,7 @@
     ],
     "seat": 3,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 39, "eats": [] },
       null,
@@ -721,7 +721,7 @@
     ],
     "seat": 2,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [
       null,
       { "end": 10, "eats": [] },
@@ -738,7 +738,7 @@
     ],
     "seat": 3,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 48, "eats": [] },
       null,
@@ -755,7 +755,7 @@
     ],
     "seat": 2,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [
       null,
       { "end": 15, "eats": [] },
@@ -770,7 +770,7 @@
     ],
     "seat": 0,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [null, null, { "end": 38, "eats": [[1, 3]] }, { "end": 18, "eats": [] }]
   },
   {
@@ -780,7 +780,7 @@
     ],
     "seat": 1,
     "die": 5,
-    "barreras": true,
+    "blockades": true,
     "can": [null, null, { "end": 6, "eats": [] }, { "end": 21, "eats": [] }]
   },
   {
@@ -791,7 +791,7 @@
     ],
     "seat": 2,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 6, "eats": [[1, 1]] }, null, { "end": 12, "eats": [] }]
   },
   {
@@ -802,7 +802,7 @@
     ],
     "seat": 0,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [null, null, { "end": 2, "eats": [[2, 3]] }, null]
   },
   {
@@ -813,7 +813,7 @@
     ],
     "seat": 0,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 2, "eats": [[2, 1]] }, null, { "end": 13, "eats": [] }, null]
   },
   {
@@ -824,7 +824,7 @@
     ],
     "seat": 0,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 17, "eats": [] }, null, { "end": 31, "eats": [] }, null]
   },
   {
@@ -835,7 +835,7 @@
     ],
     "seat": 1,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 21, "eats": [[2, 1]] }, null, { "end": 54, "eats": [] }]
   },
   {
@@ -846,7 +846,7 @@
     ],
     "seat": 0,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 57, "eats": [] }, null, { "end": 16, "eats": [] }, null]
   },
   {
@@ -857,7 +857,7 @@
     ],
     "seat": 0,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [null, null, { "end": 4, "eats": [[1, 1]] }, null]
   },
   {
@@ -868,7 +868,7 @@
     ],
     "seat": 1,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 5, "eats": [[2, 2]] }, null, null, null]
   },
   {
@@ -878,7 +878,7 @@
     ],
     "seat": 0,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [
       null,
       { "end": 17, "eats": [] },
@@ -893,7 +893,7 @@
     ],
     "seat": 1,
     "die": 5,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 15, "eats": [] }, { "end": 6, "eats": [[0, 1]] }, null]
   },
   {
@@ -903,7 +903,7 @@
     ],
     "seat": 1,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 56, "eats": [] }, { "end": 49, "eats": [] }, null]
   },
   {
@@ -913,7 +913,7 @@
     ],
     "seat": 0,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [null, { "end": 28, "eats": [] }, { "end": 28, "eats": [] }, null]
   },
   {
@@ -923,7 +923,7 @@
     ],
     "seat": 1,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 13, "eats": [[0, 1]] },
       { "end": 28, "eats": [] },
@@ -938,7 +938,7 @@
     ],
     "seat": 1,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 20, "eats": [[0, 2]] },
       { "end": 29, "eats": [] },
@@ -953,7 +953,7 @@
     ],
     "seat": 1,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 20, "eats": [[0, 1]] }, null, { "end": 9, "eats": [] }, null]
   },
   {
@@ -963,7 +963,7 @@
     ],
     "seat": 0,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 7, "eats": [] }, null, { "end": 53, "eats": [] }, { "end": 7, "eats": [] }]
   },
   {
@@ -973,7 +973,7 @@
     ],
     "seat": 1,
     "die": 4,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 39, "eats": [] }, { "end": 5, "eats": [] }, { "end": 18, "eats": [] }, null]
   },
   {
@@ -983,7 +983,7 @@
     ],
     "seat": 0,
     "die": 2,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 12, "eats": [] },
       { "end": 3, "eats": [[1, 2]] },
@@ -1000,7 +1000,7 @@
     ],
     "seat": 0,
     "die": 3,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 4, "eats": [[3, 0]] }, null, { "end": 9, "eats": [] }, null]
   },
   {
@@ -1012,7 +1012,7 @@
     ],
     "seat": 1,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [null, null, null, { "end": 7, "eats": [] }]
   },
   {
@@ -1024,7 +1024,7 @@
     ],
     "seat": 1,
     "die": 1,
-    "barreras": true,
+    "blockades": true,
     "can": [{ "end": 23, "eats": [] }, null, null, { "end": 2, "eats": [[2, 2]] }]
   },
   {
@@ -1036,7 +1036,7 @@
     ],
     "seat": 2,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 21, "eats": [] },
       { "end": 7, "eats": [[0, 0]] },
@@ -1053,7 +1053,7 @@
     ],
     "seat": 2,
     "die": 6,
-    "barreras": true,
+    "blockades": true,
     "can": [
       { "end": 37, "eats": [] },
       { "end": 16, "eats": [[1, 0]] },

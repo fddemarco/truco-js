@@ -3,7 +3,7 @@ import { flags } from "$lib/flags";
 import type { Locale } from "$lib/i18n.svelte";
 
 /**
- * Truco's rules for a player, by topic: docs/reglamento-truco.md, shorter and without its numbers.
+ * Truco's rules for a player, by topic: docs/rulebook-truco.md, shorter and without its numbers.
  * Each page is `./<locale>/<slug>.md`. What is between `<!-- interactive -->` and
  * `<!-- /interactive -->` shows only where there is an interactive mode.
  */
@@ -13,11 +13,11 @@ export interface RuleSection {
 }
 
 export const SECTIONS: RuleSection[] = [
-  { slug: "partido", title: { es: "El partido y el reparto", en: "The partido and the deal" } },
-  { slug: "mano", title: { es: "La mano y las cartas", en: "The mano and the cards" } },
+  { slug: "match", title: { es: "El partido y el reparto", en: "The match and the deal" } },
+  { slug: "hand", title: { es: "La mano y las cartas", en: "The hand and the cards" } },
   { slug: "envido", title: { es: "El envido", en: "The envido" } },
   { slug: "truco", title: { es: "El truco", en: "The truco" } },
-  { slug: "senas", title: { es: "Las señas", en: "The señas" } },
+  { slug: "signals", title: { es: "Las señas", en: "The signals" } },
   { slug: "pica-pica", title: { es: "El pica-pica", en: "The pica-pica" } },
 ];
 

@@ -4,8 +4,8 @@ Vercel), and every request example in them is a valid body."""
 import pytest
 from pydantic import BaseModel
 
-from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
-from app.games.schemas import ActRequest, GameCreate, JoinRequest, SenaRequest
+from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SIGNAL_EXAMPLES
+from app.games.schemas import ActRequest, GameCreate, JoinRequest, SignalRequest
 
 
 @pytest.mark.parametrize("path", ["/api/docs", "/api/redoc"])
@@ -26,7 +26,7 @@ def test_every_route_has_a_summary(client):
         (GameCreate, CREATE_EXAMPLES),
         (JoinRequest, JOIN_EXAMPLES),
         (ActRequest, ACT_EXAMPLES),
-        (SenaRequest, SENA_EXAMPLES),
+        (SignalRequest, SIGNAL_EXAMPLES),
     ],
 )
 def test_examples_validate(model: type[BaseModel], examples):

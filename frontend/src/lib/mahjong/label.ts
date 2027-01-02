@@ -15,7 +15,7 @@ import {
   YELLOW,
 } from "$lib/hub/press";
 
-/** Mahjong: the layout everyone knows, the tortuga, walking off with the tiles. */
+/** Mahjong: the layout everyone knows, the turtle, walking off with the tiles. */
 export default function mahjong(name: string): string {
   const [first, ...rest] = name.split(" ");
   const tile = (x: number, y: number, mark: string) =>

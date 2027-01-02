@@ -7,7 +7,7 @@ import type { PlayerSummary } from "$lib/api/client";
 /** What a summary's tiles show: a player's own numbers, or a team's. */
 export type Summary = Omit<
   PlayerSummary,
-  "seat" | "good_bluffs" | "senas" | "sena_turns" | "sena_manos" | "behind" | "feats"
+  "seat" | "good_bluffs" | "signals" | "signal_turns" | "signal_hands" | "behind" | "feats"
 >;
 
 export function averageStrength(players: Pick<Summary, "strength">[]): number {
@@ -30,24 +30,24 @@ export function signed(n: number): string {
   return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0";
 }
 
-/** A team's numbers: its best mano and best tanto, its players' average hand, and the rest added up. */
+/** A team's numbers: its best hand and best tally, its players' average hand, and the rest added up. */
 export function teamSummary(players: Summary[]): Summary {
   const sum = (count: (p: Summary) => number) => players.reduce((n, p) => n + count(p), 0);
   // the first of them on a tie, as the server does
   const best = (hand: (p: Summary) => Summary["best_hand"]) =>
-    players.map(hand).reduce((a, b) => ((b.value - a.value || a.mano - b.mano) > 0 ? b : a));
+    players.map(hand).reduce((a, b) => ((b.value - a.value || a.hand_no - b.hand_no) > 0 ? b : a));
   return {
     strength: averageStrength(players),
     best_hand: best((p) => p.best_hand),
-    best_tanto: best((p) => p.best_tanto),
-    rondas: sum((p) => p.rondas),
+    best_tally: best((p) => p.best_tally),
+    rounds: sum((p) => p.rounds),
     envidos: sum((p) => p.envidos),
-    truco_cantos: sum((p) => p.truco_cantos),
-    envido_cantos: sum((p) => p.envido_cantos),
+    truco_calls: sum((p) => p.truco_calls),
+    envido_calls: sum((p) => p.envido_calls),
     bluffs: sum((p) => p.bluffs),
     quieros: sum((p) => p.quieros),
     no_quieros: sum((p) => p.no_quieros),
-    mazos: sum((p) => p.mazos),
+    decks: sum((p) => p.decks),
     points: players.some((p) => p.points == null) ? null : sum((p) => p.points ?? 0),
   };
 }

@@ -29,7 +29,7 @@ function setup(value: Partial<ScoringPrefs> = {}) {
 }
 
 describe("ScoringEditor", () => {
-  it("changes the partido length", async () => {
+  it("changes the match length", async () => {
     const onChange = setup();
     await fireEvent.click(screen.getByRole("button", { name: "18" }));
     expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SCORING, target: 18, chains: [] });

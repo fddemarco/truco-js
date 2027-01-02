@@ -8,14 +8,14 @@ paths:
   - "docs/api/naval.md"
   - "frontend/src/lib/naval/**"
   - "frontend/src/routes/naval/**"
-  - "docs/reglamento-batalla-naval.md"
+  - "docs/rulebook-naval-battle.md"
 ---
 
-# Batalla naval
+# Naval battle
 
-Rules: `docs/reglamento-batalla-naval.md` (N1-N6). There is no official reglamento: it follows the boxed game and the paper one, and cites its sources.
+Rules: `docs/rulebook-naval-battle.md` (N1-N6). There is no official rulebook: it follows the boxed game and the paper one, and cites its sources.
 
-- 2 players, on a 3D table (`stage.md`); two people can share a device. Options: `tiros` (uno, repite, salva), `fleet` (clasica, cuaderno), `touching`, `assisted`. Offline too. No browser bots or lab.
+- 2 players, on a 3D table (`stage.md`); two people can share a device. Options: `firing` (uno, hit again, salvo), `fleet` (classic, notebook), `touching`, `assisted`. Offline too. No browser bots or lab.
 
 ## Backend
 

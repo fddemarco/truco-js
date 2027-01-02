@@ -4,7 +4,7 @@
  * suggests the pair that cleared the table most often. When every tile left of a face is free,
  * taking them can't cost anything, so that pair is suggested at once.
  */
-import type { Rng } from "@juegos/lab/rng";
+import type { Rng } from "@games/lab/rng";
 import { freePairs, isFree, type Pair, type Present, type Shape } from "./board";
 import { groupOf, type Face } from "./tiles";
 

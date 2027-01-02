@@ -5,7 +5,7 @@
     characterFor,
     type BodySpot,
     type Character,
-    type Sena,
+    type Signal,
   } from "$lib/avatar/avatar";
   import { isDecoded, loadImage, preloadAvatars } from "$lib/avatar/preload";
 
@@ -13,24 +13,24 @@
     /** The character, or a seat index (seat i → the i-th character). */
     character: Character | number;
     label: string;
-    /** The seña being shown right now; the table clears it after its duration. */
-    sena?: Sena;
+    /** The signal being shown right now; the table clears it after its duration. */
+    signal?: Signal;
     spot?: BodySpot;
     class?: string;
   }
 
-  let { character, label, sena, spot, class: className = "" }: Props = $props();
+  let { character, label, signal, spot, class: className = "" }: Props = $props();
 
   // A width from the caller replaces the default one (Tailwind's order would keep w-20).
   const size = $derived(/(^|\s)w-/.test(className) ? "" : "w-20");
   const id = $derived(typeof character === "number" ? characterFor(character) : character);
   const base = $derived(avatarSrc(id));
-  const wanted = $derived(avatarSrc(id, sena, spot));
+  const wanted = $derived(avatarSrc(id, signal, spot));
 
   // The play page preloads the seated characters already; this covers any other use.
   $effect(() => preloadAvatars([id]));
 
-  // A missing seña image shows the neutral face; a missing neutral face shows the initial.
+  // A missing signal image shows the neutral face; a missing neutral face shows the initial.
   let failedSrcs = $state<string[]>([]);
   const target = $derived(failedSrcs.includes(wanted) ? base : wanted);
 
@@ -72,7 +72,7 @@
       width="512"
       height="512"
       draggable="false"
-      data-variant={src === base ? "base" : "sena"}
+      data-variant={src === base ? "base" : "signal"}
       onerror={() => fail(src)}
       class="h-full w-full select-none object-contain"
     />

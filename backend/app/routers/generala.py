@@ -21,23 +21,23 @@ CREATE_EXAMPLES: dict[str, Example] = {
         "value": {"seats": [{"kind": "human", "name": "Ana"}, {"kind": "bot", "level": "normal"}]},
     },
     "people": {
-        "summary": "Three people, without the doble generala",
+        "summary": "Three people, without the double generala",
         "value": {
-            "doble": False,
+            "double": False,
             "seats": [{"kind": "human"}, {"kind": "human"}, {"kind": "human"}],
         },
     },
 }
 
 PLAY_EXAMPLES: dict[str, Example] = {
-    "first": {"summary": "The turn's first roll, all five dice", "value": {"kind": "tirar"}},
-    "tirar": {
+    "first": {"summary": "The turn's first roll, all five dice", "value": {"kind": "roll"}},
+    "roll": {
         "summary": "Keep the first, second and fifth dice and roll the other two",
-        "value": {"kind": "tirar", "keep": [0, 1, 4]},
+        "value": {"kind": "roll", "keep": [0, 1, 4]},
     },
-    "anotar": {
+    "write": {
         "summary": "Write the dice in the full's box",
-        "value": {"kind": "anotar", "box": "full"},
+        "value": {"kind": "write", "box": "full"},
     },
 }
 
@@ -56,9 +56,9 @@ def new_game(
     body: Annotated[GeneralaCreate, Body(openapi_examples=CREATE_EXAMPLES)],
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
-    """A new partida: 2 to 6 seats (bots with a `level`: `facil`, `normal`, `dificil`) and
-    `doble`, whether the sheet has the doble generala. Human seats are taken with
-    `POST /api/games/{game_id}/join`; the partida starts once all of them are."""
+    """A new match: 2 to 6 seats (bots with a `level`: `easy`, `normal`, `hard`) and
+    `double`, whether the sheet has the double generala. Human seats are taken with
+    `POST /api/games/{game_id}/join`; the match starts once all of them are."""
     return create_game(body, creator)
 
 
@@ -72,8 +72,8 @@ def play(
     body: Annotated[GeneralaPlay, Body(openapi_examples=PLAY_EXAMPLES)],
     token: SeatToken,
 ) -> GeneralaView:
-    """`tirar`: roll, keeping the dice at the indexes in `keep` (0 to 4); the server decides the
-    numbers, which come back in `dice`. Three rolls a turn at most. `anotar`: write the dice in
+    """`roll`: roll, keeping the dice at the indexes in `keep` (0 to 4); the server decides the
+    numbers, which come back in `dice`. Three rolls a turn at most. `write`: write the dice in
     `box`, one of the keys of the view's `worth`, and end the turn. Another game's table is 404
     here."""
     return run_game(game_id, lambda g: as_kind(g, GeneralaSession).play(token, body), body.since)

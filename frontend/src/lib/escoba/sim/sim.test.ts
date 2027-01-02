@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { captures, count, newDeck, Partida, setenta, VALUE, type Move } from "./game.ts";
+import { captures, count, newDeck, Match, seventy, VALUE, type Move } from "./game.ts";
 
 type Golden = {
   seed: number;
@@ -31,14 +31,10 @@ describe("the escoba sim replays the Python engine's games", () => {
   });
 
   for (const g of golden) {
-    it(`partida ${g.seed}: ${g.players} players to ${g.target}`, () => {
-      const partida = new Partida(
-        { players: g.players, teams: g.teams },
-        g.target,
-        g.hands[0].dealer,
-      );
+    it(`match ${g.seed}: ${g.players} players to ${g.target}`, () => {
+      const match = new Match({ players: g.players, teams: g.teams }, g.target, g.hands[0].dealer);
       for (const h of g.hands) {
-        const hand = partida.deal(h.deck);
+        const hand = match.deal(h.deck);
         expect(hand.dealer).toBe(h.dealer);
         for (const [seat, card, take, legal] of h.steps) {
           expect(hand.toAct).toBe(seat);
@@ -46,28 +42,28 @@ describe("the escoba sim replays the Python engine's games", () => {
           hand.play(seat, { card, take });
         }
         expect(hand.finished).toBe(true);
-        expect(hand.result!.map((c) => [c.cartas, c.oros, c.siete, c.setenta, c.escobas])).toEqual(
+        expect(hand.result!.map((c) => [c.cards, c.coins, c.seven, c.seventy, c.escobas])).toEqual(
           h.count,
         );
-        partida.close();
-        expect(partida.score).toEqual(h.score);
+        match.close();
+        expect(match.score).toEqual(h.score);
       }
-      expect(partida.winner).toBe(g.winner);
+      expect(match.winner).toBe(g.winner);
     });
   }
 });
 
 describe("escoba's rules on ids", () => {
-  it("values, captures and setenta (E1.2, E5.2, E8.4)", () => {
-    // ids: suit x 10 + index of 1-7, 10-12; espada 0, basto 1, oro 2, copa 3
+  it("values, captures and seventy (E1.2, E5.2, E8.4)", () => {
+    // ids: suit x 10 + index of 1-7, 10-12; sword 0, club 1, coin 2, cup 3
     expect([0, 6, 7, 8, 9].map((i) => VALUE[i])).toEqual([1, 7, 8, 9, 10]);
     expect(captures(6, [4, 12, 9])).toEqual([[4, 12]]); // 7 + 5 + 3
-    expect(setenta([26, 35, 0, 19])).toBe(21 + 18 + 16 + 10);
-    expect(setenta([26, 35, 0])).toBe(-1);
+    expect(seventy([26, 35, 0, 19])).toBe(21 + 18 + 16 + 10);
+    expect(seventy([26, 35, 0])).toBe(-1);
     expect(newDeck()).toHaveLength(40);
   });
 
-  it("gives no point on a tie, and the setenta to four sevens (E8.4, E8.6)", () => {
+  it("gives no point on a tie, and the seventy to four sevens (E8.4, E8.6)", () => {
     const c = count(
       [
         [6, 16, 26, 36],
@@ -75,8 +71,8 @@ describe("escoba's rules on ids", () => {
       ],
       [0, 1],
     );
-    expect(c.map((x) => x.setenta)).toEqual([1, 0]);
-    expect(c.map((x) => x.cartas)).toEqual([0, 0]);
+    expect(c.map((x) => x.seventy)).toEqual([1, 0]);
+    expect(c.map((x) => x.cards)).toEqual([0, 0]);
     expect(c[1].total).toBe(1);
   });
 });

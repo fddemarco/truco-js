@@ -32,9 +32,9 @@ class GeneralaOptions(BaseModel):
     """How a generala table plays, whoever sits at it."""
 
     game: Literal["generala"] = "generala"
-    doble: bool = True  # with a box for the doble generala
+    double: bool = True  # with a box for the double generala
     speed: GameSpeed = "normal"  # every table has it; nothing waits between hands here
-    # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
+    # Assisted: each human seat's view carries a `hint`, the move a hard bot would make.
     assisted: bool = False
 
 
@@ -49,17 +49,17 @@ class GeneralaCreate(GeneralaOptions):
 
 
 class GeneralaPlay(BaseModel):
-    """`tirar` rolls the dice, except the ones at the indexes in `keep` (none on the turn's
-    first roll). `anotar` writes them in `box` and ends the turn."""
+    """`roll` rolls the dice, except the ones at the indexes in `keep` (none on the turn's
+    first roll). `write` writes them in `box` and ends the turn."""
 
-    kind: Literal["tirar", "anotar"]
+    kind: Literal["roll", "write"]
     keep: list[DieIndex] = Field([], max_length=DICE)
     box: Box | None = None
     since: int | None = None  # the last step the client has (see GeneralaView.steps)
 
 
 class GeneralaHintView(BaseModel):
-    """What a dificil bot would do: write `box`, or else roll keeping `keep`."""
+    """What a hard bot would do: write `box`, or else roll keeping `keep`."""
 
     model_config = READ
 
@@ -93,13 +93,13 @@ class GeneralaStepView(BaseModel):
 
 class GeneralaView(TableView[GeneralaSeatView]):
     """The generala table; everyone sees the same, but for `me` and the hint. `score` is by
-    seat. Events: `reparto` (`seat` starts), `tirar` (`seat`, `dice`, `kept`, `seed`), `anotar`
-    (`seat`, `box`, `dice`, `points`: one number), `servida` (`seat` rolled a generala at once
-    and wins) and `resultado` (`points`: the final score)."""
+    seat. Events: `deal` (`seat` starts), `roll` (`seat`, `dice`, `kept`, `seed`), `write`
+    (`seat`, `box`, `dice`, `points`: one number), `served` (`seat` rolled a generala at once
+    and wins) and `result` (`points`: the final score)."""
 
     game: str = "generala"
     events: list[GeneralaEventView] = []  # type: ignore[reportIncompatibleVariableOverride]
-    doble: bool
+    double: bool
     boxes: list[Box]  # of every sheet, in order
     turn: int = 0  # turns finished
     dice: list[int] = []  # on the table; empty before the turn's first roll
@@ -108,10 +108,10 @@ class GeneralaView(TableView[GeneralaSeatView]):
     rolls_left: int = 0
     # What the dice are worth in each open box of whoever's turn it is.
     worth: dict[Box, int] = {}
-    assisted: bool = False  # the partida gives hints
-    hint: GeneralaHintView | None = None  # assisted: a dificil bot's move, on their turn
-    servida: int | None = None  # who won with a generala servida
-    winners: list[int] = []  # who won the partida: several on a tie
+    assisted: bool = False  # the match gives hints
+    hint: GeneralaHintView | None = None  # assisted: a hard bot's move, on their turn
+    served: int | None = None  # who won with a generala served
+    winners: list[int] = []  # who won the match: several on a tie
     finished: bool = False
     # The steps after the request's `since` (on arrival: the ones since the viewer's last move,
     # played from `base`, the table before them).

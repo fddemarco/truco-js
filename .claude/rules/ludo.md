@@ -6,7 +6,7 @@ paths:
   - "backend/tests/ludo/**"
   - "backend/tests/test_ludo_api.py"
   - "docs/api/ludo.md"
-  - "docs/reglamento-ludo.md"
+  - "docs/rulebook-ludo.md"
   - "frontend/src/lib/ludo/**"
   - "frontend/src/routes/ludo/**"
   - "frontend/static/ludo/**"
@@ -14,23 +14,23 @@ paths:
 
 # Ludo
 
-- **Ludo** (`/ludo`, 2 to 4 players, a board and one die): rules in `docs/reglamento-ludo.md` (L1-L7).
-  There is no official reglamento, so it writes down the common rules and cites its sources.
-- Options: `fichas` (4 or 2), `barreras`, `premio`, `assisted`.
+- **Ludo** (`/ludo`, 2 to 4 players, a board and one die): rules in `docs/rulebook-ludo.md` (L1-L7).
+  There is no official rulebook, so it writes down the common rules and cites its sources.
+- Options: `pieces` (4 or 2), `blockades`, `bonus`, `assisted`.
 - Offline like truco.
   No browser bots or lab.
-- **A token is a number, its step** (`board.py`, `rules.ts`): 0 in its casa, 1 on its salida, up to 51 on the track, 52 to 56 on its recta final, 57 on the meta.
-  Steps are counted from each player's own salida, so comparing two players' tokens needs `square(arm, step)`.
+- **A token is a number, its step** (`board.py`, `rules.ts`): 0 in its home, 1 on its start, up to 51 on the track, 52 to 56 on its home stretch, 57 on the goal.
+  Steps are counted from each player's own start, so comparing two players' tokens needs `square(arm, step)`.
 - **A seat's `arm` is its place on the board and its colour** (0 to 3, clockwise).
   Two players sit opposite each other, on arms 0 and 2: never use the seat number for either.
 
 ## Backend
 
-- `backend/app/ludo/`: the rules (no web or DB imports), cited as (L4.1): board.py (steps, squares, safe ones), game.py (Config, Partida: `tirar`, `mover`, eating, barreras, the three sixes, the ranking), bots.py (LudoLevel facil / normal / dificil; the weights are constants at the top).
-- The table makes a move that leaves nothing to choose and passes when there is none, in the same request: the client only sends `mover` when there is a choice.
+- `backend/app/ludo/`: the rules (no web or DB imports), cited as (L4.1): board.py (steps, squares, safe ones), game.py (Config, Match: `roll`, `move`, eating, blockades, the three sixes, the ranking), bots.py (LudoLevel easy / normal / hard; the weights are constants at the top).
+- The table makes a move that leaves nothing to choose and passes when there is none, in the same request: the client only sends `move` when there is a choice.
 - `backend/app/games/ludo/`: at the table: session.py (no deals to wait for: a step per roll and per move; each roll's event carries a `seed` for the 3D throw, drawn apart from the die), schemas.py, entry.py.
   Routes in routers/ludo.py.
-- `backend/tests/ludo/test_shared.py` writes `frontend/src/lib/ludo/cases.json`, positions of real partidas that `rules.ts` has to answer like the engine.
+- `backend/tests/ludo/test_shared.py` writes `frontend/src/lib/ludo/cases.json`, positions of real matches that `rules.ts` has to answer like the engine.
   After changing a rule: `cd backend && uv run python -m tests.ludo.test_shared`.
 
 ## Frontend
@@ -46,5 +46,5 @@ paths:
 - `LudoTable.svelte`: `seen` is the table as far as it has been shown; the words and the players' dots wait for it, so nothing is told before the die lies still.
   Tap a token or its ring to move it; keys 1 to 4 for the tokens, space rolls.
 - Don't import anything called `target` into a `.svelte` file: Vite's server-side transform breaks Svelte's `new.target`.
-- `frontend/static/ludo/tablero.svg` is its picture at the homes, drawn from `board.ts`' shapes.
+- `frontend/static/ludo/board.svg` is its picture at the homes, drawn from `board.ts`' shapes.
 - Why it looks and plays like this: `docs/ui-decisions/2026-12-23-ludo-table.md`.

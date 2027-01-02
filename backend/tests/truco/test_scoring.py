@@ -1,6 +1,6 @@
-"""Configurable scoring (app/truco/scoring.py): target and points per canto chain.
+"""Configurable scoring (app/truco/scoring.py): target and points per call chain.
 
-The defaults are the reglamento (1.3–1.5, 11.9, 12.2, 15.1, Anexo B). Applies to both modes:
+The defaults are the rulebook (1.3–1.5, 11.9, 12.2, 15.1, Annex B). Applies to both modes:
 each rule is checked in strict and in interactive.
 """
 
@@ -13,7 +13,7 @@ from app.truco.envido import EnvidoCall
 from app.truco.hand import Action, ActionKind, Contest
 from app.truco.match import HandKind, Match, ResultKind
 from app.truco.scoring import (
-    REGLAMENTO,
+    RULEBOOK,
     ChainPoints,
     Scoring,
     ScoringError,
@@ -50,7 +50,7 @@ def play_out(h: Contest) -> None:
 # --- chains ------------------------------------------------------------------------------
 
 
-def test_chains_stay_within_one_canto_family():
+def test_chains_stay_within_one_call_family():
     assert chain_family(["envido", "real_envido"]) == "envido"
     assert chain_family(["retruco"]) == "truco"
     assert chain_family(["truco", "vale_cuatro"]) == "truco"
@@ -86,15 +86,15 @@ def test_invalid_scoring_is_rejected(target, chains):
         Scoring(target, chains)
 
 
-# --- defaults: the reglamento ------------------------------------------------------------
+# --- defaults: the rulebook ------------------------------------------------------------
 
 
-def test_defaults_are_the_reglamento():
-    s = REGLAMENTO
-    assert s.target == 30 and s.malas_max == 15 and s.pica_pica_until == 25
+def test_defaults_are_the_rulebook():
+    s = RULEBOOK
+    assert s.target == 30 and s.lower_half_max == 15 and s.pica_pica_until == 25
     assert [s.truco_quiero(LADDER) for LADDER in ([], [T], [T, RT], [T, RT, V])] == [1, 2, 3, 4]
     assert s.truco_no_quiero([T, RT]) == 2  # 12.2
-    # Skipping a level is worth what any other canto is (12.3).
+    # Skipping a level is worth what any other call is (12.3).
     assert [s.truco_no_quiero(c) for c in ([RT], [V], [T, V], [RT, V])] == [2, 3, 3, 3]
     pts = dict(pica_pica=False, scores=(0, 0), winner=0)
     assert s.envido_points([E, R], True, **pts) == 5
@@ -148,8 +148,8 @@ def test_an_unobjected_jump_scores_as_its_own_chain():
 
 
 @pytest.mark.parametrize("mode", MODES)
-def test_unconfigured_no_quiero_is_what_was_querido(mode):
-    # Truco querido is worth 4 here; retruco not querido gives that, not the reglamento's 2.
+def test_unconfigured_no_quiero_is_what_was_accepted(mode):
+    # Truco accepted is worth 4 here; retruco not accepted gives that, not the rulebook's 2.
     h = contest(mode, Scoring(30, {("truco",): ChainPoints(quiero=4)}))
     act(h, K.TRUCO)
     act(h, K.QUIERO)
@@ -169,11 +169,11 @@ def play_out_until_turn(h: Contest, team: int) -> None:
 def test_leaving_with_a_truco_pending_scores_its_no_quiero(mode):
     h = contest(mode, Scoring(30, {("truco",): ChainPoints(no_quiero=3)}))
     act(h, K.TRUCO)
-    h.apply(Action(K.NOS_VAMOS), 1)  # 8.5: pending cantos count as rejected
+    h.apply(Action(K.TEAM_FOLD), 1)  # 8.5: pending calls count as rejected
     assert h.points == [3, 0]
 
 
-# --- envido chains (Anexo B) -------------------------------------------------------------
+# --- envido chains (Annex B) -------------------------------------------------------------
 
 
 @pytest.mark.parametrize("mode", MODES)
@@ -185,7 +185,7 @@ def test_configured_envido_chain(mode):
     act(h, K.NO_QUIERO)
     assert h.points == [0, 4]
     assert scoring.envido_points([E, R], True, pica_pica=False, scores=(0, 0), winner=0) == 8
-    # Real envido alone is another chain: still the reglamento's.
+    # Real envido alone is another chain: still the rulebook's.
     assert scoring.envido_points([R], True, pica_pica=False, scores=(0, 0), winner=0) == 3
 
 
@@ -201,7 +201,7 @@ def test_envido_no_quiero_defaults_to_the_configured_prefix(mode):
 def test_falta_envido_follows_the_target():
     s = Scoring(20)
     pts = dict(pica_pica=False, winner=0)
-    assert s.envido_points([F], True, scores=(4, 8), **pts) == 16  # both in malas (≤ 10)
+    assert s.envido_points([F], True, scores=(4, 8), **pts) == 16  # both in the lower half (≤ 10)
     assert s.envido_points([F], True, scores=(4, 12), **pts) == 8  # what the leader lacks
     assert s.envido_points([F], True, scores=(4, 12), pica_pica=True, winner=0) == 6
 
@@ -210,16 +210,16 @@ def test_falta_envido_follows_the_target():
 
 
 @pytest.mark.parametrize("mode", MODES)
-def test_a_shorter_partido_ends_at_its_target(mode):
+def test_a_shorter_match_ends_at_its_target(mode):
     config = GameConfig(mode=mode, scoring=Scoring(15))
     m = Match(first_dealer=5, rng=random.Random(1), config=config)
     m.score = [0, 14]
     m.deal()
     m.play(Action(K.TRUCO), 0)
     m.play(Action(K.QUIERO), 1)
-    m.play(Action(K.NOS_VAMOS), 0)
+    m.play(Action(K.TEAM_FOLD), 0)
     assert m.score == [0, 15]  # capped at the target
-    assert m.result.kind == ResultKind.DEPORTIVO and m.result.winner == 1
+    assert m.result.kind == ResultKind.ON_POINTS and m.result.winner == 1
 
 
 @pytest.mark.parametrize("mode", MODES)
@@ -231,4 +231,4 @@ def test_pica_pica_stops_as_close_to_the_target_as_25_is_to_30(mode):
     concede(m)
     assert m.next_hand_kind() == HandKind.PICA_PICA
     m.score = [15, 0]
-    assert m.next_hand_kind() == HandKind.REDONDA
+    assert m.next_hand_kind() == HandKind.FULL_TABLE

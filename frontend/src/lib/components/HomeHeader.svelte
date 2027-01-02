@@ -7,7 +7,7 @@
   // The header of the homes on the bar's table (the hub's and truco's): its buttons stay in place
   // over the table, which scrolls under them. Between them it is nothing, neither painted nor in
   // the way of a tap. `back`: the way back to the hub, for a game's home;
-  // the hub has Ignitro completo there.
+  // the hub has Ignitro full there.
   let { back = false }: { back?: boolean } = $props();
 </script>
 

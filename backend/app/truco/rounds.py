@@ -1,4 +1,4 @@
-"""Ronda winners and the pardas table (7.2, 7.3, 7.6)."""
+"""Round winners and the ties table (7.2, 7.3, 7.6)."""
 
 from collections.abc import Callable, Sequence
 
@@ -8,10 +8,10 @@ Play = tuple[int, Card]  # (seat, card)
 
 
 def round_winner(plays: Sequence[Play], team_of: Callable[[int], int]) -> tuple[int | None, int]:
-    """Return (winning team or None for parda, seat that starts the next ronda if not parda).
+    """Return (winning team or None for tie, seat that starts the next round if not tie).
 
     Teammates tied on the highest card win for their team, and the first of them to play
-    starts the next ronda (7.3).
+    starts the next round (7.3).
     """
     best = max(card.rank for _, card in plays)
     top = [seat for seat, card in plays if card.rank == best]
@@ -21,8 +21,8 @@ def round_winner(plays: Sequence[Play], team_of: Callable[[int], int]) -> tuple[
     return teams.pop(), top[0]
 
 
-def hand_winner(results: Sequence[int | None], mano_team: int) -> int | None:
-    """Winner of the mano from ronda results (None = parda), or None if still undecided (7.6)."""
+def hand_winner(results: Sequence[int | None], hand_team: int) -> int | None:
+    """Winner of the hand from round results (None = tie), or None if still undecided (7.6)."""
     if len(results) >= 2:
         first, second = results[0], results[1]
         if first is None and second is not None:
@@ -32,6 +32,6 @@ def hand_winner(results: Sequence[int | None], mano_team: int) -> int | None:
     if len(results) == 3:
         first, third = results[0], results[2]
         if third is None:
-            return first if first is not None else mano_team
+            return first if first is not None else hand_team
         return third
     return None

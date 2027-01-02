@@ -1,25 +1,25 @@
 /**
  * Trains the `team-deep` family (`bots/teamdeep.ts`) with the 1 v 1 champion's method
- * (`deep.ts`, ADR 0020): imitate a teacher, then whole partidos against a pool where every
+ * (`deep.ts`, ADR 0020): imitate a teacher, then whole matches against a pool where every
  * legal move of a share of the decisions is played out on the same cards, each worth the
- * chance of the partido at the mano's end against that rival. The passes over a batch, the
- * loss and the threads are `DeepTrainer`'s; this is the side that plays, on a `Mesa`.
+ * chance of the match at the hand's end against that rival. The passes over a batch, the
+ * loss and the threads are `DeepTrainer`'s; this is the side that plays, on a `TeamTable`.
  *
  * What partners add:
  * - One net plays every seat of its team, and learns from all of them. A move is worth what it
  *   does for the team, its partners playing on by the same net.
- * - In a share of the partidos (`mixed`) some of the team's seats go to a pool bot, since at
+ * - In a share of the matches (`mixed`) some of the team's seats go to a pool bot, since at
  *   the table a partner may be a person or another bot.
- * - In a share (`mute`) nobody can make señas, as at an interactive table.
+ * - In a share (`mute`) nobody can make signals, as at an interactive table.
  */
 
-import type { Spec } from "@juegos/lab/game";
+import type { Spec } from "@games/lab/game";
 import type { BotSpec } from "../bots/bot.ts";
 import { FALTA_ENVIDO } from "../sim/actions.ts";
-import { DeepNet, MAZO, MOVES } from "../bots/deep.ts";
+import { DeepNet, DECK, MOVES } from "../bots/deep.ts";
 import { layerOf, observeTeam, TeamObservation, type TeamBot } from "../bots/team.ts";
 import { moveFor, teamActionOf, TeamDeepBot } from "../bots/teamdeep.ts";
-import { isSena, Mesa, MesaPartido } from "../sim/mesa.ts";
+import { isSignal, TeamTable, TeamTableMatch } from "../sim/teamTable.ts";
 import { mix, Rng } from "../sim/rng.ts";
 import {
   chance,
@@ -34,7 +34,7 @@ import {
   type LossStats,
   type Step,
 } from "./deep.ts";
-import { specsOf } from "./mesaGame.ts";
+import { specsOf } from "./teamTableGame.ts";
 import { CELLS, chancesFrom, scoreCell, type Counts } from "./rl.ts";
 import { buildLineup, TABLE, type Lineup } from "./team.ts";
 
@@ -42,27 +42,27 @@ export type TeamDeepOptions = DeepOptions & {
   players: number;
   /** The net sees its whole team's cards (`teamdeep.ts`). */
   share: boolean;
-  /** The seña layer the net plays with. */
+  /** The signal layer the net plays with. */
   layer: string;
-  /** Share of partidos with pool bots in some of the team's seats. */
+  /** Share of matches with pool bots in some of the team's seats. */
   mixed: number;
-  /** Share of partidos at a table without señas. */
+  /** Share of matches at a table without signals. */
   mute: number;
-  /** What losing a falta envido that was wanted costs besides its points: this much of the partido
-   * for a tanto 33 below the rivals', in proportion. Points alone don't tell a coin flip with a
+  /** What losing a falta envido that was wanted costs besides its points: this much of the match
+   * for a tally 33 below the rivals', in proportion. Points alone don't tell a coin flip with a
    * poor hand from a close loss. */
   faltaGap?: number;
-  /** What a mano that swings the partido costs, won or lost: this much of the square of the change in
-   * the chance of winning it. So the net gambles the partido only with an edge to pay for it, and
+  /** What a hand that swings the match costs, won or lost: this much of the square of the change in
+   * the chance of winning it. So the net gambles the match only with an edge to pay for it, and
    * would rather win it little by little. */
   risk?: number;
 };
 
 export type TeamJob =
   | DeepJob
-  /** Partidos from random scores against pool bot `rival` (-1: itself), to count what each
-   * mano gives. */
-  | { do: "count"; rival: number; manos: number; seed: number };
+  /** Matches from random scores against pool bot `rival` (-1: itself), to count what each
+   * hand gives. */
+  | { do: "count"; rival: number; hands: number; seed: number };
 
 type Tally = { counts: Counts[][]; all: Counts[] };
 
@@ -73,15 +73,15 @@ function tally(): Tally {
   };
 }
 
-/** How far below the rivals' best tanto `team` was when it lost a falta envido that was wanted, from
+/** How far below the rivals' best tally `team` was when it lost a falta envido that was wanted, from
  * 0 (a tie, or no such falta) to 1. */
-export function faltaShort(m: Mesa, team: number): number {
+export function faltaShort(m: TeamTable, team: number): number {
   if (!m.envidoDone || !m.envidoAccepted || m.envidoTeam === team) return 0;
   let falta = false;
   for (let i = 0; i < m.logLen; i++) if ((m.log[i] & 63) === FALTA_ENVIDO) falta = true;
   if (!falta) return 0;
   const best = [0, 0];
-  for (let s = 0; s < m.players; s++) best[s & 1] = Math.max(best[s & 1], m.tantoOf(s));
+  for (let s = 0; s < m.players; s++) best[s & 1] = Math.max(best[s & 1], m.tallyOf(s));
   return Math.max(0, best[1 - team] - best[team]) / 33;
 }
 
@@ -101,7 +101,7 @@ export class TeamHand {
   private twins: TeamDeepBot[] = [];
   private readonly obs = new TeamObservation();
   private readonly branchObs = new TeamObservation();
-  private readonly branch = new Mesa();
+  private readonly branch = new TeamTable();
   private episodes: Episode[] = [];
 
   handle(job: TeamJob): unknown {
@@ -126,11 +126,11 @@ export class TeamHand {
         this.poolW = job.poolW;
         return null;
       case "count":
-        return this.count(job.rival, job.manos, job.seed);
+        return this.count(job.rival, job.hands, job.seed);
       case "imitate":
-        return this.imitate(job.teacher, job.partidos, job.noise);
+        return this.imitate(job.teacher, job.matches, job.noise);
       case "collect":
-        return this.collect(job.partidos, job.wins);
+        return this.collect(job.matches, job.wins);
       case "gradient": {
         this.g.fill(0);
         const out: LossStats = { steps: 0, loss: 0, entropy: 0, kl: 0 };
@@ -156,8 +156,8 @@ export class TeamHand {
     return seats;
   }
 
-  private newPartido(rng: Rng, randomStart: number): MesaPartido {
-    const p = new MesaPartido(this.o.players, 30, rng.int(this.o.players));
+  private newMatch(rng: Rng, randomStart: number): TeamTableMatch {
+    const p = new TeamTableMatch(this.o.players, 30, rng.int(this.o.players));
     if (rng.next() < randomStart) {
       p.score[0] = rng.int(30);
       p.score[1] = rng.int(30);
@@ -165,33 +165,33 @@ export class TeamHand {
     return p;
   }
 
-  private deal(p: MesaPartido, rng: Rng, mute: boolean): Mesa {
+  private deal(p: TeamTableMatch, rng: Rng, mute: boolean): TeamTable {
     const m = p.deal(rng);
     m.noticeP = TABLE.noticeP;
     m.leakQ = TABLE.leakQ;
     m.errorE = TABLE.errorE;
-    m.senasPerTurn = mute ? 0 : TABLE.senasPerTurn;
+    m.signalsPerTurn = mute ? 0 : TABLE.signalsPerTurn;
     m.offTurn = false;
     return m;
   }
 
-  private count(rival: number, manos: number, seed: number): Tally {
+  private count(rival: number, hands: number, seed: number): Tally {
     const rng = new Rng(seed);
     const out = tally();
     const add = (to: Counts, key: number) => to.set(key, (to.get(key) ?? 0) + 1);
     const theirs = rival < 0 ? this.twins : this.pool[rival];
-    for (let played = 0, g = 0; played < manos; g++) {
+    for (let played = 0, g = 0; played < hands; g++) {
       const team = g & 1;
-      const p = this.newPartido(rng, 1);
+      const p = this.newMatch(rng, 1);
       const seats = this.seat(team, this.mine, theirs);
       while (!p.finished) {
         const m = this.deal(p, rng, rng.next() < this.o.mute);
         while (!m.finished) m.apply(seats[m.toAct].act(observeTeam(m, m.toAct, this.obs), rng));
         for (const us of rival < 0 ? [0, 1] : [team]) {
           const key = Math.min(m.points[us], 30) * 31 + Math.min(m.points[1 - us], 30);
-          const mano = (m.mano & 1) === us ? 0 : 1;
-          add(out.counts[mano][scoreCell(p.score[us], p.score[1 - us])], key);
-          add(out.all[mano], key);
+          const opener = (m.opener & 1) === us ? 0 : 1;
+          add(out.counts[opener][scoreCell(p.score[us], p.score[1 - us])], key);
+          add(out.all[opener], key);
         }
         p.close();
         played++;
@@ -200,32 +200,32 @@ export class TeamHand {
     return out;
   }
 
-  /** The señas `bot` makes now, one by one. Returns the observation once it has none left. */
-  private signal(m: Mesa, bot: TeamDeepBot, rng: Rng): TeamObservation {
+  /** The signals `bot` makes now, one by one. Returns the observation once it has none left. */
+  private signal(m: TeamTable, bot: TeamDeepBot, rng: Rng): TeamObservation {
     for (;;) {
       const obs = observeTeam(m, m.toAct, this.obs);
-      const sena = bot.layer.send(obs, rng);
-      if (sena < 0) return obs;
-      m.apply(sena);
+      const signal = bot.layer.send(obs, rng);
+      if (signal < 0) return obs;
+      m.apply(signal);
     }
   }
 
-  private imitate(spec: BotSpec, partidos: number, noise: number): Collected {
+  private imitate(spec: BotSpec, matches: number, noise: number): Collected {
     this.episodes = [];
-    // One per seat, like everyone; their señas are already made when they are asked.
+    // One per seat, like everyone; their signals are already made when they are asked.
     const teachers = buildLineup(specsOf(spec).map(({ family, params }) => ({ family, params })));
     let steps = 0;
-    let manos = 0;
-    for (let i = 0; i < partidos; i++) {
+    let hands = 0;
+    for (let i = 0; i < matches; i++) {
       const team = i & 1;
       const seats = this.seat(team, this.mine, this.pool[this.rng.int(this.pool.length)]);
       for (const t of teachers) t.reset?.();
-      const p = this.newPartido(this.rng, this.o.randomStart);
+      const p = this.newMatch(this.rng, this.o.randomStart);
       const mute = this.rng.next() < this.o.mute;
       const e: Episode = { tokens: [], steps: [] };
       while (!p.finished) {
         const m = this.deal(p, this.rng, mute);
-        manos++;
+        hands++;
         while (!m.finished) {
           const at = m.toAct;
           if ((at & 1) !== team) {
@@ -252,8 +252,8 @@ export class TeamHand {
           }
           const action = teacher.act(obs, this.rng);
           let move = moveFor(action, bot.slots);
-          // The teacher may go where the net can't: a seña of its own, a fold that loses all.
-          if (isSena(action) || move < 0 || !bot.mask[move]) move = bot.best();
+          // The teacher may go where the net can't: a signal of its own, a fold that loses all.
+          if (isSignal(action) || move < 0 || !bot.mask[move]) move = bot.best();
           else if (n > 1) {
             const target = new Float32Array(MOVES);
             target[move] = 1;
@@ -267,12 +267,12 @@ export class TeamHand {
       steps += e.steps.length;
       this.episodes.push(e);
     }
-    return { steps, sum: 0, squares: 0, manos, results: [] };
+    return { steps, sum: 0, squares: 0, hands, results: [] };
   }
 
   private randomMove(mask: Uint8Array, n: number): number {
     let k = this.rng.int(n);
-    for (let a = 0; a < MAZO; a++) if (mask[a] && k-- === 0) return a;
+    for (let a = 0; a < DECK; a++) if (mask[a] && k-- === 0) return a;
     return 0;
   }
 
@@ -299,7 +299,7 @@ export class TeamHand {
     return wins.length - 1;
   }
 
-  /** The team for one partido: the net in every seat, or with a pool bot in all but one or
+  /** The team for one match: the net in every seat, or with a pool bot in all but one or
    * some of them. */
   private team(): Lineup {
     if (this.rng.next() >= this.o.mixed) return this.mine;
@@ -310,23 +310,23 @@ export class TeamHand {
     );
   }
 
-  private collect(partidos: number, wins: number[]): Collected {
+  private collect(matches: number, wins: number[]): Collected {
     this.episodes = [];
-    const out: Collected = { steps: 0, sum: 0, squares: 0, manos: 0, results: [] };
+    const out: Collected = { steps: 0, sum: 0, squares: 0, hands: 0, results: [] };
     const { o } = this;
-    for (let i = 0; i < partidos; i++) {
+    for (let i = 0; i < matches; i++) {
       const team = i & 1;
       const index = this.rng.next() < o.selfShare ? -1 : this.drawPool(wins);
       const ours = this.team();
       const seats = this.seat(team, ours, index < 0 ? this.twins : this.pool[index]);
       const W = index < 0 ? this.W : this.poolW[index];
-      const p = this.newPartido(this.rng, o.randomStart);
+      const p = this.newMatch(this.rng, o.randomStart);
       const mute = this.rng.next() < o.mute;
       const fresh = p.score[0] + p.score[1] === 0;
       const e: Episode = { tokens: [], steps: [] };
       while (!p.finished) {
         const m = this.deal(p, this.rng, mute);
-        out.manos++;
+        out.hands++;
         while (!m.finished) {
           const at = m.toAct;
           const bot = seats[at];
@@ -370,10 +370,10 @@ export class TeamHand {
     return out;
   }
 
-  /** What each legal move is worth above their mean: play it on the real cards, then the mano
+  /** What each legal move is worth above their mean: play it on the real cards, then the hand
    * out, every seat by its own policy, with the same randomness. */
   private replays(
-    m: Mesa,
+    m: TeamTable,
     team: number,
     seats: TeamBot[],
     obs: TeamObservation,
@@ -385,7 +385,7 @@ export class TeamHand {
     const seed = this.rng.u32();
     const { branch, branchRng, branchObs } = this;
     this.remember(false);
-    const before = chance(W, m.scores[team], m.scores[1 - team], (m.mano & 1) === team);
+    const before = chance(W, m.scores[team], m.scores[1 - team], (m.opener & 1) === team);
     let mean = 0;
     let n = 0;
     for (let a = 0; a < MOVES; a++) {
@@ -402,7 +402,7 @@ export class TeamHand {
         W,
         m.scores[team] + branch.points[team],
         m.scores[1 - team] + branch.points[1 - team],
-        (m.mano & 1) !== team,
+        (m.opener & 1) !== team,
       );
       if (this.o.risk) out[a] -= this.o.risk * (out[a] - before) ** 2;
       if (this.o.faltaGap) out[a] -= this.o.faltaGap * faltaShort(branch, team);
@@ -429,9 +429,9 @@ export class TeamDeepTrainer extends DeepTrainer {
     this.team = o;
   }
 
-  /** Measures the chances of the partido against itself and each pool bot, by the net as it
+  /** Measures the chances of the match against itself and each pool bot, by the net as it
    * plays now. */
-  async price(manos: number, seed: number): Promise<void> {
+  async price(hands: number, seed: number): Promise<void> {
     const tables: Float64Array[] = [];
     const rivals = [-1, ...this.o.pool.keys()];
     for (const rival of rivals) {
@@ -439,7 +439,7 @@ export class TeamDeepTrainer extends DeepTrainer {
         Array.from({ length: HANDS }, (_, hand) => ({
           do: "count",
           rival,
-          manos: Math.ceil(manos / HANDS),
+          hands: Math.ceil(hands / HANDS),
           seed: mix(seed, rival + 1, hand),
         })),
       );

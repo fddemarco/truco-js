@@ -5,7 +5,7 @@ serve the same table.
 - A game is a pickled `TableGame` (any game: truco's `GameSession`, ...) in `GameRecord`,
   with its `game` kind; its steps are pickled one per row in
   `GameStep`, and a request loads only the ones its view can need (after `since`, or from
-  the step before the current mano's deal).
+  the step before the current hand's deal).
 - Saves are optimistic: a save lands only on the `revision` it loaded. If another request
   saved meanwhile, the whole request runs again on the fresh game (moves are checked
   against the table as it is then), up to `SAVE_ATTEMPTS` times.
@@ -324,7 +324,7 @@ def _save(db: Session, loaded: _Loaded) -> int | None:
     for step in steps:
         db.add(GameStep(game_id=game.id, index=step.index, state=seal(step)))
     if steps and keep_from is not None:
-        # Steps older than the last mano are never asked for again.
+        # Steps older than the last hand are never asked for again.
         db.exec(
             delete(GameStep).where(
                 col(GameStep.game_id) == game.id, col(GameStep.index) < keep_from - 1

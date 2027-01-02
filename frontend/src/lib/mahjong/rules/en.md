@@ -16,7 +16,7 @@ A game for one person: you clear a stack of mahjong tiles off the table, two mat
 
 ## M3. The layouts
 
-1. The tiles are stacked in a layout, in layers. The app has five: Tortuga (the classic turtle), Cancha (a football ground) and Mate (a mate gourd), with 144 tiles; Sol de Mayo (the sun on the Argentine flag), with 100; and Obelisco (Buenos Aires' obelisk), with 72.
+1. The tiles are stacked in a layout, in layers. The app has five: Turtle (the classic), Pitch (a football ground) and Mate (a mate gourd), with 144 tiles; Sol de Mayo (the sun on the Argentine flag), with 100; and Obelisk (the one in Buenos Aires), with 72.
 2. Layouts with fewer than 144 tiles use pairs drawn at random from the whole set.
 3. How hard each layout says it is comes from how often playing at random clears it: more than half the time for the easy ones, less than a quarter for the hard ones.
 

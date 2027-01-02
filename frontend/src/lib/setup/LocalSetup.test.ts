@@ -14,7 +14,7 @@ vi.mock("$app/navigation", async () => ({
 }));
 vi.mock("$app/state", async () => ({ page: (await import("./testNav.svelte")).page }));
 
-import { CHARACTER_NAMES } from "$lib/avatar/avatar";
+import { CHARACTER_NAMES } from "$lib/avatar/names";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
 import { teamChampion } from "$lib/bots/teams";
 import { flags, type Flags } from "$lib/flags";
@@ -52,12 +52,12 @@ async function started(): Promise<Table> {
   return createTable.mock.calls[0][0] as Table;
 }
 
-describe("partida local", () => {
+describe("match local", () => {
   beforeEach(() => {
     localStorage.clear();
     resetNav();
     goto.mockClear();
-    updateProfile({ ...DEFAULT_PROFILE, name: "Franco", character: "sombra" });
+    updateProfile({ ...DEFAULT_PROFILE, name: "Franco", character: "shadow" });
   });
 
   it("is ready to start: one against one with the champion", async () => {
@@ -75,7 +75,7 @@ describe("partida local", () => {
 
   it("seats only the bots that the story has opened, and says who opens the next one", async () => {
     (flags as Flags).story = true;
-    setStory({ hero: "novato", won: [] });
+    setStory({ hero: "rookie", won: [] });
     try {
       const { unmount } = open();
       expect(screen.getByTestId("bots").textContent).toContain("Envidioso");
@@ -85,12 +85,14 @@ describe("partida local", () => {
       expect(shut.disabled).toBe(true);
       expect(shut.textContent).toContain("Ganale a Chispita");
       await click("button", "Cerrar");
-      expect((await started()).bots).toEqual({ 1: "envidioso" });
+      expect((await started()).bots).toEqual({ 1: "envido-lover" });
       await click("radio", "2 v 2");
-      expect(Object.values((await started()).bots).join()).toMatch(/^(team:envidioso@\w+,?){3}$/);
+      expect(Object.values((await started()).bots).join()).toMatch(
+        /^(team:envido-lover@\w+,?){3}$/,
+      );
       unmount();
       // Later, the strongest one open.
-      setStory({ hero: "novato", won: ["barrial"] });
+      setStory({ hero: "rookie", won: ["neighborhood"] });
       open();
       expect((await started()).body.seats).toHaveLength(4);
       await click("radio", "1 v 1");
@@ -102,8 +104,8 @@ describe("partida local", () => {
   });
 
   it.each([
-    ["2 v 2", 4, "parejas_pica_pica"],
-    ["3 v 3", 6, "reglamento"],
+    ["2 v 2", 4, "pairs_pica_pica"],
+    ["3 v 3", 6, "rulebook"],
   ] as const)("plays %s with pica-pica and the champion team", async (label, size, format) => {
     open();
     await click("radio", label);
@@ -135,7 +137,7 @@ describe("partida local", () => {
     await click("radio", "Interactivo");
     await click("button", "Cerrar");
     expect(menu()).toBeNull();
-    const expected = { format: "parejas", mode: "interactive", scoring: { target: 15 } };
+    const expected = { format: "pairs", mode: "interactive", scoring: { target: 15 } };
     expect((await started()).body).toMatchObject(expected);
     unmount();
     open();
@@ -154,10 +156,10 @@ describe("partida local", () => {
     const scoring = {
       target: 40,
       chains: [],
-      falta: "reglamento",
+      falta: "rulebook",
       flor: true,
-      early_mazo: 2,
-      pica_pica: "suma",
+      early_fold: 2,
+      pica_pica: "sum",
     };
     expect((await started()).body.scoring).toEqual(scoring);
 
@@ -169,7 +171,7 @@ describe("partida local", () => {
     const versions = screen.getByRole("radiogroup", { name: "Versión del truco" });
     expect(within(versions).queryByRole("radio", { checked: true })).toBeNull(); // a mix
     await click("button", "Cerrar");
-    expect((await started()).body.scoring).toEqual({ ...scoring, flor: false, falta: "partido" });
+    expect((await started()).body.scoring).toEqual({ ...scoring, flor: false, falta: "match" });
   });
 
   it("scores the pica-pica by difference, where there is pica-pica", async () => {
@@ -178,7 +180,7 @@ describe("partida local", () => {
     const custom = () => screen.getByRole("button", { name: /Personalizar/ }).textContent;
     await click("button", /Personalizar/);
     await click("button", /^Variantes/);
-    expect(screen.queryByRole("switch", toggle)).toBeNull(); // 1 v 1: a single duelo
+    expect(screen.queryByRole("switch", toggle)).toBeNull(); // 1 v 1: a single duel
     await click("button", "Cerrar");
 
     await click("radio", "3 v 3");
@@ -186,7 +188,7 @@ describe("partida local", () => {
     await click("button", /^Variantes/);
     await click("switch", toggle.name);
     await click("button", "Cerrar");
-    expect((await started()).body.scoring).toMatchObject({ pica_pica: "diferencia" });
+    expect((await started()).body.scoring).toMatchObject({ pica_pica: "difference" });
     expect(custom()).not.toContain("Reglamento");
     const mixed = custom();
 
@@ -197,7 +199,7 @@ describe("partida local", () => {
     expect(custom()).not.toBe(mixed);
   });
 
-  it("goes back from the points page to Personalizar", async () => {
+  it("goes back from the points page to Customize", async () => {
     open();
     await click("button", /Personalizar/);
     await click("button", /Puntos de cada canto/);
@@ -277,7 +279,7 @@ describe("partida local", () => {
     await click("button", /Franco/);
     expect(within(menu()!).queryByRole("textbox")).toBeNull();
     await click("button", "Voltio");
-    expect((await started()).body.seats[0]).toMatchObject({ name: "Franco", character: "voltio" });
+    expect((await started()).body.seats[0]).toMatchObject({ name: "Franco", character: "volt" });
   });
 
   it("asks who the player is the first time, and sits them like that", async () => {
@@ -290,7 +292,7 @@ describe("partida local", () => {
     expect(screen.queryByRole("dialog", { name: "Arrimá una silla" })).toBeNull();
     const { people, body } = await started();
     expect(people[0]).toBe("Ana");
-    expect(body.seats[0]).toMatchObject({ name: "Ana", character: "sombra" });
+    expect(body.seats[0]).toMatchObject({ name: "Ana", character: "shadow" });
   });
 
   it("says why it couldn't start", async () => {
@@ -302,12 +304,12 @@ describe("partida local", () => {
   });
 });
 
-describe("partida local of the other card games", () => {
+describe("match local of the other card games", () => {
   beforeEach(() => {
     localStorage.clear();
     resetNav();
     goto.mockClear();
-    updateProfile({ ...DEFAULT_PROFILE, name: "Franco", character: "sombra" });
+    updateProfile({ ...DEFAULT_PROFILE, name: "Franco", character: "shadow" });
   });
 
   it.each(Object.entries(SAMPLES))(
@@ -322,7 +324,7 @@ describe("partida local of the other card games", () => {
       expect(table.people).toEqual(["Franco", ...Array(places - 1).fill(null)]);
       const rest = table.body.seats.slice(1);
       if (bot) expect(table.bots).toEqual({ 1: bot });
-      else expect(rest.every((s) => s.kind === "bot" && s.level === "dificil")).toBe(true);
+      else expect(rest.every((s) => s.kind === "bot" && s.level === "hard")).toBe(true);
       expect(new Set(table.body.seats.map((s) => s.character)).size).toBe(places);
     },
   );
@@ -338,7 +340,7 @@ describe("partida local of the other card games", () => {
     await click("button", "Cerrar");
     const button = screen.getByRole("button", { name: /Personalizar/ }).textContent;
     expect(button).toContain("40 cartas, a 101, sin menos diez, reenganche");
-    const options = { deck: 40, limit: 101, menos_diez: false, reenganche: true };
+    const options = { deck: 40, limit: 101, minus_ten: false, rejoin: true };
     expect((await started()).body).toMatchObject(options);
     unmount();
     open("chinchon");
@@ -350,11 +352,11 @@ describe("partida local of the other card games", () => {
   it("starts as usual when what was stored can't be played", async () => {
     localStorage.setItem(
       "setup:escoba",
-      JSON.stringify({ options: { format: "seis", target: 7 }, bots: { all: "bot:gone" } }),
+      JSON.stringify({ options: { format: "six", target: 7 }, bots: { all: "bot:gone" } }),
     );
     open("escoba");
     const table = await started();
-    expect(table.body).toMatchObject({ format: "mano_a_mano", target: 30 });
+    expect(table.body).toMatchObject({ format: "heads_up", target: 30 });
     expect(table.bots).toEqual({ 1: "pimc" });
   });
 
@@ -372,8 +374,8 @@ describe("partida local of the other card games", () => {
     open("escoba");
     await fireEvent.click(screen.getByTestId("bots"));
     expect(screen.queryByRole("button", { name: /Todos los bots/ })).toBeNull(); // all in sight
-    await fireEvent.click(document.querySelector('[data-value="level:facil"]')!);
-    expect((await started()).body.seats[1]).toMatchObject({ kind: "bot", level: "facil" });
+    await fireEvent.click(document.querySelector('[data-value="level:easy"]')!);
+    expect((await started()).body.seats[1]).toMatchObject({ kind: "bot", level: "easy" });
     const drawn = new Set<string>();
     for (let i = 0; i < 25; i++) {
       await click("button", "Bots al azar");
@@ -395,7 +397,7 @@ describe("partida local of the other card games", () => {
   });
 
   it("has no one else on this device where the game is a race", async () => {
-    open("chancho");
+    open("pig");
     await fireEvent.click(screen.getAllByRole("button", { name: /Difícil$/ })[0]);
     expect(within(menu()!).queryByRole("radio", { name: "Persona" })).toBeNull();
   });

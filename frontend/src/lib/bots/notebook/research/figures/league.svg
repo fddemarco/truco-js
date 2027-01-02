@@ -36,5 +36,5 @@
 <line x1="357.6" y1="192.0" x2="405.6" y2="192.0" stroke="#191919" stroke-width="1.5"/>
 <circle cx="381.6" cy="192" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>
 <text x="415.6" y="196.0" text-anchor="start" fill="#191919" font-size="13" font-weight="normal">60.1</text>
-<text x="460.0" y="242.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">Partidos won by a best response trained for 200,000 partidos (50% = parity)</text>
+<text x="460.0" y="242.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">Matches won by a best response trained for 200,000 matches (50% = parity)</text>
 </svg>

@@ -125,7 +125,7 @@ export function shortlist(src: BotSources, count = 6): BotCard[] {
   return cards([...levels, ...others], src).sort(byElo);
 }
 
-/** What the menu offers in Partida local while the story still has bots shut: the strongest open
+/** What the menu offers in Match local while the story still has bots shut: the strongest open
  * ones, and the next to open. */
 function storyMenu(src: BotSources, all: BotCard[]): { champion: string; short: BotCard[] } {
   const bots = withLocks(all).sort(byElo);

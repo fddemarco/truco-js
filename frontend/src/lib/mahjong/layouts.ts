@@ -13,7 +13,7 @@ export interface Place {
   z: number;
 }
 
-export type LayoutId = "tortuga" | "cancha" | "mate" | "sol" | "obelisco";
+export type LayoutId = "turtle" | "pitch" | "mate" | "sun" | "obelisk";
 
 export type Difficulty = "mahjong.easy" | "mahjong.medium" | "mahjong.hard";
 
@@ -65,7 +65,7 @@ function build(id: LayoutId, level: Difficulty, parts: Part[]): Layout {
 const times = (n: number, row: string) => Array<string>(n).fill(row);
 
 /** The classic turtle, 144 tiles. */
-const tortuga = build("tortuga", "mahjong.medium", [
+const turtle = build("turtle", "mahjong.medium", [
   {
     z: 0,
     rows: [
@@ -87,7 +87,7 @@ const tortuga = build("tortuga", "mahjong.medium", [
 ]);
 
 /** A football ground: the stands around the pitch, the goals outside, two tiles kicking off. */
-const cancha = build("cancha", "mahjong.hard", [
+const pitch = build("pitch", "mahjong.hard", [
   { z: 0, rows: times(7, "  ########################  ") },
   { z: 0, y: 5, rows: times(2, "##                        ##") },
   {
@@ -162,7 +162,7 @@ const mate = build("mate", "mahjong.hard", [
 ]);
 
 /** The Sol de Mayo, 100 tiles. */
-const sol = build("sol", "mahjong.medium", [
+const sun = build("sun", "mahjong.medium", [
   {
     z: 0,
     rows: [
@@ -192,8 +192,8 @@ const sol = build("sol", "mahjong.medium", [
   { z: 5, y: 6, rows: ["        ####        "] },
 ]);
 
-/** The Obelisco of Buenos Aires, a short game of 72 tiles. */
-const obelisco = build("obelisco", "mahjong.easy", [
+/** The Obelisk of Buenos Aires, a short game of 72 tiles. */
+const obelisk = build("obelisk", "mahjong.easy", [
   {
     z: 0,
     rows: [
@@ -228,7 +228,7 @@ const obelisco = build("obelisco", "mahjong.easy", [
   },
 ]);
 
-export const LAYOUTS: readonly Layout[] = [tortuga, cancha, mate, sol, obelisco];
+export const LAYOUTS: readonly Layout[] = [turtle, pitch, mate, sun, obelisk];
 
 export const isLayoutId = (id: unknown): id is LayoutId => LAYOUTS.some((l) => l.id === id);
 

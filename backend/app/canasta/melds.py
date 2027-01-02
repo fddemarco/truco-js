@@ -1,4 +1,4 @@
-"""Juegos and canastas (T6), and the two searches the table and the bots need: the cheapest
+"""Melds and canastas (T6), and the two searches the table and the bots need: the cheapest
 way to open (`opening`) and the best way to put a whole hand down (`way_out`)."""
 
 from collections.abc import Iterable, Mapping, Sequence
@@ -23,7 +23,7 @@ DIRTY_BONUS = 300
 
 @dataclass
 class Meld:
-    """A side's juego of one number, whoever put it down (T6.3)."""
+    """A side's meld of one number, whoever put it down (T6.3)."""
 
     number: int
     cards: list[Card] = field(default_factory=list)
@@ -53,7 +53,7 @@ class Meld:
 
 @dataclass(frozen=True)
 class Lay:
-    """Cards that go down together in the juego of `number`: a new one, or more for one the
+    """Cards that go down together in the meld of `number`: a new one, or more for one the
     side has."""
 
     number: int
@@ -64,26 +64,26 @@ type Melds = Mapping[int, Meld]
 
 
 def refusal(lay: Lay, meld: Meld | None) -> str | None:
-    """Why `lay` can't go down on `meld` (None: a new juego), or None if it can (T6)."""
+    """Why `lay` can't go down on `meld` (None: a new meld), or None if it can (T6)."""
     if lay.number == THREE:
         # (T8.5): whether the seat goes out with them is the hand's to say
         if not all(is_black_three(c) for c in lay.cards):
-            return "threes go down without comodines"
-        return None if len(lay.cards) >= 3 else "a juego needs three cards"
+            return "threes go down without jokers"
+        return None if len(lay.cards) >= 3 else "a meld needs three cards"
     if lay.number not in NUMBERS:
-        return "a juego is of one number, from 4 to the ace"
+        return "a meld is of one number, from 4 to the ace"
     if any(not is_wild(c) and c.number != lay.number for c in lay.cards):
-        return "a juego's cards have the same number"
+        return "a meld's cards have the same number"
     after = Meld(lay.number, [*(meld.cards if meld else []), *lay.cards])
     if after.naturals < 2:
-        return "a juego needs two natural cards"
+        return "a meld needs two natural cards"
     if after.wilds > MAX_WILDS:
-        return "a juego has three comodines at most"
-    return None if len(after.cards) >= 3 else "a juego needs three cards"
+        return "a meld has three jokers at most"
+    return None if len(after.cards) >= 3 else "a meld needs three cards"
 
 
 def by_number(cards: Iterable[Card]) -> dict[int, list[Card]]:
-    """The natural cards that can make juegos, by number."""
+    """The natural cards that can make melds, by number."""
     out: dict[int, list[Card]] = {}
     for c in cards:
         if not is_wild(c) and c.number != THREE:
@@ -92,8 +92,8 @@ def by_number(cards: Iterable[Card]) -> dict[int, list[Card]]:
 
 
 def opening(cards: Sequence[Card], minimum: int, top: Card | None = None) -> list[Lay] | None:
-    """The cheapest juegos from `cards` that reach `minimum` (T6.5, T6.6): as few comodines as
-    can be, then as few cards. With `top` (the pozo's), one of them uses it with two natural
+    """The cheapest melds from `cards` that reach `minimum` (T6.5, T6.6): as few jokers as
+    can be, then as few cards. With `top` (the pile's), one of them uses it with two natural
     cards of the hand, and `top` counts but isn't in the `Lay` (T7.3, T7.5)."""
     groups = {n: held for n, held in by_number(cards).items() if len(held) >= 2}
     if top is not None and top.number not in groups:
@@ -132,7 +132,7 @@ def opening(cards: Sequence[Card], minimum: int, top: Card | None = None) -> lis
 
 @dataclass(frozen=True)
 class WayOut:
-    """How a hand goes down whole: the juegos, and the card thrown to end, if one is."""
+    """How a hand goes down whole: the melds, and the card thrown to end, if one is."""
 
     lays: tuple[Lay, ...]
     discard: Card | None
@@ -164,7 +164,7 @@ def way_out(cards: Sequence[Card], melds: Melds, canastas: int, minimum: int) ->
 
 
 def _all_down(rest: list[Card], melds: Melds, canastas: int) -> tuple[list[Lay], int] | None:
-    """Every card of `rest` in juegos, and what the side's canastas are then worth."""
+    """Every card of `rest` in melds, and what the side's canastas are then worth."""
     threes = [c for c in rest if is_black_three(c)]
     if len(threes) in (1, 2):
         return None  # (T8.5)
@@ -173,7 +173,7 @@ def _all_down(rest: list[Card], melds: Melds, canastas: int) -> tuple[list[Lay],
         return None  # (T6.2)
     wilds = [c for c in rest if is_wild(c)]
     numbers = [n for n in NUMBERS if n in held or n in melds]
-    # By comodines still to place and canastas so far: the best bonus and how many comodines
+    # By jokers still to place and canastas so far: the best bonus and how many jokers
     # each number took.
     states: dict[tuple[int, int], tuple[int, tuple[int, ...]]] = {(len(wilds), 0): (0, ())}
     for n in numbers:

@@ -6,15 +6,15 @@ import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
 import { Rng } from "../sim/rng.ts";
 import { Mccfr } from "./cfr.ts";
-import { partidoChances } from "./rl.ts";
+import { matchChances } from "./rl.ts";
 
-const W = partidoChances({ family: "odds" }, 2000, 1);
+const W = matchChances({ family: "odds" }, 2000, 1);
 
 describe("cfr", () => {
   it("map macros to legal actions, strongest card first", () => {
-    // seat 0: 1 espada, 4 copa, 7 oro; seat 1: 3 basto, 5 oro, 6 copa
+    // seat 0: 1 sword, 4 cup, 7 coin; seat 1: 3 club, 5 coin, 6 cup
     const d = new Duel().deal(
-      [c(1, "espada"), c(4, "copa"), c(7, "oro"), c(3, "basto"), c(5, "oro"), c(6, "copa")],
+      [c(1, "sword"), c(4, "cup"), c(7, "coin"), c(3, "club"), c(5, "coin"), c(6, "cup")],
       0,
       0,
       0,
@@ -25,21 +25,21 @@ describe("cfr", () => {
     const m = legalMacros(d, 0, legal, n, macros);
     expect(m).toBe(n);
     expect(macros.slice(0, 3)).toEqual([0, 1, 2]);
-    expect(actionOf(d, 0, 0)).toBe(c(1, "espada"));
-    expect(actionOf(d, 0, 2)).toBe(c(4, "copa"));
+    expect(actionOf(d, 0, 0)).toBe(c(1, "sword"));
+    expect(actionOf(d, 0, 2)).toBe(c(4, "cup"));
     for (let i = 0; i < m; i++)
       expect(Array.from(legal.slice(0, n))).toContain(actionOf(d, 0, macros[i]));
   });
 
   it("key info sets only on what the seat sees", () => {
     const a = new Duel().deal(
-      [c(1, "espada"), c(4, "copa"), c(7, "oro"), c(3, "basto"), c(5, "oro"), c(6, "copa")],
+      [c(1, "sword"), c(4, "cup"), c(7, "coin"), c(3, "club"), c(5, "coin"), c(6, "cup")],
       0,
       0,
       0,
     );
     const b = new Duel().deal(
-      [c(1, "espada"), c(4, "copa"), c(7, "oro"), c(1, "basto"), c(7, "espada"), c(3, "oro")],
+      [c(1, "sword"), c(4, "cup"), c(7, "coin"), c(1, "club"), c(7, "sword"), c(3, "coin")],
       0,
       0,
       0,

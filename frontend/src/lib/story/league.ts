@@ -1,6 +1,6 @@
 /**
  * A league of the story mode: everyone plays everyone, once or twice (`Tier.legs`), and only the
- * first goes up. These are its rules and nothing else: who plays the partidos between rivals is `field.ts`, and what is
+ * first goes up. These are its rules and nothing else: who plays the matches between rivals is `field.ts`, and what is
  * kept, `story.svelte.ts`.
  *
  * Teams are numbers: 0 is the player, and `i` is the tier's rival `i - 1`. The player meets them in
@@ -12,7 +12,7 @@ import { toWin, type Tier } from "./tiers.ts";
 
 export const PLAYER = 0;
 
-/** How two teams did against each other in a leg, from 0: the partidos each has won, and its points
+/** How two teams did against each other in a leg, from 0: the matches each has won, and its points
  * in all of them. */
 export interface Match {
   a: number;
@@ -23,14 +23,14 @@ export interface Match {
 }
 
 export interface League {
-  /** What the partidos between rivals are dealt from. */
+  /** What the matches between rivals are dealt from. */
   seed: number;
   /** How it is played: its tier's, as it was when the league began. */
   legs: Tier["legs"];
   bestOf: Tier["bestOf"];
   /** The matches played, one of them maybe halfway. */
   matches: Match[];
-  /** The partidos to settle who is first, when several end with as many matches won and the same
+  /** The matches to settle who is first, when several end with as many matches won and the same
    * difference. */
   playoff: Match[];
 }
@@ -39,7 +39,7 @@ export interface Row {
   team: number;
   played: number;
   won: number;
-  /** Points scored less points against, in every partido. */
+  /** Points scored less points against, in every match. */
   difference: number;
 }
 
@@ -130,7 +130,7 @@ function tied(rows: readonly Row[]): number[] {
     .sort((x, y) => Number(x === PLAYER) - Number(y === PLAYER) || x - y);
 }
 
-/** The next partido to settle the first place: the winner stays, until one is left. */
+/** The next match to settle the first place: the winner stays, until one is left. */
 function nextPlayoff(rows: readonly Row[], league: League): [number, number] | number {
   const [first, ...rest] = tied(rows);
   let champion = first;
@@ -178,8 +178,8 @@ export function against(tier: Tier, league: League, rival: number): "won" | "los
   return winner === null ? null : winner === PLAYER ? "won" : "lost";
 }
 
-/** The version of truco of the player's partidos against a rival in a leg: the rival's own, or one
- * drawn from the league's. The same seed always draws the same. None: the reglamento. */
+/** The version of truco of the player's matches against a rival in a leg: the rival's own, or one
+ * drawn from the league's. The same seed always draws the same. None: the rulebook. */
 export function versionFor(
   tier: Tier,
   rival: number,
@@ -192,7 +192,7 @@ export function versionFor(
     : rivals[rival - 1].version;
 }
 
-/** A partido between two teams that has to be played. */
+/** A match between two teams that has to be played. */
 export interface Fixture {
   a: number;
   b: number;
@@ -223,7 +223,7 @@ export function due(tier: Tier, league: League): Fixture[] {
     : [{ a: next[0], b: next[1], leg: 0, playoff: true }];
 }
 
-/** What comes now for the player; null while partidos between rivals are missing. */
+/** What comes now for the player; null while matches between rivals are missing. */
 export function nextFor(tier: Tier, league: League): Next | null {
   const done = matchesOver(tier, league);
   if (done < matchesEach(tier, league)) {
@@ -249,8 +249,8 @@ export function canStillWin(tier: Tier, league: League): boolean {
   return rows.every((row) => row.won <= best);
 }
 
-/** The league with one more partido played, and the points each made: whoever has more won. */
-export function withPartido(
+/** The league with one more match played, and the points each made: whoever has more won. */
+export function withMatch(
   league: League,
   { a, b, leg, playoff }: Fixture,
   points: readonly [number, number],
@@ -273,11 +273,11 @@ export function withPartido(
   return { ...league, [part]: [...others, match] };
 }
 
-/** How leagues were played before they kept it: everyone once, the Nacional to the best of three.
+/** How leagues were played before they kept it: everyone once, the National to the best of three.
  * One that was halfway goes on like that. */
 const formerly = (tier: Tier): Pick<League, "legs" | "bestOf"> => ({
   legs: 1,
-  bestOf: tier.id === "nacional" ? 3 : 1,
+  bestOf: tier.id === "national" ? 3 : 1,
 });
 
 /** A league kept in the browser, or null if it can't be one of this tier's. */

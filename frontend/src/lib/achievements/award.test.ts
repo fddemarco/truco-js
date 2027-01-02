@@ -19,14 +19,14 @@ import { levelKey, reached } from "./levels";
 import { sync } from "./play";
 import { unlocked } from "./notices.svelte";
 
-/** A one against one partido won by seat 0. */
+/** A one against one match won by seat 0. */
 const over = (id: string, more: object = {}): TableView =>
   ({
     id,
     game: "truco",
     format: "pica_pica",
     target: 30,
-    malas_max: 15,
+    lower_half_max: 15,
     score: [30, 20],
     result: { winner: 0 },
     seats: [0, 1].map((seat) => ({ seat, team: seat })),
@@ -48,16 +48,16 @@ describe("counting a finished game", () => {
   it("counts once, and remembers the levels it reached", async () => {
     await awardFor(over("a"), [0], []);
     await awardFor(over("a"), [0], []);
-    expect(book.counts["truco.ganador"]).toBe(1);
-    expect(reachedIn("a")).toEqual(["truco.ganador.madera", "truco.solista.madera"]);
+    expect(book.counts["truco.winner"]).toBe(1);
+    expect(reachedIn("a")).toEqual(["truco.winner.wood", "truco.soloist.wood"]);
     await awardFor(over("b"), [0], []);
-    expect(book.counts["truco.ganador"]).toBe(2);
+    expect(book.counts["truco.winner"]).toBe(2);
     expect(reachedIn("b")).toEqual([]);
   });
 
   it("counts once even when asked again while it counts", async () => {
     await Promise.all([awardFor(over("a"), [0], []), awardFor(over("a"), [0], [])]);
-    expect(book.counts["truco.ganador"]).toBe(1);
+    expect(book.counts["truco.winner"]).toBe(1);
   });
 
   it("leaves out unfinished, ended, watched and shared games", async () => {
@@ -69,8 +69,8 @@ describe("counting a finished game", () => {
   });
 
   it("counts a whole team played by one person", async () => {
-    await awardFor(over("team", { format: "parejas" }), [0], [0]);
-    expect(book.counts["truco.dupla"]).toBe(1);
+    await awardFor(over("team", { format: "pairs" }), [0], [0]);
+    expect(book.counts["truco.duo"]).toBe(1);
   });
 });
 
@@ -79,7 +79,7 @@ describe("saying what was won", () => {
 
   it("comes once, with the game that won it", async () => {
     await awardFor(over("a"), [0], []);
-    await vi.waitFor(() => expect(said()).toEqual(["ganador.madera", "solista.madera"]));
+    await vi.waitFor(() => expect(said()).toEqual(["winner.wood", "soloist.wood"]));
     await awardFor(over("a"), [0], []);
     await awardFor(over("b"), [0], []);
     await Promise.resolve();
@@ -94,8 +94,8 @@ describe("saying what was won", () => {
   });
 });
 
-describe("the fósforos of an achievement", () => {
-  const earned = () => purse.fosforos - WELCOME;
+describe("the matchsticks of an achievement", () => {
+  const earned = () => purse.matchsticks - WELCOME;
 
   const each = (id: string) => ACHIEVEMENTS.truco.list.find((a) => a.id === id)!;
 
@@ -103,33 +103,33 @@ describe("the fósforos of an achievement", () => {
 
   it("wait to be collected, and are paid once", async () => {
     await awardFor(over("a"), [0], []);
-    // Ganador and Solista, in wood.
+    // Winner and Soloist, in wood.
     expect([earned(), due()]).toEqual([0, 2]);
-    collect("truco", each("ganador"));
-    collect("truco", each("ganador"));
+    collect("truco", each("winner"));
+    collect("truco", each("winner"));
     expect([earned(), due()]).toEqual([20, 1]);
-    expect(uncollected("truco", each("ganador"))).toEqual([]);
+    expect(uncollected("truco", each("winner"))).toEqual([]);
   });
 
   it("of several levels come together", () => {
-    setCounts({ "truco.ganador": each("ganador").levels[1].goal });
-    collect("truco", each("ganador"));
+    setCounts({ "truco.winner": each("winner").levels[1].goal });
+    collect("truco", each("winner"));
     expect(earned()).toBe(20 + 40);
   });
 
   it("don't come again if the counts start over", async () => {
     await awardFor(over("a"), [0], []);
-    collect("truco", each("ganador"));
+    collect("truco", each("winner"));
     setCounts({});
     await awardFor(over("b"), [0], []);
-    collect("truco", each("ganador"));
+    collect("truco", each("winner"));
     expect(earned()).toBe(20);
   });
 
   it("wait for the shop where there is none", async () => {
     shop.on = false;
     await awardFor(over("a"), [0], []);
-    collect("truco", each("ganador"));
+    collect("truco", each("winner"));
     expect([earned(), due()]).toEqual([0, 0]);
     shop.on = true;
     expect(due()).toBe(2);
@@ -144,22 +144,22 @@ describe("the fósforos of an achievement", () => {
 });
 
 it("an achievement of several is as far as the lowest of them", () => {
-  const all = ACHIEVEMENTS.truco.list.find((a) => a.id === "todo_terreno")!;
+  const all = ACHIEVEMENTS.truco.list.find((a) => a.id === "all_rounder")!;
   const counts = Object.fromEntries(all.lowestOf!.map((id) => [`truco.${id}`, 12]));
   expect(reached(all, countOf("truco", all, counts))).toBe(2);
-  expect(countOf("truco", all, { ...counts, "truco.dupla": 0 })).toBe(0);
+  expect(countOf("truco", all, { ...counts, "truco.duo": 0 })).toBe(0);
 });
 
 describe("a stored book", () => {
   it("keeps what can be read of a broken one", () => {
     const raw = JSON.stringify({
-      counts: { "truco.ganador": 3, "truco.dupla": "x", "truco.mudo": -1 },
-      met: { "truco.los_conozco_a_todos": ["zorro"], other: [1] },
+      counts: { "truco.winner": 3, "truco.duo": "x", "truco.silent": -1 },
+      met: { "truco.know_them_all": ["fox"], other: [1] },
       games: [["a", []], ["b"], 4],
     });
     expect(parseBook(raw)).toEqual({
-      counts: { "truco.ganador": 3 },
-      met: { "truco.los_conozco_a_todos": ["zorro"] },
+      counts: { "truco.winner": 3 },
+      met: { "truco.know_them_all": ["fox"] },
       games: [["a", []]],
     });
   });
@@ -170,17 +170,17 @@ describe("a stored book", () => {
   });
 
   it("isn't believed once it is edited by hand", () => {
-    setCounts({ "truco.ganador": 3 });
+    setCounts({ "truco.winner": 3 });
     const kept = localStorage.getItem("achievements")!;
-    const edited = kept.replace('"truco.ganador":3', '"truco.ganador":249');
+    const edited = kept.replace('"truco.winner":3', '"truco.winner":249');
     expect(edited).not.toBe(kept);
     for (const developer of [true, false]) {
-      expect(openBook(kept, developer).counts).toEqual({ "truco.ganador": 3 });
+      expect(openBook(kept, developer).counts).toEqual({ "truco.winner": 3 });
       expect(openBook(edited, developer).counts).toEqual({});
     }
-    const old = '{"counts":{"truco.ganador":3}}';
+    const old = '{"counts":{"truco.winner":3}}';
     expect([openBook(old, true).counts, openBook(old, false).counts]).toEqual([
-      { "truco.ganador": 3 },
+      { "truco.winner": 3 },
       {},
     ]);
   });

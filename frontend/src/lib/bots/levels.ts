@@ -14,7 +14,7 @@ const UNSURE = { loose: 12, floor: 0.001 };
 export const LEVELS: Record<string, Params> = {
   /** Plays without looking at the score. */
   5: { forget: "score" },
-  /** Plays each mano by its cards alone. */
+  /** Plays each hand by its cards alone. */
   10: { forget: ALL },
   /** And doubts, takes half of its cards for others, and counts its envido a little off. */
   25: { forget: ALL, ...UNSURE, misjudge: 0.5, miscount: 4 },
@@ -22,7 +22,7 @@ export const LEVELS: Record<string, Params> = {
   50: { forget: ALL, ...UNSURE, misjudge: 1, miscount: 20 },
 };
 
-/** The level of any other bot (`mentiroso~50`): the chance, in percent, that it takes each of its
+/** The level of any other bot (`bluffer~50`): the chance, in percent, that it takes each of its
  * cards for another. Its rules can't forget. */
 export const misjudging = (percent: number): Params => ({
   misjudge: percent / 100,

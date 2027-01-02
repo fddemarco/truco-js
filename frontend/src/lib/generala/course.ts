@@ -15,16 +15,16 @@ import Figure from "./Figure.svelte";
 import { points, SERVED } from "./rules";
 import type { Box, GeneralaCreate } from "./types";
 
-/** The learner against a fácil bot, with hints. */
+/** The learner against an easy bot, with hints. */
 const practice: TablePractice = {
   path: "/api/generala",
   body: ({ name, character }): GeneralaCreate => ({
-    doble: true,
+    double: true,
     speed: "normal",
     assisted: true,
     seats: [
       { kind: "human", name, character },
-      { kind: "bot", level: "facil" },
+      { kind: "bot", level: "easy" },
     ],
   }),
 };
@@ -36,15 +36,15 @@ const option = (dice: number[]) => ({
   figure: { component: Figure, props: { rows: [{ dice }], small: true } },
 });
 const NAMES: Partial<Record<Box, Text>> = {
-  uno: l("Unos", "Ones"),
-  dos: l("Doses", "Twos"),
-  tres: l("Treses", "Threes"),
-  cuatro: l("Cuatros", "Fours"),
-  cinco: l("Cincos", "Fives"),
-  seis: l("Seises", "Sixes"),
-  escalera: l("Escalera", "Escalera"),
-  full: l("Full", "Full"),
-  poker: l("Póker", "Póker"),
+  one: l("Unos", "Ones"),
+  two: l("Doses", "Twos"),
+  three: l("Treses", "Threes"),
+  four: l("Cuatros", "Fours"),
+  five: l("Cincos", "Fives"),
+  six: l("Seises", "Sixes"),
+  straight: l("Escalera", "Straight"),
+  full: l("Full", "Full house"),
+  poker: l("Póker", "Poker"),
   generala: l("Generala", "Generala"),
 };
 const boxOptions = (boxes: Box[]) => boxes.map((box) => ({ text: NAMES[box]! }));
@@ -75,23 +75,22 @@ const poker = [6, 6, 6, 6, 2];
 // --- level 3: choosing a box ------------------------------------------------------------------
 
 const last = [6, 6, 6, 6, 1];
-const lastBoxes: Box[] = ["seis", "poker", "full"];
+const lastBoxes: Box[] = ["six", "poker", "full"];
 const nothing = [2, 3, 4, 6, 6];
-const crossable: Box[] = ["uno", "full", "poker"];
-const LEAST = { uno: 1, full: 30, poker: 40 } as Record<Box, number>;
+const crossable: Box[] = ["one", "full", "poker"];
+const LEAST = { one: 1, full: 30, poker: 40 } as Record<Box, number>;
 const twice = [2, 2, 2, 2, 2];
 
 export const GENERALA_COURSE: Course = {
   game: "generala",
   base: "/generala",
-  name: "Generala",
   intro: l(
     "Tres niveles cortos: el turno, los juegos y qué casilla usar. Cada uno termina con una partida de práctica contra un bot.",
     "Three short levels: the turn, the games and which box to use. Each one ends with a practice game against a bot.",
   ),
   levels: [
     {
-      id: "turno",
+      id: "turn",
       title: l("El turno", "The turn"),
       summary: l(
         "Tres tiros, los dados que se guardan y la casilla.",
@@ -117,7 +116,7 @@ export const GENERALA_COURSE: Course = {
               dice: second,
               kept: [0, 1, 2],
             },
-            { caption: l("Tercero: póker", "Third: póker"), dice: third },
+            { caption: l("Tercero: póker", "Third: poker"), dice: third },
           ),
         },
         {
@@ -139,7 +138,7 @@ export const GENERALA_COURSE: Course = {
             "What are these dice worth in the box of the 4s?",
           ),
           figure: draw({ dice: fours }),
-          answer: points("cuatro", fours),
+          answer: points("four", fours),
           explain: l(
             "En los números se suman solo los dados de ese número (G4.1): 4 + 4 + 4.",
             "In the numbers, only the dice of that number are added up (G4.1): 4 + 4 + 4.",
@@ -156,11 +155,11 @@ export const GENERALA_COURSE: Course = {
       ],
     },
     {
-      id: "juegos",
+      id: "boxes",
       title: l("Los juegos", "The games"),
       summary: l(
         "Escalera, full, póker, generala y lo que vale servido.",
-        "Escalera, full, póker, generala and what being served is worth.",
+        "Straight, full house, poker, generala and what being served is worth.",
       ),
       practice,
       steps: [
@@ -168,10 +167,10 @@ export const GENERALA_COURSE: Course = {
           kind: "choice",
           prompt: l(
             "La escalera vale 20. ¿Cuál de estos tiros es una escalera?",
-            "An escalera is worth 20. Which of these rolls is one?",
+            "A straight is worth 20. Which of these rolls is one?",
           ),
           options: straights.map(option),
-          answer: answer(straights, (dice) => points("escalera", dice) > 0),
+          answer: answer(straights, (dice) => points("straight", dice) > 0),
           explain: l(
             "Valen 1-2-3-4-5, 2-3-4-5-6 y 3-4-5-6-1: el as puede ir después del 6, pero no en el medio (G4.2).",
             "1-2-3-4-5, 2-3-4-5-6 and 3-4-5-6-1 count: the 1 can go after the 6, but not in the middle (G4.2).",
@@ -179,44 +178,44 @@ export const GENERALA_COURSE: Course = {
         },
         {
           kind: "choice",
-          prompt: l("El full vale 30. ¿Cuál es?", "A full is worth 30. Which one is it?"),
+          prompt: l("El full vale 30. ¿Cuál es?", "A full house is worth 30. Which one is it?"),
           options: fulls.map(option),
           answer: answer(fulls, (dice) => points("full", dice) > 0),
           explain: l(
             "Tres de un número y dos de otro (G4.3). Cinco iguales no son full: son generala.",
-            "Three of one number and two of another (G4.3). Five alike aren't a full: they are a generala.",
+            "Three of one number and two of another (G4.3). Five alike aren't a full house: they are a generala.",
           ),
         },
         {
           kind: "number",
           prompt: l(
             "Póker en el primer tiro, con los cinco dados. ¿Cuánto vale en su casilla?",
-            "A póker on the first roll, with all five dice. What is it worth in its box?",
+            "A poker on the first roll, with all five dice. What is it worth in its box?",
           ),
           figure: draw({ caption: l("Primer tiro", "First roll"), dice: poker }),
           answer: points("poker", poker, { served: true }),
           explain: l(
             `El póker, cuatro iguales, vale 40, y servido ${SERVED} más (G5.1). Si volvés a tirar, aunque sea un dado, ya no es servido.`,
-            `A póker, four alike, is worth 40, and ${SERVED} more when served (G5.1). If you roll again, even one die, it no longer is.`,
+            `A poker, four alike, is worth 40, and ${SERVED} more when served (G5.1). If you roll again, even one die, it no longer is.`,
           ),
         },
         {
           kind: "info",
-          title: l("Generala servida", "Generala servida"),
+          title: l("Generala servida", "A served generala"),
           body: l(
             "La generala, cinco iguales, vale 50. Si sale en el primer tiro no se anota: gana la partida en el acto (G5.2).",
-            "A generala, five alike, is worth 50. If it comes on the first roll it isn't written: it wins the partida at once (G5.2).",
+            "A generala, five alike, is worth 50. If it comes on the first roll it isn't written: it wins the match at once (G5.2).",
           ),
           figure: draw({ dice: [5, 5, 5, 5, 5] }),
         },
       ],
     },
     {
-      id: "casillas",
+      id: "which-box",
       title: l("Qué casilla usar", "Which box to use"),
       summary: l(
         "Anotar donde rinde, tachar lo que duele menos y la doble.",
-        "Writing where it pays, crossing out what hurts least, and the doble.",
+        "Writing where it pays, crossing out what hurts least, and the double.",
       ),
       practice,
       steps: [
@@ -234,7 +233,7 @@ export const GENERALA_COURSE: Course = {
           ),
           explain: l(
             "Póker, 40. En los seises serían 24. Podés elegir la que quieras, no siempre la que más da ahora (G6.4).",
-            "Póker, 40. In the sixes it would be 24. You can choose any of them, not always the one that gives the most now (G6.4).",
+            "Poker, 40. In the sixes it would be 24. You can choose any of them, not always the one that gives the most now (G6.4).",
           ),
         },
         {
@@ -258,10 +257,10 @@ export const GENERALA_COURSE: Course = {
             "You already wrote a generala with its 50 points and roll another one on the second roll. What is it worth in the doble?",
           ),
           figure: draw({ dice: twice }),
-          answer: points("doble", twice, { generala: true }),
+          answer: points("double", twice, { generala: true }),
           explain: l(
             "La doble generala vale 100 (G4.6). Si habías tachado la generala, la doble ya no se puede hacer.",
-            "The doble generala is worth 100 (G4.6). If you had crossed out the generala, the doble can no longer be made.",
+            "The double generala is worth 100 (G4.6). If you had crossed out the generala, the double can no longer be made.",
           ),
         },
       ],

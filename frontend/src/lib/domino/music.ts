@@ -4,8 +4,20 @@ import type { GameMusic } from "$lib/songs";
 export default {
   playlist: "tropical",
   songs: [
-    { title: "Merengue al mediodía", category: "tropical", file: "/audio/domino/doble-seis.ogg" },
-    { title: "Bachata bajo la lluvia", category: "tropical", file: "/audio/domino/la-tranca.ogg" },
-    { title: "Marea de acero", category: "carnival", file: "/audio/domino/plaza-al-sol.ogg" },
+    {
+      title: { es: "Merengue al mediodía", en: "Midday Merengue" },
+      category: "tropical",
+      file: "/audio/domino/double-six.ogg",
+    },
+    {
+      title: { es: "Bachata bajo la lluvia", en: "Bachata in the Rain" },
+      category: "tropical",
+      file: "/audio/domino/the-deadlock.ogg",
+    },
+    {
+      title: { es: "Marea de acero", en: "Steel Tide" },
+      category: "carnival",
+      file: "/audio/domino/sunny-square.ogg",
+    },
   ],
 } satisfies GameMusic;

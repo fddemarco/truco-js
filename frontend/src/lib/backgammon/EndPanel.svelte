@@ -3,8 +3,8 @@
   import NextGame from "$lib/table/NextGame.svelte";
   import type { BackgammonView } from "./types";
 
-  // A partida is over: who won it, why it is worth that, and the score. Once someone reached
-  // the target, who won the partido and where to go next.
+  // A game is over: who won it, why it is worth that, and the score. Once someone reached
+  // the target, who won the match and where to go next.
   let { view }: { view: BackgammonView } = $props();
   const last = $derived(view.last!);
   const nameOf = (seat: number) => view.seats[seat].name;
@@ -18,7 +18,7 @@
     <h2 class="text-center text-2xl font-black text-amber-300">
       {view.winner !== null && view.winner !== undefined
         ? t("backgammon.won", { name: nameOf(view.winner) })
-        : t("backgammon.partidaWon", { name: nameOf(last.winner) })}
+        : t("backgammon.gameWon", { name: nameOf(last.winner) })}
     </h2>
     <p class="mt-1 text-center text-sm font-semibold">{t(`backgammon.win.${last.win}`)}</p>
     {#if last.cube > 1}

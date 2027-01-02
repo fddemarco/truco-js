@@ -1,10 +1,10 @@
 /**
- * Escoba de 15's course: three short levels (sumar 15, la cuenta, jugar con cabeza), each
+ * Escoba de 15's course: three short levels (sumar 15, the count, play with your head), each
  * ending in a practice game against a bot. Every answer a rule decides is worked out by
  * `rules.ts`, so a lesson can't contradict the game (`course.test.ts` checks each one).
  */
 import { answer, cards, l, type Card, type Course, type Practice } from "$lib/learn/course";
-import { better, captures, sameSet, setenta, sum, sweepable, sweeps, value } from "./rules";
+import { better, captures, sameSet, seventy, sum, sweepable, sweeps, value } from "./rules";
 import type { EscobaCreate } from "./types";
 
 const you = l("Vos", "You");
@@ -14,17 +14,17 @@ const yourHand = l("Tu mano", "Your hand");
 const WHO = { you, rival, nobody: l("Nadie (empate)", "Nobody (a tie)") };
 const whoOptions = (["you", "rival", "nobody"] as const).map((w) => ({ text: WHO[w], who: w }));
 
-/** One human (the learner) against a fácil bot, mano a mano to 15. */
+/** One human (the learner) against an easy bot, heads up to 15. */
 const practice: Practice = {
   path: "/api/escoba",
   body: ({ name, character }): EscobaCreate => ({
-    format: "mano_a_mano",
+    format: "heads_up",
     target: 15,
     speed: "normal",
     assisted: true,
     seats: [
       { kind: "human", name, character },
-      { kind: "bot", level: "facil" },
+      { kind: "bot", level: "easy" },
     ],
   }),
 };
@@ -46,9 +46,9 @@ function takeStep(card: Card, table: Card[], takes: (Card[] | null)[]) {
 /** What each side picked up at the end of a hand, for counting its points (E8). */
 interface Pile {
   cards: number;
-  oros: number;
-  sieteDeOro: boolean;
-  setenta: number | null;
+  coins: number;
+  sevenOfCoins: boolean;
+  seventy: number | null;
   escobas: number;
 }
 
@@ -57,46 +57,46 @@ export function handPoints(me: Pile, them: Pile): number {
   const won = (a: number | null, b: number | null) => (better(a, b) === "you" ? 1 : 0);
   return (
     won(me.cards, them.cards) +
-    won(me.oros, them.oros) +
-    (me.sieteDeOro ? 1 : 0) +
-    won(me.setenta, them.setenta) +
+    won(me.coins, them.coins) +
+    (me.sevenOfCoins ? 1 : 0) +
+    won(me.seventy, them.seventy) +
     me.escobas
   );
 }
 
 const pile = (p: Partial<Pile>): Pile => ({
   cards: 20,
-  oros: 5,
-  sieteDeOro: false,
-  setenta: null,
+  coins: 5,
+  sevenOfCoins: false,
+  seventy: null,
   escobas: 0,
   ...p,
 });
 
 // --- level 1: sumar 15 -------------------------------------------------------------------
 
-const caballo = cards("11b")[0];
+const knight = cards("11b")[0];
 const t3 = cards("5o 3c 12b 2e");
 const p3 = cards("7e")[0];
 const t4 = cards("6o 4c");
 const p4 = cards("2b")[0];
 const t6 = cards("3o 5c 2b");
 const h6 = cards("5e 7c 4b");
-const muestra = cards("1o 2c 12b 2e");
+const openingCards = cards("1o 2c 12b 2e");
 
 // --- level 2: la cuenta ------------------------------------------------------------------
 
 const count1 = {
-  me: pile({ cards: 21, oros: 6, sieteDeOro: true, setenta: 70 }),
-  them: pile({ cards: 19, oros: 4, setenta: 60 }),
+  me: pile({ cards: 21, coins: 6, sevenOfCoins: true, seventy: 70 }),
+  them: pile({ cards: 19, coins: 4, seventy: 60 }),
 };
 const set4 = cards("7o 6c 1e 12b 3o 2c");
 const set5 = { me: cards("7o 7c 5e 2b"), them: cards("6o 7e 7b 1c") };
 const set6 = { me: cards("7o 7c 7e 6o 5c"), them: cards("1o 2c 3e 12b") };
-const oros = [5, 6, 7];
+const coins = [5, 6, 7];
 const count8 = {
-  me: pile({ cards: 20, oros: 4, sieteDeOro: true, setenta: 60, escobas: 2 }),
-  them: pile({ cards: 20, oros: 6, setenta: 64 }),
+  me: pile({ cards: 20, coins: 4, sevenOfCoins: true, seventy: 60, escobas: 2 }),
+  them: pile({ cards: 20, coins: 6, seventy: 64 }),
 };
 
 // --- level 3: jugar con cabeza -----------------------------------------------------------
@@ -111,19 +111,18 @@ const tables5 = [cards("3o 4c"), cards("11o 12c"), cards("6b 5c")];
 const t7 = cards("3o 3c 5b");
 const p7 = cards("7e")[0];
 
-const isSieteDeOro = (c: Card) => c.number === 7 && c.suit === "oro";
+const isSevenOfCoins = (c: Card) => c.number === 7 && c.suit === "coin";
 
 export const ESCOBA_COURSE: Course = {
   game: "escoba",
   base: "/escoba",
-  name: "Escoba de 15",
   intro: l(
     "Tres niveles cortos: sumar 15, contar los puntos y jugar con cabeza. Cada uno termina con una partida de práctica contra un bot.",
     "Three short levels: making 15, counting the points and playing smart. Each one ends with a practice game against a bot.",
   ),
   levels: [
     {
-      id: "sumar-15",
+      id: "make-fifteen",
       title: l("Sumar 15", "Making 15"),
       summary: l(
         "Qué vale cada carta, qué se levanta y qué es una escoba.",
@@ -136,7 +135,7 @@ export const ESCOBA_COURSE: Course = {
           title: l("Lo que vale cada carta", "What each card is worth"),
           body: l(
             "Se juega con la baraja de 40. Del 1 al 7, cada carta vale su número; la **sota** (10) vale 8, el **caballo** (11) vale 9 y el **rey** (12) vale 10.",
-            "The 40-card deck is used. From 1 to 7 each card is worth its number; the **sota** (10) is worth 8, the **caballo** (11) 9 and the **rey** (12) 10.",
+            "The 40-card deck is used. From 1 to 7 each card is worth its number; the **jack** (10) is worth 8, the **knight** (11) 9 and the **king** (12) 10.",
           ),
           rows: [{ cards: cards("1o 7c 10e 11b 12o") }],
         },
@@ -144,33 +143,33 @@ export const ESCOBA_COURSE: Course = {
           kind: "number",
           prompt: l(
             "¿Cuánto vale el caballo de bastos para sumar 15?",
-            "What is the caballo de bastos worth toward 15?",
+            "What is the knight of clubs worth toward 15?",
           ),
-          rows: [{ cards: [caballo] }],
-          answer: value(caballo),
+          rows: [{ cards: [knight] }],
+          answer: value(knight),
           explain: l(
             "El caballo vale 9: la sota 8, el caballo 9 y el rey 10.",
-            "The caballo is worth 9: sota 8, caballo 9, rey 10.",
+            "The knight is worth 9: jack 8, knight 9, king 10.",
           ),
         },
         {
           kind: "choice",
           prompt: l(
             "Jugás el **7 de espadas**. ¿Qué levantás?",
-            "You play the **7 de espadas**. What do you pick up?",
+            "You play the **7 of swords**. What do you pick up?",
           ),
           rows: [{ caption: onTable, cards: t3 }],
           ...takeStep(p3, t3, [cards("5o 3c"), cards("3c 2e"), cards("12b")]),
           explain: l(
             "7 + 5 + 3 = 15. Con el rey serían 17 y con el 3 y el 2, 12. Levantás tu carta y las de la mesa que suman 15 con ella.",
-            "7 + 5 + 3 = 15. With the rey it would be 17, and with the 3 and the 2, 12. You pick up your card and the table cards that make 15 with it.",
+            "7 + 5 + 3 = 15. With the king it would be 17, and with the 3 and the 2, 12. You pick up your card and the table cards that make 15 with it.",
           ),
         },
         {
           kind: "choice",
           prompt: l(
             "Jugás el **2 de bastos**. ¿Qué pasa?",
-            "You play the **2 de bastos**. What happens?",
+            "You play the **2 of clubs**. What happens?",
           ),
           rows: [{ caption: onTable, cards: t4 }],
           ...takeStep(p4, t4, [null, cards("6o 4c"), cards("6o")]),
@@ -206,7 +205,7 @@ export const ESCOBA_COURSE: Course = {
           title: l("Escobas", "Escobas"),
           body: l(
             "Cada escoba vale **un punto**. Si al repartir las cuatro cartas de la mesa suman 15, el que reparte las levanta y también se anota una escoba (la escoba de mano).",
-            "Each escoba is worth **one point**. If the four cards dealt to the table add up to 15, the dealer picks them up and also scores an escoba (the escoba de mano).",
+            "Each escoba is worth **one point**. If the four cards dealt to the table add up to 15, the dealer picks them up and also scores an escoba (the opening escoba).",
           ),
         },
         {
@@ -215,21 +214,21 @@ export const ESCOBA_COURSE: Course = {
             "Recién repartidas, ¿cuánto suman estas cuatro cartas de la mesa?",
             "Just dealt: what do these four table cards add up to?",
           ),
-          rows: [{ caption: onTable, cards: muestra }],
-          answer: sum(muestra),
+          rows: [{ caption: onTable, cards: openingCards }],
+          answer: sum(openingCards),
           explain: l(
             "1 + 2 + 10 + 2 = 15: el que repartió las levanta y se anota una escoba de mano.",
-            "1 + 2 + 10 + 2 = 15: the dealer picks them up and scores an escoba de mano.",
+            "1 + 2 + 10 + 2 = 15: the dealer picks them up and scores an opening escoba.",
           ),
         },
       ],
     },
     {
-      id: "la-cuenta",
+      id: "the-count",
       title: l("La cuenta", "The count"),
       summary: l(
         "Los puntos de cada mano: cartas, oros, siete de oro, setenta y escobas.",
-        "Each hand's points: cards, oros, the siete de oro, setenta and escobas.",
+        "Each hand's points: cards, coins, the seven of coins, seventy and escobas.",
       ),
       practice,
       steps: [
@@ -238,27 +237,27 @@ export const ESCOBA_COURSE: Course = {
           title: l("Lo que se cuenta", "What counts"),
           body: l(
             "Al terminar la mano cada uno cuenta lo que levantó: un punto para el que tiene más **cartas**, uno para el que tiene más **oros**, uno para el que tiene el **siete de oro**, uno para la mejor **setenta** y uno por cada **escoba**. Si hay empate en cartas, oros o setenta, ese punto no es de nadie.",
-            "When the hand ends everyone counts what they picked up: a point for the most **cards**, one for the most **oros**, one for the **siete de oro**, one for the best **setenta** and one for each **escoba**. A tie in cards, oros or setenta gives that point to nobody.",
+            "When the hand ends everyone counts what they picked up: a point for the most **cards**, one for the most **coins**, one for the **seven of coins**, one for the best **seventy** and one for each **escoba**. A tie in cards, coins or seventy gives that point to nobody.",
           ),
         },
         {
           kind: "number",
           prompt: l(
-            `Levantaste ${count1.me.cards} cartas y ${count1.me.oros} oros, con el siete de oro y la mejor setenta. El rival, ${count1.them.cards} cartas y ${count1.them.oros} oros. Sin escobas. ¿Cuántos puntos sumás?`,
-            `You picked up ${count1.me.cards} cards and ${count1.me.oros} oros, with the siete de oro and the best setenta. The rival, ${count1.them.cards} cards and ${count1.them.oros} oros. No escobas. How many points do you score?`,
+            `Levantaste ${count1.me.cards} cartas y ${count1.me.coins} oros, con el siete de oro y la mejor setenta. El rival, ${count1.them.cards} cartas y ${count1.them.coins} oros. Sin escobas. ¿Cuántos puntos sumás?`,
+            `You picked up ${count1.me.cards} cards and ${count1.me.coins} coins, with the seven of coins and the best seventy. The rival, ${count1.them.cards} cards and ${count1.them.coins} coins. No escobas. How many points do you score?`,
           ),
           answer: handPoints(count1.me, count1.them),
           explain: l(
             "Cartas, oros, siete de oro y setenta: 4 puntos.",
-            "Cards, oros, siete de oro and setenta: 4 points.",
+            "Cards, coins, seven of coins and seventy: 4 points.",
           ),
         },
         {
           kind: "info",
-          title: l("La setenta", "The setenta"),
+          title: l("La setenta", "The seventy"),
           body: l(
             "Se toma la mejor carta de **cada palo** y se suman con estos valores: 7 = 21, 6 = 18, as = 16, 5 = 15, 4 = 14, 3 = 13, 2 = 12 y las figuras 10. Sin una carta de cada palo no hay setenta.",
-            "Take the best card of **each suit** and add them with these values: 7 = 21, 6 = 18, ace = 16, 5 = 15, 4 = 14, 3 = 13, 2 = 12 and the face cards 10. Without a card of every suit there is no setenta.",
+            "Take the best card of **each suit** and add them with these values: 7 = 21, 6 = 18, ace = 16, 5 = 15, 4 = 14, 3 = 13, 2 = 12 and the face cards 10. Without a card of every suit there is no seventy.",
           ),
           rows: [{ cards: cards("7o 6c 1e 5b") }],
         },
@@ -266,24 +265,24 @@ export const ESCOBA_COURSE: Course = {
           kind: "number",
           prompt: l(
             "¿Cuánto suma la setenta de estas cartas?",
-            "What is the setenta of these cards?",
+            "What is the seventy of these cards?",
           ),
           rows: [{ cards: set4 }],
-          answer: setenta(set4)!,
+          answer: seventy(set4)!,
           explain: l(
             "Oros: el 7 (21). Copas: el 6 (18). Espadas: el as (16). Bastos: el rey (10). 21 + 18 + 16 + 10 = 65.",
-            "Oros: the 7 (21). Copas: the 6 (18). Espadas: the ace (16). Bastos: the rey (10). 21 + 18 + 16 + 10 = 65.",
+            "Coins: the 7 (21). Cups: the 6 (18). Swords: the ace (16). Clubs: the king (10). 21 + 18 + 16 + 10 = 65.",
           ),
         },
         {
           kind: "choice",
-          prompt: l("¿Quién se lleva la setenta?", "Who takes the setenta?"),
+          prompt: l("¿Quién se lleva la setenta?", "Who takes the seventy?"),
           rows: [
             { caption: you, cards: set5.me },
             { caption: rival, cards: set5.them },
           ],
           options: whoOptions,
-          answer: answer(whoOptions, (o) => o.who === better(setenta(set5.me), setenta(set5.them))),
+          answer: answer(whoOptions, (o) => o.who === better(seventy(set5.me), seventy(set5.them))),
           explain: l(
             "Vos: 21 + 21 + 15 + 12 = 69. El rival: 18 + 21 + 21 + 16 = 76. Dos sietes no alcanzan si el resto es bajo.",
             "You: 21 + 21 + 15 + 12 = 69. The rival: 18 + 21 + 21 + 16 = 76. Two sevens aren't enough if the rest is low.",
@@ -297,20 +296,20 @@ export const ESCOBA_COURSE: Course = {
             { caption: rival, cards: set6.them },
           ],
           options: whoOptions,
-          answer: answer(whoOptions, (o) => o.who === better(setenta(set6.me), setenta(set6.them))),
+          answer: answer(whoOptions, (o) => o.who === better(seventy(set6.me), seventy(set6.them))),
           explain: l(
             "Tenés tres sietes pero **ningún basto**: no tenés setenta. El rival tiene una carta de cada palo, así que se la lleva.",
-            "You have three sevens but **no basto**: you have no setenta. The rival has a card of each suit, so it's theirs.",
+            "You have three sevens but **no club**: you have no seventy. The rival has a card of each suit, so it's theirs.",
           ),
         },
         {
           kind: "choice",
           prompt: l(
             "En parejas, ¿cuántos de los diez oros necesita un equipo para asegurarse el punto?",
-            "In parejas, how many of the ten oros does a team need to be sure of the point?",
+            "In pairs, how many of the ten coins does a team need to be sure of the point?",
           ),
-          options: oros.map((n) => ({ text: l(String(n), String(n)) })),
-          answer: answer(oros, (n) => n > 10 - n && !(n - 1 > 10 - (n - 1))),
+          options: coins.map((n) => ({ text: l(String(n), String(n)) })),
+          answer: answer(coins, (n) => n > 10 - n && !(n - 1 > 10 - (n - 1))),
           explain: l(
             "Con 5 y 5 hay empate y el punto no es de nadie: hacen falta 6.",
             "5 and 5 is a tie and the point goes to nobody: you need 6.",
@@ -320,18 +319,18 @@ export const ESCOBA_COURSE: Course = {
           kind: "number",
           prompt: l(
             "Hiciste 2 escobas, tenés el siete de oro y empataste en cartas (20 y 20). El rival tiene más oros y mejor setenta. ¿Cuántos puntos sumás?",
-            "You made 2 escobas, have the siete de oro and tied on cards (20 each). The rival has more oros and the better setenta. How many points do you score?",
+            "You made 2 escobas, have the seven of coins and tied on cards (20 each). The rival has more coins and the better seventy. How many points do you score?",
           ),
           answer: handPoints(count8.me, count8.them),
           explain: l(
             "Dos escobas y el siete de oro: 3. El empate en cartas no da punto.",
-            "Two escobas and the siete de oro: 3. The tie on cards scores nothing.",
+            "Two escobas and the seven of coins: 3. The tie on cards scores nothing.",
           ),
         },
       ],
     },
     {
-      id: "con-cabeza",
+      id: "with-your-head",
       title: l("Jugar con cabeza", "Playing smart"),
       summary: l(
         "No dejar escobas servidas y elegir bien qué levantar.",
@@ -368,17 +367,17 @@ export const ESCOBA_COURSE: Course = {
           kind: "choice",
           prompt: l(
             "Jugás la **sota de copas** (8). Podés levantar tres cosas. ¿Cuál elegís?",
-            "You play the **sota de copas** (8). You can pick up three things. Which do you choose?",
+            "You play the **jack of cups** (8). You can pick up three things. Which do you choose?",
           ),
           rows: [{ caption: onTable, cards: t3b }],
           options: [cards("7o"), cards("7e"), cards("2b 5c")].map((take) => ({ cards: take })),
           answer: answer(
             [cards("7o"), cards("7e"), cards("2b 5c")],
-            (take) => captures(p3b, t3b).some((x) => sameSet(x, take)) && take.some(isSieteDeOro),
+            (take) => captures(p3b, t3b).some((x) => sameSet(x, take)) && take.some(isSevenOfCoins),
           ),
           explain: l(
             "El **siete de oro** es un punto seguro, y además es oro y el mejor siete para la setenta.",
-            "The **siete de oro** is a sure point; it is also an oro and the best seven for the setenta.",
+            "The **seven of coins** is a sure point; it is also a coin and the best seven for the seventy.",
           ),
         },
         {
@@ -389,7 +388,7 @@ export const ESCOBA_COURSE: Course = {
           answer: answer(h4b, (c) => sweeps(c, t4b)),
           explain: l(
             "La mesa suma 9: el 6 la levanta toda y es escoba, un punto. El rey levanta el 2 y el 3 pero deja el 4.",
-            "The table adds up to 9: the 6 takes it all for an escoba, one point. The rey takes the 2 and the 3 but leaves the 4.",
+            "The table adds up to 9: the 6 takes it all for an escoba, one point. The king takes the 2 and the 3 but leaves the 4.",
           ),
         },
         {
@@ -402,25 +401,25 @@ export const ESCOBA_COURSE: Course = {
           answer: answer(tables5, (table) => !sweepable(sum(table))),
           explain: l(
             "Caballo y rey suman 19: ninguna carta llega a 15 con las dos. Las otras suman 7 y 11, y se barren con una sota o un 4.",
-            "Caballo and rey add up to 19: no card makes 15 with both. The others add up to 7 and 11, swept by a sota or a 4.",
+            "Knight and king add up to 19: no card makes 15 with both. The others add up to 7 and 11, swept by a jack or a 4.",
           ),
         },
         {
           kind: "choice",
           prompt: l(
             "Jugás el **7 de espadas**. ¿Qué levantás?",
-            "You play the **7 de espadas**. What do you pick up?",
+            "You play the **7 of swords**. What do you pick up?",
           ),
           rows: [{ caption: onTable, cards: t7 }],
           options: [cards("3o 5b"), cards("3c 5b")].map((take) => ({ cards: take })),
           answer: answer(
             [cards("3o 5b"), cards("3c 5b")],
             (take) =>
-              captures(p7, t7).some((x) => sameSet(x, take)) && take.some((c) => c.suit === "oro"),
+              captures(p7, t7).some((x) => sameSet(x, take)) && take.some((c) => c.suit === "coin"),
           ),
           explain: l(
             "Las dos suman 15; la del 3 de oros te acerca al punto de los oros.",
-            "Both make 15; the one with the 3 de oros brings you closer to the oros point.",
+            "Both make 15; the one with the 3 of coins brings you closer to the coins point.",
           ),
         },
         {

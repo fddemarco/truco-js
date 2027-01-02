@@ -1,5 +1,5 @@
 /**
- * What the screens that set a table up (Partida local, a room) need to know of each game: its
+ * What the screens that set a table up (Match local, a room) need to know of each game: its
  * options, how many can play and its bots. The screens and their floating menus are one for
  * every game; a game describes itself here (`SetupGame`) in its `lib/<id>/setup.ts`.
  */
@@ -9,7 +9,7 @@ import type { Character } from "$lib/avatar/avatar";
 import type { BotCard, BotGroup } from "$lib/components/BotGrid.svelte";
 import type { TableGameId } from "$lib/games";
 
-export const PARTY_LEVELS = ["off", "suave", "normal", "caos"] as const;
+export const PARTY_LEVELS = ["off", "gentle", "normal", "chaos"] as const;
 export type PartyLevel = (typeof PARTY_LEVELS)[number];
 
 export type Value = string | number;
@@ -18,7 +18,7 @@ export interface Choice {
   label: string;
 }
 
-/** One option in Personalizar; its `set` answers the options with it changed. */
+/** One option in Customize; its `set` answers the options with it changed. */
 export type Field<O> = {
   id: string;
   label: string;
@@ -74,8 +74,6 @@ export interface LastTable<O> {
 
 export interface SetupGame<O extends RoomOptions = RoomOptions> {
   id: TableGameId;
-  /** As an invitation says it. */
-  name: string;
   /** This player's last table, kept in this browser, or the game's usual one. */
   load(): LastTable<O>;
   save(last: LastTable<O>): void;

@@ -1,6 +1,6 @@
 """Conga's API models: creating a table. A move is a `ChinchonPlay` and the table a
-`ChinchonView` with `game` conga; the as de oros travels as the card it is (number 1, suit
-`oro`), and is the comodín whenever the `deck` isn't 50."""
+`ChinchonView` with `game` conga; the ace of coins travels as the card it is (number 1, suit
+`coin`), and is the joker whenever the `deck` isn't 50."""
 
 from typing import Literal
 
@@ -23,13 +23,13 @@ class CongaOptions(BaseModel):
     """How a conga table plays, whoever sits at it."""
 
     game: Literal["conga"] = "conga"
-    # 40 or 48 cards with the as de oros as comodín; 50: 48 and two comodines
+    # 40 or 48 cards with the ace of coins as joker; 50: 48 and two jokers
     deck: Literal[40, 48, 50] = 40
     limit: Literal[70, 100, 150] = 100  # a player passing it is out
-    reenganche: bool = True  # a player out may come back once, with the highest score
+    rejoin: bool = True  # a player out may come back once, with the highest score
     # The wait after a hand's count before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
-    # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
+    # Assisted: each human seat's view carries a `hint`, the move a hard bot would make.
     assisted: bool = False
 
 

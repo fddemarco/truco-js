@@ -14,16 +14,16 @@ export const ABLATION = [
   { id: "small", pool: 10.7, heldOut: 27.7 },
 ] as const;
 
-/** Figure 2: partidos won against rivals never met, by generation (3 v 3). */
+/** Figure 2: matches won against rivals never met, by generation (3 v 3). */
 export const GENERATIONS = {
-  senas: [84.3, 88.6, 87.0, 85.2, 86.2, 88.5, 88.4, 88.7, 88.6],
+  signals: [84.3, 88.6, 87.0, 85.2, 86.2, 88.5, 88.4, 88.7, 88.6],
   shared: [83.4, 91.8, 91.5, 91.8, 90.6, 91.1, 91.8],
 };
 
 /** Table 10: nats of error guessing the best card a partner has left. */
 export const GUESSES = [
   { id: "out", rules: 2.33, itself: 2.35 },
-  { id: "senas", rules: 1.95, itself: 2.03 },
+  { id: "signals", rules: 1.95, itself: 2.03 },
   { id: "plays", rules: 1.87, itself: 1.96 },
 ] as const;
 
@@ -35,7 +35,7 @@ export const ONE_HABIT = [
   { id: "hunterNeverRaises", wins: 52.7 },
 ] as const;
 
-/** Table 15: partidos won by the row against the column (3 v 3 with señas). */
+/** Table 15: matches won by the row against the column (3 v 3 with signals). */
 export const PLAYERS = [
   "gen9",
   "gen6",
@@ -78,7 +78,7 @@ export const LEAGUE = [
   { id: "round3", runs: [60.1] },
 ] as const;
 
-/** Table 12 (points per partido) and section 13 (points in six partidos that people won). */
+/** Table 12 (points per match) and section 13 (points in six matches that people won). */
 export const ORIGINS = {
   hunter: { envido: [18.3, 11.1], truco: [7.6, 7.4] },
   people: { envido: [93, 37], truco: [77, 78] },

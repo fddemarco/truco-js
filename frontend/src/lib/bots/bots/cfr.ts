@@ -1,12 +1,12 @@
 /**
- * A strategy from counterfactual regret minimization (`lab/cfr.ts`, MCCFR on the 1v1 mano):
+ * A strategy from counterfactual regret minimization (`lab/cfr.ts`, MCCFR on the 1v1 hand):
  * an equilibrium approximation of an abstracted game, so by design hard to exploit in it.
  *
- * Abstraction (`infoKey`): my cards left by truco rank class (4 classes), my tanto in 6 buckets
- * while the envido is open, whether each side lacks 6 or less, whether I'm mano, and the mano's
- * history (each finished trick as won, lost or parda, the rival's card waiting on the table by
- * rank class, every canto). Moves are macros:
- * a card by its place in my hand (strongest first) or a canto. Info sets the table doesn't
+ * Abstraction (`infoKey`): my cards left by truco rank class (4 classes), my tally in 6 buckets
+ * while the envido is open, whether each side lacks 6 or less, whether I'm hand, and the hand's
+ * history (each finished trick as won, lost or tie, the rival's card waiting on the table by
+ * rank class, every call). Moves are macros:
+ * a card by its place in my hand (strongest first) or a call. Info sets the table doesn't
  * have fall back to `fallback` (the champion by default).
  */
 
@@ -18,13 +18,13 @@ import { build, register, type Bot, type BotSpec, type Params } from "./bot.ts";
 import type { Observation } from "./obs.ts";
 import cfrJson from "../cfr.json" with { type: "json" };
 
-const TANTO_BUCKETS = [20, 23, 26, 28, 30, 33];
+const TALLY_BUCKETS = [20, 23, 26, 28, 30, 33];
 
 function lackBucket(lack: number): number {
   return lack <= 6 ? 0 : 1;
 }
 
-/** Truco rank classes: bravas (anchos and sietes buenos), 3s and 2s, 1 falso to 11, the rest. */
+/** Truco rank classes: top cards (anchos and sevens buenos), 3s and 2s, 1 false to 11, the rest. */
 function rankClass(card: number): string {
   const r = RANK[card];
   return r >= 11 ? "A" : r >= 9 ? "B" : r >= 6 ? "C" : "D";
@@ -58,12 +58,12 @@ export function infoKey(d: Duel, seat: number): string {
   let k = "";
   for (let i = 0; i < n; i++) k += rankClass(hand[i]);
   if (d.envidoOpen() || d.envidoPending !== -1) {
-    const t = d.tantoOf(seat);
-    k += TANTO_BUCKETS.findIndex((b) => t <= b);
+    const t = d.tallyOf(seat);
+    k += TALLY_BUCKETS.findIndex((b) => t <= b);
   }
-  k += `|${lackBucket(d.target - d.liveScore(seat))}${lackBucket(d.target - d.liveScore(1 - seat))}${d.mano === seat ? "m" : "p"}|`;
+  k += `|${lackBucket(d.target - d.liveScore(seat))}${lackBucket(d.target - d.liveScore(1 - seat))}${d.opener === seat ? "m" : "p"}|`;
   // Cards come in pairs (one trick each): write each finished trick's result, and the rival's
-  // card if it waits on the table. Cantos are written as they come.
+  // card if it waits on the table. Calls are written as they come.
   let first = -1;
   let firstWho = -1;
   for (let i = 0; i < d.logLen; i++) {
@@ -118,7 +118,7 @@ export class CfrBot implements Bot {
   readonly name = "cfr";
   private readonly table: CfrTable;
   private readonly fallback: Bot;
-  /** "answers": use the table only where no card can be played (answering a canto). */
+  /** "answers": use the table only where no card can be played (answering a call). */
   private readonly scope: "all" | "answers";
   private readonly macros: number[] = [];
   hits = 0;

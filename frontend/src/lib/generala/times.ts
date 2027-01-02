@@ -3,9 +3,9 @@
 import type { GameTimes } from "$lib/times.svelte";
 
 export default {
-  think: { what: "Piensan los demás", ms: 700, kinds: [], paced: true },
-  look: { what: "Los dados de los demás", ms: 1100, kinds: ["tirar"], paced: true },
-  write: { what: "Lo que anotan los demás", ms: 2200, kinds: ["anotar"], paced: true },
-  start: { what: "El comienzo", ms: 1400, kinds: ["reparto"], paced: true },
-  servida: { what: "De más por una servida", ms: 3600, kinds: ["servida"], paced: true },
+  think: { what: "The others think", ms: 700, kinds: [], paced: true },
+  look: { what: "The others' dice", ms: 1100, kinds: ["roll"], paced: true },
+  write: { what: "What the others write down", ms: 2200, kinds: ["write"], paced: true },
+  start: { what: "The start", ms: 1400, kinds: ["deal"], paced: true },
+  served: { what: "Extra for a served generala", ms: 3600, kinds: ["served"], paced: true },
 } satisfies GameTimes;

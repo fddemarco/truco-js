@@ -12,23 +12,23 @@
    * The moves, laid out like a poker client's action panel: every slot always in the same
    * place, greyed out and disabled while it has nothing legal (showing the move it usually
    * holds), so the panel never moves and a move is always where it was last time. The envido row sits over the main row like a raise's bet sizes
-   * (Falta envido is the all-in); the main row is fold / call / raise (No quiero or the mazo,
-   * Quiero or your tanto, the next truco). The rarer moves get a row of their own below, kept
+   * (Falta envido is the all-in); the main row is fold / call / raise (No quiero or folding,
+   * Quiero or your tally, the next truco). The rarer moves get a row of their own below, kept
    * even when empty; in the interactive mode (`expands`), which has many, an arrow there shows
    * and hides them in a layer over the cards, in the same style, so nothing else moves. A move is made at once (a click, a tap or its key).
    *
    * Colours tell the families apart without favouring any of them: every slot has the same
    * weight (one saturation, one brightness, white text), so no move looks like the right one.
-   * No green "go" or red "stop" (Quiero violet, No quiero teal), nothing dimmed (the mazo is
+   * No green "go" or red "stop" (Quiero violet, No quiero teal), nothing dimmed (the deck is
    * slate, not a darker "give up"), and none of the teams' colours (indigo, rose). The envido
-   * is sky, the truco ladder amber; the mazo is an icon.
+   * is sky, the truco ladder amber; the deck is an icon.
    */
   interface Props {
     /** The legal moves now (none while the table is behind). */
     actions: GameAction[];
     onAct: (action: GameAction) => void;
-    /** The viewer's real tanto, the call slot while declaring. */
-    tanto?: number | null;
+    /** The viewer's real tally, the call slot while declaring. */
+    tally?: number | null;
     /** Show each move's key (a computer, while key hints are on). */
     showKeys?: boolean;
     /** Smaller buttons (the phone). */
@@ -44,7 +44,7 @@
   let {
     actions,
     onAct,
-    tanto = null,
+    tally = null,
     showKeys = false,
     compact = false,
     trucoLevel = 0,
@@ -57,7 +57,7 @@
   const nextRaise = $derived(LADDER[Math.min(Math.max(trucoLevel, 0), 2)]);
 
   const keys = $derived(bindings());
-  const slots = $derived(panelSlots(actions, tanto, florPending));
+  const slots = $derived(panelSlots(actions, tally, florPending));
   let showNumbers = $state(false);
   $effect(() => {
     if (!slots.numbers.length) showNumbers = false;
@@ -67,7 +67,7 @@
   $effect(() => {
     if (!slots.extras.length) expanded = false;
   });
-  // Without the real tanto among them (a spectator's view, a test), every number is in sight.
+  // Without the real tally among them (a spectator's view, a test), every number is in sight.
   const numbersOpen = $derived(showNumbers || (slots.numbers.length > 0 && !slots.call));
 
   const size = $derived(compact ? "h-10 text-sm" : "h-11 text-sm");
@@ -81,11 +81,11 @@
     no_quiero: "from-teal-500 to-teal-600 text-white border-teal-800",
     raise: "from-amber-400 to-amber-500 text-amber-950 border-amber-700",
     neutral: "from-stone-500 to-stone-600 text-white border-stone-800",
-    mazo: "from-slate-500 to-slate-600 text-white border-slate-800",
+    deck: "from-slate-500 to-slate-600 text-white border-slate-800",
   };
-  const MAZO = new Set(["me_voy_al_mazo", "nos_vamos_al_mazo"]);
+  const DECK = new Set(["fold", "team_fold"]);
   const RAISES = new Set(["truco", "retruco", "vale_cuatro"]);
-  // The whole canto ("Quiero vale cuatro") doesn't fit in a third of the panel. It is still what
+  // The whole call ("Quiero vale cuatro") doesn't fit in a third of the panel. It is still what
   // the player says out loud at the table.
   const SHORT: Partial<Record<ActionKind, string>> = {
     retruco: "Retruco",
@@ -95,15 +95,15 @@
   /** A move's colour: its family's, the same in every slot and row. */
   function tone(a: Pick<GameAction, "kind"> | null, fallback: keyof typeof TONES): string {
     if (!a) return TONES[fallback];
-    if (MAZO.has(a.kind)) return TONES.mazo;
-    if (a.kind === "quiero" || a.kind === "aceptar_perdon") return TONES.quiero;
+    if (DECK.has(a.kind)) return TONES.deck;
+    if (a.kind === "quiero" || a.kind === "accept_apology") return TONES.quiero;
     if (a.kind === "no_quiero") return TONES.no_quiero;
     if (RAISES.has(a.kind)) return TONES.raise;
-    if (a.kind === "declarar" || /envido|flor/.test(a.kind)) return TONES.envido;
+    if (a.kind === "declare" || /envido|flor/.test(a.kind)) return TONES.envido;
     return TONES.neutral;
   }
   function label(a: GameAction): string {
-    if (a.kind === "declarar") return t("game.declareN", { n: a.number ?? 0 });
+    if (a.kind === "declare") return t("game.declareN", { n: a.number ?? 0 });
     return SHORT[a.kind] ?? actionLabel(a);
   }
   function keyOf(a: GameAction | null): string | null {
@@ -122,8 +122,8 @@
   }
 </script>
 
-<!-- The mazo: a card going down onto the deck; the whole team's has the team beside it. -->
-{#snippet mazo(kind: string, small = false)}
+<!-- The deck: a card going down onto the deck; the whole team's has the team beside it. -->
+{#snippet deck(kind: string, small = false)}
   <svg
     viewBox="0 0 24 24"
     class={small ? "size-4" : "size-6"}
@@ -139,7 +139,7 @@
     <path d="M12 2.5v7" />
     <path d="M9 6.5l3 3 3-3" />
   </svg>
-  {#if kind === "nos_vamos_al_mazo"}
+  {#if kind === "team_fold"}
     <svg
       viewBox="0 0 24 24"
       class={small ? "size-3" : "size-4"}
@@ -161,14 +161,14 @@
 {#snippet slot(a: GameAction | null, idle: ActionKind, testid: string, extra = false)}
   {@const shown = a ?? { kind: idle }}
   {@const name = a ? label(a) : (SHORT[idle] ?? ACTION_LABELS[idle])}
-  {#if MAZO.has(shown.kind)}
+  {#if DECK.has(shown.kind)}
     <MoveButton
       onAct={act(a)}
       keyLabel={keyOf(a)}
       label={name}
       title={name}
-      class="w-full px-1.5 {BASE} {size} {tone(shown, 'mazo')}"
-      {testid}>{@render mazo(shown.kind)}</MoveButton
+      class="w-full px-1.5 {BASE} {size} {tone(shown, 'deck')}"
+      {testid}>{@render deck(shown.kind)}</MoveButton
     >
   {:else}
     <MoveButton
@@ -192,7 +192,7 @@
     ? 'mx-auto w-full max-w-sm'
     : 'w-80 max-w-full'}"
   role="group"
-  aria-label={t("game.cantos")}
+  aria-label={t("game.calls")}
   data-testid="actions"
 >
   {#if expands && expanded}
@@ -218,11 +218,11 @@
   {#each slots.envido as a, i (i)}
     {@render slot(a, (slots.flor ? FLOR_ROW : ENVIDO_ROW)[i], `slot-envido-${i}`)}
   {/each}
-  {@render slot(slots.fold, "me_voy_al_mazo", "slot-fold")}
+  {@render slot(slots.fold, "fold", "slot-fold")}
   {@render slot(slots.call, "quiero", "slot-call")}
   {@render slot(slots.raise, nextRaise, "slot-raise")}
 
-  <!-- The rarer moves, and the other numbers to declare (a farol): the row stays when empty. -->
+  <!-- The rarer moves, and the other numbers to declare (a bluff): the row stays when empty. -->
   <div
     class="relative col-span-3 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-2"
     role="group"
@@ -247,12 +247,12 @@
         onAct={() => onAct(a)}
         keyLabel={extraKey(a)}
         label={name}
-        title={MAZO.has(a.kind) ? name : undefined}
+        title={DECK.has(a.kind) ? name : undefined}
         class="rounded-full border-b-2 bg-linear-to-b px-3 py-1 text-xs font-bold shadow shadow-black/30 {tone(
           a,
           'neutral',
         )}"
-        >{#if MAZO.has(a.kind)}{@render mazo(a.kind, true)}{:else}{name}{/if}</MoveButton
+        >{#if DECK.has(a.kind)}{@render deck(a.kind, true)}{:else}{name}{/if}</MoveButton
       >
     {/each}
     {#if slots.numbers.length && slots.call}

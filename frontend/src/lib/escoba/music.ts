@@ -5,19 +5,19 @@ export default {
   playlist: "mediterranean",
   songs: [
     {
-      title: "Tarantella turbulenta",
+      title: { es: "Tarantella turbulenta", en: "Turbulent Tarantella" },
       category: "mediterranean",
-      file: "/audio/escoba/quince-justo.ogg",
+      file: "/audio/escoba/exactly-fifteen.ogg",
     },
     {
-      title: "Luna de Nápoles",
+      title: { es: "Luna de Nápoles", en: "Naples Moon" },
       category: "mediterranean",
-      file: "/audio/escoba/siete-de-oros.ogg",
+      file: "/audio/escoba/seven-of-coins.ogg",
     },
     {
-      title: "Polka patas arriba",
+      title: { es: "Polka patas arriba", en: "Upside-Down Polka" },
       category: "mediterranean",
-      file: "/audio/escoba/mesa-limpia.ogg",
+      file: "/audio/escoba/clean-sweep.ogg",
     },
   ],
 } satisfies GameMusic;

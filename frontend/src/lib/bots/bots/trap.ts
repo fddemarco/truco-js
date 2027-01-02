@@ -2,11 +2,11 @@
  * `trap`: any bot (`base`, a BotSpec as JSON) plus the habits that beat the champion by hand
  * (`lab/human.ts`, games notebook/human/g1 and g2; note 0066). Everywhere else the base plays.
  *
- * - Raise the last ronda (`raise`, on): answering a truco with one card left, rank `strong` or
+ * - Raise the last round (`raise`, on): answering a truco with one card left, rank `strong` or
  *   better (a 2 and up by default), before the rival's last card is played: raise (retruco,
  *   vale cuatro) or, with no raise left, quiero. The champion sings the truco for the last
- *   ronda on air and calls the raise with a 3 or a 10. +2.2% head to head, +0.1% over the pool.
- * - Slow play (`slow`, off): after winning the first ronda with a strong card and a weaker one,
+ *   round on air and calls the raise with a 3 or a 10. +2.2% head to head, +0.1% over the pool.
+ * - Slow play (`slow`, off): after winning the first round with a strong card and a weaker one,
  *   lead the weaker one without a truco, to draw that truco. It added nothing (note 0066).
  */
 
@@ -28,7 +28,7 @@ export class TrapBot implements Bot {
   constructor(params: Params) {
     const spec = JSON.parse(String(params.base ?? '{"family":"smart"}')) as BotSpec;
     this.base = build(spec);
-    this.strong = Number(params.strong ?? RANK[cardId(2, "espada")]);
+    this.strong = Number(params.strong ?? RANK[cardId(2, "sword")]);
     this.slow = Number(params.slow ?? 0) === 1;
     this.raise = Number(params.raise ?? 1) === 1;
     this.name = `trap(${spec.name ?? spec.family})`;
@@ -56,8 +56,8 @@ export class TrapBot implements Bot {
       this.slow &&
       d.phase === PLAYING &&
       n === 2 &&
-      d.rondas === 1 &&
-      d.inRonda === 0 &&
+      d.rounds === 1 &&
+      d.inRound === 0 &&
       d.results[0] === me &&
       d.trucoLevel === 0 &&
       RANK[low] < RANK[best]
@@ -69,8 +69,8 @@ export class TrapBot implements Bot {
       d.phase === ANSWERING &&
       d.envidoPending === NOBODY &&
       n === 1 &&
-      d.rondas === 2 &&
-      d.inRonda === 0
+      d.rounds === 2 &&
+      d.inRound === 0
     ) {
       for (const raise of [A.RETRUCO, A.VALE_CUATRO]) if (obs.isLegal(raise)) return raise;
       return A.QUIERO;

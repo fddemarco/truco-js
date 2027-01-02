@@ -3,11 +3,11 @@
   import { goto } from "$app/navigation";
   import { t } from "$lib/i18n.svelte";
   import { warmLocalTable } from "$lib/local/server";
-  import RocaSays from "../RocaSays.svelte";
+  import RockSays from "../RockSays.svelte";
   import { story, taught } from "../story.svelte";
   import { dealLesson } from "./table";
 
-  // The partido against Roca, in the place of the league until it is played or skipped. It goes
+  // The match against Rock, in the place of the league until it is played or skipped. It goes
   // on where it was left.
   let {
     now,
@@ -48,7 +48,7 @@
   <h2 id="story-lesson" class="text-xl font-black text-amber-200">
     {t("truco.lesson.title")}
   </h2>
-  <div class="text-left"><RocaSays text={t("truco.lesson.invite")} /></div>
+  <div class="text-left"><RockSays text={t("truco.lesson.invite")} /></div>
   <div class="flex flex-wrap justify-center gap-3">
     <button type="button" class="btn btn-primary" disabled={busy} onclick={play}
       >{t(story().lesson ? "truco.story.resume" : "truco.comic.end")}</button
