@@ -3,7 +3,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
   import Fosforos from "$lib/shop/Fosforos.svelte";
-  import { purse } from "$lib/shop/purse.svelte";
+  import { isDimmed, isShort, offeredFor } from "$lib/shop/short";
   import { timeText } from "$lib/timeText";
   import { skipPrice, skipWait, story } from "./story.svelte";
   import type { TierId } from "./tiers";
@@ -29,7 +29,13 @@
     </p>
   </div>
   <div class="bar" aria-hidden="true"><span style:transform="scaleX({done})"></span></div>
-  <button type="button" class="skip" disabled={price > purse.fosforos} onclick={() => skipWait(id)}>
+  <button
+    type="button"
+    class="skip"
+    class:short={isShort(price)}
+    disabled={isDimmed(price)}
+    onclick={() => offeredFor(price) || skipWait(id)}
+  >
     <span class="name">{t(place ? "truco.story.arrive" : "truco.story.startNow")}</span>
     <span class="price"><Fosforos n={price} /></span>
   </button>
@@ -148,6 +154,8 @@
   }
   .skip:disabled .price {
     background: rgb(0 0 0 / 0.4);
+  }
+  .short .price {
     color: #fca5a5;
   }
 </style>
