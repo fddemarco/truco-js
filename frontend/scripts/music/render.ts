@@ -25,7 +25,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "../../static/audio");
 const WORK = join(HERE, "../../../assets/work/music");
 const RATE = 44100;
-/** Silence kept after the last note, for the instruments to die away. */
+/** Silence kept after the last note, for the instruments to die away. The story's pieces cross
+ * their next round with it (`ROUND_S`, audio.svelte.ts). */
 const TAIL = 3.5;
 
 const BANK = {
