@@ -386,11 +386,13 @@ describe("the trips and the rests", () => {
     expect(skipPrice("national", waitLeft("national"))).toBe(10);
   });
 
-  it("are not between the rivals of a league played in one town", async () => {
-    setStory({ hero: "rookie", won: ["neighborhood"] });
-    startLeague("provincial", 1);
-    await play("provincial", true);
-    expect(waitLeft("provincial")).toBe(0);
+  it("are not between the rivals of a league played in one place", async () => {
+    setStory({ hero: "rookie", won: ["neighborhood", "provincial", "national"] });
+    for (const tier of ["provincial", "world"] as const) {
+      startLeague(tier, 1);
+      await play(tier, true);
+      expect(waitLeft(tier), tier).toBe(0);
+    }
   });
 
   it("are over for whoever has Ignitro full, and back if it is refunded", async () => {

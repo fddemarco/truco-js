@@ -112,7 +112,7 @@ Beating Rock opens the doctorate, the last classes of the learning path ([the UI
 ## The trips and the rests
 
 The player travels from one rival to the next, and waits for the trip before playing them.
-The Provincial is played in one town, so nobody travels. There is no map ([the UI decision](ui-decisions/2027-01-02-the-story-has-no-map.md)).
+The Provincial is played in one town and the World in one hall, so nobody travels in them. There is no map ([the UI decision](ui-decisions/2027-01-02-the-story-has-no-map.md)).
 Only the leagues already open are shown, and flags only in the World.
 
 | League     | A trip to the next rival | The rest before the league |
@@ -120,7 +120,7 @@ Only the leagues already open are shown, and flags only in the World.
 | Neighborhood    | 1 minute                 | 1 hour                     |
 | Provincial | none                     | 4 hours                    |
 | National   | 30 minutes               | 12 hours                   |
-| World    | 1 hour                   | 24 hours                   |
+| World    | none                     | 24 hours                   |
 
 - The clock starts when the match before ends, and runs with the app closed.
 - Skipping what is left costs 20 matchsticks for each minute of a trip, and 2 for each minute of a rest, in tens ([the record](adr/2026-12-30-skipping-a-wait-is-expensive.md)). Matchsticks are earned with truco's achievements, sharing the app or adding its stickers. They will be sold too ([the record](adr/2026-12-28-matchsticks-are-sold-in-packs.md)).
