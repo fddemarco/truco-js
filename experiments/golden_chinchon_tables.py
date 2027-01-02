@@ -12,6 +12,15 @@ class ChinchonTable(Table):
     game = "chinchon"
     matches = 150
 
+    def options(self) -> dict[str, Any]:
+        pick = self.pick
+        return {
+            "deck": pick.choice([40, 48, 50]),
+            "limit": pick.choice([100, 101]),
+            "minus_ten": pick.random() < 0.5,
+            "rejoin": pick.random() < 0.6,
+        }
+
     def create(self) -> bool:
         pick = self.pick
         players = pick.choice([2, 2, 3, 4])
@@ -19,13 +28,12 @@ class ChinchonTable(Table):
         body: dict[str, Any] = {"seats": self.seats(kinds)}
         body["speed"] = pick.choice(["normal", "fast", "instant"])
         if pick.random() < 0.8:
-            body |= {"deck": pick.choice([40, 48, 50]), "limit": pick.choice([100, 101])}
-            body |= {"minus_ten": pick.random() < 0.5, "rejoin": pick.random() < 0.6}
+            body |= self.options()
         if pick.random() < 0.5:
             body["assisted"] = True
         # Everyone after a chinchón, or the others would cut before.
         self.patient = players == 2 and "bot" not in kinds and pick.random() < 0.6
-        made = self.ask("POST", "/api/chinchon", body=body)
+        made = self.ask("POST", f"/api/{self.game}", body=body)
         self.made(made, kinds)
         return True
 
@@ -64,7 +72,7 @@ class ChinchonTable(Table):
     def send(self, seat: int, token: str, move: dict[str, Any]) -> None:
         body = {k: move[k] for k in ("kind", "source", "card") if move.get(k) is not None}
         body["since"] = self.since(seat)
-        view = self.ask("POST", f"/api/chinchon/{self.id}/play", body=body, x_seat_token=token)
+        view = self.ask("POST", f"/api/{self.game}/{self.id}/play", body=body, x_seat_token=token)
         if view:
             self.seen[seat] = view["step"]
 
@@ -136,6 +144,7 @@ class ChinchonTable(Table):
                 out |= {f"cut {last['cutter'] is not None}", f"chinchón {last['chinchon']}"}
                 out |= {f"laid off {len(s['laid_off'])}" for s in last["seats"]}
                 out |= {f"minus ten {s['points'] < 0}" for s in last["seats"]}
+            out.add(f"no cut {answer.get('cut_blocked')}")
             if answer.get("hint"):
                 out.add(f"hint {answer['hint']['kind']}")
         return {f"{len(body['seats'])} {what}" for what in out}

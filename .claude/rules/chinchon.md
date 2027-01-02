@@ -18,9 +18,9 @@ Rules: `docs/rulebook-chinchon.md` (C1-C9), from the Juegos Bonaerenses' Chin-Ch
 
 - 2 to 4 players. Options: deck (50 with two jokers, 48 or 40), limit 100 or 101, minus ten, rejoin, `assisted`. Offline too.
 - It has browser bots and a lab (`card-game-bots.md`).
-- **Conga is built on the Python engine and its table** (`conga.md`), and plays on them on this device too: a change there must pass conga's tests.
+- **Conga is built on this engine and this table** (`conga.md`), in both languages: a change here must pass conga's tests too.
 
-**There are two engines, and they have to be equal:** the TypeScript one, which plays chinchón on this device, and the Python one, frozen, for online play and for conga (`docs/adr/2027-01-02-trucos-table-is-in-typescript.md`).
+**There are two engines, and they have to be equal:** the TypeScript one, which plays chinchón on this device, and the Python one, frozen, for online play (`docs/adr/2027-01-02-trucos-table-is-in-typescript.md`).
 A rule changes in both: Python first, `make golden`, and then the TypeScript until `sim.test.ts` and `golden.test.ts` replay everything. `offline.md` says how to see what differs.
 
 ## The TypeScript engine

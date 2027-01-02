@@ -4,13 +4,18 @@
  * `make golden` records. Plain Node TypeScript: relative imports only.
  *
  * Card ids: suit x 12 + number - 1 (sword, club, coin, cup; the backend's suit order), and
- * 48, 49 for the two jokers. Rules cited as (C5.2) are in docs/rulebook-chinchon.md.
+ * 48, 49 for the two jokers. Conga's, which are worth more, are 50, 51 and, in a deck with none
+ * painted, 52: the ace of coins. Rules cited as (C5.2) are in docs/rulebook-chinchon.md.
  */
 
 export type DeckSize = 40 | 48 | 50;
 
 export const JOKERS = [48, 49] as const;
 export const JOKER_POINTS = 20; // a joker left in hand (C1.3)
+const CONGA_JOKERS = [50, 51] as const;
+const CONGA_ACE = 52; // (K1.1)
+const ACE_OF_COINS = 24;
+const CONGA_JOKER_POINTS = 25; // (K1.3)
 export const MIN_MELD = 3; // (C5.1)
 export const MAX_GROUP = 4; // (C5.3)
 
@@ -20,18 +25,22 @@ export const suitOf = (c: number) => (c / 12) | 0;
 
 const SUITS = ["sword", "club", "coin", "cup"] as const;
 /** A card as the API says it: a joker is of the suit `joker`, with the number 1 or 2. */
-export const cardOf = (c: number) =>
-  isJoker(c)
-    ? { number: c - 47, suit: "joker" as const }
-    : { number: numberOf(c), suit: SUITS[suitOf(c)] };
-/** And back. */
+export const cardOf = (c: number) => {
+  if (c === CONGA_ACE) return { number: 1, suit: "coin" as const };
+  if (isJoker(c)) return { number: (c % 2) + 1, suit: "joker" as const };
+  return { number: numberOf(c), suit: SUITS[suitOf(c)] };
+};
+/** And back, for chinchón. */
 export const pieceId = (c: { number: number; suit: string }) =>
   c.suit === "joker"
     ? 47 + c.number
     : (SUITS as readonly string[]).indexOf(c.suit) * 12 + c.number - 1;
 
 /** What a card left in hand adds up (C1.3). */
-export const points = (c: number) => (isJoker(c) ? JOKER_POINTS : numberOf(c));
+export const points = (c: number) => {
+  if (!isJoker(c)) return numberOf(c);
+  return c < CONGA_JOKERS[0] ? JOKER_POINTS : CONGA_JOKER_POINTS;
+};
 
 const NUMBERS_48 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 const NUMBERS_40 = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12] as const;
@@ -45,11 +54,12 @@ function placeIn(numbers: Order, n: number): number {
   return numbers.length === 12 ? n - 1 : numbers.indexOf(n);
 }
 
-/** The cards of a deck size, suit by suit, then the jokers (C1.1). */
-export function deck(size: DeckSize): number[] {
+/** The cards of a deck size, suit by suit, then the jokers (C1.1); or with conga's (K1.1). */
+export function deck(size: DeckSize, conga = false): number[] {
   const cards: number[] = [];
   for (let s = 0; s < 4; s++) for (const n of order(size)) cards.push(s * 12 + n - 1);
-  if (size === 50) cards.push(...JOKERS);
+  if (size === 50) cards.push(...(conga ? CONGA_JOKERS : JOKERS));
+  else if (conga) cards[cards.indexOf(ACE_OF_COINS)] = CONGA_ACE;
   return cards;
 }
 

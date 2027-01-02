@@ -3,15 +3,17 @@
  * and the table deals between hands, after a wait to read everyone's melds. It writes down what
  * happened, for the page to play out and for the end.
  *
+ * Conga's (`lib/conga/engine/`) is this one with its own match and bots.
+ *
  * Cards are the sim's numbers here, and the API's in what people see (`views.ts`).
  */
 import type { Schemas } from "$lib/api/client";
 import { luck, shuffle } from "../../local/game/luck.ts";
 import { GameError, TableGame, toStepView, type Seat } from "../../local/game/platform.ts";
 import { saved } from "../../local/game/saved.ts";
-import { LEVELS, observe } from "../bots/bots.ts";
-import { Hand, Match, newDeck, type Config, type Move } from "../sim/game.ts";
-import { cardOf, pieceId } from "../sim/melds.ts";
+import { LEVELS, observe, type LevelBot } from "../bots/bots.ts";
+import { Hand, Match, newDeck, type Move } from "../sim/game.ts";
+import { cardOf } from "../sim/melds.ts";
 import type { ChinchonLevel, ChinchonView, HandResult } from "../types";
 import { buildView, cardName, resultView } from "./views.ts";
 
@@ -23,7 +25,7 @@ const DEAL_WAIT = { normal: 10_000, fast: 5000, instant: 0 };
 const MAX_EVENTS = 40;
 
 export class ChinchonTable extends TableGame<ChinchonView, ChinchonLevel> {
-  readonly game = "chinchon";
+  readonly game: string = "chinchon";
   readonly match: Match;
   /** People get a hint on their turn. */
   readonly assisted: boolean;
@@ -34,14 +36,14 @@ export class ChinchonTable extends TableGame<ChinchonView, ChinchonLevel> {
 
   constructor(
     id: string,
-    config: Config,
+    match: Match,
     seats: Seat<ChinchonLevel>[],
     speed: keyof typeof DEAL_WAIT,
     assisted: boolean,
   ) {
     super(id, seats, speed);
     this.assisted = assisted;
-    this.match = new Match(config, luck.rng.below(config.players)); // (C3.2)
+    this.match = match;
     this.stats = seats.map((_, seat) => ({
       seat,
       cuts: 0,
@@ -51,6 +53,11 @@ export class ChinchonTable extends TableGame<ChinchonView, ChinchonLevel> {
     }));
   }
 
+  /** How its bots play. */
+  get levels(): Record<ChinchonLevel, LevelBot> {
+    return LEVELS;
+  }
+
   /** The seat of `token` draws, throws or cuts, and the bots after it play too. */
   play(token: string, asked: Play): ChinchonView {
     const seat = this.seen(token);
@@ -58,13 +65,16 @@ export class ChinchonTable extends TableGame<ChinchonView, ChinchonLevel> {
     const { hand } = this.match;
     if (!hand || hand.finished) throw new GameError("no hand is being played");
     if (seat !== hand.toAct) throw new GameError("not your turn");
-    const card = asked.card ? pieceId(asked.card) : null;
+    const isAsked = (c: number) => {
+      const { number, suit } = cardOf(c);
+      return number === asked.card?.number && suit === asked.card.suit;
+    };
     const move = hand
       .legal(seat)
       .find((m) =>
         m.kind === "draw"
           ? asked.kind === "draw" && m.source === asked.source
-          : m.kind === asked.kind && m.card === card,
+          : m.kind === asked.kind && isAsked(m.card),
       );
     if (!move) throw new GameError("not a legal move"); // (C4, C6.1)
     this.move(seat, move);
@@ -96,7 +106,7 @@ export class ChinchonTable extends TableGame<ChinchonView, ChinchonLevel> {
     const { match } = this;
     const hand = match.deal(shuffle(luck.rng, newDeck(match.config)));
     const { dealer } = match;
-    this.tell({ kind: "deal", seat: dealer, card: cardOf(hand.pile[0]) });
+    this.tell({ kind: "deal", seat: dealer, card: hand.pile.length ? cardOf(hand.pile[0]) : null });
     this.commit(null);
     this.log("dealt", { hand_number: match.hands, dealer });
     this.runBots();
@@ -110,8 +120,9 @@ export class ChinchonTable extends TableGame<ChinchonView, ChinchonLevel> {
 
   protected botMove(seat: number): boolean {
     const obs = observe(this.match.hand!, seat, this.match.scores);
-    const level = LEVELS[this.seats[seat].bot!];
-    this.move(seat, obs.legal[level.decide(obs, { next: () => luck.rng.random() })]);
+    const level = this.levels[this.seats[seat].bot!];
+    const dice = { next: () => luck.rng.random(), int: (n: number) => luck.rng.below(n) };
+    this.move(seat, obs.legal[level.decide(obs, dice)]);
     return true;
   }
 

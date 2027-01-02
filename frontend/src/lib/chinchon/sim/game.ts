@@ -29,6 +29,8 @@ export type Config = {
   limit: number;
   minusTen: boolean;
   rejoin: boolean;
+  /** Played with conga's jokers (K1.1). */
+  congaJokers?: boolean;
 };
 export const DEFAULT_CONFIG: Config = {
   players: 2,
@@ -52,7 +54,8 @@ export const OVER = 2;
 /** Shuffles cards in place: the rebuilt stock (C7.4). */
 export type Shuffle = (cards: number[]) => void;
 
-/** One hand, from the deal to the count (C3 to C7), among the seats still in. */
+/** One hand, from the deal to the count (C3 to C7), among the seats still in. Conga's
+ * (`lib/conga/engine/game.ts`) changes how it opens, who may cut and when cards are laid off. */
 export class Hand {
   readonly config: Config;
   readonly numbers: Order;
@@ -94,8 +97,19 @@ export class Hand {
       seat = this.after(seat); // one at a time (C3.1)
       this.hands[seat].push(this.stock.pop()!);
     }
-    this.pile = [this.stock.pop()!];
+    this.pile = [];
     this.toAct = this.after(dealer);
+    this.open();
+  }
+
+  /** The first pile (C3.1). */
+  protected open(): void {
+    this.pile.push(this.stock.pop()!);
+  }
+
+  /** Whether cards may be laid off on the others' melds (C6.3). */
+  protected get laysOff(): boolean {
+    return true;
   }
 
   /** The next seat still in the game (C3.3). */
@@ -216,7 +230,8 @@ export class Hand {
     const table = cutter >= 0 ? this.laid[cutter]!.melds.map((m) => [...m]) : [];
     let seat = cutter >= 0 ? this.after(cutter) : this.toAct;
     for (let i = 0; i < this.seats.length; i++) {
-      if (seat !== cutter) this.laid[seat] = layDown(this.hands[seat], table, this.numbers);
+      if (seat !== cutter)
+        this.laid[seat] = layDown(this.hands[seat], this.laysOff ? table : [], this.numbers);
       seat = this.after(seat);
     }
     for (const s of this.seats) this.points[s] = this.laid[s]!.points;
@@ -267,10 +282,14 @@ export class Match {
       if (!this.hand.finished) throw new Error("the hand is still being played");
       this.dealer = seats.find((s) => s > this.dealer) ?? seats[0];
     } else if (this.out.has(this.dealer)) this.dealer = seats[0];
-    this.hand = new Hand(this.config, seats, this.dealer, shuffled);
+    this.hand = this.newHand(seats, shuffled);
     this.hands++;
     this.closed = false;
     return this.hand;
+  }
+
+  protected newHand(seats: number[], shuffled: readonly number[]): Hand {
+    return new Hand(this.config, seats, this.dealer, shuffled);
   }
 
   /** Add a finished hand's count: who is out, who rejoins, who won (C7 to C9). Answers who passed
@@ -314,4 +333,4 @@ export class Match {
 }
 
 /** The cards of the config's deck, in the backend's order. */
-export const newDeck = (config: Config) => deck(config.deck);
+export const newDeck = (config: Config) => deck(config.deck, config.congaJokers);

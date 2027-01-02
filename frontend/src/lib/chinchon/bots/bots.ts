@@ -16,10 +16,9 @@
  */
 
 import type { Rng } from "@games/lab/rng";
-import { DISCARD, DRAW, MAX_CUT, type Config, type Hand, type Move } from "../sim/game.ts";
+import { DISCARD, DRAW, MAX_CUT, newDeck, type Config, type Hand, type Move } from "../sim/game.ts";
 import {
   arrange,
-  deck,
   isJoker,
   isRun,
   isMeld,
@@ -55,9 +54,9 @@ export type Obs = {
   legal: Move[];
 };
 
-/** All the chance that the server's levels take. */
-type Dice = Pick<Rng, "next">;
-interface LevelBot {
+/** All the chance that the table's own bots take. */
+export type Dice = Pick<Rng, "next" | "int">;
+export interface LevelBot {
   readonly name: string;
   decide(obs: Obs, rng: Dice): number;
 }
@@ -102,7 +101,7 @@ const loose = (cards: readonly number[], numbers: Order) => arrange(cards, numbe
 /** The cards this seat hasn't seen: not in its hand, the pile or known to be in another's. */
 export function unseen(o: Obs): number[] {
   const seen = new Set<number>([...o.hand, ...o.pile, ...o.known.flat()]);
-  return deck(o.config.deck).filter((c) => !seen.has(c));
+  return newDeck(o.config).filter((c) => !seen.has(c));
 }
 
 const indexOf = (o: Obs, test: (m: Move) => boolean) => {
@@ -297,7 +296,7 @@ function heur(name: string, p?: Params): Bot {
           if (isJoker(c) || c === banned) continue;
           let v = value(without(cards, c), pool, o, w);
           if (next !== o.seat && feeds(c, o.known[next], numbers)) v -= w.feed;
-          v += points(c) * 1e-3; // on a tie, the higher card goes
+          v += points(c) / 1000; // on a tie, the higher card goes
           if (v > best) [card, best] = [c, v];
         }
         return [card, best];

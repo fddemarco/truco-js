@@ -1,5 +1,5 @@
 /** What each one sees of a chinchón table: `ChinchonView`, as the API gives it. */
-import { LEVELS, observe } from "../bots/bots.ts";
+import { observe } from "../bots/bots.ts";
 import { DISCARD, type Hand, type Move } from "../sim/game.ts";
 import { arrange, cardOf, isChinchon } from "../sim/melds.ts";
 import type { ChinchonMove, ChinchonView, HandResult } from "../types";
@@ -79,7 +79,7 @@ export function buildView(game: ChinchonTable, me: number | null, now: number): 
   if (game.assisted && seats[me].kind === "human") {
     const obs = observe(hand, me, scores);
     // What a hard bot would play, which takes no chance: the same table gives the same hint.
-    const move = obs.legal[LEVELS.hard.decide(obs, { next: () => 1 })];
+    const move = obs.legal[game.levels.hard.decide(obs, { next: () => 1, int: () => 0 })];
     view.hint = moveView(hand, me, move);
   }
   return view;
