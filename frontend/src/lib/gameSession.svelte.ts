@@ -38,6 +38,8 @@ export class TrucoSession extends TableSession<GameView, Beat> {
   /** Whether this browser's bots wait before moving (a lesson that is speaking): ask them again
    * with `refresh`. */
   holds: ((latest: GameView) => boolean) | null = null;
+  /** Hears of each news of the table, before this browser's bots answer it. */
+  watches: ((latest: GameView) => void) | null = null;
   /** Whether the table waits before dealing the next hand: it deals when it is asked for. */
   holdsDeal: ((latest: GameView) => boolean) | null = null;
 
@@ -159,6 +161,7 @@ export class TrucoSession extends TableSession<GameView, Beat> {
   }
 
   protected override arrived(next: GameView): void {
+    this.watches?.(next);
     void this.driveBots(next);
   }
 
@@ -204,8 +207,9 @@ export class TrucoSession extends TableSession<GameView, Beat> {
       if (after === undefined) break;
       turn = after;
       unseen = true;
-      // Another duel: whether its bot waits is asked again, with its view.
-      if (this.holds && turn !== null && next.duel && !next.duel.includes(turn)) break;
+      // Another duel: whether its bot waits is asked again, with its view, and it is heard of.
+      if ((this.holds || this.watches) && turn !== null && next.duel && !next.duel.includes(turn))
+        break;
       if (bots.has(turn) && !this.queue.busy && !asking) {
         unseen = false;
         asking = true;

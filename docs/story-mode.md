@@ -152,7 +152,7 @@ The other matches of each round are played by the rivals' own bots in the browse
 
 ## The tells
 
-As a hand starts, a rival can get nervous and let a signal slip, before any card is played. It can be false.
+As a hand starts, a rival can get nervous and let a signal slip. It can be false.
 
 | Who              | Hands with one | How many of them are true |
 | ---------------- | -------------- | ------------------------- |
@@ -165,7 +165,8 @@ As a hand starts, a rival can get nervous and let a signal slip, before any card
 - It is rolled once for each hand, and the chances hold over all the hands: one hand in five has nothing to show, and only a false signal can come from it.
 - A good envido is true from 27.
 - A false one is what another hand, dealt at random, would show. So no signal is a lie more often than the others.
-- The rival waits until their face is at rest again, so it is always seen before they move.
+- It lasts 1 second in the Neighborhood, 0.85 in the Provincial, 0.65 in the National and 0.5 in the World, Shark's and Rock's too.
+- Nobody waits for it: the rival plays as always, and a card played or a new hand doesn't cut it short. Up to three wait for their turn on the face.
 - The same hand always shows the same, also after closing the app.
 - **Rock also makes the player's signals back at them**, on top of his own. Nobody says so: it is found by playing him.
 - It is only a face. The bots play the same, and none reads the player's.
@@ -185,7 +186,7 @@ Between the two parts of chapter 1 the player plays Rock at truco's own table, o
 - **Each lesson has a question**, answered once: right or wrong, he says why and the match goes on.
 - What can be sung is lit as Rock explains it. Answering and playing a card always are. His envido can only be answered, not raised, while there are lessons left: he never explains a raise.
 - Rock never says what he can't know. A hint about the player's cards comes from the narrator.
-- "Ya sé jugar" skips the rest and goes on to the second part. It isn't a match of any league: nothing is won or lost.
+- "Saltar", at the table for the first 8 seconds, skips the rest and goes on to the second part. It isn't a match of any league: nothing is won or lost.
 - Closing the app leaves it halfway, and the league's page goes back to it. If the table is gone or was given up, it starts again.
 
 ## What is missing

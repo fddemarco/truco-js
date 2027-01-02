@@ -31,6 +31,7 @@
     "lab": "node src/lib/bots/lab/cli.ts",
     "vosk-model": "node scripts/vosk-model.mjs",
     "pyodide": "node scripts/pyodide.mjs",
+    "inspect-report": "node scripts/inspect-report.ts",
     "licenses-file": "node scripts/licenses.mjs",
     "games-lab": "node src/lib/lab/cli.ts"
   },

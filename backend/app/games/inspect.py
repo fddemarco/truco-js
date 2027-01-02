@@ -5,7 +5,9 @@
     uv run python -m app.games.inspect report.json --view 0   # seat 0's view, as the API's JSON
     uv run python -m app.games.inspect report.json --logs     # the tab's log, engine lines too
 
-An offline game's report carries the game as the browser saved it (the worker's pickle): it is
+A game with its engine in TypeScript (`saved_by`) is read by `pnpm inspect-report`, in frontend/;
+this still prints its log and its last view. Any other offline game's report carries the game as the
+browser saved it (the worker's pickle): it is
 loaded back here with the same code, so every hand and the legal moves
 can be read, and `load(report)` gives the game (any `TableGame`) to replay from in a test. An online
 game's report has the last view the table drew (its state lives in the server's database).
@@ -25,7 +27,7 @@ def load(report: dict[str, Any]) -> TableGame[Any] | None:
     """The offline game a report saved, loaded back; None if it has none or it doesn't load
     with this version of the code."""
     saved, game_id = report.get("saved"), report.get("game_id")
-    if not saved or not game_id:
+    if not saved or not game_id or report.get("saved_by"):
         return None
     tables = LocalTables()
     if not tables.restore(game_id, saved):

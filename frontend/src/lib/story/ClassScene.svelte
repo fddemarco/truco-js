@@ -5,12 +5,14 @@
   import { t } from "$lib/i18n.svelte";
   import { off } from "$lib/view";
   import { classOf } from "./classes";
+  import SkipButton from "./SkipButton.svelte";
   import { Talk } from "./talk.svelte";
   import TalkBox from "./TalkBox.svelte";
   import type { TierId } from "./tiers";
 
   // One of Rock's classes out of the comics: again, from a league's page, or before a league that
-  // has no comic. It is told over a picture, like them.
+  // has no comic. It is told over a picture, like them, and
+  // goes on at a tap anywhere.
   let { id, onDone }: { id: TierId; onDone: () => void } = $props();
 
   const PICTURES: Record<TierId, string> = {
@@ -62,27 +64,18 @@
   }}
   {@attach (el) => el.showModal()}
 >
-  <div class="top">
-    <h2>{t(`truco.class.${id}`)}</h2>
-    <button
-      type="button"
-      class="quiet"
-      onclick={(event) => {
-        event.stopPropagation();
-        onDone();
-      }}>{t("truco.comic.skip")}</button
-    >
-  </div>
+  <h2>{t(`truco.class.${id}`)}</h2>
   <div class="room">
     <img src={artUrl(`/comics/${PICTURES[id]}.webp`)} alt="" draggable="false" />
   </div>
   <div class="foot">
     <TalkBox bind:this={box} {talk} whole={calm} above />
     <!-- svelte-ignore a11y_autofocus -->
-    <button type="button" class="btn btn-primary" bind:this={go} autofocus {...off(talk.asking)}
+    <button type="button" class="sr-only" bind:this={go} autofocus {...off(talk.asking)}
       >{t(talk.lines.length > 1 ? "truco.comic.next" : "truco.class.end")}</button
     >
   </div>
+  <SkipButton onSkip={onDone} away={talk.asking} />
 </dialog>
 
 <style>
@@ -97,22 +90,13 @@
       env(safe-area-inset-left);
     background: #0d0a0a;
     color: #fff4e2;
+    cursor: pointer;
     user-select: none;
   }
-  .top {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.4rem 0.75rem;
-  }
   h2 {
+    flex: none;
+    padding: 0.8rem 0.75rem;
     font-weight: 800;
-  }
-  .quiet {
-    min-height: 2.75rem;
-    padding-inline: 0.75rem;
-    font-weight: 700;
   }
   .room {
     display: grid;
@@ -128,18 +112,9 @@
     object-fit: cover;
   }
   .foot {
-    display: grid;
     width: min(100%, 60rem);
     flex: none;
     align-self: center;
-    gap: 0.75rem;
-    padding: 0.4rem 0.75rem 0.75rem;
-  }
-  .foot .btn {
-    min-width: 9rem;
-    min-height: 3rem;
-    justify-content: center;
-    justify-self: end;
-    font-size: 1.05rem;
+    padding: 0.4rem 0.75rem 0.9rem;
   }
 </style>

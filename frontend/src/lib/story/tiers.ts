@@ -14,6 +14,8 @@ export type TierId = (typeof TIER_IDS)[number];
 export interface TellChances {
   chance: number;
   truth: number;
+  /** How long it stays on their face: less in each league. */
+  ms: number;
 }
 
 export interface Rival {
@@ -57,7 +59,7 @@ export interface Tier {
 }
 
 /** The two best give nothing away: seven of each eight of their signals are false. */
-const STONE_FACE: TellChances = { chance: 0.15, truth: 0.125 };
+const STONE_FACE: TellChances = { chance: 0.15, truth: 0.125, ms: 500 };
 
 export const TIERS: Record<TierId, Tier> = {
   neighborhood: {
@@ -67,7 +69,7 @@ export const TIERS: Record<TierId, Tier> = {
     bestOf: 1,
     trip: 1,
     rest: 60,
-    tells: { chance: 0.3, truth: 1 },
+    tells: { chance: 0.3, truth: 1, ms: 1000 },
     rivals: [
       {
         // Rock's other pupil: whichever of the two the player isn't (`meet`).
@@ -97,7 +99,7 @@ export const TIERS: Record<TierId, Tier> = {
     bestOf: 1,
     trip: 0,
     rest: 4 * 60,
-    tells: { chance: 0.2, truth: 0.75 },
+    tells: { chance: 0.2, truth: 0.75, ms: 850 },
     rivals: [
       {
         id: "minstrel",
@@ -128,7 +130,7 @@ export const TIERS: Record<TierId, Tier> = {
     bestOf: 5,
     trip: 30,
     rest: 12 * 60,
-    tells: { chance: 0.15, truth: 0.5 },
+    tells: { chance: 0.15, truth: 0.5, ms: 650 },
     rivals: [
       {
         id: "spark",
@@ -179,7 +181,7 @@ export const TIERS: Record<TierId, Tier> = {
     versions: ["rulebook", "mendocino", "tucumano", "cordobes", "bonaerense"],
     trip: 0,
     rest: 24 * 60,
-    tells: { chance: 0.15, truth: 0.25 },
+    tells: { chance: 0.15, truth: 0.25, ms: 500 },
     rivals: [
       {
         id: "braggart",

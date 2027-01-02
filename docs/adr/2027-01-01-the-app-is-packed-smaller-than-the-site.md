@@ -1,6 +1,6 @@
 # The app is packed smaller than the site, as it is built
 
-- **Status:** Accepted
+- **Status:** Accepted; its engine in one file is superseded in the players' app by [truco's table is in TypeScript](2027-01-02-trucos-table-is-in-typescript.md)
 - **Date:** 2027-01-01
 
 ## Context

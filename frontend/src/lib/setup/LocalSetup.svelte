@@ -45,8 +45,8 @@
   let error = $state<string | null>(null);
 
   onMount(() => {
-    // Start the offline table's engine now, so the game doesn't wait for it.
-    void localGamesAvailable();
+    // Bring the offline table's engine now, so the game doesn't wait for it.
+    void localGamesAvailable(game.id);
     game.prepare?.();
   });
 

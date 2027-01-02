@@ -1,6 +1,6 @@
 # The games are in the engine's snapshot, and the browser doesn't use pydantic
 
-- **Status:** Accepted
+- **Status:** Accepted; for truco, superseded by [its table is in TypeScript](2027-01-02-trucos-table-is-in-typescript.md)
 - **Date:** 2026-12-23
 
 ## Context

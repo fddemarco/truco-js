@@ -7,6 +7,7 @@
   import { profile, updateProfile } from "$lib/profile.svelte";
   import { off } from "$lib/view";
   import { classOf } from "../classes";
+  import SkipButton from "../SkipButton.svelte";
   import SpeechBox from "../SpeechBox.svelte";
   import { Talk } from "../talk.svelte";
   import TalkBox from "../TalkBox.svelte";
@@ -26,6 +27,8 @@
   // consoles of the nineties: who speaks, and their line, letter by letter. A tap ends the line,
   // and the next one brings the next line or the next picture. On a narrow screen the picture is
   // cut at the sides and the camera goes across it. A shot can stop for one of Rock's classes.
+  // Nothing on screen says next or back: the arrow keys do it too, and the button that goes on is
+  // only for a screen reader and the keyboard.
   // A chapter is behind a curtain: it opens on the first picture and closes on the last.
   let { comic, onDone }: { comic: ComicId; onDone: () => void } = $props();
 
@@ -165,21 +168,13 @@
     >
     <button
       type="button"
-      class="skip"
+      class="mute"
       aria-label={t("truco.comic.mute")}
       aria-pressed={profile.muted}
       onclick={(event) => {
         event.stopPropagation();
         updateProfile({ muted: !profile.muted });
       }}><Icon name={profile.muted ? "mute" : "sound"} class="h-5 w-5" /></button
-    >
-    <button
-      type="button"
-      class="skip"
-      onclick={(event) => {
-        event.stopPropagation();
-        onDone();
-      }}>{t("truco.comic.skip")}</button
     >
   </div>
   {#if lifted}
@@ -235,22 +230,8 @@
           />
         {/if}
       </div>
-      <button
-        type="button"
-        class="skip"
-        disabled={!at && !line}
-        onclick={(event) => {
-          event.stopPropagation();
-          previous();
-        }}>{t("truco.comic.back")}</button
-      >
       <!-- svelte-ignore a11y_autofocus -->
-      <button
-        type="button"
-        class="btn btn-primary go"
-        bind:this={go}
-        autofocus
-        {...off(!!lesson?.asking)}
+      <button type="button" class="sr-only" bind:this={go} autofocus {...off(!!lesson?.asking)}
         >{t(
           at + 1 < shots.length || line + 1 < says.length
             ? "truco.comic.next"
@@ -276,6 +257,7 @@
       }}
     />
   {/if}
+  <SkipButton onSkip={onDone} away={!!lesson} />
 </dialog>
 
 <style>
@@ -300,7 +282,7 @@
     gap: 1rem;
     padding: 0.4rem 0.75rem;
   }
-  /* Its buttons stay in reach over the curtain. */
+  /* The sound stays in reach over the curtain. */
   .over {
     position: relative;
     z-index: 3;
@@ -321,50 +303,21 @@
     background: var(--color-amber-300);
     transition: width 0.3s;
   }
-  .skip {
+  .mute {
     min-height: 2.75rem;
     padding-inline: 0.75rem;
     color: #fff4e2;
     font-weight: 700;
   }
-  .skip:disabled {
-    visibility: hidden;
-  }
   .said {
     position: relative;
     z-index: 1;
-    grid-column: 1 / -1;
   }
   .foot {
-    display: grid;
+    width: min(100%, 60rem);
     flex: none;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 0.4rem 0.75rem;
-    padding: 0.4rem 0.75rem 0.6rem;
-  }
-  .foot .skip {
-    justify-self: start;
-  }
-  .go {
-    min-width: 9rem;
-    min-height: 2.75rem;
-    justify-content: center;
-    font-size: 1.05rem;
-  }
-  @media (min-width: 800px), (max-height: 480px) {
-    .foot {
-      width: min(100%, 76rem);
-      grid-template-columns: auto 1fr auto;
-      align-self: center;
-    }
-    .said {
-      grid-column: 2;
-      grid-row: 1;
-    }
-    .foot .skip {
-      grid-column: 1;
-    }
+    align-self: center;
+    padding: 0.4rem 0.75rem 0.9rem;
   }
   /* The stage is as large as fits, from the picture's own shape to one a little wider than tall. */
   .room {

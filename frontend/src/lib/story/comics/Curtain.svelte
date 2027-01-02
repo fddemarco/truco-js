@@ -108,11 +108,12 @@
   </div>
   <!-- Its click is the dialog's, as any other tap. -->
   <!-- svelte-ignore a11y_autofocus -->
-  <button type="button" class="btn btn-primary" autofocus
+  <button type="button" class="sr-only" autofocus
     >{t(
       !closes || !ended ? "truco.comic.next" : last ? "truco.comic.toStory" : "truco.comic.end",
     )}</button
   >
+  {#if ended || calm}<span class="more" aria-hidden="true"></span>{/if}
 </div>
 
 <style>
@@ -249,15 +250,16 @@
   .big {
     font-size: clamp(3.5rem, min(18vw, 18vh), 7.5rem);
   }
-  .btn {
+  /* It waits for a tap: the arrow of the dialog box. */
+  .more {
     position: absolute;
-    bottom: calc(1.4rem + env(safe-area-inset-bottom));
+    bottom: calc(2.2rem + env(safe-area-inset-bottom));
     left: 50%;
-    min-width: 9rem;
-    min-height: 2.75rem;
-    justify-content: center;
-    font-size: 1.05rem;
-    translate: -50% 0;
+    border: 0.7rem solid transparent;
+    border-top-color: var(--color-amber-300);
+    border-bottom: 0;
+    margin-left: -0.7rem;
+    animation: more 0.9s steps(2) infinite;
   }
 
   /* At the end, what is on it comes once it is closed. */
@@ -267,9 +269,6 @@
   }
   .closes .title {
     animation: beat 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
-  }
-  .closes:not(.ended) .btn {
-    opacity: 0;
   }
   .ended .panel,
   .ended .valance,
@@ -286,7 +285,7 @@
   .lifting .valance.valance {
     animation: drop calc(var(--move) * 0.6) ease-in calc(var(--move) * 0.4) reverse both;
   }
-  .lifting :is(.sign, .glow, .btn) {
+  .lifting :is(.sign, .glow, .more) {
     opacity: 0;
     transition: opacity 0.35s;
   }
@@ -298,6 +297,11 @@
   @keyframes shut {
     from {
       transform: translateX(var(--away)) scaleX(0.16);
+    }
+  }
+  @keyframes more {
+    to {
+      translate: 0 0.35rem;
     }
   }
   @keyframes drop {

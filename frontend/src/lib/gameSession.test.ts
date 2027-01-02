@@ -370,6 +370,22 @@ describe("this browser's bots", () => {
   });
 });
 
+describe("who watches the table", () => {
+  it("hears of a turn before the bot takes it, and doesn't hold it", async () => {
+    saveToken("g1", 0, "t");
+    saveHostedBots("g1", { 1: { token: "b", name: "x" } });
+    const game = new TableSession("g1", () => {});
+    const plays = botPlays.mock.calls.length;
+    const before: number[] = []; // the bot's moves at each news: its own brings another
+    game.watches = () => before.push(botPlays.mock.calls.length);
+    botPlays.mockResolvedValueOnce(0);
+    GET.mockResolvedValue(ok(view({ version: 2, to_act: 0 })));
+    game.show(view({ to_act: 1 }));
+    expect(before).toEqual([plays]);
+    await vi.waitFor(() => expect(before).toEqual([plays, plays + 1]));
+  });
+});
+
 describe("TableSession transport", () => {
   it("polls every POLL_MS, and not while hidden", async () => {
     vi.useFakeTimers();

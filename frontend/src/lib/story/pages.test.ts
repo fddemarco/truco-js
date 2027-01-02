@@ -108,14 +108,14 @@ describe("what comes before the first league", () => {
     vi.mocked(createTable).mockReturnValue(new Promise(() => {}));
     render(StoryPage, { id: "neighborhood" });
     expect(screen.queryByTestId("story-page")).toBeNull();
-    await fireEvent.click(button("Saltar"));
+    await fireEvent(screen.getByRole("dialog"), new Event("cancel"));
     expect(screen.getByTestId("story-cover")).toBeTruthy();
   });
 
   it("shows the page if Rock's table couldn't be dealt", async () => {
     vi.mocked(createTable).mockResolvedValue({ error: "Sin motor" });
     render(StoryPage, { id: "neighborhood" });
-    await fireEvent.click(button("Saltar"));
+    await fireEvent(screen.getByRole("dialog"), new Event("cancel"));
     expect((await screen.findByRole("alert")).textContent).toBe("Sin motor");
     expect(screen.queryByTestId("story-cover")).toBeNull();
   });
@@ -129,7 +129,7 @@ describe("what comes before the first league", () => {
     expect(screen.getByText(/Son 3 rivales/, { selector: ".sr-only" })).toBeTruthy();
     await hear("A jugar");
     expect(story().leagues.neighborhood).toBeUndefined();
-    await fireEvent.click(inDialog("Saltar"));
+    await fireEvent(screen.getByTestId("story-invitation"), new Event("cancel"));
     expect(story().leagues.neighborhood?.matches).toEqual([]);
     expect(screen.getByRole("heading", { name: "Fecha 1 de 6" })).toBeTruthy();
   });
@@ -142,9 +142,7 @@ describe("what comes before the first league", () => {
     await fireEvent.click(inDialog("No quiero"));
     await fireEvent.click(inDialog("Clases de Roca"));
     expect(screen.getByTestId("class-scene")).toBeTruthy();
-    await fireEvent.click(
-      within(screen.getByTestId("class-scene")).getByRole("button", { name: "Saltar" }),
-    );
+    await fireEvent(screen.getByTestId("class-scene"), new Event("cancel"));
     expect(screen.queryByTestId("class-scene")).toBeNull();
     await fireEvent.click(inDialog("Jugar con Novata"));
     await waitFor(() => expect(goto).toHaveBeenCalledWith("/play/local.f"));
@@ -347,7 +345,7 @@ describe("a league's page", () => {
     // Chapter 6 ends the story, and then the page says what was won.
     render(StoryPage, { id: "world" });
     expect(screen.queryByTestId("story-page")).toBeNull();
-    await fireEvent.click(button("Saltar"));
+    await fireEvent(screen.getByRole("dialog"), new Event("cancel"));
     expect(screen.getByText("Le ganaste al verdadero campeón.")).toBeTruthy();
     expect(screen.getByRole("link", { name: /doctorado/ }).getAttribute("href")).toBe(
       "/truco/learn",

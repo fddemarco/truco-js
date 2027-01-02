@@ -108,7 +108,7 @@ describe("the comics", () => {
     await next();
     await next();
     expect(showing()).toBe("bus");
-    await fireEvent.click(screen.getByRole("button", { name: "Atrás" }));
+    await fireEvent.keyDown(document.querySelector("dialog")!, { key: "ArrowLeft" });
     expect(showing()).toBe("arrives");
     expect(written()).toMatch(/^En tu pueblo/); // whole, without waiting
   });
@@ -221,11 +221,17 @@ describe("the comics", () => {
     expect(showing()).toBe("laughs");
   });
 
-  it("can be skipped", async () => {
+  it("can be skipped with a button that is only there at first, or with Escape", async () => {
     const onDone = vi.fn();
     render(Comic, { comic: "opening", onDone });
     await fireEvent.click(screen.getByRole("button", { name: "Saltar" }));
     expect(onDone).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(7_000);
+    expect(screen.getByRole("button", { name: "Saltar" })).toBeTruthy();
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect(screen.queryByRole("button", { name: "Saltar" })).toBeNull();
+    await fireEvent(document.querySelector("dialog")!, new Event("cancel"));
+    expect(onDone).toHaveBeenCalledTimes(2);
   });
 
   it("come up once, one after the other before their league, and only to who is in them", () => {

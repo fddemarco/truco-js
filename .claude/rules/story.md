@@ -31,7 +31,7 @@ It is behind the `story` flag (on in the app, off on the site), and `/dev` start
   Nothing of it is rendered while a comic or `Invitation` is due (`comicDue`, `invitationDue`), so that the league isn't seen between them, and it is covered while Rock's table is dealt.
 - `lib/story/Invitation.svelte`: Rock invites the player to the first league. Saying yes starts it, and `declined` remembers a no.
 - `lib/story/match.ts`: deals a match (`createTable`), and `tell` listens to truco's table (`TrucoPage`) for its end. Only the game in `story().table` counts, once.
-- `lib/story/tells.ts`: the signals that slip from a rival (`tells` of a tier, or of a `Rival`), pure, and `tells.svelte.ts` when they are seen: it holds the rival's bot (`holds` of `gameSession`) and has Rock's `mirrors`.
+- `lib/story/tells.ts`: the signals that slip from a rival (`tells` of a tier, or of a `Rival`), pure, and `tells.svelte.ts` when they are seen: on a clock of their own that the game never waits for (`watches` of `gameSession`), with Rock's `mirrors`.
   Any other table has them too, for a bot alone against the player (`tellsAt`), one against one or in a duel.
   They never reach the engine: `GameTable` draws them with `face`, and tells the player's with `onFace`.
   After changing what a signal shows or `GOOD_TALLY`, `tells.test.ts` says what `CAN_SHOW` should be.

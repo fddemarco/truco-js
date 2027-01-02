@@ -62,6 +62,21 @@ describe("a signal made as a move", () => {
     expect([...r.showing]).toEqual([[2, "signal_12"]]);
   });
 
+  it("is made whole once looked at, whatever is played or dealt, and the next ones after it", () => {
+    const w = new WaitingSignals();
+    expect(w.next(table(), at(2), 0).showing.size).toBe(1);
+    const card = table({ rounds: played(2, 1, "sword") });
+    expect(w.next(card, at(2), 100).showing.get(2)).toBe("signal_01");
+    const dealt = table({ hand_number: 2, signals_seen: [signal(2, "signal_05")] });
+    expect(w.next(dealt, at(3), 200).showing.get(2)).toBe("signal_01"); // and looking away
+    expect(w.next(dealt, at(2), 300).showing.get(2)).toBe("signal_01");
+    // Its turn comes although its card is played by then.
+    const later = table({ ...dealt, rounds: played(2, 3, "cup") });
+    expect(w.next(later, at(2), BOT_SIGNAL_MS).until).toBe(BOT_SIGNAL_MS + BOT_SIGNAL_GAP_MS);
+    const r = w.next(later, at(2), BOT_SIGNAL_MS + BOT_SIGNAL_GAP_MS);
+    expect([...r.showing]).toEqual([[2, "signal_05"]]);
+  });
+
   it("is dropped once it says nothing: its card is played, or the envido is over", () => {
     const w = new WaitingSignals();
     const ancho = table({ rounds: played(2, 1, "sword") });
