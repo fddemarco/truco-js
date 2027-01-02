@@ -1,13 +1,13 @@
 /**
  * Creating a table of any game whose people all play on this device (Match local, a lesson's
- * practice game) and sitting them: in this browser (offline, the Pyodide worker), or on the
+ * practice game) and sitting them: in this browser (offline), or on the
  * server where that can't run. An online game starts as a room instead (`$lib/room`). The host's token is kept, so are the tokens of the client-side bots this browser
  * plays (`seatBots.ts`), and each person on this device joins their seat.
  */
 import { api, errorMessage, offline } from "$lib/api/client";
 import { flags, IN_APP } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
-import { localGamesAvailable } from "$lib/local/localTable";
+import { gameAt, localGamesAvailable } from "$lib/local/localTable";
 import { joinSeat } from "./session.svelte";
 import { pruneGames, saveHost, saveHostedBots, saveTeam } from "./storage";
 
@@ -36,7 +36,7 @@ export async function createTable(table: NewTable): Promise<{ id: string } | { e
       ...init,
     }).catch(() => null);
   let created: Created | null = null;
-  if (await localGamesAvailable()) {
+  if (await localGamesAvailable(gameAt(table.path))) {
     created = await post(offline);
     if (created?.error) created = null;
   }

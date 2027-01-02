@@ -1,6 +1,7 @@
 ---
 paths:
   - "frontend/src/lib/local/**"
+  - "frontend/src/lib/*/offline.ts"
   - "backend/app/games/local.py"
   - "frontend/src/service-worker.ts"
   - "frontend/src/lib/precache.ts"
@@ -10,12 +11,21 @@ paths:
 
 # Offline games
 
-A game where every person is on this device (one against bots, or several sharing it) runs in the browser: the backend's own Python in Pyodide, in a Web Worker. Once the page has loaded it needs no network.
+A game where every person is on this device (one against bots, or several sharing it) runs in the browser. Once the page has loaded it needs no network.
 
-- Its id starts with `local.`. The API client sends its requests to the worker (`lib/local/localTable.ts`), and `LocalTables` (`app/games/local.py`) answers with the server's JSON. So the table, the polls and the bots are the same.
-- It is saved in localStorage after every change, as a pickle, and only the last few games are kept.
+- **Two kinds of engine.** A game with a `lib/<id>/offline.ts` has it in TypeScript, in the page (`lib/local/game/`). The rest run the backend's own Python in Pyodide, in a Web Worker.
+- Its id starts with `local.`. The API client sends its requests to `lib/local/localTable.ts`, and the engine (`game/tables.ts`, or `app/games/local.py` in the worker) answers with the server's JSON. So the table, the polls and the bots are the same.
+- It is saved in localStorage after every change, as its engine writes it (JSON with a `game`, or a pickle), and only the last few games are kept.
 - **What is shipped to the browser never imports FastAPI, SQLModel or the database** (`tests/test_local.py`).
 - A game's code is imported when it is first played, so a new game adds nothing to the wait of the others (`docs/adr/2026-12-23-the-browser-loads-only-the-game-it-plays.md`).
+
+## An engine in TypeScript
+
+- `platform.ts` is `app/games/platform.py` for the tables of one device, `tables.ts` is `local.py`, and the game's `offline.ts` says its routes.
+- **Chance, the clock, tokens and the log come only from `luck`** (`luck.ts`), never from `Math.random` or `Date.now`: that is how a test plays the same game as Python.
+- **Every class that a game holds is registered with `saved("name", Class)`**, and neither the name nor a field may change while somebody has a game saved. No functions in them.
+- Its imports are relative and end in `.ts`, and its classes have no parameter properties, so that plain Node runs it.
+- To move another game: record its tables as `experiments/golden_tables.py` does, and port it until they replay.
 
 ## Pyodide and its snapshot
 
@@ -23,7 +33,7 @@ A game where every person is on this device (one against bots, or several sharin
 - A snapshot can't hold compiled libraries, so `backend/browser/pydantic.py` stands in for pydantic. It raises on what it doesn't have: add it, and `tests/test_browser_pydantic.py` compares the two on every game.
 - Everyone starts from the same snapshot: the worker sets again what must differ (`random`), and nothing secret may be in it.
 
-- **The app has it in one file** (`packEngine`, `engine.zst`), with only its games and made with `PYTHONOPTIMIZE=2`: `assert` does nothing there.
+- **The players' app has none of it** while every game it opens has its engine in TypeScript (`needsPython`, `scripts/left-out.ts`). The developers' app has it in one file (`packEngine`, `engine.zst`), with only its games and made with `PYTHONOPTIMIZE=2`: `assert` does nothing there.
 
 ## The service worker (`src/service-worker.ts`)
 

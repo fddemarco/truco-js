@@ -2,9 +2,9 @@
  * A bug report of the game on screen, for any table game (TableShell records the view it
  * draws), enough to work out its state later: this tab's log
  * (with the offline engine's lines: every deal, move, reveal and result), the last view the
- * table drew, and, for an offline game, the whole game as this browser saved it (the worker's
- * pickle), which `uv run python -m app.games.inspect <report.json>` loads back in the backend
- * to print the state or replay from it.
+ * table drew, and, for an offline game, the whole game as this browser saved it. To print the state or
+ * replay from it: `pnpm inspect-report <report.json>` if its engine is in TypeScript (`saved_by`),
+ * else `uv run python -m app.games.inspect <report.json>` in the backend.
  *
  * `window.__trucoReport()` in the devtools returns it and downloads it; the table menu's
  * "Informe de depuración" downloads it too (phones have no console).
@@ -22,8 +22,10 @@ export interface DebugReport {
   game_id: string | null;
   seat: number | null;
   view: TableView | null;
-  /** An offline game as saved in localStorage (base64 pickle), else null. */
+  /** An offline game as saved in localStorage, else null. */
   saved: string | null;
+  /** The game whose engine in TypeScript saved it; null: Python did. */
+  saved_by: string | null;
   /** What a one-player game keeps in localStorage ($lib/solo/save), when one is on screen. */
   solo: Record<string, string> | null;
   logs: Entry[];
@@ -51,6 +53,7 @@ function soloEntries(): Record<string, string> | null {
 
 export function debugReport(): DebugReport {
   const gameId = current?.view.id ?? location.pathname.match(/\/play\/([^/]+)/)?.[1] ?? null;
+  const saved = gameId && isLocalGame(gameId) ? savedLocalGame(gameId) : null;
   return {
     kind: "truco-debug-report",
     version: 1,
@@ -60,7 +63,8 @@ export function debugReport(): DebugReport {
     game_id: gameId,
     seat: current?.seat ?? null,
     view: current?.view ?? null,
-    saved: gameId && isLocalGame(gameId) ? savedLocalGame(gameId) : null,
+    saved: saved?.data ?? null,
+    saved_by: saved?.game ?? null,
     solo: soloEntries(),
     logs: [...log.buffer],
   };

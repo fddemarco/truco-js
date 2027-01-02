@@ -8,7 +8,8 @@
  *
  * The user build doesn't have the games that it can't open either, by the same file: neither their
  * pages, nor what they register with `import.meta.glob`, nor their Python. An announced one
- * ("soon") keeps what its box in the hub needs.
+ * ("soon") keeps what its box in the hub needs. And when every open game has its engine in
+ * TypeScript, it doesn't have Python (docs/adr/2027-01-02-trucos-table-is-in-typescript.md).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -96,6 +97,15 @@ export const withoutThem = (code: string, patterns: string[]): string =>
     },
   );
 
+/** Whether an open table game has its engine only in Python (`backend/app/games/`). */
+export const needsPython = (lib: string, closed: { has(id: string): boolean }): boolean =>
+  readdirSync(lib).some(
+    (id) =>
+      !closed.has(id) &&
+      existsSync(join(lib, "../../../backend/app/games", id, "entry.py")) &&
+      !existsSync(join(lib, id, "offline.ts")),
+  );
+
 type Audience = "site" | "app";
 type Features = Record<string, Record<Audience, boolean> & { deprecated?: boolean }>;
 
@@ -127,6 +137,8 @@ export function leftOut(lib: string): Plugin {
       if (app && !whole) {
         closed = closedGames(lib, games);
         for (const [page, nothing] of shutPages(lib, closed.keys())) swapped.set(page, nothing);
+        if (!needsPython(lib, closed))
+          swapped.set(join(lib, "local/python.ts"), join(lib, "off/python.ts"));
       }
       return { define: { __LEFT_OUT__: JSON.stringify(off) } }; // $lib/flags
     },

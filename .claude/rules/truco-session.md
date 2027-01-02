@@ -2,12 +2,15 @@
 paths:
   - "backend/app/games/{session,views,setup,schemas,stats,examples}.py"
   - "backend/app/games/truco/**"
+  - "frontend/src/lib/truco/engine/{session,views,setup,stats,bots}.ts"
   - "backend/app/truco/codes.py"
   - "backend/app/routers/{games,bots}.py"
   - "backend/tests/{test_session,test_games_api,test_client_bots,test_stats}.py"
 ---
 
-# Truco at the table (backend)
+# Truco at the table
+
+On this device it is `TrucoTable` (`frontend/src/lib/truco/engine/session.ts`), and online `GameSession` in Python, frozen: what this file says is true of both, and `truco-engine.md` says how they are kept equal.
 
 `GameSession` (`session.py`) is truco's `TableGame`. It was here before the others, so its files sit in `app/games/` itself, and it moves through `/api/games/{id}/act` and `/signal` instead of a `play` route.
 What every game shares is in `game-platform.md`, the rules in `truco-engine.md`, the routes in `docs/api.md`.
