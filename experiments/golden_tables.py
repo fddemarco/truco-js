@@ -1,65 +1,52 @@
-"""Seeded tables played by the Python session, for the parity test of the engine in TypeScript
-(`frontend/src/lib/truco/engine/`).
+"""Seeded tables played by the Python sessions, for the parity tests of the engines in TypeScript
+(`frontend/src/lib/<game>/engine/`): what the recorder of every game shares. Each game has its own,
+`golden_<game>_tables.py`, with what its players do.
 
 Each match is played through the offline tables (`app/games/local.py`), the way a page does: people,
-server bots and the page's bots, in every format, mode and variant, with signals, claims, polls,
-mistakes, freed seats and games ended early. Chance, the clock and the tokens are fixed, and the
-test fixes them the same way, so the same requests must get the same answers.
+server bots and the page's bots, with polls, mistakes, freed seats and games ended early. Chance,
+the clock and the tokens are fixed, and the test fixes them the same way
+(`frontend/src/lib/local/game/replay.ts`), so the same requests must get the same answers.
 
 An answer is a whole view and would weigh megabytes: what is written is its hash, with the log lines
 it left. `--full DIR` writes the answers too, to find what differs.
 
-Of all the tables played, the ones kept are those that have something the others don't: a move, a
-feat or an ending, in its mode and format (`--all` keeps every one).
+Of all the tables played, the ones kept are those that have something the others don't
+(`Table.found`); `--all` keeps every one.
 
-    cd backend && uv run python ../experiments/golden_tables.py [--matches 400] [--seed 1] [--all]
-        [--full DIR]
+    cd backend && PYTHONPATH=.. uv run python -m experiments.golden_escoba_tables
+        [--matches 100] [--seed 1] [--all] [--full DIR]
 """
 
 import argparse
 import hashlib
 import json
 import random
-import sys
 from collections import Counter
-from multiprocessing import Pool
+from functools import partial
+from multiprocessing import Pool, get_context
 from pathlib import Path
 from typing import Any
 
-BACKEND = Path(__file__).resolve().parents[1] / "backend"
-if str(BACKEND) not in sys.path:
-    sys.path.insert(0, str(BACKEND))
+from structlog.testing import capture_logs
 
-from structlog.testing import capture_logs  # noqa: E402
+from app.games import local, platform
+from app.games.catalogue import GAMES
 
-from app.games import local, platform  # noqa: E402
-from app.truco.hand import Contest, PicaPicaHand  # noqa: E402
-from app.truco.signals import SPOTS, Signal  # noqa: E402
-
-OUT = Path(__file__).resolve().parents[1] / "frontend/src/lib/truco/engine/golden.jsonl"
+FRONTEND = Path(__file__).resolve().parents[1] / "frontend/src/lib"
 PLAIN = random.Random
 START = 1_800_000_000_000
-FORMATS = {
-    "rulebook": 6,
-    "full_table": 6,
-    "pairs": 4,
-    "pairs_pica_pica": 4,
-    "pica_pica": 2,
-}
-PRESETS = ["tidy", "envido-lover", "cautious", "bluffer", "thrifty"]
 CHARACTERS = ["shark", "rock", "volt", "rookie_karate", "rookie_inicio", "novice", None, None]
-CHAINS = [
-    {"chain": ["envido", "real_envido"], "quiero": 3, "no_quiero": None},
-    {"chain": ["envido", "envido"], "quiero": None, "no_quiero": 4},
-    {"chain": ["falta_envido"], "quiero": 9},
-    {"chain": ["truco"], "quiero": 3, "no_quiero": 2},
-    {"chain": ["truco", "vale_cuatro"], "quiero": 7},
-]
-# How often each move is made, against a card's 1: with every call as likely as a card, a hand
-# never gets to its third round.
-ODDS = {"fold": 0.03, "team_fold": 0.01, "signal": 0.01, "quiero": 2, "play": 1, "cover": 0.03}
-ODDS |= {"show": 0.05, "claim": 0.3, "challenge": 1, "apologize": 0.5, "accept_apology": 1}
 U32 = 0xFFFFFFFF
+
+
+def mix(*numbers: int) -> int:
+    """`mix` of `frontend/packages/lab/src/rng.ts`."""
+    h = 0x811C9DC5
+    for n in numbers:
+        h = ((h ^ n) * 0x01000193) & U32
+        h = ((h ^ (h >> 15)) * 0x2C1B3C6D) & U32
+        h ^= h >> 12
+    return h
 
 
 class Luck(PLAIN):
@@ -67,6 +54,9 @@ class Luck(PLAIN):
     engine draws."""
 
     def seed(self, seed: Any = 0, *_: Any) -> None:
+        if isinstance(seed, str):  # a hint's own dice: the table's id and its version
+            name, version = seed.rsplit(":", 1)
+            seed = mix(int(version), *map(ord, name))
         seed = seed if isinstance(seed, int) else 0
         self.a, self.b, self.c, self.d = 0x9E3779B9, 0x243F6A88, 0xB7E15162, seed & U32
         for _i in range(12):
@@ -102,6 +92,10 @@ def plain(value: Any) -> Any:
 class Table:
     """One match, and everything that is asked of it."""
 
+    game: str  # its folder in the frontend
+    matches = 400  # how many are played, to choose from
+    asked: list[list[Any]]
+
     def __init__(self, seed: int) -> None:
         self.pick = PLAIN(seed)  # what the players do; the engine's chance is its own
         self.now = START
@@ -111,6 +105,7 @@ class Table:
         self.tables = local.LocalTables()
         self.seen: dict[int, int] = {}  # each seat's last step
 
+        GAMES[self.game]  # its code is imported with the real chance
         luck = Luck(seed)
         given = 0
 
@@ -119,7 +114,10 @@ class Table:
             given += 1
             return f"t{given}"
 
-        random.Random = lambda *_: luck  # type: ignore[assignment,misc]
+        def chance(own: Any = None) -> Luck:
+            return Luck(own) if isinstance(own, str) else luck
+
+        random.Random = chance  # type: ignore[assignment,misc]
         platform.secrets.token_urlsafe = token  # type: ignore[assignment]
         platform.now_ms = local.now_ms = lambda: self.now
 
@@ -155,55 +153,27 @@ class Table:
         self.full.append(json.loads(whole))
         return answer["body"] if status < 400 else None
 
-    def create(self) -> bool:
-        pick = self.pick
-        fmt = pick.choice(list(FORMATS))
-        mode = pick.choice(["strict", "interactive"])
-        people = pick.choice([1, 1, 2, FORMATS[fmt]])
+    def play(self) -> None:
+        """Creates the table and plays it to the end."""
+        raise NotImplementedError
+
+    def found(self) -> set[str]:
+        """What happened at it, in the words that tell it from the others."""
+        raise NotImplementedError
+
+    def kinds(self, players: int, people: int) -> list[str]:
+        """Who sits where: `people`, and bots of the server and of the page."""
         kinds = ["human"] * people
-        while len(kinds) < FORMATS[fmt]:
-            kinds.append(pick.choice(["bot", "client_bot", "client_bot"]))
-        pick.shuffle(kinds)
-        seats: list[dict[str, Any]] = []
-        for i, kind in enumerate(kinds):
-            seat: dict[str, Any] = {"kind": kind, "character": pick.choice(CHARACTERS)}
-            if pick.random() < 0.5:
-                seat["name"] = f" J{i} "
-            if kind == "bot":
-                seat |= {"bot_preset": pick.choice(PRESETS), "marker": "star"}
-            if kind == "client_bot":
-                seat["client_bot"] = "sheriff"
-            seats.append(seat)
-        scoring: dict[str, Any] = {"target": pick.choice([10, 15, 15, 20, 30])}
-        scoring |= {"flor": pick.random() < 0.4, "early_fold": pick.choice([1, 2])}
-        scoring |= {"falta": pick.choice(["rulebook", "leader", "match"])}
-        scoring |= {"pica_pica": pick.choice(["sum", "difference"])}
-        if pick.random() < 0.3:
-            scoring["chains"] = pick.sample(CHAINS, pick.choice([1, 2, 3]))
-        body = {"format": fmt, "mode": mode, "seats": seats}
-        body["speed"] = pick.choice(["normal", "fast", "instant"])
-        if pick.random() < 0.8:
-            body["scoring"] = scoring
-        if pick.random() < 0.5:
-            body["team_names"] = ["Nosotros", "Ellos"]
-        if fmt == "pica_pica" and mode == "strict" and people == 1 and pick.random() < 0.5:
-            deck = pick.sample(range(40), 18)
-            if pick.random() < 0.6:  # a flor each, which the deck hardly ever gives
-                suits = [[10 * suit + n for n in pick.sample(range(10), 9)] for suit in range(4)]
-                one, two = pick.sample(suits, 2)
-                deck = [c for i in (0, 3, 6) for c in (*one[i : i + 3], *two[i : i + 3])]
-            hands = [[deck[i : i + 3], deck[i + 3 : i + 6]] for i in (0, 6, 12)]
-            body["deals"] = {"dealer": 1, "hands": hands[:2], "match_point": hands[2]}
-        if pick.random() < 0.03:  # what can't be played
-            seats.pop()
-        made = self.ask("POST", "/api/games", body=body)
-        if made is None:
-            return False
+        while len(kinds) < players:
+            kinds.append(self.pick.choice(["bot", "client_bot", "client_bot"]))
+        self.pick.shuffle(kinds)
+        return kinds
+
+    def made(self, made: dict[str, Any], kinds: list[str]) -> None:
         self.id, self.host = made["id"], made["host_token"]
-        self.game: Any = self.tables.games[self.id]
+        self.table: Any = self.tables.games[self.id]
         self.pages = {int(s): t for s, t in made["bot_tokens"].items()}
         self.people = [i for i, k in enumerate(kinds) if k == "human"]
-        return True
 
     def at(self, rest: str = "") -> str:
         return f"/api/games/{self.id}{rest}"
@@ -216,7 +186,7 @@ class Table:
             self.seen.pop(seat, None)
 
     def look(self, seat: int) -> int | None:
-        n = len(self.game.seats)
+        n = len(self.table.seats)
         return self.pick.choice([None, None, self.pick.randrange(n)])
 
     def since(self, seat: int) -> int | None:
@@ -230,165 +200,53 @@ class Table:
         view = self.ask("GET", self.at(), query, x_seat_token=self.tokens[seat])
         self.seen[seat] = view["step"]
 
-    def odd(self) -> None:
-        """What a page shouldn't ask, or hardly ever."""
-        pick = self.pick
-        seat = pick.choice(self.people)
-        token = self.tokens[seat]
-        what = pick.randrange(10)
-        if what == 0:
-            self.ask("POST", self.at("/act"), body={"action": {"kind": "fold"}}, x_seat_token="no")  # noqa: S106
-        elif what == 1:
+    def reset(self, seat: int) -> None:
+        """The host frees a seat, and somebody takes it again."""
+        self.ask("POST", self.at(f"/seats/{seat}/reset"), x_host_token=self.host)
+        if self.table.seats[seat].token is None:
             self.join(seat)
-        elif what == 2:
-            body = {"action": {"kind": pick.choice(["truco", "quiero", "challenge", "claim"])}}
-            self.ask("POST", self.at("/act"), body=body, x_seat_token=token)
-        elif what == 3:
-            self.ask("POST", self.at("/bot"), body={"action": None}, x_seat_token=token)
-        elif what == 4:
-            self.ask("GET", self.at("/bot"), x_seat_token=token)
-        elif what == 5:
-            self.ask("GET", "/api/games/local.nobody")
-        elif what == 6 and pick.random() < 0.3:
+
+    def stop(self, token: str | None = None) -> None:
+        """A player gives up, or the host ends it (or somebody who isn't the host tries to)."""
+        if token is not None:
             self.ask("POST", self.at("/forfeit"), x_seat_token=token)
-        elif what == 7 and pick.random() < 0.3:
-            self.ask("POST", self.at("/end"), x_host_token=pick.choice([self.host, "no"]))
-        elif what == 8:
-            self.ask("POST", self.at(f"/seats/{seat}/reset"), x_host_token=self.host)
-            if self.game.seats[seat].token is None:
-                self.join(seat)
-        elif what == 9 and self.pages:
-            self.ask("GET", self.at("/bot"), x_seat_token=pick.choice(list(self.pages.values())))
-
-    def signal(self) -> None:
-        pick = self.pick
-        seat = pick.choice(self.people)
-        hand = self.game.match.hand
-        if isinstance(hand, PicaPicaHand) and pick.random() < 0.8:
-            inside = [s for s in self.people if s in hand.current.seats]  # else, 15.6
-            seat = pick.choice(inside or self.people)
-            if self.meddling:
-                seat = pick.choice([s for s in self.people if s not in inside] or self.people)
-        signal = pick.choice(list(Signal))
-        target = pick.choice([None, (seat + 2) % len(self.game.seats), pick.randrange(6)])
-        body = {"signal": signal, "spot": SPOTS[signal][0], "duration_ms": 400, "target": target}
-        if pick.random() < 0.03:
-            body["spot"] = "nose"
-        body |= {"look": self.look(seat), "since": self.since(seat)}
-        token = self.tokens[seat]
-        self.ask("POST", self.at("/signal"), body=body, x_seat_token=token)
-
-    def act(self, seat: int, daring: float) -> None:
-        pick = self.pick
-        legal = self.game.match.actions_for(seat)
-        if legal[0].kind in ("declare", "son_buenas"):
-            hand = self.game.match.hand
-            contest = hand if isinstance(hand, Contest) else hand.current
-            honest = [a for a in legal if a.number == local_tally(contest, seat)]
-            action = pick.choice(honest if pick.random() < 0.6 else [legal[-1], pick.choice(legal)])
         else:
-            action = pick.choices(legal, [ODDS.get(a.kind, daring) for a in legal])[0]
-        sent: dict[str, Any] = {"kind": action.kind}
-        if action.card:
-            sent["card"] = {"number": action.card.number, "suit": action.card.suit}
-        sent |= {k: v for k in ("number", "signal") if (v := getattr(action, k)) is not None}
-        body = {"action": sent, "look": self.look(seat), "since": self.since(seat)}
-        view = self.ask("POST", self.at("/act"), body=body, x_seat_token=self.tokens[seat])
-        if view:
-            self.seen[seat] = view["step"]
-
-    def page_bot(self, seat: int, daring: float) -> None:
-        """The page's bot, as `seatBots.ts` plays it: by the legal codes of its state."""
-        pick, token = self.pick, self.pages[seat]
-        state = self.ask("GET", self.at("/bot"), x_seat_token=token)
-        while state and state["to_act"] == seat and state["legal"]:
-            odds = [1 if c < 40 else 0.05 if c > 47 else daring for c in state["legal"]]
-            code = pick.choices(state["legal"], odds)[0]
-            code = None if pick.random() < 0.03 else 63 - 40 if pick.random() < 0.01 else code
-            then = [t for t in self.pages.values() if t != token]
-            body = {"action": code, "then": then}
-            state = self.ask("POST", self.at("/bot"), body=body, x_seat_token=token)
-            if state and state["next"]:
-                state = state["next"]
-                seat = state["seat"]
-                token = self.pages[seat]
-
-    def play(self) -> None:
-        pick = self.pick
-        for path in ("/api/bots/presets", "/api/games/scoring"):
-            self.ask("GET", path)
-        if not self.create():
-            return
-        for seat in self.people:
-            self.poll(None)
-            self.join(seat)
-        daring = pick.choice([0.05, 0.1, 0.3])  # how much this table sings
-        self.meddling = pick.random() < 0.3  # people make signals in the duels of others (15.6)
-        match = self.game.match
-        after = 0
-        while after < 6 and len(self.asked) < 900:
-            hand = match.hand
-            after += self.game.finished
-            if pick.random() < 0.02:
-                self.odd()
-            if pick.random() < 0.02:
-                self.poll(None)
-            often = 0.2 if self.meddling and isinstance(hand, PicaPicaHand) else 0.03
-            if pick.random() < often and match.config.interactive:
-                self.signal()
-            able = [s for s in self.people if match.actions_for(s)]
-            turn = hand.to_act if hand else None
-            if self.game.finished or hand is None:
-                # Somebody may claim, or the table deals.
-                if able and pick.random() < 0.2:
-                    self.act(pick.choice(able), daring)
-                else:
-                    self.poll(pick.choice(self.people))
-            elif turn in self.pages:
-                self.page_bot(turn, daring)
-            elif able:
-                self.act(
-                    turn if turn in able and pick.random() < 0.8 else pick.choice(able), daring
-                )
-            else:
-                self.poll(pick.choice(self.people))
-        for seat in self.people:
-            self.poll(seat)
+            host = self.pick.choice([self.host, "no"])
+            self.ask("POST", self.at("/end"), x_host_token=host)
 
 
-def local_tally(contest: Contest, seat: int) -> int:
-    from app.truco.envido import tally
-
-    return tally(contest.dealt[seat])
+type Kept = tuple[dict[str, Any], set[str]]
 
 
-def record(seed: int) -> tuple[dict[str, Any], set[str]]:
-    table = Table(seed)
-    table.play()
-    game = {"seed": seed, "asked": table.asked}
-    return game, found(game, table.full)
+def record(table: type[Table], seed: int) -> Kept:
+    played = table(seed)
+    played.play()
+    return {"seed": seed, "asked": played.asked}, played.found()
 
 
-def record_full(seed: int, folder: Path) -> None:
-    table = Table(seed)
-    table.play()
-    (folder / f"{seed}.json").write_text(json.dumps(table.full, ensure_ascii=False))
+def record_full(table: type[Table], folder: Path, seed: int) -> None:
+    played = table(seed)
+    played.play()
+    (folder / f"{seed}.json").write_text(json.dumps(played.full, ensure_ascii=False))
 
 
-def found(game: dict[str, Any], full: list[Any]) -> set[str]:
-    """What happened at a table, each thing by its mode and its format."""
-    body = game["asked"][2][5]
-    out = set()
-    for (_, method, path, *_), (status, answer, _, logs) in zip(game["asked"], full, strict=True):
-        out.add(f"{method} {path.split('/')[4:]} {status}")
-        out |= {f"{e['event']} {e.get('kind')} {e.get('calls')} {e.get('upheld')}" for e in logs}
-        if isinstance(answer, dict) and answer.get("result"):
-            out.add(f"{answer['result']['kind']}")
-            out |= {feat for p in answer["player_stats"] for feat in p["feats"]}
-    return {f"{body['mode']} {what}" for what in out} | {f"{body['mode']} {body['format']}"}
+def golden_file(table: type[Table]) -> Path:
+    return FRONTEND / table.game / "engine/golden.jsonl"
 
 
-def fewest(played: list[tuple[dict[str, Any], set[str]]]) -> list[tuple[dict[str, Any], set[str]]]:
+def changed(table: type[Table]) -> list[int]:
+    """The recorded tables that Python plays in another way now. While there are two engines, that
+    is when only Python's changed and `make golden` wasn't run."""
+    golden = [json.loads(line) for line in golden_file(table).read_text().splitlines()]
+    assert golden
+    # A process per table: each one changes what chance and the clock are.
+    with get_context("spawn").Pool(4, maxtasksperchild=1) as pool:
+        played = pool.map(partial(record, table), [game["seed"] for game in golden], chunksize=1)
+    again = [json.loads(json.dumps(game)) for game, _ in played]
+    return [a["seed"] for a, b in zip(golden, again, strict=True) if a != b]
+
+
+def fewest(played: list[Kept]) -> list[Kept]:
     """The tables that have, between them, all that happened in more than a few."""
     times = Counter(thing for _, things in played for thing in things)
     left = {thing for thing, n in times.items() if n > 2}
@@ -401,27 +259,25 @@ def fewest(played: list[tuple[dict[str, Any], set[str]]]) -> list[tuple[dict[str
     return sorted(kept, key=lambda p: p[0]["seed"])
 
 
-def main() -> None:
+def main(table: type[Table]) -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--matches", type=int, default=400)
+    parser.add_argument("--matches", type=int, default=table.matches)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--all", action="store_true", help="keep every table")
     parser.add_argument("--full", type=Path, help="write here every answer, and the requests")
     args = parser.parse_args()
-    out = args.full / "golden.jsonl" if args.full else OUT
+    out = args.full / "golden.jsonl" if args.full else golden_file(table)
     out.parent.mkdir(parents=True, exist_ok=True)
     # A process per table: each one changes what chance is.
     with Pool(maxtasksperchild=1) as pool:
-        played = pool.map(record, range(args.seed, args.seed + args.matches), chunksize=1)
+        played = pool.map(
+            partial(record, table), range(args.seed, args.seed + args.matches), chunksize=1
+        )
         if not args.all:
             played = fewest(played)
         if args.full:
-            pool.starmap(record_full, [(game["seed"], args.full) for game, _ in played], 1)
+            pool.map(partial(record_full, table, args.full), [g["seed"] for g, _ in played], 1)
     lines = [json.dumps(game, ensure_ascii=False, separators=(",", ":")) for game, _ in played]
     out.write_text("\n".join(lines) + "\n")
     asked = sum(len(game["asked"]) for game, _ in played)
     print(f"{len(played)} tables, {asked} requests, {out.stat().st_size // 1000} kB in {out}")
-
-
-if __name__ == "__main__":
-    main()
