@@ -4,7 +4,7 @@
  * waits for its cards, which takes the offline engine and every file being where the app looks for them.
  * `node scripts/app-smoke.mjs <http://localhost:9222> [folder for the screenshots]`: the address is
  * the WebView's debugger, which a debug build opens and `adb forward` brings here
- * (.github/workflows/android.yml).
+ * (.github/workflows/android-release.yml).
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";

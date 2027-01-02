@@ -25,7 +25,10 @@ A game where every person is on this device (one against bots, or several sharin
 - **Chance, the clock, tokens and the log come only from `luck`** (`luck.ts`), never from `Math.random` or `Date.now`: that is how a test plays the same game as Python.
 - **Every class that a game holds is registered with `saved("name", Class)`**, and neither the name nor a field may change while somebody has a game saved. No functions in them.
 - Its imports are relative and end in `.ts`, and its classes have no parameter properties, so that plain Node runs it.
-- To move another game: record its tables as `experiments/golden_tables.py` does, and port it until they replay.
+- **To move another game:** write its `experiments/golden_<game>_tables.py` (what its players do; the rest is in `golden_tables.py`), add it to `make golden`, and port it until its `golden.test.ts` replays every table.
+  If its bots have a complete `sim/`, the table is built on it, as escoba's and chinchón's (and conga's, on chinchón's).
+- To see what differs: `cd backend && PYTHONPATH=.. uv run python -m experiments.golden_<game>_tables --full DIR`, and then `GOLDEN=DIR pnpm vitest run src/lib/<game>/engine/golden.test.ts`.
+- The Python of a game that has moved is frozen, for online play: no new features, and a rule changes in both.
 
 ## Pyodide and its snapshot
 

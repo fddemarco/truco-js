@@ -27,6 +27,7 @@ import {
   SEVENTY,
   SEVEN_OF_COINS,
   VALUE,
+  tableSum,
   teamOf,
   type Move,
   type Seating,
@@ -54,6 +55,13 @@ export type Obs = {
   score: number[];
   target: number;
 };
+
+/** All the chance that the server's levels take. */
+type Dice = Pick<Rng, "int">;
+interface LevelBot {
+  readonly name: string;
+  decide(obs: Obs, rng: Dice): number;
+}
 
 export interface Bot {
   readonly name: string;
@@ -96,18 +104,16 @@ export function unseen(o: Obs): number[] {
   return out;
 }
 
-const tableSum = (cards: readonly number[]) => cards.reduce((s, c) => s + VALUE[c], 0);
-
 /** One card (1 to 10) lifts a whole table summing 5 to 14 (E6.1). */
 export const sweepable = (sum: number) => sum >= FIFTEEN - 10 && sum <= FIFTEEN - 1;
 
 // --- random --------------------------------------------------------------------------------
 
-const random = (name: string): Bot => ({ name, decide: (o, rng) => rng.int(o.legal.length) });
+const random = (name: string): LevelBot => ({ name, decide: (o, rng) => rng.int(o.legal.length) });
 
 // --- greedy: the server's bots ---------------------------------------------------------------
 
-function greedy(name: string, p?: Params): Bot {
+function greedy(name: string, p?: Params): LevelBot {
   const w = {
     sevenOfCoins: num(p, "sevenOfCoins", 6),
     seven: num(p, "seven", 3),
@@ -148,6 +154,13 @@ function greedy(name: string, p?: Params): Bot {
     },
   };
 }
+
+/** The bots that play at the table itself, by level. */
+export const LEVELS: Record<"easy" | "normal" | "hard", LevelBot> = {
+  easy: random("easy"),
+  normal: greedy("normal", { careful: 0 }),
+  hard: greedy("hard"),
+};
 
 // --- heur: what a move wins and what it gives away -----------------------------------------------
 

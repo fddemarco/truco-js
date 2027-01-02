@@ -1,6 +1,5 @@
 /** What each one sees of a truco table: `GameView`, as the API gives it. */
-import type { ChainSetup, GameView, SeatView, StepView } from "$lib/api/client";
-import type { Step } from "$lib/local/game/platform";
+import type { ChainSetup, GameView, SeatView } from "$lib/api/client";
 import { tally } from "./calls.ts";
 import type { Contest } from "./contest";
 import { lowerHalfMax } from "./scoring.ts";
@@ -168,19 +167,11 @@ function onTable(contest: Contest | null, live: boolean, now: number): OnTable {
 }
 
 function seatView(game: TrucoTable, seat: number, contest: Contest | null, now: number): SeatView {
-  const s = game.seats[seat];
   const inPlay = contest?.seats.includes(seat) ?? false;
   return {
-    seat,
+    ...game.seatView(seat, now),
     team: teamOf(seat),
     number: numberOf(seat, game.seats.length),
-    name: s.name,
-    character: s.character,
-    marker: s.marker,
-    kind: s.kind,
-    joined: s.kind === "bot" || s.token !== null,
-    online: game.online(seat, now),
-    forfeit_at: null,
     in_play: inPlay,
     active: inPlay && contest!.active.has(seat),
     cards_left: game.cardsOf(seat).length,
@@ -188,10 +179,3 @@ function seatView(game: TrucoTable, seat: number, contest: Contest | null, now: 
     played: game.played(seat),
   };
 }
-
-export const toStepView = (step: Step<GameView>, me: number | null): StepView => ({
-  index: step.index,
-  seat: step.seat,
-  events: step.events,
-  view: step.views.get(me)!,
-});

@@ -8,9 +8,9 @@
  * rooms.
  */
 import type { EndView, GameEvent, Marker, Schemas } from "$lib/api/client";
-import { readCharacter, wearerOf, CHARACTERS, type Character } from "../../avatar/avatar.ts";
+import { readCharacter, type Character } from "../../avatar/avatar.ts";
 import type { TableSeatView, TableView } from "$lib/table/types";
-import { choice, luck } from "./luck.ts";
+import { luck } from "./luck.ts";
 
 const MAX_STEPS = 300;
 const MAX_BOT_MOVES = 500;
@@ -55,6 +55,13 @@ export interface Step<V> {
   /** The table right after it as each person saw it, and a spectator (null). */
   views: Map<number | null, V>;
 }
+/** A step as the view of `me` carries it. */
+export const toStepView = <V>({ index, seat, events, views }: Step<V>, me: number | null) => ({
+  index,
+  seat,
+  events,
+  view: views.get(me)!,
+});
 
 /** The fields that every view has, and that the platform fills. */
 export type SharedView = Omit<TableView, "seats"> & {
@@ -92,7 +99,7 @@ export abstract class TableGame<V extends SharedView, Bot> {
   ended: EndView | null = null;
   events: Event[] = [];
   steps: Step<V>[] = [];
-  /** The steps of the last deal and of the one before. */
+  /** The steps of the last hand's deal and of the one before. */
   private deals: number[] = [];
   private nextStep = 0;
   protected stepEvents: Event[] = [];
@@ -240,6 +247,21 @@ export abstract class TableGame<V extends SharedView, Bot> {
     return seat.kind === "bot" || (seat.token !== null && now - seat.last_seen_ms < ONLINE_MS);
   }
 
+  /** What every view says of a seat. */
+  seatView(seat: number, now: number): SharedView["seats"][number] & Pick<Seat<Bot>, "kind"> {
+    const s = this.seats[seat];
+    return {
+      seat,
+      name: s.name,
+      character: s.character,
+      marker: s.marker,
+      kind: s.kind,
+      joined: s.kind === "bot" || s.token !== null,
+      online: this.isOnline(s, now),
+      forfeit_at: null,
+    };
+  }
+
   /** A game that its rules finished may still take some moves, and decides those itself. */
   protected checkRunning(): void {
     if (!this.started) throw new GameError("waiting for players");
@@ -315,7 +337,8 @@ export abstract class TableGame<V extends SharedView, Bot> {
     const views = new Map([null, ...people].map((me) => [me, this.stepView(me, now)]));
     const index = this.nextStep++;
     this.steps.push({ index, seat, events: this.stepEvents, views });
-    if (this.stepEvents.some((e) => e.kind === "deal"))
+    // The table's deals, not the cards that a play makes it give out again in the same hand.
+    if (seat === null && this.stepEvents.some((e) => e.kind === "deal"))
       this.deals = [...this.deals, index].slice(-2);
     this.stepEvents = [];
     this.steps.splice(0, this.steps.length - MAX_STEPS);
@@ -338,30 +361,4 @@ export abstract class TableGame<V extends SharedView, Bot> {
     }
     this.log("bot_loop_cap", { moves: MAX_BOT_MOVES }, "error");
   }
-}
-
-/**
- * Nobody looks like anybody else. The ones asked for are kept in seat order, and the rest draw one
- * that everybody has and that nobody wears, in whatever clothes.
- */
-export function assignCharacters(wanted: unknown[]): Character[] {
-  const taken = new Set<Character>();
-  const kept = wanted.map((value) => {
-    if (value === null || value === undefined) return null;
-    const character = readCharacter(value);
-    if (!character) throw invalid(`nobody is called ${String(value)}`);
-    if (taken.has(character)) return null;
-    taken.add(character);
-    return character;
-  });
-  return kept.map((character) => {
-    if (character) return character;
-    const wearers = new Set([...taken].map((c) => wearerOf(c)));
-    const drawn = choice(
-      luck.rng,
-      CHARACTERS.filter((c) => !wearers.has(c)),
-    );
-    taken.add(drawn);
-    return drawn;
-  });
 }

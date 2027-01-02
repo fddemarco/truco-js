@@ -42,7 +42,7 @@ UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon)   only
 - **The API is stateless** (made for Vercel serverless functions): each request loads the game and saves it, and clients poll.
   No background threads, in-process caches of game state, streams or local-disk state.
 - **The engines and `app/games/` run in the browser too:** they never import FastAPI, SQLModel or the database.
-- **The games are moving to TypeScript**, one at a time: one with a `lib/<id>/offline.ts` has moved. Truco's table in Python is frozen (ADR `2027-01-02-trucos-table-is-in-typescript.md`).
+- **The games are moving to TypeScript**, one at a time: one with a `lib/<id>/offline.ts` has moved. Its table in Python is then frozen (ADR `2027-01-02-trucos-table-is-in-typescript.md`).
 - **An online game starts as a room** at the game's own link (ADR 0011, 0012).
 - **Truco has two rule modes:** strict (tight rules, for bots) and interactive (a real table, with the engine as referee).
   Each is played in five formats: `rulebook` and `full_table` (3 v 3), `pairs_pica_pica` and `pairs` (2 v 2), `pica_pica` (1 v 1).

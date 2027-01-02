@@ -1,6 +1,6 @@
 /**
  * Escoba de 15's rules in a few lines, for the lessons to work their answers out
- * (docs/rulebook-escoba-15.md; the engine, `backend/app/escoba/`, is the referee).
+ * (docs/rulebook-escoba-15.md; the engine, `sim/game.ts`, is the referee).
  */
 import type { Card } from "$lib/learn/course";
 

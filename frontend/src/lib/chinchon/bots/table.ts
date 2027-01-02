@@ -9,16 +9,11 @@ import type { HostedBot, SeatBotPlayer } from "$lib/table/seatBots";
 import { specIn } from "$lib/table/roster";
 import { Rng, mix } from "@games/lab/rng";
 import { DISCARD, DRAW, type Move } from "../sim/game";
-import type { DeckSize } from "../sim/melds";
+import { pieceId, type DeckSize } from "../sim/melds";
 import type { Card, ChinchonView } from "../types";
 import { BASELINES, build, type Bot, type Obs } from "./bots";
 import { ROSTER } from "./roster";
 
-const SUITS = ["sword", "club", "coin", "cup"];
-
-/** The sim's id of a card: suit x 12 + number - 1; 48 and 49 for the jokers. */
-export const pieceId = (c: Card) =>
-  c.suit === "joker" ? 47 + c.number : SUITS.indexOf(c.suit) * 12 + c.number - 1;
 const ids = (cards: readonly Card[]) => cards.map(pieceId);
 
 /** What the view's seat knows, as the bots see it. */

@@ -55,10 +55,11 @@ describe("the chinchón sim replays the Python engine's games", () => {
       const match = new Match(config, g.hands[0].dealer);
       for (const h of g.hands) {
         expect(sorted(h.deck)).toEqual(sorted(deck(g.deck)));
-        const hand = match.deal(h.deck, (cards) => {
+        const hand = match.deal(h.deck);
+        const rebuild = (cards: number[]) => {
           expect(sorted(cards)).toEqual(sorted(h.rebuilt!));
           cards.splice(0, cards.length, ...h.rebuilt!);
-        });
+        };
         expect(hand.seats).toEqual(h.seats);
         expect(hand.dealer).toBe(h.dealer);
         for (const step of h.steps) {
@@ -67,7 +68,7 @@ describe("the chinchón sim replays the Python engine's games", () => {
           const legal = hand.legal(seat);
           const cuts = legal.flatMap((m) => (m.kind === "cut" ? [m.card] : []));
           expect(sorted(cuts)).toEqual(step[4]);
-          hand.play(seat, toMove(step));
+          hand.play(seat, toMove(step), rebuild);
         }
         expect(hand.finished).toBe(true);
         expect(hand.rebuilt).toBe(h.rebuilt !== null);

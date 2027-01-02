@@ -52,10 +52,13 @@ gen-api: ## Regenerate the typed frontend API client from FastAPI's OpenAPI sche
 	cd backend && uv run python -m scripts.export_openapi
 	cd frontend && pnpm gen-api
 
-golden: ## Record seeded Python games for the TS ports' parity tests (the bots' sims, and truco's table)
+golden: ## Record seeded Python games for the TS ports' parity tests (the bots' sims, and the tables)
 	cd backend && uv run python ../experiments/golden_games.py $(ARGS)
 	cd backend && uv run python ../experiments/golden_card_games.py
-	cd backend && uv run python ../experiments/golden_tables.py
+	cd backend && PYTHONPATH=.. uv run python -m experiments.golden_truco_tables
+	cd backend && PYTHONPATH=.. uv run python -m experiments.golden_escoba_tables
+	cd backend && PYTHONPATH=.. uv run python -m experiments.golden_chinchon_tables
+	cd backend && PYTHONPATH=.. uv run python -m experiments.golden_conga_tables
 
 shop-prices: ## Write what the shop's things cost and what gifts pay for the server (backend/app/accounts/prices.json)
 	cd frontend && pnpm exec vitest run src/lib/shop/prices.test.ts -u

@@ -31,6 +31,7 @@ Both need a permission that browsers give only on `localhost` or HTTPS.
 ## Offline tools
 
 - **Golden games** (`experiments/golden_games.py`, `golden_card_games.py`): seeded games of the Python engines of truco, escoba and chinchón, which the TypeScript sims must replay exactly.
+- **Golden tables** (`experiments/golden_<game>_tables.py`): whole tables of the games with an engine in TypeScript, request by request, which it must answer exactly as Python did.
   `make golden`.
 - **Fuzzing truco** (`tools/bombadil/`): [Bombadil](https://antithesishq.github.io/bombadil/1-introduction.html) plays the offline truco of the real build at random (moves, double taps, drags, keys, reloads, resizes), and after each step checks what must always hold.
   `make fuzz` plays 15 tables, three at once: 1 v 1, 2 v 2 and 3 v 3, each in the five versions of truco. `make fuzz TABLES=120` plays each of those with every mix of the other settings (solo full tables, the whole team, to 15 or 30, the speed), and `FROM=15` goes on from there.
